@@ -8,9 +8,8 @@
     "sendingCode": "正在发送验证码",
     "codeSentTo": "验证码已发送至{0}"
   },
-  "dashboard": {
-    "title": "概览",
-    "analytics": "分析页",
-    "workspace": "工作台"
+  "album": {
+    "album": "广播剧",
+    "albumAlbum": "剧集管理"
   }
 }

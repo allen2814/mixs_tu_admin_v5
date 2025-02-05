@@ -8,9 +8,8 @@
     "sendingCode": "SMS Code is sending...",
     "codeSentTo": "Code has been sent to {0}"
   },
-  "dashboard": {
-    "title": "Dashboard",
-    "analytics": "Analytics",
-    "workspace": "Workspace"
+  "album": {
+    "album": "Album",
+    "albumAlbum": "Album Manage"
   }
 }
