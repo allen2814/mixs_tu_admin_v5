@@ -214,9 +214,11 @@ if (enableShortcutKey.value) {
                 </Badge>
               </slot>
             </div>
-            <div class="text-muted-foreground text-xs font-normal">
-              {{ description }}
-            </div>
+            <slot name="description">
+              <div class="text-muted-foreground text-xs font-normal">
+                {{ description }}
+              </div>
+            </slot>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator v-if="menus?.length" />
