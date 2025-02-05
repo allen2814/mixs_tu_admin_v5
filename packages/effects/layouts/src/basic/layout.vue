@@ -18,6 +18,8 @@ import { cloneDeep, mapTree } from '@vben/utils';
 import { VbenAdminLayout } from '@vben-core/layout-ui';
 import { VbenBackTop, VbenLogo } from '@vben-core/shadcn-ui';
 
+import dark from '../logo/dark@3x.png';
+import light from '../logo/light@3x.png';
 import { Breadcrumb, CheckUpdates, Preferences } from '../widgets';
 import { LayoutContent, LayoutContentSpinner } from './content';
 import { Copyright } from './copyright';
@@ -51,6 +53,10 @@ const {
 } = usePreferences();
 const lockStore = useLockStore();
 const { refresh } = useRefresh();
+
+const initLogo = computed(
+  () => (isDark.value ? light : dark) || preferences.logo.source,
+);
 
 const sidebarTheme = computed(() => {
   const dark = isDark.value || preferences.theme.semiDarkSidebar;
@@ -218,8 +224,8 @@ const headerSlots = computed(() => {
         v-if="preferences.logo.enable"
         :class="logoClass"
         :collapsed="logoCollapsed"
-        :src="preferences.logo.source"
-        :text="preferences.app.name"
+        :src="initLogo"
+        text=""
         :theme="showHeaderNav ? headerTheme : theme"
       />
     </template>
