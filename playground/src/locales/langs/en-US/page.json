@@ -11,5 +11,13 @@
   "album": {
     "album": "Album",
     "albumAlbum": "Album Manage"
+  },
+  "story": {
+    "story": "Story",
+    "storyStory": "Story Manage"
+  },
+  "music": {
+    "music": "Music",
+    "musicMusic": "Music Manage"
   }
 }

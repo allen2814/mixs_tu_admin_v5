@@ -1,0 +1,108 @@
+<script setup lang="ts">
+import type { AlbumInfo } from './typings';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { computed } from 'vue';
+
+import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { deleteAlbumApi, getAlbumListApi } from '#/api';
+
+import { columns } from './data';
+
+const { platformType } = defineProps<{
+  platformType: string;
+}>();
+
+const gridColumns = computed(() => {
+  return columns(platformType, init);
+});
+
+const gridOptions: VxeGridProps<AlbumInfo> = {
+  columns: gridColumns.value,
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }) => {
+        return await getAlbumListApi({
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          platformType,
+        });
+      },
+    },
+  },
+};
+
+const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+
+async function init() {
+  reload();
+}
+
+const deleteAlbum = async (item: AlbumInfo) => {
+  const dele = await deleteAlbumApi({ album_id: item?.album_id });
+  if (dele) {
+    message.success('删除成功');
+  } else {
+    message.warning({
+      content: '删除失败',
+    });
+  }
+  init();
+};
+</script>
+
+<template>
+  <div>
+    <Grid>
+      <template #cv_info="{ row }">
+        <div v-if="Array.isArray(row.cv_info)" class="whitespace-pre-wrap">
+          <Tag
+            v-for="(name, index) in row.cv_info"
+            :key="index"
+            color="#3eb370"
+            class="!mr-2 mt-1"
+          >
+            {{ name }}
+          </Tag>
+        </div>
+      </template>
+      <template #tags="{ row }">
+        <div v-if="row.info?.tags" class="whitespace-pre-wrap">
+          <Tag
+            v-for="(name, index) in row.info?.tags?.split(',')"
+            :key="index"
+            color="#f9778e"
+            class="!mr-2 mt-1"
+          >
+            {{ name }}
+          </Tag>
+        </div>
+      </template>
+      <template #action="{ row }">
+        <Popconfirm
+          cancel-text="否"
+          ok-text="是"
+          title="确认删除吗？"
+          @cancel="() => {}"
+          @confirm="
+            () => {
+              deleteAlbum(row);
+            }
+          "
+        >
+          <Button key="list-delete" class="anticon" type="link"> 删除 </Button>
+        </Popconfirm>
+      </template>
+    </Grid>
+  </div>
+</template>
+
+<style scoped lang="less">
+.anticon {
+  font-weight: 550;
+  font-size: 15px;
+}
+</style>

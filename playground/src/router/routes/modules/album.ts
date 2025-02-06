@@ -15,7 +15,7 @@ const routes: RouteRecordRaw[] = [
       {
         name: 'AlbumAlbum',
         path: '/album',
-        component: () => import('#/views/album/index.vue'),
+        component: () => import('#/views/album/albumAlbum/index.vue'),
         meta: {
           affixTab: true,
           icon: 'lucide:area-chart',

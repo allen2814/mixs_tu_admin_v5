@@ -11,5 +11,13 @@
   "album": {
     "album": "广播剧",
     "albumAlbum": "剧集管理"
+  },
+  "story": {
+    "story": "短篇小说",
+    "storyStory": "短篇小说管理"
+  },
+  "music": {
+    "music": "音乐",
+    "musicMusic": "音乐管理"
   }
 }
