@@ -7,7 +7,7 @@ interface AlbumListParams {
 }
 
 interface DeleteAlbumParams {
-  album_id: number;
+  ids: number;
 }
 
 /**
@@ -26,7 +26,21 @@ export async function getAlbumListApi(params: AlbumListParams) {
  * 删除剧集
  */
 export async function deleteAlbumApi(params: DeleteAlbumParams) {
-  return requestClient.delete<string[]>(
-    `/system/getPermCode/${params.album_id}`,
-  );
+  return requestClient.delete<string[]>(`/album/album/delete`, {
+    params,
+  });
+}
+
+/**
+ * 获取音频
+ */
+export async function getSoundListApi(params: AlbumListParams) {
+  return requestClient.get('/album/audio/index', { params });
+}
+
+/**
+ * 删除音频
+ */
+export async function deleteSoundApi() {
+  return requestClient.get('/v1/album/sort/list');
 }

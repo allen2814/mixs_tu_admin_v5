@@ -22,6 +22,16 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.album.albumAlbum'),
         },
       },
+      {
+        name: 'AlbumSort',
+        path: '/sort',
+        component: () => import('#/views/album/albumSort/index.vue'),
+        meta: {
+          affixTab: true,
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumSort'),
+        },
+      },
     ],
   },
 ];

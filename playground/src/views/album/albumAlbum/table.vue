@@ -42,7 +42,7 @@ async function init() {
 }
 
 const deleteAlbum = async (item: AlbumInfo) => {
-  const dele = await deleteAlbumApi({ album_id: item?.album_id });
+  const dele = await deleteAlbumApi({ ids: item?.album_id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -82,18 +82,20 @@ const deleteAlbum = async (item: AlbumInfo) => {
         </div>
       </template>
       <template #action="{ row }">
+        <Button key="list-update" class="anticon" type="link">
+          音频管理
+        </Button>
+        <Button key="list-update" class="anticon" type="link"> 编辑 </Button>
         <Popconfirm
           cancel-text="否"
           ok-text="是"
           title="确认删除吗？"
           @cancel="() => {}"
-          @confirm="
-            () => {
-              deleteAlbum(row);
-            }
-          "
+          @confirm="deleteAlbum(row)"
         >
-          <Button key="list-delete" class="anticon" type="link"> 删除 </Button>
+          <Button key="list-delete" class="anticon" type="link" danger>
+            删除
+          </Button>
         </Popconfirm>
       </template>
     </Grid>

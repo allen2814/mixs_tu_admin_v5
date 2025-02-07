@@ -10,7 +10,8 @@
   },
   "album": {
     "album": "Album",
-    "albumAlbum": "Album Manage"
+    "albumAlbum": "Album Manage",
+    "albumSort": "Album Sort Manage"
   },
   "story": {
     "story": "Story",

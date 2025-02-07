@@ -10,7 +10,8 @@
   },
   "album": {
     "album": "广播剧",
-    "albumAlbum": "剧集管理"
+    "albumAlbum": "剧集管理",
+    "albumSort": "剧集分类管理"
   },
   "story": {
     "story": "短篇小说",
