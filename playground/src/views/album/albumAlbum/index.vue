@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import type { AlbumInfo } from './typings';
+
 import { ref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
 
 import { Button, Card } from 'ant-design-vue';
 
+import ExtraModal from './component/modal.vue';
 import Table from './table.vue';
 
 const activeKey = ref<string>('1');
@@ -20,19 +25,16 @@ const tabList = [
   },
 ];
 
-// const [Drawer, drawerApi] = useVbenDrawer({
-//   connectedComponent: ExtraDrawer,
-// });
-// const openAudioDrawer = (type: string, item: AlbumInfo) => {
-//   drawerApi.setData({
-//     type,
-//     ...item,
-//   });
-//   drawerApi.open();
-// };
-const openAlbumDrawer = (type: 'create' | 'edit') => {
-  // eslint-disable-next-line no-console
-  console.log(type);
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: ExtraModal,
+});
+
+const openModal = (isUpdate?: boolean, row?: AlbumInfo) => {
+  modalApi.setData({
+    isUpdate,
+    row,
+  });
+  modalApi.open();
 };
 </script>
 
@@ -44,11 +46,10 @@ const openAlbumDrawer = (type: 'create' | 'edit') => {
       @tab-change="handleTabChange"
     >
       <template #extra>
-        <Button type="primary" @click="openAlbumDrawer('create')">
-          创建广播剧
-        </Button>
+        <Button type="primary" @click="openModal()"> 创建广播剧 </Button>
       </template>
       <component :is="Table" :key="activeKey" :platform-type="activeKey" />
     </Card>
+    <Modal />
   </div>
 </template>

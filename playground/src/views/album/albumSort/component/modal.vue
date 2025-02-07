@@ -1,9 +1,7 @@
 <script lang="ts" setup>
-import type { SelectProps } from 'ant-design-vue';
-
 import type { SortInfo } from '../typings';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -13,7 +11,6 @@ import { useVbenForm } from '#/adapter/form';
 import { createSortApi, getSortListApi, updateSortApi } from '#/api';
 
 const data = ref<any>({});
-const parentList = ref<SelectProps[]>([]);
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -24,15 +21,18 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   layout: 'horizontal',
   schema: [
     {
-      component: 'Select',
+      component: 'ApiSelect',
       componentProps: {
-        allowClear: true,
-        options: parentList,
-        placeholder: '请选择',
-        showSearch: true,
+        afterFetch: (data: { id: string; name: string }[]) => {
+          return data.map((item: any) => ({
+            label: item.name,
+            value: item.id,
+          }));
+        },
+        api: getSortListApi,
       },
       fieldName: 'parent_id',
-      label: '上级分类',
+      label: '剧集分类',
     },
     {
       component: 'Input',
@@ -102,19 +102,20 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      const res = await getSortListApi({});
-      parentList.value = res.map((it) => ({ label: it.name, value: it.id }));
-      const find = res.find((it) => it.id === init.row?.parent_id);
       setValues({
         ...init.row,
-        parent_id: find ? find?.parent_id : undefined,
+        parent_id: init.row?.parent_id || undefined,
       });
     }
   },
 });
+const titleMap = computed(() => {
+  const { isUpdate } = data.value;
+  return isUpdate ? '编辑分类' : '创建分类';
+});
 </script>
 <template>
-  <Modal destroy-on-close title="编辑">
+  <Modal destroy-on-close :title="titleMap">
     <BaseForm class="mt-10" />
   </Modal>
 </template>

@@ -46,6 +46,9 @@ setupVbenVxeTable({
           enabled: false,
         },
         minHeight: 180,
+        pagerConfig: {
+          pageSize: 10,
+        },
         proxyConfig: {
           autoLoad: true,
           enabled: true,
@@ -92,7 +95,7 @@ setupVbenVxeTable({
     vxeUI.renderer.add('CellInfo', {
       renderTableDefault(_, params) {
         const { row } = params;
-        return h('div', { class: 'flex py-5' }, [
+        return h('div', { class: 'flex py-3' }, [
           h(Image, {
             src: row?.info?.cover,
             style: {
@@ -118,7 +121,7 @@ setupVbenVxeTable({
                   style: {
                     color: '#aaacb1',
                     fontSize: '15px',
-                    marginTop: '20px',
+                    marginTop: '10px',
                   },
                   type: 'link',
                 },

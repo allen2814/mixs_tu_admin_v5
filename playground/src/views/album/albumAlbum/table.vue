@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { VbenFormProps } from '@vben/common-ui';
+
 import type { AlbumInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
@@ -10,7 +12,8 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getAlbumListApi } from '#/api';
 
-import { columns } from './data';
+import { filterSchema } from './formdata';
+import { columns } from './tableData';
 
 const { platformType } = defineProps<{
   platformType: string;
@@ -20,22 +23,32 @@ const gridColumns = computed(() => {
   return columns(platformType, init);
 });
 
+const formOptions: VbenFormProps = {
+  collapsed: false,
+  schema: filterSchema,
+  showCollapseButton: true,
+  submitOnEnter: true,
+};
+
 const gridOptions: VxeGridProps<AlbumInfo> = {
   columns: gridColumns.value,
   proxyConfig: {
     ajax: {
-      query: async ({ page }) => {
+      query: async ({ page }, formValues) => {
         return await getAlbumListApi({
+          orderBy: 'album_id',
+          orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
           platformType,
+          ...formValues,
         });
       },
     },
   },
 };
 
-const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 async function init() {
   reload();
