@@ -1,0 +1,98 @@
+<script setup lang="ts">
+import type { AlbumCommentLibraryInfo } from './typings';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  deleteAlbumCommentLibraryApi,
+  getAlbumCommentLibraryListApi,
+} from '#/api';
+
+import ExtraModal from './component/modal.vue';
+import { columns } from './tableData';
+
+const gridOptions: VxeGridProps<AlbumCommentLibraryInfo> = {
+  columns,
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }) => {
+        return await getAlbumCommentLibraryListApi({
+          orderBy: 'album_sound_comment_library_id',
+          orderType: 'desc',
+          page: page.currentPage,
+          pageSize: page.pageSize,
+        });
+      },
+    },
+  },
+};
+const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: ExtraModal,
+});
+
+const openModal = (isUpdate?: boolean, row?: AlbumCommentLibraryInfo) => {
+  modalApi.setData({
+    isUpdate,
+    reload,
+    row,
+  });
+  modalApi.open();
+};
+
+const deleteCommentLibrary = async (item: AlbumCommentLibraryInfo) => {
+  const dele = await deleteAlbumCommentLibraryApi(
+    item?.album_sound_comment_library_id,
+  );
+  if (dele) {
+    message.success('删除成功');
+  } else {
+    message.warning({
+      content: '删除失败',
+    });
+  }
+  reload();
+};
+</script>
+
+<template>
+  <div class="p-2">
+    <Card title="通用评论库">
+      <template #extra>
+        <Button type="primary" size="large" @click="openModal()">
+          新增评论
+        </Button>
+      </template>
+      <Grid>
+        <template #action="{ row }">
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="确认删除吗？"
+            @cancel="() => {}"
+            @confirm="deleteCommentLibrary(row)"
+          >
+            <Button key="list-delete" class="anticon" type="link" danger>
+              删除
+            </Button>
+          </Popconfirm>
+        </template>
+      </Grid>
+    </Card>
+    <Drawer />
+    <Modal />
+  </div>
+</template>
+
+<style scoped lang="less">
+.anticon {
+  font-weight: 550;
+  font-size: 15px;
+}
+</style>

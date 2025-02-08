@@ -1,9 +1,13 @@
+import type { BaseListApiParams } from '../typings';
+
 import { requestClient } from '../request';
 
-interface AlbumListParams {
-  page: number;
-  pageSize: number;
-  platformType: string;
+interface AlbumListParams extends BaseListApiParams {
+  album_id?: number;
+}
+
+interface AlbumSoundListParams extends BaseListApiParams {
+  platformType?: string;
 }
 
 interface DeleteAlbumParams {
@@ -16,12 +20,7 @@ interface DeleteAlbumParams {
 export async function getAlbumListApi(params: AlbumListParams) {
   return requestClient.get<string[]>('/album/album/index', { params });
 }
-// /**
-//  * 删除剧集
-//  */
-// export async function deleteAlbumApi(putData: DeleteAlbumData) {
-//   return requestClient.put<string[]>('/system/getPermCode', putData);
-// }
+
 /**
  * 删除剧集
  */
@@ -34,7 +33,7 @@ export async function deleteAlbumApi(params: DeleteAlbumParams) {
 /**
  * 获取音频
  */
-export async function getSoundListApi(params: AlbumListParams) {
+export async function getSoundListApi(params: AlbumSoundListParams) {
   return requestClient.get('/album/audio/index', { params });
 }
 

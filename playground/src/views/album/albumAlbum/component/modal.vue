@@ -5,7 +5,7 @@ import { useVbenModal } from '@vben/common-ui';
 
 import { useVbenForm } from '#/adapter/form';
 
-import { createAlbumSchema } from '../formdata';
+import { createAlbumSchema } from '../formData';
 
 const data = ref<any>({});
 
@@ -32,7 +32,7 @@ const [Modal, modalApi] = useVbenModal({
     if (isValid.valid) {
       // const formData = await getValues();
       try {
-        // const sortInfo: SortInfo = {
+        // const sortInfo: AlbumSortInfo = {
         //   intro: formData.intro,
         //   name: formData.name,
         //   parent_id: formData.parent_id,

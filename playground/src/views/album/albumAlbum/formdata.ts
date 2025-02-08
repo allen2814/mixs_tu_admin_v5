@@ -1,4 +1,6 @@
-import { getSortListApi } from '#/api';
+import type { BaseSelectMap } from '#/views/common/typings';
+
+import { getAlbumSortListApi } from '#/api';
 
 export const filterSchema = [
   {
@@ -32,13 +34,13 @@ export const filterSchema = [
   {
     component: 'ApiSelect',
     componentProps: {
-      afterFetch: (data: { id: string; name: string }[]) => {
-        return data.map((item: any) => ({
+      afterFetch: (data: BaseSelectMap[]) => {
+        return data.map((item: BaseSelectMap) => ({
           label: item.name,
           value: item.id,
         }));
       },
-      api: getSortListApi,
+      api: getAlbumSortListApi,
     },
     fieldName: 'album_sort_id',
     label: '剧集分类',
@@ -274,13 +276,13 @@ export const createAlbumSchema = [
   {
     component: 'ApiSelect',
     componentProps: {
-      afterFetch: (data: { id: string; name: string }[]) => {
-        return data.map((item: any) => ({
+      afterFetch: (data: BaseSelectMap[]) => {
+        return data.map((item: BaseSelectMap) => ({
           label: item.name,
           value: item.id,
         }));
       },
-      api: getSortListApi,
+      api: getAlbumSortListApi,
     },
     fieldName: 'info.album_sort_id',
     label: '剧集分类',

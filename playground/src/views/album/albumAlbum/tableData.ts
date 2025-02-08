@@ -6,19 +6,12 @@ import { h } from 'vue';
 
 import { Tag } from 'ant-design-vue';
 
-export const renderTag = (
-  value: number,
-  textMap: { [key: string]: string },
-  colorMap: { [key: string]: string },
-) => {
-  const valueStr = String(value) as keyof typeof textMap;
-  return h(Tag, { color: colorMap[valueStr] }, () => textMap[valueStr]);
-};
+import { renderTag } from '#/views/common/tag';
 
 export const columns = (platformType: string, init: () => void) =>
   [
     {
-      cellRender: { name: 'CellInfo' },
+      cellRender: { name: 'CellAlbumInfo' },
       field: 'info',
       title: '剧集详情',
       width: '25%',
@@ -91,6 +84,7 @@ export const columns = (platformType: string, init: () => void) =>
       cellRender: {
         checkedChildren: '是',
         checkedValue: 1,
+        fieldValue: 'spread_status',
         id: 'album_id',
         name: 'CellStatusSwitch',
         path: '/album/album/spread',

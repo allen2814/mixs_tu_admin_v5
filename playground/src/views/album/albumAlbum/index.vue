@@ -46,7 +46,9 @@ const openModal = (isUpdate?: boolean, row?: AlbumInfo) => {
       @tab-change="handleTabChange"
     >
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建广播剧 </Button>
+        <Button type="primary" size="large" @click="openModal()">
+          创建广播剧
+        </Button>
       </template>
       <component :is="Table" :key="activeKey" :platform-type="activeKey" />
     </Card>

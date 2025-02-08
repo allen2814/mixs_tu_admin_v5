@@ -10,8 +10,15 @@
   },
   "album": {
     "album": "广播剧",
-    "albumAlbum": "剧集管理",
-    "albumSort": "剧集分类管理"
+    "albumAlbum": "剧集",
+    "albumSort": "分类",
+    "albumComment": "评论",
+    "albumCommentLibrary": "通用评论库",
+    "albumBarrage": "弹幕",
+    "albumGroup": "团体",
+    "albumCv": "CV",
+    "albumTeam": "制作组",
+    "albumRank": "热搜榜"
   },
   "story": {
     "story": "短篇小说",

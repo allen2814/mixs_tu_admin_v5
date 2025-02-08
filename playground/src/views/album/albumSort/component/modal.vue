@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import type { SortInfo } from '../typings';
+import type { AlbumSortInfo } from '../typings';
+
+import type { BaseSelectMap } from '#/views/common/typings';
 
 import { computed, ref } from 'vue';
 
@@ -8,7 +10,11 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { createSortApi, getSortListApi, updateSortApi } from '#/api';
+import {
+  createAlbumSortApi,
+  getAlbumSortListApi,
+  updateAlbumSortApi,
+} from '#/api';
 
 const data = ref<any>({});
 
@@ -23,13 +29,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'ApiSelect',
       componentProps: {
-        afterFetch: (data: { id: string; name: string }[]) => {
-          return data.map((item: any) => ({
+        afterFetch: (data: BaseSelectMap[]) => {
+          return data.map((item: BaseSelectMap) => ({
             label: item.name,
             value: item.id,
           }));
         },
-        api: getSortListApi,
+        api: getAlbumSortListApi,
       },
       fieldName: 'parent_id',
       label: '剧集分类',
@@ -80,15 +86,15 @@ const [Modal, modalApi] = useVbenModal({
     if (isValid.valid) {
       const formData = await getValues();
       try {
-        const sortInfo: SortInfo = {
+        const sortInfo: AlbumSortInfo = {
           intro: formData.intro,
           name: formData.name,
           parent_id: formData.parent_id,
           sort_order: formData.sort_order,
         };
         await (data.value.isUpdaye
-          ? updateSortApi(sortInfo, data.value.row?.id)
-          : createSortApi(sortInfo));
+          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
+          : createAlbumSortApi(sortInfo));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {

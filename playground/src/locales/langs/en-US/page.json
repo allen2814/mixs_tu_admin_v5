@@ -10,8 +10,15 @@
   },
   "album": {
     "album": "Album",
-    "albumAlbum": "Album Manage",
-    "albumSort": "Album Sort Manage"
+    "albumAlbum": "Album",
+    "albumSort": "Sort",
+    "albumComment": "Comment",
+    "albumCommentLibrary": "Comment Library",
+    "albumBarrage": "Barrage",
+    "albumGroup": "Group",
+    "albumCv": "CV",
+    "albumTeam": "Team",
+    "albumRank": "Rank"
   },
   "story": {
     "story": "Story",

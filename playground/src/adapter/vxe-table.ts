@@ -2,9 +2,17 @@ import { h } from 'vue';
 
 import { setupVbenVxeTable, useVbenVxeGrid } from '@vben/plugins/vxe-table';
 
-import { Button, Image, message, Switch, Tooltip } from 'ant-design-vue';
+import {
+  Avatar,
+  Button,
+  Image,
+  message,
+  Switch,
+  Tooltip,
+} from 'ant-design-vue';
 
 import { changeSwitch } from '#/api';
+import { vipTagStyle } from '#/views/common/style';
 
 import { useVbenForm } from './form';
 
@@ -14,18 +22,54 @@ async function onChange(
   props: any,
   field: string,
 ) {
-  const { id, path, reload } = props;
+  const { fieldValue, id, isDeep, path, reload } = props;
   const par = {
-    [field]: check,
+    params: {
+      [fieldValue ?? 'status']: check,
+    },
+    url: `${path}/${row?.[id]}`,
   };
-  row[field] = check;
+  if (isDeep) {
+    row.user.status = check;
+  } else {
+    row[field] = check;
+  }
   try {
-    await changeSwitch(par, row?.[id], path);
+    await changeSwitch(par);
     message.success('操作成功');
   } catch {
     message.error('操作失败');
     reload?.();
   }
+}
+function getDeepValue(row: any, field: string) {
+  const arr = field.split('.');
+  if (Array.isArray(arr)) {
+    let lastAcc = row;
+    let secondLastAcc;
+    let secondLastKey;
+
+    for (const key of arr) {
+      if (lastAcc && key in lastAcc) {
+        secondLastAcc = lastAcc;
+        lastAcc = lastAcc[key];
+      } else {
+        return {
+          secondLastAcc: undefined,
+          secondLastKey: undefined,
+          value: undefined,
+        };
+      }
+    }
+
+    return { secondLastAcc, secondLastKey, value: lastAcc };
+  }
+  return {
+    lastKey: field,
+    secondLastAcc: undefined,
+    secondLastKey: undefined,
+    value: row[field],
+  };
 }
 
 setupVbenVxeTable({
@@ -92,7 +136,94 @@ setupVbenVxeTable({
       },
     });
 
-    vxeUI.renderer.add('CellInfo', {
+    vxeUI.renderer.add('CellUserInfo', {
+      renderTableDefault(_, params) {
+        const { row } = params;
+        return h('div', { class: 'flex py-3' }, [
+          h(Avatar, {
+            height: 120,
+            src: row?.user?.info?.avatar,
+            style: {
+              borderRadius: '10px',
+            },
+          }),
+          h(
+            'div',
+            { class: 'flex flex-col items-baseline justify-around pl-5' },
+            [
+              h(
+                'span',
+                {
+                  style: { fontSize: '14px', fontWeight: '400' },
+                  type: 'link',
+                },
+                [
+                  row?.user?.info?.nickname,
+                  !!row.user_type &&
+                    h(
+                      'span',
+                      {
+                        style: vipTagStyle,
+                      },
+                      [1, 2].includes(row.user_type) ? 'VIP' : 'SVIP',
+                    ),
+                ],
+              ),
+              h(
+                'span',
+                {
+                  style: {
+                    color: '#aaacb1',
+                    fontSize: '15px',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
+                row?.user?.info?.user_id,
+              ),
+            ],
+          ),
+        ]);
+      },
+    });
+
+    vxeUI.renderer.add('CellBasicAlbumInfo', {
+      renderTableDefault(_, params) {
+        const { row } = params;
+        return h('div', { class: 'flex flex-col justify-around pl-5' }, [
+          h(
+            'span',
+            {
+              style: { fontSize: '16px', fontWeight: '400' },
+            },
+            [
+              `${row?.album?.name}${row?.album.series_name}`,
+              h(
+                'span',
+                {
+                  style: vipTagStyle,
+                },
+                row?.album?.is_commercial ? '商剧' : '',
+              ),
+            ],
+          ),
+          h(
+            'span',
+            {
+              style: {
+                color: '#aaacb1',
+                fontSize: '15px',
+                marginTop: '10px',
+              },
+              type: 'link',
+            },
+            row?.user?.info?.user_id,
+          ),
+        ]);
+      },
+    });
+
+    vxeUI.renderer.add('CellAlbumInfo', {
       renderTableDefault(_, params) {
         const { row } = params;
         return h('div', { class: 'flex py-3' }, [
@@ -113,7 +244,16 @@ setupVbenVxeTable({
                   style: { fontSize: '18px', fontWeight: '700' },
                   type: 'link',
                 },
-                `${row?.info?.name} | ${row?.info?.series_name}`,
+                [
+                  `${row?.info?.name} | ${row?.info?.series_name}`,
+                  h(
+                    'span',
+                    {
+                      style: vipTagStyle,
+                    },
+                    `${row?.info?.is_vip ? 'VIP' : ''}`,
+                  ),
+                ],
               ),
               h(
                 Button,
@@ -195,13 +335,19 @@ setupVbenVxeTable({
         const {
           checkedChildren = '是',
           checkedValue = '1',
+          isDeep = false,
           isString = false,
           unCheckedChildren = '否',
           unCheckedValue,
         } = props as any;
-        const checked = isString
-          ? String(row?.[column.field])
-          : row?.[column.field];
+        let checked: boolean | number | string | undefined;
+        if (isDeep) {
+          checked = getDeepValue(row, column.field).value;
+        } else {
+          checked = isString
+            ? String(row?.[column.field])
+            : row?.[column.field];
+        }
         return h(Switch, {
           checked,
           checkedChildren,

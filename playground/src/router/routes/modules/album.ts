@@ -32,6 +32,26 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.album.albumSort'),
         },
       },
+      {
+        name: 'AlbumComment',
+        path: '/comment',
+        component: () => import('#/views/album/albumComment/index.vue'),
+        meta: {
+          affixTab: true,
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumComment'),
+        },
+      },
+      {
+        name: 'AlbumCommentLibrary',
+        path: '/comment/library',
+        component: () => import('#/views/album/albumCommentLibrary/index.vue'),
+        meta: {
+          affixTab: true,
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumCommentLibrary'),
+        },
+      },
     ],
   },
 ];

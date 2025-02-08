@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SortInfo } from './typings';
+import type { AlbumSortInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -8,17 +8,17 @@ import { useVbenModal } from '@vben/common-ui';
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteSortApi, getSortListApi } from '#/api';
+import { deleteAlbumSortApi, getAlbumSortListApi } from '#/api';
 
 import ExtraModal from './component/modal.vue';
 import { columns } from './data';
 
-const gridOptions: VxeGridProps<SortInfo> = {
+const gridOptions: VxeGridProps<AlbumSortInfo> = {
   columns,
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
-        const res = await getSortListApi({
+        const res = await getAlbumSortListApi({
           page: page.currentPage,
           pageSize: page.pageSize,
         });
@@ -33,7 +33,7 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: SortInfo) => {
+const openModal = (isUpdate?: boolean, row?: AlbumSortInfo) => {
   modalApi.setData({
     isUpdate,
     reload,
@@ -42,8 +42,8 @@ const openModal = (isUpdate?: boolean, row?: SortInfo) => {
   modalApi.open();
 };
 
-const deleteSort = async (item: SortInfo) => {
-  const dele = await deleteSortApi({ id: item?.id });
+const deleteSort = async (item: AlbumSortInfo) => {
+  const dele = await deleteAlbumSortApi({ id: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -59,7 +59,9 @@ const deleteSort = async (item: SortInfo) => {
   <div class="p-2">
     <Card title="分类列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button type="primary" size="large" @click="openModal()">
+          创建分类
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">

@@ -1,4 +1,4 @@
-interface SortInfo {
+interface AlbumSortInfo {
   [x: string]: any;
   intro: null | string;
   name: string;
@@ -6,11 +6,11 @@ interface SortInfo {
   sort_order: number;
 }
 
-interface SortModalData {
+interface AlbumSortModalData {
   [x: string]: any;
   isUpdate: boolean | undefined;
   reload: (params?: Record<string, any>) => Promise<void>;
-  row: SortInfo;
+  row: AlbumSortInfo;
 }
 
-export type { SortInfo, SortModalData };
+export type { AlbumSortInfo, AlbumSortModalData };

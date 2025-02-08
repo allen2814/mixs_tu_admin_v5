@@ -13,7 +13,7 @@ import { Button, Image, message, Popconfirm, Space } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteSoundApi, getSoundListApi } from '#/api';
 
-import { audioColumns } from '../data';
+import { audioColumns } from '../tableData';
 
 const data = ref<{ album_id?: number; reload?: any; type?: string }>({
   album_id: 0,
@@ -24,7 +24,6 @@ const gridOptions: VxeGridProps<AlbumInfo> = {
     ajax: {
       query: async ({ page }) => {
         return await getSoundListApi({
-          album_id: data.value.album_id,
           page: page.currentPage,
           pageSize: page.pageSize,
         });
@@ -60,10 +59,8 @@ const titleMap = computed(() => {
     edit: '编辑音频',
   }[type as string];
 });
-const deleteAudio = async (item: any = {}) => {
-  const res = await deleteSoundApi({
-    album_sound_id: item.album_sound_id,
-  });
+const deleteAudio = async () => {
+  const res = await deleteSoundApi();
   if (res) {
     message.success('删除成功');
   } else {

@@ -47,4 +47,39 @@ interface AlbumInfo {
   user_id: number;
 }
 
-export type { AlbumInfo };
+interface AlbumSoundInfo {
+  album_sound_id: number;
+  cover: null | string;
+  duration: number;
+  full_name: string;
+  intro: null | string;
+  lrc_url: string;
+  name: string;
+  type_id: number;
+  url: string;
+  url_flac: null | string;
+  url_mp3_higher: null | string;
+  url_mp3_normal: null | string;
+}
+
+interface AlbumSound {
+  album_id: number;
+  album_sound_id: number;
+  created_at: string;
+  cron: null | string;
+  duration: string;
+  free_duration: number;
+  info: AlbumSoundInfo;
+  is_demand: number;
+  is_download: number;
+  is_free: number;
+  is_svip: number;
+  publish_at: null | string;
+  review: number;
+  sort_order: number;
+  sound_type: number;
+  status: number;
+  updated_at: string;
+}
+
+export type { AlbumInfo, AlbumSound, AlbumSoundInfo };

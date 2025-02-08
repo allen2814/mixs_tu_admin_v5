@@ -12,7 +12,7 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getAlbumListApi } from '#/api';
 
-import { filterSchema } from './formdata';
+import { filterSchema } from './formData';
 import { columns } from './tableData';
 
 const { platformType } = defineProps<{
@@ -95,21 +95,46 @@ const deleteAlbum = async (item: AlbumInfo) => {
         </div>
       </template>
       <template #action="{ row }">
-        <Button key="list-update" class="anticon" type="link">
-          音频管理
-        </Button>
-        <Button key="list-update" class="anticon" type="link"> 编辑 </Button>
-        <Popconfirm
-          cancel-text="否"
-          ok-text="是"
-          title="确认删除吗？"
-          @cancel="() => {}"
-          @confirm="deleteAlbum(row)"
-        >
-          <Button key="list-delete" class="anticon" type="link" danger>
-            删除
-          </Button>
-        </Popconfirm>
+        <div class="flex justify-between">
+          <div>
+            <Button key="list-update" class="anticon" type="text">
+              音频管理
+            </Button>
+            <Button key="list-update" class="anticon" type="text">
+              编辑
+            </Button>
+          </div>
+          <div>
+            <Button
+              v-if="platformType === '2'"
+              key="list-update"
+              class="anticon"
+              type="text"
+            >
+              审核
+            </Button>
+            <Button key="list-update" class="anticon" type="text"> CV </Button>
+            <Button key="list-update" class="anticon" type="text">
+              制作组
+            </Button>
+          </div>
+          <div>
+            <Button key="list-delete" class="anticon" type="text">
+              角色组
+            </Button>
+            <Popconfirm
+              cancel-text="否"
+              ok-text="是"
+              title="确认删除吗？"
+              @cancel="() => {}"
+              @confirm="deleteAlbum(row)"
+            >
+              <Button key="list-delete" class="anticon" type="text" danger>
+                删除
+              </Button>
+            </Popconfirm>
+          </div>
+        </div>
       </template>
     </Grid>
   </div>
