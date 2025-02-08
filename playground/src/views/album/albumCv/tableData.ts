@@ -19,11 +19,9 @@ export const columns = [
   },
   {
     field: 'nickname',
-    slots: {
-      default: ({ row: { info } }: { row: AlbumCvInfo }) => {
-        if (!info) return '';
-        return h('span', info?.nickname);
-      },
+    formatter: ({ row: { info } }: { row: AlbumCvInfo }) => {
+      if (!info) return '';
+      return info?.nickname;
     },
     title: '昵称',
   },
@@ -44,21 +42,17 @@ export const columns = [
   },
   {
     field: 'sex',
-    slots: {
-      default: ({ row: { info } }: { row: AlbumCvInfo }) => {
-        if (!info) return '';
-        return h('span', info?.sex === 1 ? '男' : '女');
-      },
+    formatter: ({ row: { info } }: { row: AlbumCvInfo }) => {
+      if (!info) return '';
+      return info?.sex === 1 ? '男' : '女';
     },
     title: '性别',
   },
   {
     field: 'org',
-    slots: {
-      default: ({ row: { org } }: { row: AlbumCvInfo }) => {
-        if (!org) return '';
-        return h('span', org?.name);
-      },
+    formatter: ({ row: { org } }: { row: AlbumCvInfo }) => {
+      if (!org) return '';
+      return org?.name;
     },
     title: '组织',
   },

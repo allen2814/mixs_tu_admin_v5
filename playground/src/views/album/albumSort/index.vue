@@ -11,7 +11,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumSortApi, getAlbumSortListApi } from '#/api';
 
 import ExtraModal from './component/modal.vue';
-import { columns } from './data';
+import { columns } from './tableData';
 
 const gridOptions: VxeGridProps<AlbumSortInfo> = {
   columns,
@@ -43,7 +43,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumSortInfo) => {
 };
 
 const deleteSort = async (item: AlbumSortInfo) => {
-  const dele = await deleteAlbumSortApi({ id: item?.id });
+  const dele = await deleteAlbumSortApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {

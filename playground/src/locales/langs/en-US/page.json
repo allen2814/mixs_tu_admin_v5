@@ -22,10 +22,13 @@
   },
   "story": {
     "story": "Story",
-    "storyStory": "Story Manage"
+    "storyStory": "Story",
+    "storyComment": "Comment",
+    "storySort": "Sort"
   },
   "music": {
     "music": "Music",
-    "musicMusic": "Music Manage"
+    "musicMusic": "Music",
+    "musicAlbum": "Album"
   }
 }

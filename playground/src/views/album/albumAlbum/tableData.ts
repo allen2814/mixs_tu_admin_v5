@@ -38,7 +38,7 @@ export const columns = (platformType: string, init: () => void) =>
         },
       },
       title: '剧集状态',
-      width: '10%',
+      width: '8%',
     },
     {
       field: 'origin',
@@ -56,13 +56,33 @@ export const columns = (platformType: string, init: () => void) =>
         },
       },
       title: '创作类型',
-      width: '10%',
+      width: '8%',
     },
     {
       field: 'tags',
       slots: { default: 'tags' },
       title: '标签',
       width: '10%',
+    },
+    {
+      field: 'preview',
+      slots: {
+        default: ({ row: { review } }: { row: AlbumInfo }) => {
+          const textMap = {
+            1: '审核通过',
+            2: '审核未通过',
+            3: '审核中',
+          };
+          const colorMap = {
+            1: 'success',
+            2: 'error',
+            3: 'processing',
+          };
+          return renderTag(review, textMap, colorMap);
+        },
+      },
+      title: '审核状态',
+      width: '8%',
     },
     {
       cellRender: {
@@ -78,7 +98,7 @@ export const columns = (platformType: string, init: () => void) =>
       },
       field: 'status',
       title: '是否上架',
-      width: '10%',
+      width: '8%',
     },
     {
       cellRender: {
@@ -94,7 +114,7 @@ export const columns = (platformType: string, init: () => void) =>
       },
       field: 'spread_status',
       title: '是否推广',
-      width: '10%',
+      width: '8%',
     },
     {
       field: 'action',

@@ -15,10 +15,28 @@ const routes: RouteRecordRaw[] = [
       {
         name: 'StoryStory',
         path: '/story',
-        component: () => import('#/views/album/albumAlbum/index.vue'),
+        component: () => import('#/views/story/storyStory/index.vue'),
         meta: {
           icon: 'lucide:area-chart',
           title: $t('page.story.storyStory'),
+        },
+      },
+      {
+        name: 'StorySort',
+        path: 'sort',
+        component: () => import('#/views/story/storySort/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.story.storySort'),
+        },
+      },
+      {
+        name: 'StoryComment',
+        path: 'comment',
+        component: () => import('#/views/story/storyComment/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.story.storyComment'),
         },
       },
     ],

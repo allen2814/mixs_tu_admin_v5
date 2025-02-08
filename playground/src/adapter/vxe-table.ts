@@ -4,6 +4,7 @@ import { setupVbenVxeTable, useVbenVxeGrid } from '@vben/plugins/vxe-table';
 
 import {
   Avatar,
+  Badge,
   Button,
   Image,
   message,
@@ -74,6 +75,10 @@ function getDeepValue(row: any, field: string) {
 
 function getAlbum(row: any) {
   return row?.album ?? row;
+}
+
+function getStory(row: any) {
+  return row?.story ?? row;
 }
 function getUser(row: any) {
   const rowValue = (row?.user?.info || row?.user) ?? row;
@@ -172,6 +177,18 @@ setupVbenVxeTable({
       },
     });
 
+    vxeUI.renderer.add('CellBadge', {
+      renderTableDefault(props, params) {
+        const { column, row } = params;
+        const { failText, propsValue = 1, successText } = props as any;
+        const { field } = column;
+        const value = row[field];
+        const color = value === propsValue ? 'red' : 'green';
+        const texts = value === propsValue ? failText : successText;
+        return h(Badge, { color, text: texts });
+      },
+    });
+
     vxeUI.renderer.add('CellImage', {
       renderTableDefault(_, params) {
         const { column, row } = params;
@@ -220,8 +237,9 @@ setupVbenVxeTable({
               'span',
               {
                 style: {
-                  color: '#aaacb1',
+                  color: '#7f8083',
                   fontSize: '15px',
+                  fontWeight: '600',
                   marginTop: '10px',
                 },
                 type: 'link',
@@ -257,8 +275,46 @@ setupVbenVxeTable({
             'span',
             {
               style: {
-                color: '#aaacb1',
+                color: '#7f8083',
                 fontSize: '15px',
+                fontWeight: '600',
+                marginTop: '10px',
+              },
+              type: 'link',
+            },
+            row?.user?.info?.user_id,
+          ),
+        ]);
+      },
+    });
+
+    vxeUI.renderer.add('CellBasicInfo', {
+      renderTableDefault(_, params) {
+        const row = getStory(params.row);
+        return h('div', { class: 'flex flex-col justify-around pl-5' }, [
+          h(
+            'span',
+            {
+              style: { fontSize: '16px', fontWeight: '400' },
+            },
+            [
+              row?.title ?? (row.name || ''),
+              h(
+                'span',
+                {
+                  style: vipTagStyle,
+                },
+                row?.is_vip ? 'VIP' : '',
+              ),
+            ],
+          ),
+          h(
+            'span',
+            {
+              style: {
+                color: '#7f8083',
+                fontSize: '15px',
+                fontWeight: '600',
                 marginTop: '10px',
               },
               type: 'link',
@@ -305,8 +361,9 @@ setupVbenVxeTable({
                 Button,
                 {
                   style: {
-                    color: '#aaacb1',
+                    color: '#7f8083',
                     fontSize: '15px',
+                    fontWeight: '600',
                     marginTop: '10px',
                   },
                   type: 'link',
@@ -317,8 +374,9 @@ setupVbenVxeTable({
                 Button,
                 {
                   style: {
-                    color: '#aaacb1',
+                    color: '#7f8083',
                     fontSize: '15px',
+                    fontWeight: '600',
                     marginTop: '10px',
                   },
                   type: 'link',
@@ -329,13 +387,91 @@ setupVbenVxeTable({
                 Button,
                 {
                   style: {
-                    color: '#aaacb1',
+                    color: '#7f8083',
                     fontSize: '15px',
+                    fontWeight: '600',
                     marginTop: '10px',
                   },
                   type: 'link',
                 },
                 `发布时间：${row?.publish_at ?? '暂无'}`,
+              ),
+            ],
+          ),
+        ]);
+      },
+    });
+
+    vxeUI.renderer.add('CellStoryInfo', {
+      renderTableDefault(_, params) {
+        const { row } = params;
+        return h('div', { class: 'flex py-3' }, [
+          h(Image, {
+            src: row?.cover_image,
+            style: {
+              borderRadius: '10px',
+            },
+            width: 120,
+          }),
+          h(
+            'div',
+            { class: 'flex flex-col items-baseline justify-around pl-5' },
+            [
+              h(
+                Button,
+                {
+                  style: { fontSize: '18px', fontWeight: '700' },
+                  type: 'link',
+                },
+                [
+                  row?.title,
+                  h(
+                    'span',
+                    {
+                      style: vipTagStyle,
+                    },
+                    `${row?.is_vip ? 'VIP' : ''}`,
+                  ),
+                ],
+              ),
+              h(
+                Button,
+                {
+                  style: {
+                    color: '#7f8083',
+                    fontSize: '15px',
+                    fontWeight: '600',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
+                `作者：${row?.author?.nickname ?? ''}`,
+              ),
+              h(
+                Button,
+                {
+                  style: {
+                    color: '#7f8083',
+                    fontSize: '15px',
+                    fontWeight: '600',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
+                `文章ID：${row?.user_story_id ?? ''}`,
+              ),
+              h(
+                Button,
+                {
+                  style: {
+                    color: '#7f8083',
+                    fontSize: '15px',
+                    fontWeight: '600',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
+                `免费占比：${row?.free_length ? `${Number(row?.free_length).toFixed(0)}%` : ''}`,
               ),
             ],
           ),

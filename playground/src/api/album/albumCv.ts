@@ -1,6 +1,6 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { AlbumCommentInfo } from '#/views/album/albumComment/typings';
+import type { AlbumCvInfo } from '#/views/album/albumCv/typings';
 
 import { requestClient } from '../request';
 
@@ -8,7 +8,7 @@ import { requestClient } from '../request';
  * 获取Cv列表
  */
 export async function getAlbumCvListApi(params: BaseListApiParams) {
-  return requestClient.get<AlbumCommentInfo[]>('/album/cv/index', {
+  return requestClient.get<AlbumCvInfo[]>('/album/cv/index', {
     params,
   });
 }

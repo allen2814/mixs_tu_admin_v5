@@ -7,7 +7,7 @@ export const columns: VxeGridProps['columns'] = [
   },
   {
     field: 'name',
-    title: '名称',
+    title: '分类名称',
   },
   {
     field: 'sort_order',

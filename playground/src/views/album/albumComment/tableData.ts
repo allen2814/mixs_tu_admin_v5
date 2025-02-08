@@ -1,10 +1,4 @@
-import type { AlbumCommentInfo } from './typings';
-
 import type { VxeGridProps } from '#/adapter/vxe-table';
-
-import { h } from 'vue';
-
-import { Badge } from 'ant-design-vue';
 
 export const columns = [
   {
@@ -34,14 +28,12 @@ export const columns = [
     title: '原文',
   },
   {
-    field: 'is_fake',
-    slots: {
-      default: ({ row: { is_fake } }: { row: AlbumCommentInfo }) => {
-        const color = is_fake === 1 ? 'red' : 'green';
-        const texts = is_fake === 1 ? '虚拟' : '真实';
-        return h(Badge, { color, text: texts });
-      },
+    cellRender: {
+      failText: '虚拟',
+      name: 'CellBadge',
+      successText: '真实',
     },
+    field: 'is_fake',
     title: '来源',
     width: 100,
   },

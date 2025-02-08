@@ -1,10 +1,4 @@
-import type { AlbumBarrageInfo } from './typings';
-
 import type { VxeGridProps } from '#/adapter/vxe-table';
-
-import { h } from 'vue';
-
-import { Badge } from 'ant-design-vue';
 
 export const columns = [
   {
@@ -37,14 +31,13 @@ export const columns = [
     title: '弹幕位置/秒',
   },
   {
-    field: 'is_fake',
-    slots: {
-      default: ({ row: { is_fake } }: { row: AlbumBarrageInfo }) => {
-        const color = is_fake === 1 ? 'red' : 'green';
-        const texts = is_fake === 1 ? '虚拟' : '真实';
-        return h(Badge, { color, text: texts });
-      },
+    cellRender: {
+      failText: '虚拟',
+      name: 'CellBadge',
+      propsValue: 2,
+      successText: '真实',
     },
+    field: 'type_id',
     title: '来源',
     width: 100,
   },

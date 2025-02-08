@@ -18,16 +18,16 @@ export const filterSchema = [
         options: [
           {
             label: '真实',
-            value: 0,
+            value: 1,
           },
           {
             label: '虚拟',
-            value: 1,
+            value: 2,
           },
         ],
       };
     },
-    fieldName: 'is_fake',
+    fieldName: 'type_id',
     label: '评论来源',
   },
   {

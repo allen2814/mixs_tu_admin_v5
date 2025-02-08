@@ -21,7 +21,7 @@ export async function createAlbumSortApi(params: AlbumSortInfo) {
 /**
  * 删除分类
  */
-export async function deleteAlbumSortApi(params: { id: number }) {
+export async function deleteAlbumSortApi(params: { ids: number }) {
   return requestClient.delete('/album/sort/delete', { params });
 }
 

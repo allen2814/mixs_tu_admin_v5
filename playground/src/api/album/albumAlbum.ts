@@ -1,5 +1,7 @@
 import type { BaseListApiParams } from '../typings';
 
+import type { AlbumInfo } from '#/views/album/albumAlbum/typings';
+
 import { requestClient } from '../request';
 
 interface AlbumListParams extends BaseListApiParams {
@@ -18,7 +20,7 @@ interface DeleteAlbumParams {
  * 获取剧集列表
  */
 export async function getAlbumListApi(params: AlbumListParams) {
-  return requestClient.get<string[]>('/album/album/index', { params });
+  return requestClient.get<AlbumInfo[]>('/album/album/index', { params });
 }
 
 /**

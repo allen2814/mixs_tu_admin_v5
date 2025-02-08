@@ -22,10 +22,13 @@
   },
   "story": {
     "story": "短篇小说",
-    "storyStory": "短篇小说管理"
+    "storyStory": "文章",
+    "storyComment": "评论",
+    "storySort": "分类"
   },
   "music": {
     "music": "音乐",
-    "musicMusic": "音乐管理"
+    "musicMusic": "音乐",
+    "musicAlbum": "专辑"
   }
 }

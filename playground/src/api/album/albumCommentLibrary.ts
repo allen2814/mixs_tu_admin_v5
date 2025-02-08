@@ -1,6 +1,6 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { AlbumCommentInfo } from '#/views/album/albumComment/typings';
+import type { AlbumCommentLibraryInfo } from '#/views/album/albumCommentLibrary/typings';
 
 import { requestClient } from '../request';
 
@@ -8,9 +8,12 @@ import { requestClient } from '../request';
  * 获取通用评论库列表
  */
 export async function getAlbumCommentLibraryListApi(params: BaseListApiParams) {
-  return requestClient.get<AlbumCommentInfo[]>('/album/comment/library/index', {
-    params,
-  });
+  return requestClient.get<AlbumCommentLibraryInfo[]>(
+    '/album/comment/library/index',
+    {
+      params,
+    },
+  );
 }
 
 /**
