@@ -72,6 +72,20 @@ function getDeepValue(row: any, field: string) {
   };
 }
 
+function getAlbum(row: any) {
+  return row?.album ?? row;
+}
+function getUser(row: any) {
+  const rowValue = (row?.user?.info || row?.user) ?? row;
+  return {
+    ...rowValue,
+    avatar: rowValue?.avatar || rowValue?.user_avatar,
+    nickname:
+      rowValue?.nickname || rowValue?.original_nickname || rowValue?.user_name,
+    user_type: row?.user_type,
+  };
+}
+
 setupVbenVxeTable({
   configVxeTable: (vxeUI) => {
     vxeUI.setConfig({
@@ -125,6 +139,28 @@ setupVbenVxeTable({
       },
     });
 
+    vxeUI.renderer.add('CellPosition', {
+      renderTableDefault(_, params) {
+        const { column, row } = params;
+        const { field } = column;
+        const value = row[field];
+        // 计算小时、分钟和秒
+        const hours = Math.floor(value / 3600);
+        const minutes = Math.floor((value % 3600) / 60);
+        const secs = value % 60;
+        let text = '';
+        // 根据条件返回不同的格式
+        if (hours === 0 && minutes === 0) {
+          text = `${secs}秒`; // 只显示秒数
+        } else if (hours === 0) {
+          text = `${minutes}分${secs}秒`; // 显示分钟和秒数
+        } else {
+          text = `${hours}时${minutes}分${secs}秒`; // 显示小时、分钟和秒数
+        }
+        return h('span', {}, text);
+      },
+    });
+
     vxeUI.renderer.add('CellLink', {
       renderTableDefault(renderOpts) {
         const { props } = renderOpts;
@@ -136,60 +172,70 @@ setupVbenVxeTable({
       },
     });
 
+    vxeUI.renderer.add('CellImage', {
+      renderTableDefault(_, params) {
+        const { column, row } = params;
+        const { field } = column;
+        const value = row[field];
+        return h(Image, {
+          fallback:
+            'https://rabbit-u.oss-cn-hangzhou.aliyuncs.com/common/empty.png',
+          height: 100,
+          src: value,
+        });
+      },
+    });
+
     vxeUI.renderer.add('CellUserInfo', {
       renderTableDefault(_, params) {
-        const { row } = params;
-        return h('div', { class: 'flex py-3' }, [
+        const row = getUser(params.row);
+        return h('div', { class: 'flex justify-center py-3' }, [
           h(Avatar, {
             height: 120,
-            src: row?.user?.info?.avatar,
+            src: row?.avatar,
             style: {
               borderRadius: '10px',
             },
           }),
-          h(
-            'div',
-            { class: 'flex flex-col items-baseline justify-around pl-5' },
-            [
-              h(
-                'span',
-                {
-                  style: { fontSize: '14px', fontWeight: '400' },
-                  type: 'link',
+          h('div', { class: 'flex flex-col pl-5' }, [
+            h(
+              'span',
+              {
+                style: { fontSize: '14px', fontWeight: '400' },
+                type: 'link',
+              },
+              [
+                row?.nickname,
+                !!row?.user_type &&
+                  h(
+                    'span',
+                    {
+                      style: vipTagStyle,
+                    },
+                    [1, 2].includes(row?.user_type) ? 'VIP' : 'SVIP',
+                  ),
+              ],
+            ),
+            h(
+              'span',
+              {
+                style: {
+                  color: '#aaacb1',
+                  fontSize: '15px',
+                  marginTop: '10px',
                 },
-                [
-                  row?.user?.info?.nickname,
-                  !!row.user_type &&
-                    h(
-                      'span',
-                      {
-                        style: vipTagStyle,
-                      },
-                      [1, 2].includes(row.user_type) ? 'VIP' : 'SVIP',
-                    ),
-                ],
-              ),
-              h(
-                'span',
-                {
-                  style: {
-                    color: '#aaacb1',
-                    fontSize: '15px',
-                    marginTop: '10px',
-                  },
-                  type: 'link',
-                },
-                row?.user?.info?.user_id,
-              ),
-            ],
-          ),
+                type: 'link',
+              },
+              row?.user_id,
+            ),
+          ]),
         ]);
       },
     });
 
     vxeUI.renderer.add('CellBasicAlbumInfo', {
       renderTableDefault(_, params) {
-        const { row } = params;
+        const row = getAlbum(params.row);
         return h('div', { class: 'flex flex-col justify-around pl-5' }, [
           h(
             'span',
@@ -197,13 +243,13 @@ setupVbenVxeTable({
               style: { fontSize: '16px', fontWeight: '400' },
             },
             [
-              `${row?.album?.name}${row?.album.series_name}`,
+              `${row?.album_name ?? (row.name || '')}${row?.series_name ?? ''}`,
               h(
                 'span',
                 {
                   style: vipTagStyle,
                 },
-                row?.album?.is_commercial ? '商剧' : '',
+                row?.is_commercial ? '商剧' : '',
               ),
             ],
           ),

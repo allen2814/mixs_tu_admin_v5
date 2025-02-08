@@ -15,6 +15,10 @@ export const columns = [
     title: '剧集',
   },
   {
+    field: 'sound_name',
+    title: '章节',
+  },
+  {
     cellRender: {
       name: 'CellUserInfo',
     },
@@ -28,10 +32,6 @@ export const columns = [
   {
     field: 'original_content',
     title: '原文',
-  },
-  {
-    field: 'sound_name',
-    title: '章节',
   },
   {
     field: 'is_fake',

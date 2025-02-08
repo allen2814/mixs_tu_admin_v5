@@ -24,32 +24,74 @@ const routes: RouteRecordRaw[] = [
       },
       {
         name: 'AlbumSort',
-        path: '/sort',
+        path: 'sort',
         component: () => import('#/views/album/albumSort/index.vue'),
         meta: {
-          affixTab: true,
           icon: 'lucide:area-chart',
           title: $t('page.album.albumSort'),
         },
       },
       {
         name: 'AlbumComment',
-        path: '/comment',
+        path: 'comment',
         component: () => import('#/views/album/albumComment/index.vue'),
         meta: {
-          affixTab: true,
           icon: 'lucide:area-chart',
           title: $t('page.album.albumComment'),
         },
       },
       {
         name: 'AlbumCommentLibrary',
-        path: '/comment/library',
+        path: 'comment/library',
         component: () => import('#/views/album/albumCommentLibrary/index.vue'),
         meta: {
-          affixTab: true,
           icon: 'lucide:area-chart',
           title: $t('page.album.albumCommentLibrary'),
+        },
+      },
+      {
+        name: 'AlbumBarrage',
+        path: 'barrage',
+        component: () => import('#/views/album/albumBarrage/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumBarrage'),
+        },
+      },
+      {
+        name: 'AlbumGroup',
+        path: 'group',
+        component: () => import('#/views/album/albumGroup/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumGroup'),
+        },
+      },
+      {
+        name: 'AlbumCv',
+        path: 'cv',
+        component: () => import('#/views/album/albumCv/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumCv'),
+        },
+      },
+      {
+        name: 'AlbumTeam',
+        path: 'team',
+        component: () => import('#/views/album/albumTeam/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumTeam'),
+        },
+      },
+      {
+        name: 'AlbumRank',
+        path: 'rank',
+        component: () => import('#/views/album/albumRank/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumRank'),
         },
       },
     ],
