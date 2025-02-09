@@ -18,7 +18,8 @@
     "albumGroup": "Group",
     "albumCv": "CV",
     "albumTeam": "Team",
-    "albumRank": "Rank"
+    "albumRank": "Rank",
+    "albumSurge": "Surge"
   },
   "story": {
     "story": "Story",
@@ -29,6 +30,43 @@
   "music": {
     "music": "Music",
     "musicMusic": "Music",
-    "musicAlbum": "Album"
+    "musicAlbum": "Album",
+    "musicRec": "Rec"
+  },
+  "user": {
+    "user": "User",
+    "userUser": "User List",
+    "userFeedback": "User Feedback"
+  },
+  "app": {
+    "app": "App",
+    "appVersion": "Version",
+    "appNotify": "Notify",
+    "appSensitive": "Sensitive",
+    "appActivity": "Activity",
+    "appRule": "Rule",
+    "appConsume": "Consume",
+    "appAward": "Award"
+  },
+  "permission": {
+    "permission": "Permission",
+    "permissionUser": "User",
+    "permissionRole": "Role",
+    "permissionDept": "Dept",
+    "permissionMenu": "Menu",
+    "permissionPost": "Post"
+  },
+  "community": {
+    "community": "Community",
+    "communityTopic": "Topic",
+    "communityTopicComment": "Topic Comment"
+  },
+  "system": {
+    "system": "System",
+    "systemAttachment": "Attachment",
+    "systemNotify": "Notify",
+    "systemCrontab": "Crontab",
+    "systemCode": "Code",
+    "systemRedeem": "Redeem"
   }
 }

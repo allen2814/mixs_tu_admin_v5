@@ -14,11 +14,29 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         name: 'MusicMusic',
-        path: '/music',
-        component: () => import('#/views/album/albumAlbum/index.vue'),
+        path: 'music',
+        component: () => import('#/views/music/musicMusic/index.vue'),
         meta: {
           icon: 'lucide:area-chart',
           title: $t('page.music.musicMusic'),
+        },
+      },
+      {
+        name: 'MusicAlbum',
+        path: 'album',
+        component: () => import('#/views/music/musicAlbum/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.music.musicAlbum'),
+        },
+      },
+      {
+        name: 'MusicRec',
+        path: 'rec',
+        component: () => import('#/views/music/musicRec/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.music.musicRec'),
         },
       },
     ],

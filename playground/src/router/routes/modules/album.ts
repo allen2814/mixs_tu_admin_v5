@@ -94,6 +94,15 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.album.albumRank'),
         },
       },
+      {
+        name: 'AlbumSurge',
+        path: 'surge',
+        component: () => import('#/views/album/albumSurge/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumSurge'),
+        },
+      },
     ],
   },
 ];

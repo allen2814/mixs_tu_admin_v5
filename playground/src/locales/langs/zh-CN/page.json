@@ -18,7 +18,8 @@
     "albumGroup": "团体",
     "albumCv": "CV",
     "albumTeam": "制作组",
-    "albumRank": "热搜榜"
+    "albumRank": "热搜榜",
+    "albumSurge": "飙升榜"
   },
   "story": {
     "story": "短篇小说",
@@ -29,6 +30,43 @@
   "music": {
     "music": "音乐",
     "musicMusic": "音乐",
-    "musicAlbum": "专辑"
+    "musicAlbum": "专辑",
+    "musicRec": "推荐位"
+  },
+  "user": {
+    "user": "用户管理",
+    "userUser": "用户",
+    "userFeedback": "用户反馈"
+  },
+  "app": {
+    "app": "APP管理",
+    "appVersion": "版本",
+    "appNotify": "系统通知",
+    "appSensitive": "敏感词",
+    "appActivity": "活动位",
+    "appRule": "充值规则",
+    "appConsume": "音频投喂",
+    "appAward": "奖品"
+  },
+  "permission": {
+    "permission": "权限",
+    "permissionUser": "账号",
+    "permissionRole": "角色",
+    "permissionDept": "部门",
+    "permissionMenu": "菜单",
+    "permissionPost": "岗位"
+  },
+  "community": {
+    "community": "社区",
+    "communityTopic": "话题",
+    "communityTopicComment": "话题评论"
+  },
+  "system": {
+    "system": "系统设置",
+    "systemAttachment": "附件",
+    "systemNotify": "系统公告",
+    "systemCrontab": "定时任务",
+    "systemCode": "外部兑换码",
+    "systemRedeem": "平台兑换码"
   }
 }
