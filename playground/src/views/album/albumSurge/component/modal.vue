@@ -1,22 +1,24 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
+import type { AlbumInfo } from '../../albumAlbum/typings';
+import type { AlbumSurgeFormData } from '../typings';
 
-import type { BaseSelectMap } from '#/views/common/typings';
-
-import { computed, ref } from 'vue';
+import { computed, h, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { useDebounceFn } from '@vueuse/core';
+import { message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
+  createAlbumSurgeApi,
+  getAlbumListApi,
+  updateAlbumSurgeApi,
 } from '#/api';
 
 const data = ref<any>({});
+const fetching = ref(false);
+const album_id = ref<string>('');
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -28,47 +30,56 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   schema: [
     {
       component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: item?.info?.name,
+              value: item?.info?.album_id,
+            }));
+          },
+          api: getAlbumListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            album_id.value = value;
+          }, 500),
+          params: {
+            keyword: album_id.value,
+          },
+          showSearch: true,
+        };
       },
-      fieldName: 'parent_id',
-      label: '剧集分类',
-    },
-    {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
+      fieldName: 'album_id',
+      label: '剧集',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
       },
-      fieldName: 'name',
-      label: '名称',
       rules: 'required',
     },
     {
       component: 'InputNumber',
       componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
+        max: 99,
+        min: 1,
       },
       defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
+      fieldName: 'value',
+      label: '飙升值',
       rules: 'required',
     },
     {
-      component: 'Textarea',
+      component: 'InputNumber',
       componentProps: {
-        allowClear: true,
-        showCount: true,
+        max: 30,
+        min: 1,
       },
-      fieldName: 'remark',
-      label: '备注',
+      defaultValue: 1,
+      fieldName: 'sort',
+      label: '排序',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -84,17 +95,11 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
+      const formData = (await getValues()) as AlbumSurgeFormData;
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
         await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+          ? updateAlbumSurgeApi(formData, data.value.row?.id)
+          : createAlbumSurgeApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -110,14 +115,13 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       setValues({
         ...init.row,
-        parent_id: init.row?.parent_id || undefined,
       });
     }
   },
 });
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  return isUpdate ? '编辑飙升榜' : '创建飙升榜';
 });
 </script>
 <template>

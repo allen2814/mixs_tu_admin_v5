@@ -6,4 +6,5 @@ export * from './albumCv';
 export * from './albumGroup';
 export * from './albumRank';
 export * from './albumSort';
+export * from './albumSurge';
 export * from './albumTeam';

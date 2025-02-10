@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { VbenFormProps } from '@vben/common-ui';
+
+import type { AlbumSurgeInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -8,7 +10,10 @@ import { useVbenModal } from '@vben/common-ui';
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import {
+  deleteAlbumSurgeApi,
+  getAlbumSurgeListApi,
+} from '#/api/album/albumSurge';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -21,18 +26,26 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const gridOptions: VxeGridProps<AlbumSurgeInfo> = {
   columns,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
-          orderType: 'desc',
+        const res = await getAlbumSurgeListApi({
+          orderBy: 'sort',
+          orderType: 'asc',
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
         });
+        return {
+          pageInfo: {
+            currentPage: page.currentPage,
+            total: res.length,
+            totalPage: page.pageSize,
+          },
+          items: res,
+        };
       },
     },
   },
@@ -43,7 +56,7 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
+const openModal = (isUpdate?: boolean, row?: AlbumSurgeInfo) => {
   modalApi.setData({
     isUpdate,
     reload,
@@ -52,8 +65,8 @@ const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
   modalApi.open();
 };
 
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
+const deleteSurge = async (item: AlbumSurgeInfo) => {
+  const dele = await deleteAlbumSurgeApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -67,9 +80,9 @@ const deleteSort = async (item: StorySortInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="用户列表">
+    <Card title="飙升榜">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button type="primary" @click="openModal()"> 创建飙升榜 </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -86,7 +99,7 @@ const deleteSort = async (item: StorySortInfo) => {
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteSort(row)"
+            @confirm="deleteSurge(row)"
           >
             <Button key="list-delete" class="anticon" type="link" danger>
               删除

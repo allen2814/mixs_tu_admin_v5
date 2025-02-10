@@ -1,16 +1,14 @@
-interface StorySortInfo {
-  [x: string]: any;
-  intro: null | string;
-  name: string;
-  parent_id: number;
-  sort_order: number;
+interface AlbumSurgeInfo {
+  album_id: number;
+  album_name: string;
+  created_at: string;
+  id: number;
+  sort: number;
+  value: number;
 }
 
-interface StorySortModalData {
+interface AlbumSurgeFormData extends AlbumSurgeInfo {
   [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
 }
 
-export type { StorySortInfo, StorySortModalData };
+export type { AlbumSurgeFormData, AlbumSurgeInfo };
