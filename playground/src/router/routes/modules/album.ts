@@ -86,6 +86,15 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        name: 'AlbumConsume',
+        path: 'consume',
+        component: () => import('#/views/album/albumConsume/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumConsume'),
+        },
+      },
+      {
         name: 'AlbumRank',
         path: 'rank',
         component: () => import('#/views/album/albumRank/index.vue'),

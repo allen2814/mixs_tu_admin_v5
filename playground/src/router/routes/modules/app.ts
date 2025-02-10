@@ -58,15 +58,6 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        name: 'AppConsume',
-        path: 'consume',
-        component: () => import('#/views/app/appConsume/index.vue'),
-        meta: {
-          icon: 'lucide:area-chart',
-          title: $t('page.app.appConsume'),
-        },
-      },
-      {
         name: 'AppAward',
         path: 'award',
         component: () => import('#/views/app/appAward/index.vue'),

@@ -3,7 +3,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 export const columns = [
   {
     cellRender: {
-      name: 'CellBasicInfo',
+      name: 'CellBasicStoryInfo',
     },
     field: 'name',
     title: '文章',

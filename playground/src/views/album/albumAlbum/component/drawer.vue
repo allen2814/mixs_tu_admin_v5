@@ -1,36 +1,36 @@
 <script lang="ts" setup>
-import type { AlbumInfo } from '../typings';
+import type { AlbumSound } from '../typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 // import { deleteAudioApi, getAudioList } from '#/api/albums/album';
 
-import { Button, Image, message, Popconfirm, Space } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteSoundApi, getSoundListApi } from '#/api';
 
-import { audioColumns } from '../tableData';
+import { soundColumns } from '../tableData';
 
-const data = ref<{ album_id?: number; reload?: any; type?: string }>({
+const data = ref<{ album_id?: number }>({
   album_id: 0,
 });
-const gridOptions: VxeGridProps<AlbumInfo> = {
-  columns: audioColumns,
+const gridOptions: VxeGridProps<AlbumSound> = {
+  columns: soundColumns,
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
         return await getSoundListApi({
+          album_id: data.value.album_id,
           page: page.currentPage,
           pageSize: page.pageSize,
         });
       },
     },
   },
-  rowStyle: { height: '60px' },
   showHeader: true,
 };
 
@@ -51,16 +51,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
   },
 });
-
-const titleMap = computed(() => {
-  const { type } = data.value;
-  return {
-    create: '创建音频',
-    edit: '编辑音频',
-  }[type as string];
-});
-const deleteAudio = async () => {
-  const res = await deleteSoundApi();
+const deleteSound = async (row: AlbumSound) => {
+  const res = await deleteSoundApi({ ids: row.album_sound_id });
   if (res) {
     message.success('删除成功');
   } else {
@@ -70,34 +62,28 @@ const deleteAudio = async () => {
   }
   reload();
 };
+const openModal = (type: string) => {
+  // eslint-disable-next-line no-console
+  console.log(type);
+  // drawerApi.open({
+  //   data,
+  //   type,
+  // });
+};
 </script>
 <template>
-  <Drawer
-    :closable="false"
-    :footer="false"
-    :title="titleMap"
-    class="w-[64%]"
-    destroy-on-close
-    size="large"
-  >
+  <Drawer title="音频管理" class="w-[70%]" destroy-on-close size="large">
     <template #extra>
       <Button
-        style="border: 0"
-        @click="
-          data.reload?.();
-          drawerApi.close();
-        "
+        style="margin-right: 40px"
+        type="primary"
+        @click="openModal('create')"
       >
-        <Close style="font-size: 24px" />
+        <PlusOutlined /> 上传音频
       </Button>
     </template>
     <div>
       <Grid>
-        <template #cover="{ row }">
-          <div class="mx-auto flex items-center">
-            <Image :src="row?.cover" height="40px" width="40px" />
-          </div>
-        </template>
         <template #audio="{ row }">
           <div class="py-5">
             <audio
@@ -115,24 +101,25 @@ const deleteAudio = async () => {
           </div>
         </template>
         <template #action="{ row }">
-          <Space>
-            <Popconfirm
-              cancel-text="否"
-              ok-text="是"
-              title="确认删除吗？"
-              @cancel="() => {}"
-              @confirm="
-                () => {
-                  deleteAudio(row);
-                }
-              "
-            >
-              <Button class="anticon" type="link" danger> 删除 </Button>
-            </Popconfirm>
-          </Space>
+          <Button key="list-update" class="anticon" type="link"> 编辑 </Button>
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="确认删除吗？"
+            @cancel="() => {}"
+            @confirm="deleteSound(row)"
+          >
+            <Button class="anticon" type="link" danger> 删除 </Button>
+          </Popconfirm>
         </template>
       </Grid>
     </div>
   </Drawer>
   <Modal />
 </template>
+<style scoped lang="less">
+.anticon {
+  font-weight: 550;
+  font-size: 15px;
+}
+</style>

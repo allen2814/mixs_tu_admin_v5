@@ -4,11 +4,11 @@ import type { AlbumInfo } from '#/views/album/albumAlbum/typings';
 
 import { requestClient } from '../request';
 
-interface AlbumListParams extends BaseListApiParams {
+interface AlbumSoundListParams extends BaseListApiParams {
   album_id?: number;
 }
 
-interface AlbumSoundListParams extends BaseListApiParams {
+interface AlbumListParams extends BaseListApiParams {
   platformType?: string;
 }
 
@@ -42,6 +42,6 @@ export async function getSoundListApi(params: AlbumSoundListParams) {
 /**
  * 删除音频
  */
-export async function deleteSoundApi() {
-  return requestClient.get('/v1/album/sort/list');
+export async function deleteSoundApi(params: { ids: number }) {
+  return requestClient.get('/v1/album/sort/list', { params });
 }

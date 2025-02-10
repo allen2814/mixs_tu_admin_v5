@@ -7,11 +7,14 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed } from 'vue';
 
+import { useVbenDrawer } from '@vben/common-ui';
+
 import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getAlbumListApi } from '#/api';
 
+import Drawer from './component/drawer.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -20,7 +23,8 @@ const { platformType } = defineProps<{
 }>();
 
 const gridColumns = computed(() => {
-  return columns(platformType, init);
+  const col = columns(init);
+  return col;
 });
 
 const formOptions: VbenFormProps = {
@@ -49,6 +53,17 @@ const gridOptions: VxeGridProps<AlbumInfo> = {
 };
 
 const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+
+const [SoundDrawer, soundDrawerApi] = useVbenDrawer({
+  connectedComponent: Drawer,
+});
+const openSoundDrawer = (id?: number) => {
+  soundDrawerApi.setData({
+    album_id: id,
+    reload,
+  });
+  soundDrawerApi.open();
+};
 
 async function init() {
   reload();
@@ -97,7 +112,12 @@ const deleteAlbum = async (item: AlbumInfo) => {
       <template #action="{ row }">
         <div class="flex justify-between">
           <div>
-            <Button key="list-update" class="anticon" type="text">
+            <Button
+              key="list-update"
+              class="anticon"
+              type="text"
+              @click="() => openSoundDrawer(row.album_id)"
+            >
               音频管理
             </Button>
             <Button key="list-update" class="anticon" type="text">
@@ -137,6 +157,7 @@ const deleteAlbum = async (item: AlbumInfo) => {
         </div>
       </template>
     </Grid>
+    <SoundDrawer />
   </div>
 </template>
 

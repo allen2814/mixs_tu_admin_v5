@@ -2,15 +2,7 @@ import { h } from 'vue';
 
 import { setupVbenVxeTable, useVbenVxeGrid } from '@vben/plugins/vxe-table';
 
-import {
-  Avatar,
-  Badge,
-  Button,
-  Image,
-  message,
-  Switch,
-  Tooltip,
-} from 'ant-design-vue';
+import { Avatar, Badge, Image, message, Switch, Tooltip } from 'ant-design-vue';
 
 import { changeSwitch } from '#/api';
 import { vipTagStyle } from '#/views/common/style';
@@ -140,7 +132,9 @@ setupVbenVxeTable({
     vxeUI.renderer.add('CellImage', {
       renderTableDefault(_renderOpts, params) {
         const { column, row } = params;
-        return h(Image, { src: row[column.field] });
+        return h(Image, {
+          src: row[column.field],
+        });
       },
     });
 
@@ -166,17 +160,6 @@ setupVbenVxeTable({
       },
     });
 
-    vxeUI.renderer.add('CellLink', {
-      renderTableDefault(renderOpts) {
-        const { props } = renderOpts;
-        return h(
-          Button,
-          { size: 'small', type: 'link' },
-          { default: () => props?.text },
-        );
-      },
-    });
-
     vxeUI.renderer.add('CellBadge', {
       renderTableDefault(props, params) {
         const { column, row } = params;
@@ -195,8 +178,6 @@ setupVbenVxeTable({
         const { field } = column;
         const value = row[field];
         return h(Image, {
-          fallback:
-            'https://rabbit-u.oss-cn-hangzhou.aliyuncs.com/common/empty.png',
           height: 100,
           src: value,
         });
@@ -271,56 +252,6 @@ setupVbenVxeTable({
               ),
             ],
           ),
-          h(
-            'span',
-            {
-              style: {
-                color: '#7f8083',
-                fontSize: '15px',
-                fontWeight: '600',
-                marginTop: '10px',
-              },
-              type: 'link',
-            },
-            row?.user?.info?.user_id,
-          ),
-        ]);
-      },
-    });
-
-    vxeUI.renderer.add('CellBasicInfo', {
-      renderTableDefault(_, params) {
-        const row = getStory(params.row);
-        return h('div', { class: 'flex flex-col justify-around pl-5' }, [
-          h(
-            'span',
-            {
-              style: { fontSize: '16px', fontWeight: '400' },
-            },
-            [
-              row?.title ?? (row.name || ''),
-              h(
-                'span',
-                {
-                  style: vipTagStyle,
-                },
-                row?.is_vip ? 'VIP' : '',
-              ),
-            ],
-          ),
-          h(
-            'span',
-            {
-              style: {
-                color: '#7f8083',
-                fontSize: '15px',
-                fontWeight: '600',
-                marginTop: '10px',
-              },
-              type: 'link',
-            },
-            row?.user?.info?.user_id,
-          ),
         ]);
       },
     });
@@ -341,7 +272,7 @@ setupVbenVxeTable({
             { class: 'flex flex-col items-baseline justify-around pl-5' },
             [
               h(
-                Button,
+                'div',
                 {
                   style: { fontSize: '18px', fontWeight: '700' },
                   type: 'link',
@@ -358,7 +289,7 @@ setupVbenVxeTable({
                 ],
               ),
               h(
-                Button,
+                'div',
                 {
                   style: {
                     color: '#7f8083',
@@ -371,7 +302,7 @@ setupVbenVxeTable({
                 `剧集ID：${row?.album_id ?? ''}`,
               ),
               h(
-                Button,
+                'div',
                 {
                   style: {
                     color: '#7f8083',
@@ -384,7 +315,7 @@ setupVbenVxeTable({
                 `创建时间：${row?.info?.created_at}`,
               ),
               h(
-                Button,
+                'div',
                 {
                   style: {
                     color: '#7f8083',
@@ -395,6 +326,114 @@ setupVbenVxeTable({
                   type: 'link',
                 },
                 `发布时间：${row?.publish_at ?? '暂无'}`,
+              ),
+            ],
+          ),
+        ]);
+      },
+    });
+
+    vxeUI.renderer.add('CellAlbumSoundInfo', {
+      renderTableDefault(_, params) {
+        const { row } = params;
+        return h('div', { class: 'flex py-3' }, [
+          h(Image, {
+            src: row?.info?.cover,
+            style: {
+              borderRadius: '10px',
+              minWidth: '120px',
+            },
+            width: 120,
+          }),
+          h(
+            'div',
+            {
+              class: 'flex flex-col items-baseline justify-around pl-5',
+            },
+            [
+              h(
+                'div',
+                {
+                  class: 'text-wrap',
+                  style: {
+                    fontSize: '18px',
+                    fontWeight: '700',
+                  },
+                  type: 'link',
+                },
+                [
+                  row?.info?.name,
+                  h(
+                    'span',
+                    {
+                      style: vipTagStyle,
+                    },
+                    `${row?.is_free ? '收费' : ''}`,
+                  ),
+                ],
+              ),
+              h(
+                'div',
+                {
+                  style: {
+                    color: '#7f8083',
+                    fontSize: '15px',
+                    fontWeight: '600',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
+                `音频ID：${row?.album_sound_id ?? ''}`,
+              ),
+              h(
+                'div',
+                {
+                  style: {
+                    color: '#7f8083',
+                    fontSize: '15px',
+                    fontWeight: '600',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
+                `${row?.info?.full_name ?? ''}`,
+              ),
+              h(
+                'div',
+                {
+                  style: {
+                    color: '#7f8083',
+                    fontSize: '15px',
+                    fontWeight: '600',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
+                `创建时间：${row?.created_at}`,
+              ),
+            ],
+          ),
+        ]);
+      },
+    });
+
+    vxeUI.renderer.add('CellBasicStoryInfo', {
+      renderTableDefault(_, params) {
+        const row = getStory(params.row);
+        return h('div', { class: 'flex flex-col justify-around pl-5' }, [
+          h(
+            'span',
+            {
+              style: { fontSize: '16px', fontWeight: '400' },
+            },
+            [
+              row?.title ?? (row.name || ''),
+              h(
+                'span',
+                {
+                  style: vipTagStyle,
+                },
+                row?.is_vip ? 'VIP' : '',
               ),
             ],
           ),
@@ -418,7 +457,7 @@ setupVbenVxeTable({
             { class: 'flex flex-col items-baseline justify-around pl-5' },
             [
               h(
-                Button,
+                'div',
                 {
                   style: { fontSize: '18px', fontWeight: '700' },
                   type: 'link',
@@ -435,7 +474,7 @@ setupVbenVxeTable({
                 ],
               ),
               h(
-                Button,
+                'div',
                 {
                   style: {
                     color: '#7f8083',
@@ -448,7 +487,7 @@ setupVbenVxeTable({
                 `作者：${row?.author?.nickname ?? ''}`,
               ),
               h(
-                Button,
+                'div',
                 {
                   style: {
                     color: '#7f8083',
@@ -461,7 +500,7 @@ setupVbenVxeTable({
                 `文章ID：${row?.user_story_id ?? ''}`,
               ),
               h(
-                Button,
+                'div',
                 {
                   style: {
                     color: '#7f8083',

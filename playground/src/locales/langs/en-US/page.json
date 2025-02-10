@@ -18,6 +18,7 @@
     "albumGroup": "Group",
     "albumCv": "CV",
     "albumTeam": "Team",
+    "albumConsume": "Consume",
     "albumRank": "Rank",
     "albumSurge": "Surge"
   },
@@ -45,7 +46,6 @@
     "appSensitive": "Sensitive",
     "appActivity": "Activity",
     "appRule": "Rule",
-    "appConsume": "Consume",
     "appAward": "Award"
   },
   "permission": {

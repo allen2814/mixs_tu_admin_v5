@@ -1,4 +1,4 @@
-import type { AlbumInfo } from './typings';
+import type { AlbumInfo, AlbumSound } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -8,7 +8,7 @@ import { Tag } from 'ant-design-vue';
 
 import { renderTag } from '#/views/common/tag';
 
-export const columns = (platformType: string, init: () => void) =>
+export const columns = (init: () => void) =>
   [
     {
       cellRender: { name: 'CellAlbumInfo' },
@@ -124,21 +124,20 @@ export const columns = (platformType: string, init: () => void) =>
     },
   ] as VxeGridProps['columns'];
 
-export const audioColumns: VxeGridProps['columns'] = [
+export const soundColumns: VxeGridProps['columns'] = [
   {
-    field: 'category',
-    formatter: ({ row }) => row.full_name,
-    title: '名称',
+    cellRender: { name: 'CellAlbumSoundInfo' },
+    field: 'soundInfo',
+    title: '音频',
+    width: '30%',
+  },
+  { field: 'url', slots: { default: 'audio' }, title: '音频', width: '18%' },
+  {
+    field: 'price',
+    formatter: ({ row }) => row.duration,
+    title: '时长',
     width: '10%',
   },
-  { field: 'cover', slots: { default: 'cover' }, title: '封面', width: '6%' },
-  { field: 'url', slots: { default: 'audio' }, title: '音频', width: '25%' },
-  // {
-  //   field: 'price',
-  //   formatter: ({ row }) => row.duration,
-  //   title: '时长',
-  //   width: '10%',
-  // },
   {
     field: 'releaseDate',
     slots: {
@@ -155,7 +154,7 @@ export const audioColumns: VxeGridProps['columns'] = [
   {
     field: 'status',
     slots: {
-      default: ({ row: { status } }: { row: RecordType }) => {
+      default: ({ row: { status } }: { row: AlbumSound }) => {
         const textMap = {
           0: '待发布',
           1: '已发布',
@@ -173,27 +172,9 @@ export const audioColumns: VxeGridProps['columns'] = [
     width: '10%',
   },
   {
-    field: 'is_free',
-    slots: {
-      default: ({ row: { is_free } }: { row: RecordType }) => {
-        const textMap = {
-          0: '免费',
-          1: '收费',
-        };
-        const colorMap = {
-          0: '#46a6ff',
-          1: '#e7d794',
-        };
-        return renderTag(is_free, textMap, colorMap);
-      },
-    },
-    title: '收费',
-    width: '5%',
-  },
-  {
     field: 'created_at',
     slots: {
-      default: ({ row: { review } }: { row: RecordType }) => {
+      default: ({ row: { review } }: { row: AlbumSound }) => {
         const textMap = {
           1: '审核通过',
           2: '审核未通过',
@@ -209,11 +190,6 @@ export const audioColumns: VxeGridProps['columns'] = [
     },
     title: '审核状态',
     width: '10%',
-  },
-  {
-    field: 'created_at',
-    title: '创建时间',
-    width: '12%',
   },
   {
     field: 'action',
