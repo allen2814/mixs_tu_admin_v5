@@ -80,6 +80,10 @@ const deleteAlbum = async (item: AlbumInfo) => {
   }
   init();
 };
+
+defineExpose({
+  reload,
+});
 </script>
 
 <template>

@@ -1,6 +1,11 @@
+import type { SelectOption } from '@vben/types';
+
 import type { BaseListApiParams } from '../typings';
 
-import type { AlbumInfo } from '#/views/album/albumAlbum/typings';
+import type {
+  AlbumFormData,
+  AlbumInfo,
+} from '#/views/album/albumAlbum/typings';
 
 import { requestClient } from '../request';
 
@@ -12,6 +17,10 @@ interface AlbumListParams extends BaseListApiParams {
   platformType?: string;
 }
 
+interface AlbumSeriesListParams extends BaseListApiParams {
+  keyword?: string;
+}
+
 interface DeleteAlbumParams {
   ids: number;
 }
@@ -21,6 +30,27 @@ interface DeleteAlbumParams {
  */
 export async function getAlbumListApi(params: AlbumListParams) {
   return requestClient.get<AlbumInfo[]>('/album/album/index', { params });
+}
+
+/**
+ * 获取关联剧集列表
+ */
+export async function getAlbumSeriesListApi(params: AlbumSeriesListParams) {
+  return requestClient.get<SelectOption[]>('/album/album/series', { params });
+}
+
+/**
+ * 创建剧集
+ */
+export async function createAlbumApi(params: AlbumFormData) {
+  return requestClient.post<[]>('/album/album/save', params);
+}
+
+/**
+ * 编辑剧集
+ */
+export async function updateAlbumApi(params: AlbumFormData, ids: number) {
+  return requestClient.put<any>(`/album/album/update/${ids}`, params);
 }
 
 /**

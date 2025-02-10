@@ -47,6 +47,32 @@ interface AlbumInfo {
   user_id: number;
 }
 
+interface AlbumFormInfoData {
+  album_sort_id: number; // 剧集分类ID
+  alias: string; // 别名
+  author: string; // 原著作者
+  cron_date: string | undefined; // 全一期更新时间
+  cron_rule_date: string | undefined; // 周期
+  cron_rule_time: string; // 时间
+  intro: string; // 简介
+  is_commercial: 0 | 1; // 0: 否, 1: 是
+  is_exclusive: 0 | 1; // 0: 否, 1: 是
+  is_new: 0 | 1; // 0: 否, 1: 是
+  is_vip: 0 | 1; // 0: 否, 1: 是
+  name: string; // 剧集名
+  origin: 1 | 2; // 1: 原创, 2: 转载
+  sensitivity: 1 | 2 | 3; // 1: 清水, 2: 擦边, 3: 严重
+  series_type: 1 | 2 | 3; // 1: 全一季, 2: 全一期, 3: 多季
+  status: 1 | 2; // 1: 已完结, 2: 连载中
+}
+
+interface AlbumFormData extends AlbumFormInfoData {
+  album: {
+    status: number;
+  };
+  info: AlbumFormInfoData;
+}
+
 interface AlbumSoundInfo {
   album_sound_id: number;
   cover: null | string;
@@ -82,4 +108,4 @@ interface AlbumSound {
   updated_at: string;
 }
 
-export type { AlbumInfo, AlbumSound, AlbumSoundInfo };
+export type { AlbumFormData, AlbumInfo, AlbumSound, AlbumSoundInfo };

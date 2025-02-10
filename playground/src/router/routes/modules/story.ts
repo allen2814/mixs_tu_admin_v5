@@ -14,7 +14,7 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         name: 'StoryStory',
-        path: '/story',
+        path: 'story',
         component: () => import('#/views/story/storyStory/index.vue'),
         meta: {
           icon: 'lucide:area-chart',
