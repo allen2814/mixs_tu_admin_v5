@@ -5,4 +5,10 @@ interface AlbumCommentLibraryInfo {
   titile: string;
 }
 
-export type { AlbumCommentLibraryInfo };
+interface AlbumCommentLibraryFormData {
+  [x: string]: any;
+  content: string;
+  type: number;
+}
+
+export type { AlbumCommentLibraryFormData, AlbumCommentLibraryInfo };

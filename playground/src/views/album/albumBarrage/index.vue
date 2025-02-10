@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
 
-import type { AlbumCommentInfo } from './typings';
+import type { AlbumBarrageInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -23,7 +23,7 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<AlbumCommentInfo> = {
+const gridOptions: VxeGridProps<AlbumBarrageInfo> = {
   columns,
   proxyConfig: {
     ajax: {
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: AlbumCommentInfo) => {
+const openModal = (isUpdate?: boolean, row?: AlbumBarrageInfo) => {
   modalApi.setData({
     isUpdate,
     reload,
@@ -55,7 +55,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumCommentInfo) => {
   modalApi.open();
 };
 
-const deleteBarrage = async (item: AlbumCommentInfo) => {
+const deleteBarrage = async (item: AlbumBarrageInfo) => {
   const dele = await deleteAlbumBarrageApi({ id: item?.id });
   if (dele) {
     message.success('删除成功');

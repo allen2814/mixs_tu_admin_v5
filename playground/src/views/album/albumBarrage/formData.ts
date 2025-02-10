@@ -28,7 +28,7 @@ export const filterSchema = [
       };
     },
     fieldName: 'type_id',
-    label: '评论来源',
+    label: '弹幕来源',
   },
   {
     component: 'ApiSelect',
@@ -86,7 +86,7 @@ export const filterSchema = [
       };
     },
     fieldName: 'album_sound_id',
-    label: '评论章节',
+    label: '弹幕章节',
     renderComponentContent: () => {
       return {
         notFoundContent: fetching.value ? h(Spin) : undefined,

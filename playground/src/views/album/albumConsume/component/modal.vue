@@ -1,74 +1,141 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
+import type { Dayjs } from 'dayjs';
 
-import type { BaseSelectMap } from '#/views/common/typings';
+import type {
+  AlbumConsumePropsInfo,
+  BatchAlbumConsumeFormData,
+} from '../typings';
 
-import { computed, ref } from 'vue';
+import type { AlbumInfo, AlbumSound } from '#/views/album/albumAlbum/typings';
+
+import { h, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { useDebounceFn } from '@vueuse/core';
+import { message, Spin } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
+import { getAlbumListApi, getSoundListApi } from '#/api';
 import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
-} from '#/api';
+  createBatchAlbumConsumeApi,
+  getAlbumConsumePropsListApi,
+} from '#/api/album/albumConsume';
 
 const data = ref<any>({});
+const fetching = ref(false);
+const album_id = ref<string>('');
 
-const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
+const [BaseForm, { getValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
-      class: 'w-4/5',
+      class: 'w-full',
     },
   },
   layout: 'horizontal',
   schema: [
     {
-      component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
-      },
-      fieldName: 'parent_id',
-      label: '剧集分类',
-    },
-    {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-      },
-      fieldName: 'name',
-      label: '名称',
-      rules: 'required',
-    },
-    {
       component: 'InputNumber',
       componentProps: {
-        allowClear: true,
         max: 100,
-        min: 0,
+        min: 1,
       },
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
+      fieldName: 'num',
+      label: '投喂数量',
       rules: 'required',
     },
     {
-      component: 'Textarea',
-      componentProps: {
-        allowClear: true,
-        showCount: true,
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: item?.info?.name,
+              value: item?.info?.album_id,
+            }));
+          },
+          api: getAlbumListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            album_id.value = value;
+          }, 500),
+          params: {
+            keyword: album_id.value,
+          },
+          showSearch: true,
+        };
       },
-      fieldName: 'remark',
-      label: '备注',
+      fieldName: 'album_id',
+      label: '剧集',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        if (!formModel.album_id) {
+          return {
+            afterFetch: () => {
+              return [];
+            },
+          };
+        }
+        return {
+          afterFetch: (data: AlbumSound[]) => {
+            return data.map((item: AlbumSound) => ({
+              label: item.info?.name,
+              value: item.info?.album_sound_id,
+            }));
+          },
+          api: getSoundListApi,
+          filterOption: false,
+          immediate: false,
+          notFoundContent: fetching.value ? undefined : null,
+          params: { album_id: formModel.album_id },
+          showSearch: true,
+        };
+      },
+      fieldName: 'album_sound_id',
+      label: '章节',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+    },
+    {
+      component: 'RangePicker',
+      componentProps: {
+        disabledDate: (current: Dayjs) => {
+          return current && current > dayjs();
+        },
+        showTime: true,
+      },
+      fieldName: 'date_range',
+      label: '投喂时间',
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (list: AlbumConsumePropsInfo[]) => {
+            return list.filter((item) => [27, 28, 29].includes(item.id));
+          },
+          api: getAlbumConsumePropsListApi,
+          immediate: true,
+          labelField: 'name',
+          valueField: 'id',
+        };
+      },
+      fieldName: 'props_id',
+      label: '投喂礼物',
     },
   ],
   showDefaultActions: false,
@@ -86,15 +153,7 @@ const [Modal, modalApi] = useVbenModal({
     if (isValid.valid) {
       const formData = await getValues();
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
-        await (data.value.isUpdaye
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+        await createBatchAlbumConsumeApi(formData as BatchAlbumConsumeFormData);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -108,20 +167,12 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
     }
   },
 });
-const titleMap = computed(() => {
-  const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
-});
 </script>
 <template>
-  <Modal destroy-on-close :title="titleMap">
-    <BaseForm class="mt-10" />
+  <Modal destroy-on-close title="新增音频投喂">
+    <BaseForm class="mt-2" />
   </Modal>
 </template>

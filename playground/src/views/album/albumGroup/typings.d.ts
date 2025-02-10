@@ -8,4 +8,10 @@ interface AlbumGroupInfo {
   updated_at: string;
 }
 
-export type { AlbumGroupInfo };
+interface AlbumGroupFormData {
+  cover: number;
+  intro: string;
+  name: string;
+}
+
+export type { AlbumGroupFormData, AlbumGroupInfo };

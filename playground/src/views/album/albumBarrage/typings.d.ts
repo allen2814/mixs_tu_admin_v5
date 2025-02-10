@@ -19,4 +19,12 @@ interface AlbumBarrageInfo {
   width: number;
 }
 
-export type { AlbumBarrageInfo };
+interface BatchAlbumBarrageFormData {
+  album_id: number;
+  album_sound_id: number;
+  content: File | null; // 假设 content 是文件类型
+  nums: number;
+  position: [string, string]; // 假设 position 是时间范围字符串数组
+}
+
+export type { AlbumBarrageInfo, BatchAlbumBarrageFormData };

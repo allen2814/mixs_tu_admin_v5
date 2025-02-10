@@ -1,18 +1,31 @@
 <script lang="ts" setup>
-import type { BaseSelectMap } from '#/views/common/typings';
+import type { AlbumTeamFormData } from '../typings';
 
-import { computed, ref } from 'vue';
+import { computed, h, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { useDebounceFn } from '@vueuse/core';
+import { message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-// import { createSortApi, getSortListApi, updateSortApi } from '#/api';
+import {
+  createAlbumTeamApi,
+  getUserUserListApi,
+  updateAlbumTeamApi,
+} from '#/api';
+import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
+const fetching = ref(false);
+const user_id = ref<string>('');
 
-const [BaseForm, { setValues, validate }] = useVbenForm({
+const fileList = computed(() => {
+  const { row } = data.value;
+  return row?.avatar ? [{ url: row?.avatar }] : [];
+});
+
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
       class: 'w-4/5',
@@ -22,47 +35,69 @@ const [BaseForm, { setValues, validate }] = useVbenForm({
   schema: [
     {
       component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        // api: getSortListApi,
+      componentProps: () => {
+        return {
+          afterFetch: (data: { name: string; user_id: number }[]) => {
+            return data.map((item: { name: string; user_id: number }) => ({
+              label: item.name,
+              value: item.user_id,
+            }));
+          },
+          api: getUserUserListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            user_id.value = value;
+          }, 500),
+          params: {
+            search_key: user_id.value,
+          },
+          showSearch: true,
+        };
       },
-      fieldName: 'parent_id',
-      label: '剧集分类',
+      fieldName: 'user_id',
+      label: '用户',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
     },
     {
       component: 'Input',
       componentProps: {
         allowClear: true,
       },
-      fieldName: 'name',
+      fieldName: 'nickname',
       label: '名称',
       rules: 'required',
     },
     {
-      component: 'InputNumber',
+      component: markRaw(UploadImage),
       componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
+        fileList,
+        height: 1440,
+        path: 'manage/album/team/avatar',
+        size: 5,
+        width: 1440,
       },
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
+      disabledOnChangeListener: false,
+      fieldName: 'avatar',
+      formItemClass: 'col-span-1',
+      label: '头像',
       rules: 'required',
     },
     {
       component: 'Textarea',
       componentProps: {
         allowClear: true,
+        maxlength: 100,
         showCount: true,
       },
-      fieldName: 'remark',
-      label: '备注',
+      fieldName: 'intro',
+      label: '简介',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -78,17 +113,11 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      // const formData = await getValues();
+      const formData = (await getValues()) as AlbumTeamFormData;
       try {
-        // const sortInfo: AlbumCommentInfo = {
-        //   intro: formData.intro,
-        //   name: formData.name,
-        //   parent_id: formData.parent_id,
-        //   sort_order: formData.sort_order,
-        // };
-        // await (data.value.isUpdaye
-        //   ? updateSortApi(sortInfo, data.value.row?.id)
-        //   : createSortApi(sortInfo));
+        await (data.value.isUpdate
+          ? updateAlbumTeamApi(formData, data.value.row?.user_product_team_id)
+          : createAlbumTeamApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -104,18 +133,17 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       setValues({
         ...init.row,
-        parent_id: init.row?.parent_id || undefined,
       });
     }
   },
 });
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  return isUpdate ? '编辑制作组' : '创建制作组';
 });
 </script>
 <template>
   <Modal destroy-on-close :title="titleMap">
-    <BaseForm class="mt-10" />
+    <BaseForm class="mt-2" />
   </Modal>
 </template>

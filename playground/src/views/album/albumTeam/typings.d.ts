@@ -14,4 +14,12 @@ interface AlbumTeamInfo {
   user_product_team_id: number;
 }
 
-export type { AlbumTeamInfo };
+interface AlbumTeamFormData {
+  [x: string]: any;
+  avatar: null | string;
+  intro: string;
+  nickname: string;
+  user_id: number;
+}
+
+export type { AlbumTeamFormData, AlbumTeamInfo };

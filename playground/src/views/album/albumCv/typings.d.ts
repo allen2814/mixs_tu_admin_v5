@@ -43,4 +43,22 @@ interface AlbumCvInfo {
   user_id: number;
 }
 
-export type { AlbumCvInfo };
+interface AlbumCvFormInfoData {
+  alias: string;
+  avatar: null | string;
+  birthday: Dayjs | null;
+  blood_type: 'A' | 'AB' | 'B' | 'O';
+  duty: string;
+  intro: string;
+  nickname: string;
+  sex: number;
+  sound_ray: string;
+}
+
+interface AlbumCvFormData extends AlbumCvFormInfoData {
+  info: AlbumCvFormInfoData;
+  org_id: number;
+  user_id: number;
+}
+
+export type { AlbumCvFormData, AlbumCvFormInfoData, AlbumCvInfo };

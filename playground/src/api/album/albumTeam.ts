@@ -1,6 +1,9 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { AlbumTeamInfo } from '#/views/album/albumTeam/typings';
+import type {
+  AlbumTeamFormData,
+  AlbumTeamInfo,
+} from '#/views/album/albumTeam/typings';
 
 import { requestClient } from '../request';
 
@@ -16,8 +19,18 @@ export async function getAlbumTeamListApi(params: BaseListApiParams) {
 /**
  * 创建制作组
  */
-export async function createAlbumTeamApi(params) {
-  return requestClient.post('/album/sort/save', params);
+export async function createAlbumTeamApi(params: AlbumTeamFormData) {
+  return requestClient.post('/album/team/save', params);
+}
+
+/**
+ * 编辑制作组
+ */
+export async function updateAlbumTeamApi(
+  params: AlbumTeamFormData,
+  id: number,
+) {
+  return requestClient.put(`/album/team/update/${id}`, params);
 }
 
 /**

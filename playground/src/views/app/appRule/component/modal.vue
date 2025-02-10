@@ -92,7 +92,7 @@ const [Modal, modalApi] = useVbenModal({
           parent_id: formData.parent_id,
           sort_order: formData.sort_order,
         };
-        await (data.value.isUpdaye
+        await (data.value.isUpdate
           ? updateAlbumSortApi(sortInfo, data.value.row?.id)
           : createAlbumSortApi(sortInfo));
         message.success('操作成功');
@@ -122,6 +122,6 @@ const titleMap = computed(() => {
 </script>
 <template>
   <Modal destroy-on-close :title="titleMap">
-    <BaseForm class="mt-10" />
+    <BaseForm class="mt-2" />
   </Modal>
 </template>

@@ -1,6 +1,9 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { AlbumBarrageInfo } from '#/views/album/albumBarrage/typings';
+import type {
+  AlbumBarrageInfo,
+  BatchAlbumBarrageFormData,
+} from '#/views/album/albumBarrage/typings';
 
 import { requestClient } from '../request';
 
@@ -18,10 +21,15 @@ export async function getAlbumBarrageListApi(params: AlbumBarrageListParams) {
 }
 
 /**
- * 创建弹幕
+ * 批量创建弹幕
  */
-export async function createAlbumBarrageApi(params) {
-  return requestClient.post('/album/sort/save', params);
+export async function createBatchAlbumBarrageApi(
+  params: BatchAlbumBarrageFormData,
+) {
+  return requestClient.post('/album/barrage/batch/add', {
+    ...params,
+    is_fake: 1,
+  });
 }
 
 /**

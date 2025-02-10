@@ -1,18 +1,24 @@
 <script lang="ts" setup>
-import type { BaseSelectMap } from '#/views/common/typings';
+import type { AlbumGroupFormData } from '../typings';
 
-import { computed, ref } from 'vue';
+import { computed, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-// import { createSortApi, getSortListApi, updateSortApi } from '#/api';
+import { createAlbumGroupApi, updateAlbumGroupApi } from '#/api';
+import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
 
-const [BaseForm, { setValues, validate }] = useVbenForm({
+const fileList = computed(() => {
+  const { row } = data.value;
+  return row?.cover ? [{ url: row?.cover }] : [];
+});
+
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
       class: 'w-4/5',
@@ -20,20 +26,6 @@ const [BaseForm, { setValues, validate }] = useVbenForm({
   },
   layout: 'horizontal',
   schema: [
-    {
-      component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        // api: getSortListApi,
-      },
-      fieldName: 'parent_id',
-      label: '剧集分类',
-    },
     {
       component: 'Input',
       componentProps: {
@@ -44,25 +36,32 @@ const [BaseForm, { setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: 'InputNumber',
+      component: markRaw(UploadImage),
       componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
+        filed: 'cover',
+        fileList,
+        height: 1440,
+        path: 'manage/album/group/cover',
+        size: 5,
+        width: 1440,
       },
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
+      disabledOnChangeListener: false,
+      fieldName: 'cover',
+      formItemClass: 'col-span-1',
+      label: '封面',
       rules: 'required',
     },
     {
       component: 'Textarea',
       componentProps: {
         allowClear: true,
+        autoSize: { maxRows: 6, minRows: 4 },
+        maxlength: 300,
         showCount: true,
       },
-      fieldName: 'remark',
-      label: '备注',
+      fieldName: 'intro',
+      label: '简介',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -78,17 +77,11 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      // const formData = await getValues();
+      const formData = (await getValues()) as AlbumGroupFormData;
       try {
-        // const sortInfo: AlbumCommentInfo = {
-        //   intro: formData.intro,
-        //   name: formData.name,
-        //   parent_id: formData.parent_id,
-        //   sort_order: formData.sort_order,
-        // };
-        // await (data.value.isUpdaye
-        //   ? updateSortApi(sortInfo, data.value.row?.id)
-        //   : createSortApi(sortInfo));
+        await (data.value.isUpdate
+          ? updateAlbumGroupApi(formData, data.value.row?.org_id)
+          : createAlbumGroupApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -104,7 +97,6 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       setValues({
         ...init.row,
-        parent_id: init.row?.parent_id || undefined,
       });
     }
   },
@@ -116,6 +108,6 @@ const titleMap = computed(() => {
 </script>
 <template>
   <Modal destroy-on-close :title="titleMap">
-    <BaseForm class="mt-10" />
+    <BaseForm class="mt-2" />
   </Modal>
 </template>

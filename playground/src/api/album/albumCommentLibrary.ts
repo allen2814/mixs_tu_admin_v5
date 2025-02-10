@@ -1,6 +1,9 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { AlbumCommentLibraryInfo } from '#/views/album/albumCommentLibrary/typings';
+import type {
+  AlbumCommentLibraryFormData,
+  AlbumCommentLibraryInfo,
+} from '#/views/album/albumCommentLibrary/typings';
 
 import { requestClient } from '../request';
 
@@ -19,8 +22,10 @@ export async function getAlbumCommentLibraryListApi(params: BaseListApiParams) {
 /**
  * 创建通用评论库
  */
-export async function createAlbumCommentLibraryApi(params) {
-  return requestClient.post('/album/sort/save', params);
+export async function createAlbumCommentLibraryApi(
+  params: AlbumCommentLibraryFormData,
+) {
+  return requestClient.post('/album/comment/library/save', params);
 }
 
 /**

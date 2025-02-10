@@ -12,6 +12,9 @@ const org_id = ref<string>('');
 export const filterSchema = [
   {
     component: 'Input',
+    componentProps: {
+      allowClear: true,
+    },
     fieldName: 'nickname',
     label: '昵称',
   },
@@ -32,7 +35,7 @@ export const filterSchema = [
           org_id.value = value;
         }, 500),
         params: {
-          org_id: org_id.value,
+          cv_id: org_id.value,
         },
         showSearch: true,
       };

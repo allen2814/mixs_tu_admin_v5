@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { BaseSelectMap } from '#/views/common/typings';
+import type { AlbumCommentLibraryFormData } from '../typings';
 
 import { computed, ref } from 'vue';
 
@@ -8,11 +8,11 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-// import { createSortApi, getSortListApi, updateSortApi } from '#/api';
+import { createAlbumCommentLibraryApi } from '#/api';
 
 const data = ref<any>({});
 
-const [BaseForm, { setValues, validate }] = useVbenForm({
+const [BaseForm, { getValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
       class: 'w-4/5',
@@ -21,48 +21,42 @@ const [BaseForm, { setValues, validate }] = useVbenForm({
   layout: 'horizontal',
   schema: [
     {
-      component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        // api: getSortListApi,
-      },
-      fieldName: 'parent_id',
-      label: '剧集分类',
-    },
-    {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-      },
-      fieldName: 'name',
-      label: '名称',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
+      component: 'RadioGroup',
+      componentProps: () => {
+        return {
+          options: [
+            {
+              label: '手动添加',
+              value: 1,
+            },
+            {
+              label: '批量添加',
+              value: 2,
+            },
+          ],
+        };
       },
       defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
+      fieldName: 'type',
+      label: '添加方式',
       rules: 'required',
     },
     {
       component: 'Textarea',
       componentProps: {
-        allowClear: true,
+        autoSize: { maxRows: 12, minRows: 6 },
+        placeholder: '请输入评论内容，每行一个评论，最多200行',
         showCount: true,
       },
-      fieldName: 'remark',
-      label: '备注',
+      dependencies: {
+        show: (e: Partial<AlbumCommentLibraryFormData>) => {
+          return e.type === 1;
+        },
+        triggerFields: ['date_type'],
+      },
+      fieldName: 'content',
+      label: '评论内容',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -78,17 +72,11 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      // const formData = await getValues();
+      const formData = await getValues();
       try {
-        // const sortInfo: AlbumCommentInfo = {
-        //   intro: formData.intro,
-        //   name: formData.name,
-        //   parent_id: formData.parent_id,
-        //   sort_order: formData.sort_order,
-        // };
-        // await (data.value.isUpdaye
-        //   ? updateSortApi(sortInfo, data.value.row?.id)
-        //   : createSortApi(sortInfo));
+        await createAlbumCommentLibraryApi(
+          formData as AlbumCommentLibraryFormData,
+        );
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -102,10 +90,6 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
     }
   },
 });
@@ -116,6 +100,6 @@ const titleMap = computed(() => {
 </script>
 <template>
   <Modal destroy-on-close :title="titleMap">
-    <BaseForm class="mt-10" />
+    <BaseForm class="mt-2" />
   </Modal>
 </template>

@@ -41,4 +41,30 @@ interface AlbumCommentInfo {
   user_type: number;
 }
 
-export type { AlbumCommentInfo };
+interface AlbumCommentFormData {
+  [x: string]: any;
+  album_id: number;
+  album_sound_id: number[];
+  content: string;
+  date: Dayjs;
+  date_range: [Dayjs, Dayjs];
+  date_type: string;
+  is_fake: number;
+  user_id: number;
+}
+
+interface BatchAlbumCommentFormData {
+  [x: string]: any;
+  album_id: number;
+  album_sound_id: number[];
+  content: File | null;
+  date_range: [Dayjs, Dayjs];
+  is_fake: number;
+  nums: number;
+}
+
+export type {
+  AlbumCommentFormData,
+  AlbumCommentInfo,
+  BatchAlbumCommentFormData,
+};

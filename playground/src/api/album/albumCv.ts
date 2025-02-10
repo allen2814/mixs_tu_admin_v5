@@ -1,6 +1,9 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { AlbumCvInfo } from '#/views/album/albumCv/typings';
+import type {
+  AlbumCvFormData,
+  AlbumCvInfo,
+} from '#/views/album/albumCv/typings';
 
 import { requestClient } from '../request';
 
@@ -16,8 +19,15 @@ export async function getAlbumCvListApi(params: BaseListApiParams) {
 /**
  * 创建Cv
  */
-export async function createAlbumCvApi(params) {
-  return requestClient.post('/album/sort/save', params);
+export async function createAlbumCvApi(params: AlbumCvFormData) {
+  return requestClient.post('/album/cv/save', params);
+}
+
+/**
+ * 编辑Cv
+ */
+export async function updateAlbumCvApi(params: AlbumCvFormData, id: number) {
+  return requestClient.put(`/album/cv/update/${id}`, params);
 }
 
 /**

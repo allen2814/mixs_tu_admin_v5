@@ -69,12 +69,20 @@ const deleteGroup = async (item: AlbumGroupInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="评论列表">
+    <Card title="团体列表">
       <template #extra>
         <Button type="primary" @click="openModal()"> 新增团体 </Button>
       </template>
       <Grid>
         <template #action="{ row }">
+          <Button
+            key="list-update"
+            class="anticon"
+            type="link"
+            @click="openModal(true, row)"
+          >
+            编辑
+          </Button>
           <Popconfirm
             cancel-text="否"
             ok-text="是"

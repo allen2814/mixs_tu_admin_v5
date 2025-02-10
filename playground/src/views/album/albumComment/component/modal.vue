@@ -1,68 +1,207 @@
 <script lang="ts" setup>
-import type { BaseSelectMap } from '#/views/common/typings';
+import type { Dayjs } from 'dayjs';
 
-import { computed, ref } from 'vue';
+import type { AlbumCommentFormData } from '../typings';
+
+import type { AlbumInfo, AlbumSound } from '#/views/album/albumAlbum/typings';
+
+import { h, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { useDebounceFn } from '@vueuse/core';
+import { message, Spin } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
-// import { createSortApi, getSortListApi, updateSortApi } from '#/api';
+import {
+  createAlbumCommentApi,
+  getAlbumListApi,
+  getSoundListApi,
+  getUserUserListApi,
+} from '#/api';
 
 const data = ref<any>({});
+const fetching = ref(false);
+const album_id = ref<string>('');
+const user_id = ref<string>('');
 
-const [BaseForm, { setValues, validate }] = useVbenForm({
+const [BaseForm, { getValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
-      class: 'w-4/5',
+      class: 'w-full',
     },
   },
   layout: 'horizontal',
   schema: [
     {
       component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        // api: getSortListApi,
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: item?.info?.name,
+              value: item?.info?.album_id,
+            }));
+          },
+          api: getAlbumListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            album_id.value = value;
+          }, 500),
+          params: {
+            keyword: album_id.value,
+          },
+          showSearch: true,
+        };
       },
-      fieldName: 'parent_id',
-      label: '剧集分类',
-    },
-    {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
+      fieldName: 'album_id',
+      label: '剧集',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
       },
-      fieldName: 'name',
-      label: '名称',
       rules: 'required',
     },
     {
-      component: 'InputNumber',
-      componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
+      component: 'ApiSelect',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        if (!formModel.album_id) {
+          return {
+            afterFetch: () => {
+              return [];
+            },
+          };
+        }
+        return {
+          afterFetch: (data: AlbumSound[]) => {
+            return data.map((item: AlbumSound) => ({
+              label: item.info?.name,
+              value: item.info?.album_sound_id,
+            }));
+          },
+          api: getSoundListApi,
+          filterOption: false,
+          immediate: false,
+          notFoundContent: fetching.value ? undefined : null,
+          params: { album_id: formModel.album_id },
+          showSearch: true,
+        };
       },
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
+      fieldName: 'album_sound_id',
+      label: '评论章节',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { name: string; user_id: number }[]) => {
+            return data.map((item: { name: string; user_id: number }) => ({
+              label: item.name,
+              value: item.user_id,
+            }));
+          },
+          api: getUserUserListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            user_id.value = value;
+          }, 500),
+          params: {
+            search_key: user_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      fieldName: 'user_id',
+      label: '用户',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          {
+            label: '随机',
+            value: '1',
+          },
+          {
+            label: '当前时间',
+            value: '2',
+          },
+          {
+            label: '指定时间',
+            value: '3',
+          },
+          {
+            label: '范围时间',
+            value: '4',
+          },
+        ],
+      },
+      defaultValue: '1',
+      fieldName: 'date_type',
+      label: '评论时间',
+      rules: 'required',
+    },
+    {
+      component: 'DatePicker',
+      componentProps: {
+        disabledDate: (current: Dayjs) => {
+          return current && current > dayjs();
+        },
+        showTime: true,
+      },
+      dependencies: {
+        show: (e: Partial<AlbumCommentFormData>) => {
+          return e.date_type === '3';
+        },
+        triggerFields: ['date_type'],
+      },
+      fieldName: 'date',
+      label: '选择时间',
+      rules: 'required',
+    },
+    {
+      component: 'RangePicker',
+      componentProps: {
+        disabledDate: (current: Dayjs) => {
+          return current && current > dayjs();
+        },
+        showTime: true,
+      },
+      dependencies: {
+        show: (e: Partial<AlbumCommentFormData>) => {
+          return e.date_type === '4';
+        },
+        triggerFields: ['date_type'],
+      },
+      fieldName: 'date_range',
+      label: '选择时间',
       rules: 'required',
     },
     {
       component: 'Textarea',
       componentProps: {
-        allowClear: true,
+        autoSize: { maxRows: 8, minRows: 3 },
+        maxlength: 200,
         showCount: true,
       },
-      fieldName: 'remark',
-      label: '备注',
+      fieldName: 'content',
+      label: '评论内容',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -78,11 +217,9 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      // const formData = await getValues();
+      const formData = await getValues();
       try {
-        // await (data.value.isUpdaye
-        //   ? updateSortApi(sortInfo, data.value.row?.id)
-        //   : createSortApi(sortInfo));
+        await createAlbumCommentApi(formData as AlbumCommentFormData);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -96,20 +233,19 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
     }
   },
 });
-const titleMap = computed(() => {
-  const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
-});
 </script>
 <template>
-  <Modal destroy-on-close :title="titleMap">
-    <BaseForm class="mt-10" />
+  <Modal destroy-on-close title="新增评论">
+    <div class="flex justify-center">
+      <div class="pl-15 pr-10 pt-4 text-sm text-gray-400">
+        请勿上传
+        <span class="text-red-500"> 低质量、重复、涉黄涉政 </span>
+        的评论
+      </div>
+    </div>
+    <BaseForm class="mt-2 pt-4" />
   </Modal>
 </template>

@@ -12,30 +12,27 @@ import { uploadApiByItem } from './uploadStorage';
 
 interface Props {
   aspectRatio?: string;
-  filed: string;
+  fileList: {
+    [x: string]: [
+      {
+        [x: string]: string;
+      },
+    ];
+  };
   formApi?: any;
   height?: number;
   path: string;
   size?: number;
   width?: number;
 }
-const {
-  aspectRatio,
-  filed = '',
-  height,
-  path,
-  size,
-  width,
-} = defineProps<Props>();
+const { aspectRatio, fileList, height, path, size, width } =
+  defineProps<Props>();
 
 const emit = defineEmits(['change']);
 
 const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
-const fileList = ref<any>({
-  [filed]: [],
-});
-
+const newFileList = ref<any>(fileList);
 const beforeUpload = async (file: Blob) => {
   await useUpload(file, {
     aspectRatio,
@@ -58,7 +55,7 @@ async function customRequest(info: any) {
   }
 }
 const handleRemove = () => {
-  fileList.value = [];
+  newFileList.value = [];
   emit('change', '');
 };
 </script>
@@ -70,7 +67,7 @@ const handleRemove = () => {
     accept="image/*"
     list-type="picture-card"
     v-bind="$attrs"
-    v-model:file-list="fileList[filed]"
+    v-model:file-list="newFileList"
     @remove="handleRemove"
   >
     <UploadContentImage />

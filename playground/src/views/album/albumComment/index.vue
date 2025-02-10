@@ -12,6 +12,7 @@ import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumCommentApi, getAlbumCommentListApi } from '#/api';
 
+import BatchExtraModal from './component/batchModal.vue';
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
@@ -46,6 +47,10 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
+const [BatchModal, batchModalApi] = useVbenModal({
+  connectedComponent: BatchExtraModal,
+});
+
 const openModal = (isUpdate?: boolean, row?: AlbumCommentInfo) => {
   modalApi.setData({
     isUpdate,
@@ -53,6 +58,15 @@ const openModal = (isUpdate?: boolean, row?: AlbumCommentInfo) => {
     row,
   });
   modalApi.open();
+};
+
+const openBatchModal = (isUpdate?: boolean, row?: AlbumCommentInfo) => {
+  batchModalApi.setData({
+    isUpdate,
+    reload,
+    row,
+  });
+  batchModalApi.open();
 };
 
 const deleteComment = async (item: AlbumCommentInfo) => {
@@ -73,7 +87,7 @@ const deleteComment = async (item: AlbumCommentInfo) => {
     <Card title="评论列表">
       <template #extra>
         <Button type="primary" @click="openModal()"> 新增评论 </Button>
-        <Button class="ml-2" @click="openModal()"> 批量新增 </Button>
+        <Button class="ml-2" @click="openBatchModal()"> 批量新增 </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -91,7 +105,7 @@ const deleteComment = async (item: AlbumCommentInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
+    <BatchModal />
     <Modal />
   </div>
 </template>

@@ -1,6 +1,10 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { AlbumCommentInfo } from '#/views/album/albumComment/typings';
+import type {
+  AlbumCommentFormData,
+  AlbumCommentInfo,
+  BatchAlbumCommentFormData,
+} from '#/views/album/albumComment/typings';
 
 import { requestClient } from '../request';
 
@@ -18,10 +22,19 @@ export async function getAlbumCommentListApi(params: AlbumCommentListParams) {
 }
 
 /**
- * 创建分类
+ * 创建评论
  */
-export async function createAlbumCommentApi(params) {
-  return requestClient.post('/album/sort/save', params);
+export async function createAlbumCommentApi(params: AlbumCommentFormData) {
+  return requestClient.post('/album/comment/save', { ...params, is_fake: 1 });
+}
+
+/**
+ * 批量创建评论
+ */
+export async function createBatchAlbumCommentApi(
+  params: BatchAlbumCommentFormData,
+) {
+  return requestClient.post('/album/comment/batch', { ...params, is_fake: 1 });
 }
 
 /**

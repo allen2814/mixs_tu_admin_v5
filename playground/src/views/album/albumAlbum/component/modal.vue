@@ -325,7 +325,7 @@ const [Modal, modalApi] = useVbenModal({
           ...formData,
         } as AlbumFormData;
         // const omitParams = pick(params, ['info', 'album']); // 如果需要过滤提交数据时可用
-        await (data.value.isUpdaye
+        await (data.value.isUpdate
           ? updateAlbumApi(params, data.value.row?.id)
           : createAlbumApi(params));
         message.success('操作成功');
