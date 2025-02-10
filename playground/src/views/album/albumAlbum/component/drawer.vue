@@ -72,7 +72,7 @@ const openModal = (type: string) => {
 };
 </script>
 <template>
-  <Drawer title="音频管理" class="w-[70%]" destroy-on-close size="large">
+  <Drawer title="音频管理" class="w-[70%]" destroy-on-close>
     <template #extra>
       <Button
         style="margin-right: 40px"

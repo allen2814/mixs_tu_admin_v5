@@ -80,12 +80,6 @@ const [Modal, modalApi] = useVbenModal({
     if (isValid.valid) {
       // const formData = await getValues();
       try {
-        // const sortInfo: AlbumCommentInfo = {
-        //   intro: formData.intro,
-        //   name: formData.name,
-        //   parent_id: formData.parent_id,
-        //   sort_order: formData.sort_order,
-        // };
         // await (data.value.isUpdaye
         //   ? updateSortApi(sortInfo, data.value.row?.id)
         //   : createSortApi(sortInfo));

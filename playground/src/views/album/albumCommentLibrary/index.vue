@@ -65,9 +65,7 @@ const deleteCommentLibrary = async (item: AlbumCommentLibraryInfo) => {
   <div class="p-2">
     <Card title="通用评论库">
       <template #extra>
-        <Button type="primary" size="large" @click="openModal()">
-          新增评论
-        </Button>
+        <Button type="primary" @click="openModal()"> 新增评论 </Button>
       </template>
       <Grid>
         <template #action="{ row }">

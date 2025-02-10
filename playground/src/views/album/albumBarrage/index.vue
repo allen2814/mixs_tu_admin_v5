@@ -72,9 +72,7 @@ const deleteBarrage = async (item: AlbumCommentInfo) => {
   <div class="p-2">
     <Card title="弹幕列表">
       <template #extra>
-        <Button type="primary" size="large" @click="openModal()">
-          批量新增
-        </Button>
+        <Button type="primary" @click="openModal()"> 批量新增 </Button>
       </template>
       <Grid>
         <template #action="{ row }">

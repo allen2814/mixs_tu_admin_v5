@@ -69,9 +69,7 @@ const deleteSort = async (item: StorySortInfo) => {
   <div class="p-2">
     <Card title="用户列表">
       <template #extra>
-        <Button type="primary" size="large" @click="openModal()">
-          创建分类
-        </Button>
+        <Button type="primary" @click="openModal()"> 创建分类 </Button>
       </template>
       <Grid>
         <template #action="{ row }">

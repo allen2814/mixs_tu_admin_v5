@@ -71,9 +71,7 @@ const deleteTeam = async (item: AlbumTeamInfo) => {
   <div class="p-2">
     <Card title="制作组列表">
       <template #extra>
-        <Button type="primary" size="large" @click="openModal()">
-          新增制作组
-        </Button>
+        <Button type="primary" @click="openModal()"> 新增制作组 </Button>
       </template>
       <Grid>
         <template #action="{ row }">
