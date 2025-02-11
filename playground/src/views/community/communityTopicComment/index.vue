@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { CommunityTopicComent } from './typings';
 
+import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-
-import { useVbenModal } from '@vben/common-ui';
 
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import {
+  deleteCommunityTopicComentApi,
+  getCommunityTopicComentListApi,
+  restoreCommunityTopicComentApi,
+} from '#/api';
 
-import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -21,14 +23,12 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const gridOptions: VxeGridProps<CommunityTopicComent> = {
   columns,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
-          orderType: 'desc',
+        return await getCommunityTopicComentListApi({
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
@@ -39,21 +39,16 @@ const gridOptions: VxeGridProps<StorySortInfo> = {
 };
 const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
 
-const [Modal, modalApi] = useVbenModal({
-  connectedComponent: ExtraModal,
-});
-
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
-  modalApi.setData({
-    isUpdate,
-    reload,
-    row,
-  });
-  modalApi.open();
+const handleRestore = async (row: CommunityTopicComent) => {
+  const res = await restoreCommunityTopicComentApi(row.id);
+  if (res) {
+    message.success('恢复成功');
+    reload();
+  }
 };
 
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
+const deleteTopicComment = async (item: CommunityTopicComent) => {
+  const dele = await deleteCommunityTopicComentApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -67,26 +62,24 @@ const deleteSort = async (item: StorySortInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="分类列表">
-      <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
-      </template>
+    <Card title="话题评论列表">
       <Grid>
         <template #action="{ row }">
           <Button
             key="list-update"
             class="anticon"
             type="link"
-            @click="openModal(true, row)"
+            @click="handleRestore(row)"
+            :disabled="row.is_recover !== 1"
           >
-            编辑
+            恢复
           </Button>
           <Popconfirm
             cancel-text="否"
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteSort(row)"
+            @confirm="deleteTopicComment(row)"
           >
             <Button key="list-delete" class="anticon" type="link" danger>
               删除
@@ -95,8 +88,6 @@ const deleteSort = async (item: StorySortInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
-    <Modal />
   </div>
 </template>
 

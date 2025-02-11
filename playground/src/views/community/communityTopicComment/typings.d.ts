@@ -1,16 +1,21 @@
-interface StorySortInfo {
-  [x: string]: any;
-  intro: null | string;
-  name: string;
+export interface CommunityTopicComent {
+  content: string;
+  created_at: string;
+  id: number;
+  ip: string;
+  ip_address: string;
+  is_filter_content: number;
+  is_recover: number;
+  is_top: number;
+  original_content: null | string;
   parent_id: number;
-  sort_order: number;
+  social_topic_id: number;
+  status: number;
+  title: string;
+  top_id: number;
+  topic_title: string;
+  updated_at: string;
+  user_id: number;
 }
 
-interface StorySortModalData {
-  [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
-}
-
-export type { StorySortInfo, StorySortModalData };
+export type { CommunityTopicComent };

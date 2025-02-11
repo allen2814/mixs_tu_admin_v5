@@ -7,7 +7,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteCommunityTopiApi, getCommunityTopicListApi } from '#/api';
+import { deleteCommunityTopicApi, getCommunityTopicListApi } from '#/api';
 
 import { filterSchema } from './formData';
 import { columns } from './tableData';
@@ -36,7 +36,7 @@ const gridOptions: VxeGridProps<CommunityTopic> = {
 const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const deleteTopic = async (item: CommunityTopic) => {
-  const dele = await deleteCommunityTopiApi({ ids: item?.social_topic_id });
+  const dele = await deleteCommunityTopicApi({ ids: item?.social_topic_id });
   if (dele) {
     message.success('删除成功');
   } else {
