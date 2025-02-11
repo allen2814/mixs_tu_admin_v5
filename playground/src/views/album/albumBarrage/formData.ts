@@ -5,7 +5,11 @@ import { h, ref } from 'vue';
 import { useDebounceFn } from '@vueuse/core';
 import { Spin } from 'ant-design-vue';
 
-import { getAlbumListApi, getSoundListApi, getUserUserListApi } from '#/api';
+import {
+  getAlbumListApi,
+  getAlbumSoundListApi,
+  getUserUserListApi,
+} from '#/api';
 
 const fetching = ref(false);
 const album_id = ref<string>('');
@@ -77,7 +81,7 @@ export const filterSchema = [
             value: item.info?.album_sound_id,
           }));
         },
-        api: getSoundListApi,
+        api: getAlbumSoundListApi,
         filterOption: false,
         immediate: false,
         notFoundContent: fetching.value ? undefined : null,

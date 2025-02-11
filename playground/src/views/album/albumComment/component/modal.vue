@@ -17,7 +17,7 @@ import { useVbenForm } from '#/adapter/form';
 import {
   createAlbumCommentApi,
   getAlbumListApi,
-  getSoundListApi,
+  getAlbumSoundListApi,
   getUserUserListApi,
 } from '#/api';
 
@@ -82,7 +82,7 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
               value: item.info?.album_sound_id,
             }));
           },
-          api: getSoundListApi,
+          api: getAlbumSoundListApi,
           filterOption: false,
           immediate: false,
           notFoundContent: fetching.value ? undefined : null,

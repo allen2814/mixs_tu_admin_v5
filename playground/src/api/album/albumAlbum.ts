@@ -5,6 +5,7 @@ import type { BaseListApiParams } from '../typings';
 import type {
   AlbumFormData,
   AlbumInfo,
+  AlbumTeamBind,
 } from '#/views/album/albumAlbum/typings';
 
 import { requestClient } from '../request';
@@ -62,16 +63,20 @@ export async function deleteAlbumApi(params: DeleteAlbumParams) {
   });
 }
 
+export async function albumTeamBindApi(params: AlbumTeamBind) {
+  return requestClient.post<string[]>(`/album/team/bind`, params);
+}
+
 /**
  * 获取音频
  */
-export async function getSoundListApi(params: AlbumSoundListParams) {
+export async function getAlbumSoundListApi(params: AlbumSoundListParams) {
   return requestClient.get('/album/audio/index', { params });
 }
 
 /**
  * 删除音频
  */
-export async function deleteSoundApi(params: { ids: number }) {
+export async function deleteAlbumSoundApi(params: { ids: number }) {
   return requestClient.get('/v1/album/sort/list', { params });
 }

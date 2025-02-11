@@ -62,6 +62,12 @@
     "communityTopic": "话题",
     "communityTopicComment": "话题评论"
   },
+  "copyright": {
+    "copyright": "版权",
+    "copyrightAlbum": "广播剧",
+    "copyrightStory": "短篇小说",
+    "copyrightMusic": "音乐"
+  },
   "system": {
     "system": "系统设置",
     "systemAttachment": "附件",

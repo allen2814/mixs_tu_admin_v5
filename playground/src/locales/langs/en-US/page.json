@@ -61,6 +61,12 @@
     "communityTopic": "Topic",
     "communityTopicComment": "Topic Comment"
   },
+  "copyright": {
+    "copyright": "Copyright",
+    "copyrightAlbum": "Copyright Album",
+    "copyrightStory": "Copyright Story",
+    "copyrightMusic": "Copyright Music"
+  },
   "system": {
     "system": "System",
     "systemAttachment": "Attachment",

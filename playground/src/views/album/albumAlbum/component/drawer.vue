@@ -5,25 +5,23 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { ref } from 'vue';
 
-import { useVbenDrawer } from '@vben/common-ui';
-// import { deleteAudioApi, getAudioList } from '#/api/albums/album';
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteSoundApi, getSoundListApi } from '#/api';
+import { deleteAlbumSoundApi, getAlbumSoundListApi } from '#/api';
 
 import { soundColumns } from '../tableData';
+import ExtraModal from './soundModal.vue';
 
-const data = ref<{ album_id?: number }>({
-  album_id: 0,
-});
+const data = ref<any>();
 const gridOptions: VxeGridProps<AlbumSound> = {
   columns: soundColumns,
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
-        return await getSoundListApi({
+        return await getAlbumSoundListApi({
           album_id: data.value.album_id,
           page: page.currentPage,
           pageSize: page.pageSize,
@@ -52,7 +50,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 });
 const deleteSound = async (row: AlbumSound) => {
-  const res = await deleteSoundApi({ ids: row.album_sound_id });
+  const res = await deleteAlbumSoundApi({ ids: row.album_sound_id });
   if (res) {
     message.success('删除成功');
   } else {
@@ -62,23 +60,22 @@ const deleteSound = async (row: AlbumSound) => {
   }
   reload();
 };
-const openModal = (type: string) => {
-  // eslint-disable-next-line no-console
-  console.log(type);
-  // drawerApi.open({
-  //   data,
-  //   type,
-  // });
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: ExtraModal,
+});
+
+const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
+  modalApi.setData({
+    isUpdate,
+    row,
+  });
+  modalApi.open();
 };
 </script>
 <template>
   <Drawer title="音频管理" class="w-[70%]" destroy-on-close>
     <template #extra>
-      <Button
-        style="margin-right: 40px"
-        type="primary"
-        @click="openModal('create')"
-      >
+      <Button style="margin-right: 40px" type="primary" @click="openModal()">
         <PlusOutlined /> 上传音频
       </Button>
     </template>
@@ -101,7 +98,14 @@ const openModal = (type: string) => {
           </div>
         </template>
         <template #action="{ row }">
-          <Button key="list-update" class="anticon" type="link"> 编辑 </Button>
+          <Button
+            key="list-update"
+            class="anticon"
+            type="link"
+            @click="openModal(true, row)"
+          >
+            编辑
+          </Button>
           <Popconfirm
             cancel-text="否"
             ok-text="是"

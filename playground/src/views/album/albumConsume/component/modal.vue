@@ -17,7 +17,7 @@ import { message, Spin } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
-import { getAlbumListApi, getSoundListApi } from '#/api';
+import { getAlbumListApi, getAlbumSoundListApi } from '#/api';
 import {
   createBatchAlbumConsumeApi,
   getAlbumConsumePropsListApi,
@@ -93,7 +93,7 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
               value: item.info?.album_sound_id,
             }));
           },
-          api: getSoundListApi,
+          api: getAlbumSoundListApi,
           filterOption: false,
           immediate: false,
           notFoundContent: fetching.value ? undefined : null,

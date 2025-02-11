@@ -6,14 +6,16 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed } from 'vue';
 
-import { useVbenDrawer } from '@vben/common-ui';
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getAlbumListApi } from '#/api';
 
+import CvExtraModal from './component/cvModal.vue';
 import Drawer from './component/drawer.vue';
+import TeamExtraModal from './component/teamModal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -64,6 +66,27 @@ const openSoundDrawer = (id?: number) => {
   soundDrawerApi.open();
 };
 
+const [CvModal, cvModalApi] = useVbenModal({
+  connectedComponent: CvExtraModal,
+});
+const openCvModal = (row: AlbumInfo) => {
+  cvModalApi.setData({
+    reload,
+    row,
+  });
+  cvModalApi.open();
+};
+
+const [TeamModal, teamModalApi] = useVbenModal({
+  connectedComponent: TeamExtraModal,
+});
+const openTeamModal = (id?: number) => {
+  teamModalApi.setData({
+    album_id: id,
+    reload,
+  });
+  teamModalApi.open();
+};
 async function init() {
   reload();
 }
@@ -136,8 +159,20 @@ defineExpose({
             >
               审核
             </Button>
-            <Button key="list-update" class="anticon" type="text"> CV </Button>
-            <Button key="list-update" class="anticon" type="text">
+            <Button
+              key="list-update"
+              class="anticon"
+              type="text"
+              @click="openCvModal(row)"
+            >
+              CV
+            </Button>
+            <Button
+              key="list-update"
+              class="anticon"
+              type="text"
+              @click="openTeamModal(row.album_id)"
+            >
               制作组
             </Button>
           </div>
@@ -161,6 +196,8 @@ defineExpose({
       </template>
     </Grid>
     <SoundDrawer />
+    <CvModal />
+    <TeamModal />
   </div>
 </template>
 

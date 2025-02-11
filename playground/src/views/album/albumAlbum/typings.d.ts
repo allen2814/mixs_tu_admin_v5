@@ -108,4 +108,15 @@ interface AlbumSound {
   updated_at: string;
 }
 
-export type { AlbumFormData, AlbumInfo, AlbumSound, AlbumSoundInfo };
+interface AlbumTeamBind {
+  album_id: number;
+  user_product_team_id: number;
+}
+
+export type {
+  AlbumFormData,
+  AlbumInfo,
+  AlbumSound,
+  AlbumSoundInfo,
+  AlbumTeamBind,
+};

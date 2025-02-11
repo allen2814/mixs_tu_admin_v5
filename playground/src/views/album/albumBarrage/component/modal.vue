@@ -14,7 +14,7 @@ import { useVbenForm } from '#/adapter/form';
 import {
   createBatchAlbumBarrageApi,
   getAlbumListApi,
-  getSoundListApi,
+  getAlbumSoundListApi,
 } from '#/api';
 
 const data = ref<any>({});
@@ -88,7 +88,7 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
               value: item.info?.album_sound_id,
             }));
           },
-          api: getSoundListApi,
+          api: getAlbumSoundListApi,
           filterOption: false,
           immediate: false,
           notFoundContent: fetching.value ? undefined : null,
