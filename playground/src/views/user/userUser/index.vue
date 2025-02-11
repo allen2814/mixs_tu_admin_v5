@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { UserUserInfo } from './typings';
 
+import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -8,7 +9,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import { deleteStorySortApi, getUserUserListApi } from '#/api';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -21,16 +22,18 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const gridOptions: VxeGridProps<UserUserInfo> = {
   columns,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
+        return await getUserUserListApi({
+          orderBy: 'user_id',
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
+          showCoupon: true,
+          showYp: true,
           ...formValues,
         });
       },
@@ -43,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
+const openModal = (isUpdate?: boolean, row?: UserUserInfo) => {
   modalApi.setData({
     isUpdate,
     reload,
@@ -52,8 +55,8 @@ const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
   modalApi.open();
 };
 
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
+const deleteUser = async (item: UserUserInfo) => {
+  const dele = await deleteStorySortApi({ ids: item?.user_id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -69,7 +72,7 @@ const deleteSort = async (item: StorySortInfo) => {
   <div class="p-2">
     <Card title="用户列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button type="primary" @click="openModal()"> 创建用户 </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -86,7 +89,7 @@ const deleteSort = async (item: StorySortInfo) => {
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteSort(row)"
+            @confirm="deleteUser(row)"
           >
             <Button key="list-delete" class="anticon" type="link" danger>
               删除

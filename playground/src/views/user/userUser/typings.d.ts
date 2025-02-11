@@ -1,16 +1,32 @@
-interface StorySortInfo {
-  [x: string]: any;
-  intro: null | string;
+interface UserUserInfo {
+  created_at: string;
+  info: {
+    avatar: string;
+    egold: string;
+    ip: string;
+    nickname: string;
+    original_nickname: string;
+    sex: number;
+    user_id: number;
+  };
+  ip_address: string;
+  is_delete: number;
+  is_recover: number;
+  lable: string;
+  lock_end_time: number;
+  lock_start_time: number;
   name: string;
-  parent_id: number;
-  sort_order: number;
+  parent_user_id: number;
+  status: number;
+  svip_days: number;
+  updated_at: string;
+  user_id: number;
+  vip_days: number;
+  yp: any | null;
 }
 
-interface StorySortModalData {
+interface UserUserFormData extends UserUserInfo {
   [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
 }
 
-export type { StorySortInfo, StorySortModalData };
+export type { UserUserFormData, UserUserInfo };

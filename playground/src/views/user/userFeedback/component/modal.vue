@@ -1,24 +1,18 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
+import type { UserFeedbackFormData } from '../typings';
 
-import type { BaseSelectMap } from '#/views/common/typings';
-
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
-} from '#/api';
+import { updateFeedbackApi } from '#/api';
 
 const data = ref<any>({});
 
-const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
+const [BaseForm, { getValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
       class: 'w-4/5',
@@ -27,48 +21,15 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   layout: 'horizontal',
   schema: [
     {
-      component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
-      },
-      fieldName: 'parent_id',
-      label: '剧集分类',
-    },
-    {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-      },
-      fieldName: 'name',
-      label: '名称',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
-      },
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
-      rules: 'required',
-    },
-    {
       component: 'Textarea',
       componentProps: {
-        allowClear: true,
+        autoSize: { maxRows: 25, minRows: 3 },
+        maxlength: 500,
         showCount: true,
       },
-      fieldName: 'remark',
-      label: '备注',
+      fieldName: 'content',
+      label: '回复内容',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -84,17 +45,12 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
+      const formData = (await getValues()) as UserFeedbackFormData;
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
-        await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+        await updateFeedbackApi(
+          formData,
+          data.value.row?.system_user_feedback_id,
+        );
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -108,20 +64,12 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
     }
   },
 });
-const titleMap = computed(() => {
-  const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
-});
 </script>
 <template>
-  <Modal destroy-on-close :title="titleMap">
+  <Modal destroy-on-close title="回复反馈">
     <BaseForm class="mt-2" />
   </Modal>
 </template>

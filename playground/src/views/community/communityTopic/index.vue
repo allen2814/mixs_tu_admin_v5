@@ -1,16 +1,14 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { CommunityTopic } from './typings';
 
+import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-
-import { useVbenModal } from '@vben/common-ui';
 
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import { deleteCommunityTopiApi, getCommunityTopicListApi } from '#/api';
 
-import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -21,14 +19,12 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const gridOptions: VxeGridProps<CommunityTopic> = {
   columns,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
-          orderType: 'desc',
+        return await getCommunityTopicListApi({
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
@@ -39,21 +35,8 @@ const gridOptions: VxeGridProps<StorySortInfo> = {
 };
 const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
 
-const [Modal, modalApi] = useVbenModal({
-  connectedComponent: ExtraModal,
-});
-
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
-  modalApi.setData({
-    isUpdate,
-    reload,
-    row,
-  });
-  modalApi.open();
-};
-
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
+const deleteTopic = async (item: CommunityTopic) => {
+  const dele = await deleteCommunityTopiApi({ ids: item?.social_topic_id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -67,26 +50,15 @@ const deleteSort = async (item: StorySortInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="分类列表">
-      <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
-      </template>
+    <Card title="话题列表">
       <Grid>
         <template #action="{ row }">
-          <Button
-            key="list-update"
-            class="anticon"
-            type="link"
-            @click="openModal(true, row)"
-          >
-            编辑
-          </Button>
           <Popconfirm
             cancel-text="否"
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteSort(row)"
+            @confirm="deleteTopic(row)"
           >
             <Button key="list-delete" class="anticon" type="link" danger>
               删除
@@ -95,8 +67,6 @@ const deleteSort = async (item: StorySortInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
-    <Modal />
   </div>
 </template>
 

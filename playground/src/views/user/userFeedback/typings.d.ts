@@ -1,16 +1,19 @@
-interface StorySortInfo {
-  [x: string]: any;
-  intro: null | string;
+interface UserFeedbackInfo {
+  contact: string;
+  content: string;
+  created_at: string;
+  img_url: string;
   name: string;
+  nickname: string;
   parent_id: number;
-  sort_order: number;
+  reply: null | string;
+  system_user_feedback_id: number;
+  updated_at: string;
+  user_id: number;
 }
 
-interface StorySortModalData {
+interface UserFeedbackFormData extends UserFeedbackInfo {
   [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
 }
 
-export type { StorySortInfo, StorySortModalData };
+export type { UserFeedbackFormData, UserFeedbackInfo };

@@ -1,20 +1,14 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
-
-import type { BaseSelectMap } from '#/views/common/typings';
+import type { UserUserFormData } from '../typings';
 
 import { computed, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenModal, z } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
-} from '#/api';
+import { createUserUserApi, updateUserUserApi } from '#/api';
 
 const data = ref<any>({});
 
@@ -27,48 +21,33 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   layout: 'horizontal',
   schema: [
     {
-      component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
-      },
-      fieldName: 'parent_id',
-      label: '剧集分类',
-    },
-    {
       component: 'Input',
       componentProps: {
         allowClear: true,
+        maxLength: 30,
       },
-      fieldName: 'name',
-      label: '名称',
-      rules: 'required',
+      fieldName: 'nickname',
+      label: '昵称',
+      rules: z.string().max(30, '昵称长度不能超过30个字符'),
     },
     {
       component: 'InputNumber',
       componentProps: {
         allowClear: true,
-        max: 100,
-        min: 0,
       },
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
-      rules: 'required',
+      fieldName: 'name',
+      label: '手机号',
+      rules: z.coerce.string().regex(/^1[3-9]\d{9}$/, '号码格式不正确'),
     },
     {
       component: 'Textarea',
       componentProps: {
         allowClear: true,
+        autosize: { maxRows: 6, minRows: 4 },
         showCount: true,
       },
-      fieldName: 'remark',
-      label: '备注',
+      fieldName: 'sign',
+      label: '签名',
     },
   ],
   showDefaultActions: false,
@@ -84,17 +63,11 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
+      const formData = (await getValues()) as UserUserFormData;
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
         await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+          ? updateUserUserApi(formData, data.value.row?.user_id)
+          : createUserUserApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -110,14 +83,13 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       setValues({
         ...init.row,
-        parent_id: init.row?.parent_id || undefined,
       });
     }
   },
 });
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  return isUpdate ? '编辑用户' : '创建用户';
 });
 </script>
 <template>

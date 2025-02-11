@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import type { VbenFormProps } from '@vben/common-ui';
-
 import type { AlbumCommentInfo } from './typings';
 
+import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { useVbenModal } from '@vben/common-ui';

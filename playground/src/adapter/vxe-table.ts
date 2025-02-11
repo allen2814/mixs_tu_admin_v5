@@ -73,7 +73,7 @@ function getStory(row: any) {
   return row?.story ?? row;
 }
 function getUser(row: any) {
-  const rowValue = (row?.user?.info || row?.user) ?? row;
+  const rowValue = (row?.user?.info || row?.user || row?.info) ?? row;
   return {
     ...rowValue,
     avatar: rowValue?.avatar || rowValue?.user_avatar,
@@ -132,9 +132,24 @@ setupVbenVxeTable({
     vxeUI.renderer.add('CellImage', {
       renderTableDefault(_renderOpts, params) {
         const { column, row } = params;
+        const src = row[column.field];
+        if (!src) {
+          return h('div', {}, '暂无图片');
+        }
         return h(Image, {
           src: row[column.field],
+          width: 180,
         });
+      },
+    });
+
+    vxeUI.renderer.add('CellIp', {
+      renderTableDefault(_renderOpts, params) {
+        const { row } = params;
+        return h('div', {}, [
+          h('div', {}, row.info?.ip),
+          h('div', {}, row?.ip_address),
+        ]);
       },
     });
 
@@ -511,6 +526,72 @@ setupVbenVxeTable({
                   type: 'link',
                 },
                 `免费占比：${row?.free_length ? `${Number(row?.free_length).toFixed(0)}%` : ''}`,
+              ),
+            ],
+          ),
+        ]);
+      },
+    });
+
+    vxeUI.renderer.add('CellTopicInfo', {
+      renderTableDefault(_, params) {
+        const { row } = params;
+        const src = Array.isArray(row?.photo) ? row?.photo[0] : '';
+        return h('div', { class: 'flex py-3' }, [
+          h(Image, {
+            src,
+            style: {
+              borderRadius: '10px',
+              maxHeight: '120px',
+            },
+            width: 60,
+          }),
+          h(
+            'div',
+            { class: 'flex flex-col items-baseline justify-around pl-5' },
+            [
+              h(
+                'div',
+                {
+                  style: { fontSize: '18px', fontWeight: '700' },
+                  type: 'link',
+                },
+                [
+                  `${row?.title}`,
+                  h(
+                    'span',
+                    {
+                      style: vipTagStyle,
+                    },
+                    `${row?.is_hot === '1' ? '热门' : ''}`,
+                  ),
+                ],
+              ),
+              h(
+                'div',
+                {
+                  style: {
+                    color: '#7f8083',
+                    fontSize: '15px',
+                    fontWeight: '600',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
+                `是否草稿：${row?.is_draft === '1' ? '是' : '否'}`,
+              ),
+              h(
+                'div',
+                {
+                  style: {
+                    color: '#7f8083',
+                    fontSize: '15px',
+                    fontWeight: '600',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
+                `发表时间：${row?.created_at}`,
               ),
             ],
           ),
