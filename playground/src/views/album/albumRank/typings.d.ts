@@ -1,5 +1,11 @@
-interface AlbumSearchHotInfo {
-  [x: string]: any;
+interface CommonSearchHotInfo {
+  [filed: string]: any;
+  created_at: string;
+  sort_order: number;
+  updated_at: string;
+}
+
+interface AlbumSearchHotInfo extends CommonSearchHotInfo {
   album: {
     album_id: number;
     cover: string;
@@ -8,13 +14,9 @@ interface AlbumSearchHotInfo {
   };
   album_id: number;
   album_search_hot_id: number;
-  created_at: string;
-  sort_order: number;
-  updated_at: string;
 }
 
-interface AlbumCvSearchHotInfo {
-  created_at: string;
+interface AlbumCvSearchHotInfo extends CommonSearchHotInfo {
   cv: {
     avatar: string;
     cv_id: number;
@@ -22,16 +24,11 @@ interface AlbumCvSearchHotInfo {
   };
   cv_id: number;
   cv_search_hot_id: number;
-  sort_order: number;
-  updated_at: string;
 }
 
-interface AlbumSearchHotTagInfo {
-  created_at: string;
+interface AlbumSearchHotTagInfo extends CommonSearchHotInfo {
   id: number;
   name: string;
-  sort_order: number;
-  updated_at: string;
 }
 
 interface AlbumSearchKeywordInfo {
@@ -39,9 +36,16 @@ interface AlbumSearchKeywordInfo {
   word: string;
 }
 
+type UnifiedSearchHotInfo =
+  | AlbumCvSearchHotInfo
+  | AlbumSearchHotInfo
+  | AlbumSearchHotTagInfo
+  | AlbumSearchKeywordInfo;
+
 export type {
   AlbumCvSearchHotInfo,
   AlbumSearchHotInfo,
   AlbumSearchHotTagInfo,
   AlbumSearchKeywordInfo,
+  UnifiedSearchHotInfo,
 };

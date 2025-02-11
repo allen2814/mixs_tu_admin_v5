@@ -1,35 +1,18 @@
-import type { AlbumInfo, AlbumSound } from '../albumAlbum/typings';
+import type { AlbumInfo } from '../albumAlbum/typings';
+import type { AlbumCvInfo } from '../albumCv/typings';
 
 import { h, ref } from 'vue';
 
 import { useDebounceFn } from '@vueuse/core';
 import { Spin } from 'ant-design-vue';
 
-import { getAlbumListApi, getSoundListApi, getUserUserListApi } from '#/api';
+import { getAlbumCvListApi, getAlbumListApi } from '#/api';
 
 const fetching = ref(false);
 const album_id = ref<string>('');
-const user_id = ref<string>('');
-export const filterSchema = [
-  {
-    component: 'Select',
-    componentProps: () => {
-      return {
-        options: [
-          {
-            label: '真实',
-            value: 0,
-          },
-          {
-            label: '虚拟',
-            value: 1,
-          },
-        ],
-      };
-    },
-    fieldName: 'is_fake',
-    label: '评论来源',
-  },
+const cv_id = ref<string>('');
+
+export const albumSchemas = [
   {
     component: 'ApiSelect',
     componentProps: () => {
@@ -59,68 +42,57 @@ export const filterSchema = [
         notFoundContent: fetching.value ? h(Spin) : undefined,
       };
     },
+    rules: 'required',
   },
-  {
-    component: 'ApiSelect',
-    componentProps: (formModel: { album_id: number }) => {
-      if (!formModel.album_id) {
-        return {
-          afterFetch: () => {
-            return [];
-          },
-        };
-      }
-      return {
-        afterFetch: (data: AlbumSound[]) => {
-          return data.map((item: AlbumSound) => ({
-            label: item.info?.name,
-            value: item.info?.album_sound_id,
-          }));
-        },
-        api: getSoundListApi,
-        filterOption: false,
-        immediate: false,
-        notFoundContent: fetching.value ? undefined : null,
-        params: { album_id: formModel.album_id },
-        showSearch: true,
-      };
-    },
-    fieldName: 'album_sound_id',
-    label: '评论章节',
-    renderComponentContent: () => {
-      return {
-        notFoundContent: fetching.value ? h(Spin) : undefined,
-      };
-    },
-  },
+];
+
+export const cvSchemas = [
   {
     component: 'ApiSelect',
     componentProps: () => {
       return {
-        afterFetch: (data: { name: string; user_id: number }[]) => {
-          return data.map((item: { name: string; user_id: number }) => ({
-            label: item.name,
-            value: item.user_id,
+        afterFetch: (data: { items: AlbumCvInfo[] }) => {
+          return data.items?.map((item: AlbumCvInfo) => ({
+            label: item?.info?.nickname,
+            value: item?.cv_id,
           }));
         },
-        api: getUserUserListApi,
+        api: getAlbumCvListApi,
         filterOption: false,
         notFoundContent: fetching.value ? undefined : null,
         onSearch: useDebounceFn((value: string) => {
-          user_id.value = value;
+          cv_id.value = value;
         }, 500),
         params: {
-          search_key: user_id.value,
+          cv_id: cv_id.value,
         },
         showSearch: true,
       };
     },
-    fieldName: 'user_id',
-    label: '用户',
+    fieldName: 'cv_id',
+    label: 'Cv',
     renderComponentContent: () => {
       return {
         notFoundContent: fetching.value ? h(Spin) : undefined,
       };
     },
+    rules: 'required',
+  },
+];
+
+export const hotSchemas = [
+  {
+    component: 'Input',
+    fieldName: 'name',
+    label: '标签',
+    rules: 'required',
+  },
+];
+export const searchSchemas = [
+  {
+    component: 'Input',
+    fieldName: 'word',
+    label: '搜索词',
+    rules: 'required',
   },
 ];

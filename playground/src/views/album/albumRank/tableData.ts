@@ -1,120 +1,140 @@
-import type { AlbumCommentInfo } from './typings';
-
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h } from 'vue';
+import { albumSchemas, cvSchemas, hotSchemas, searchSchemas } from './formData';
 
-import { Badge } from 'ant-design-vue';
-
-export const columns = [
+export const cvColumns = [
   {
-    cellRender: {
-      name: 'CellBasicAlbumInfo',
-    },
-    field: 'name',
-    title: '剧集',
+    field: ['cv', 'nickname'],
+    title: 'CV',
   },
   {
-    cellRender: {
-      name: 'CellUserInfo',
-    },
-    field: 'user',
-    title: '用户',
-  },
-  {
-    field: 'content',
-    title: '内容',
-  },
-  {
-    field: 'original_content',
-    title: '原文',
-  },
-  {
-    field: 'sound_name',
-    title: '章节',
-  },
-  {
-    field: 'is_fake',
-    slots: {
-      default: ({ row: { is_fake } }: { row: AlbumCommentInfo }) => {
-        const color = is_fake === 1 ? 'red' : 'green';
-        const texts = is_fake === 1 ? '虚拟' : '真实';
-        return h(Badge, { color, text: texts });
-      },
-    },
-    title: '来源',
-    width: 100,
+    field: 'sort_order',
+    title: '排序',
   },
   {
     field: 'created_at',
-    title: '时间',
-  },
-  {
-    cellRender: {
-      checkedChildren: '是',
-      checkedValue: 1,
-      id: 'comment_id',
-      name: 'CellStatusSwitch',
-      path: 'album/comment/change/filter',
-      // reload: init,
-      unCheckedChildren: '否',
-      unCheckedValue: 0,
-    },
-    field: 'is_filter_content',
-    title: '过滤',
-    width: 100,
-  },
-  {
-    cellRender: {
-      checkedChildren: '是',
-      checkedValue: 1,
-      id: 'comment_id',
-      name: 'CellStatusSwitch',
-      path: '/album/comment/change/recommend',
-      // reload: init,
-      unCheckedChildren: '否',
-      unCheckedValue: 0,
-    },
-    field: 'is_recom',
-    title: '推荐',
-    width: 100,
-  },
-  {
-    cellRender: {
-      checkedChildren: '是',
-      checkedValue: 1,
-      id: 'comment_id',
-      name: 'CellStatusSwitch',
-      path: '/album/comment/change/top',
-      // reload: init,
-      unCheckedChildren: '否',
-      unCheckedValue: 0,
-    },
-    field: 'is_top',
-    title: '置顶',
-    width: 100,
-  },
-  {
-    cellRender: {
-      checkedChildren: '是',
-      checkedValue: -3,
-      fieldValue: 'status',
-      id: 'user_id',
-      isDeep: true,
-      name: 'CellStatusSwitch',
-      path: '/user/user/comment/ban/',
-      // reload: init,
-      unCheckedChildren: '否',
-      unCheckedValue: 1,
-    },
-    field: 'user.status',
-    title: '禁言',
-    width: 100,
+    title: '添加时间',
   },
   {
     field: 'action',
     slots: { default: 'action' },
     title: '操作',
-    width: 100,
   },
 ] as VxeGridProps['columns'];
+
+export const albumColumns = [
+  {
+    edit: true,
+    editComponent: 'InputNumber',
+    field: 'sort_order',
+    title: '排序',
+    width: 120,
+  },
+  {
+    field: 'album_name',
+    formatter: ({ row }) => {
+      if (!row.album) return '';
+      return `${row.album.name} ${row.album.series_name}`;
+    },
+    title: '剧名',
+  },
+  {
+    field: 'created_at',
+    title: '添加时间',
+  },
+  {
+    field: 'action',
+    slots: { default: 'action' },
+    title: '操作',
+  },
+] as VxeGridProps['columns'];
+
+export const hotColumns = [
+  {
+    field: 'sort_order',
+    title: '排序',
+    width: 120,
+  },
+  {
+    field: 'name',
+    title: '标签',
+  },
+  {
+    field: 'created_at',
+    title: '添加时间',
+  },
+  {
+    field: 'action',
+    slots: { default: 'action' },
+    title: '操作',
+  },
+] as VxeGridProps['columns'];
+
+export const searchColumns = [
+  {
+    field: 'id',
+    title: 'ID',
+  },
+  {
+    field: 'word',
+    title: '搜索词',
+  },
+  {
+    field: 'action',
+    slots: { default: 'action' },
+    title: '操作',
+  },
+] as VxeGridProps['columns'];
+
+export const itemLists = [
+  {
+    columns: albumColumns,
+    createUrl: '/album/rank/album/save',
+    deleteUrl: '/album/rank/album/delete/',
+    editUrl: '/album/rank/album/update/',
+    id: 'album_id',
+    key: 'album',
+    rowKey: 'album_search_hot_id',
+    schemas: albumSchemas,
+    tab: '广播剧热搜',
+    listUrl: '/album/rank/album/index',
+  },
+  {
+    columns: cvColumns,
+    createUrl: '/album/rank/cv/save',
+    deleteUrl: '/album/rank/cv/delete/',
+    editUrl: '/album/rank/cv/update/',
+    id: 'cv',
+    key: 'cv',
+    rowKey: 'cv_search_hot_id',
+    schemas: cvSchemas,
+    tab: 'CV热搜',
+    listUrl: '/album/rank/cv/index',
+  },
+  {
+    columns: hotColumns,
+    createUrl: '/app/tag/save',
+    deleteUrl: '/app/tag/delete/',
+    editUrl: '/app/tag/update/',
+    id: 'hot',
+    key: 'hot',
+    rowKey: 'id',
+    schemas: hotSchemas,
+    tab: '热门标签',
+    listUrl: '/app/tag/index',
+  },
+  {
+    columns: searchColumns,
+    createUrl: '/album/word/save',
+    deleteUrl: '/album/word/delete/',
+    editUrl: '/album/word/update/',
+    id: 'search',
+    key: 'word',
+    omitArr: ['defSort'],
+    omitSchemas: ['sort_order'],
+    rowKey: 'id',
+    schemas: searchSchemas,
+    tab: '搜索框推荐',
+    listUrl: '/album/word/index',
+  },
+];

@@ -1,104 +1,55 @@
 <script setup lang="ts">
-import type { VbenFormProps } from '@vben/common-ui';
-
-import type { AlbumCommentInfo } from './typings';
-
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
-
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteAlbumCommentApi, getAlbumCommentListApi } from '#/api';
+import { Button, Card } from 'ant-design-vue';
 
 import ExtraModal from './component/modal.vue';
-import { filterSchema } from './formData';
-import { columns } from './tableData';
+import Table from './table.vue';
+import { itemLists } from './tableData';
 
-const formOptions: VbenFormProps = {
-  collapsed: false,
-  schema: filterSchema,
-  showCollapseButton: true,
-  submitOnEnter: true,
-};
+const activeKey = ref<string>('album');
+const tableRef = ref<InstanceType<typeof Table> | null>(null);
+function handleTabChange(e: string) {
+  activeKey.value = e;
+}
 
-const gridOptions: VxeGridProps<AlbumCommentInfo> = {
-  columns,
-  proxyConfig: {
-    ajax: {
-      query: async ({ page }, formValues) => {
-        return await getAlbumCommentListApi({
-          orderBy: 'comment_id',
-          orderType: 'desc',
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          show_user: true,
-          ...formValues,
-        });
-      },
-    },
-  },
-};
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const find = computed(() => {
+  return itemLists.find((item) => item.key === activeKey.value);
+});
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: AlbumCommentInfo) => {
+const reload = () => {
+  if (tableRef.value) {
+    tableRef.value.reload();
+  }
+};
+const openModal = (isUpdate?: boolean) => {
   modalApi.setData({
     isUpdate,
+    item: find.value,
     reload,
-    row,
   });
   modalApi.open();
-};
-
-const deleteComment = async (item: AlbumCommentInfo) => {
-  const dele = await deleteAlbumCommentApi({ id: item?.comment_id });
-  if (dele) {
-    message.success('删除成功');
-  } else {
-    message.warning({
-      content: '删除失败',
-    });
-  }
-  reload();
 };
 </script>
 
 <template>
   <div class="p-2">
-    <Card title="评论列表">
+    <Card
+      :tab-list="itemLists"
+      :active-tab-key="activeKey"
+      @tab-change="handleTabChange"
+    >
       <template #extra>
-        <Button type="primary" @click="openModal()"> 新增评论 </Button>
-        <Button class="ml-2" @click="openModal()"> 批量新增 </Button>
+        <Button type="primary" @click="openModal()"> 创建 </Button>
       </template>
-      <Grid>
-        <template #action="{ row }">
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteComment(row)"
-          >
-            <Button key="list-delete" class="anticon" type="link" danger>
-              删除
-            </Button>
-          </Popconfirm>
-        </template>
-      </Grid>
+      <component :is="Table" :key="activeKey" ref="tableRef" :item="find" />
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>
-
-<style scoped lang="less">
-.anticon {
-  font-weight: 550;
-  font-size: 15px;
-}
-</style>

@@ -35,7 +35,7 @@ export const filterSchema = [
           org_id.value = value;
         }, 500),
         params: {
-          cv_id: org_id.value,
+          org_id: org_id.value,
         },
         showSearch: true,
       };

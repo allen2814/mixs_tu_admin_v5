@@ -1,32 +1,45 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { AlbumCommentInfo } from '#/views/album/albumComment/typings';
+import type { UnifiedSearchHotInfo } from '#/views/album/albumRank/typings';
 
 import { requestClient } from '../request';
 
-interface AlbumCommentListParams extends BaseListApiParams {
-  show_user: boolean;
-}
-
 /**
- * 获取评论列表
+ * 获取热搜榜
  */
-export async function getAlbumRankListApi(params: AlbumCommentListParams) {
-  return requestClient.get<AlbumCommentInfo[]>('/album/comment/list', {
+export async function getAlbumRankListApi(
+  params: BaseListApiParams,
+  path: string,
+) {
+  return requestClient.get<any>(path, {
     params,
   });
 }
 
 /**
- * 创建分类
+ * 创建热搜榜
  */
-export async function createAlbumRankApi(params) {
-  return requestClient.post('/album/sort/save', params);
+export async function createAlbumRankApi(
+  params: UnifiedSearchHotInfo,
+  path: string,
+) {
+  return requestClient.post(path, params);
 }
 
 /**
- * 删除评论
+ * 编辑热搜榜
  */
-export async function deleteAlbumRankApi(params: { id: number }) {
-  return requestClient.delete('/album/comment/delete', { params });
+export async function updateAlbumRankApi(
+  params: UnifiedSearchHotInfo,
+  id: number,
+  path: string,
+) {
+  return requestClient.put(`${path}${id}`, params);
+}
+
+/**
+ * 删除热搜榜
+ */
+export async function deleteAlbumRankApi(ids: number, path: string) {
+  return requestClient.delete(`${path}${ids}`);
 }

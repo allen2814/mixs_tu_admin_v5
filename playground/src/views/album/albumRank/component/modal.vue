@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { BaseSelectMap } from '#/views/common/typings';
+import type { UnifiedSearchHotInfo } from '../typings';
 
 import { computed, ref } from 'vue';
 
@@ -8,63 +8,20 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-// import { createSortApi, getSortListApi, updateSortApi } from '#/api';
+import { createAlbumRankApi, updateAlbumRankApi } from '#/api';
 
 const data = ref<any>({});
 
-const [BaseForm, { setValues, validate }] = useVbenForm({
+const sche = computed(() => data.value.item?.schemas || []);
+
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
       class: 'w-4/5',
     },
   },
   layout: 'horizontal',
-  schema: [
-    {
-      component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        // api: getSortListApi,
-      },
-      fieldName: 'parent_id',
-      label: '剧集分类',
-    },
-    {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-      },
-      fieldName: 'name',
-      label: '名称',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
-      },
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
-      rules: 'required',
-    },
-    {
-      component: 'Textarea',
-      componentProps: {
-        allowClear: true,
-        showCount: true,
-      },
-      fieldName: 'remark',
-      label: '备注',
-    },
-  ],
+  schema: sche as any,
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
@@ -78,17 +35,12 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      // const formData = await getValues();
+      const formData = (await getValues()) as UnifiedSearchHotInfo;
       try {
-        // const sortInfo: AlbumCommentInfo = {
-        //   intro: formData.intro,
-        //   name: formData.name,
-        //   parent_id: formData.parent_id,
-        //   sort_order: formData.sort_order,
-        // };
-        // await (data.value.isUpdate
-        //   ? updateSortApi(sortInfo, data.value.row?.id)
-        //   : createSortApi(sortInfo));
+        const path = data.value.item?.createUrl;
+        await (data.value.isUpdate
+          ? updateAlbumRankApi(formData, data.value.row?.id, path)
+          : createAlbumRankApi(formData, path));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -104,14 +56,13 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       setValues({
         ...init.row,
-        parent_id: init.row?.parent_id || undefined,
       });
     }
   },
 });
 const titleMap = computed(() => {
-  const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  const { isUpdate, item } = data.value;
+  return isUpdate ? `编辑${item?.tab}` : `创建${item?.tab}`;
 });
 </script>
 <template>

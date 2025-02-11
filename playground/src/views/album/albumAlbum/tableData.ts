@@ -20,7 +20,7 @@ export const columns = (init: () => void) =>
       field: 'cv_info',
       slots: { default: 'cv_info' },
       title: '主役',
-      width: '10%',
+      width: '13%',
     },
     {
       field: 'statusTag',
@@ -38,24 +38,6 @@ export const columns = (init: () => void) =>
         },
       },
       title: '剧集状态',
-      width: '8%',
-    },
-    {
-      field: 'origin',
-      slots: {
-        default: ({ row: { info } }: { row: AlbumInfo }) => {
-          const textMap = {
-            0: '原创',
-            1: '转载',
-          };
-          const colorMap = {
-            0: '#322576',
-            1: '#73d2da',
-          };
-          return renderTag(info?.origin, textMap, colorMap);
-        },
-      },
-      title: '创作类型',
       width: '8%',
     },
     {
@@ -120,7 +102,7 @@ export const columns = (init: () => void) =>
       field: 'action',
       slots: { default: 'action' },
       title: '操作',
-      width: '15%',
+      width: '20%',
     },
   ] as VxeGridProps['columns'];
 
