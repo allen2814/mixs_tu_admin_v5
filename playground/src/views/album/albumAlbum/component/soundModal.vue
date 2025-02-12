@@ -12,6 +12,7 @@ import dayjs from 'dayjs';
 
 import { useVbenForm, z } from '#/adapter/form';
 import { createAlbumApi, updateAlbumApi } from '#/api';
+import UploadFile from '#/views/common/upload/uploadFile.vue';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
@@ -83,11 +84,11 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: markRaw(UploadImage),
+      component: markRaw(UploadFile),
       componentProps: {
         filed: 'url',
         height: 1440,
-        path: 'manage/album/sound/cover',
+        path: 'manage/album/sound/url',
         width: 1440,
       },
       dependencies: {
@@ -98,16 +99,15 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       },
       disabledOnChangeListener: false,
       fieldName: 'url',
-      formItemClass: 'col-span-1',
       label: '音频文件',
       rules: 'required',
     },
     {
-      component: markRaw(UploadImage),
+      component: markRaw(UploadFile),
       componentProps: {
         filed: 'video_url',
         height: 1440,
-        path: 'manage/album/sound/cover',
+        path: 'manage/album/sound/video_url',
         width: 1440,
       },
       dependencies: {
@@ -118,21 +118,19 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       },
       disabledOnChangeListener: false,
       fieldName: 'video_url',
-      formItemClass: 'col-span-1',
       label: '视频文件',
       rules: 'required',
     },
     {
-      component: markRaw(UploadImage),
+      component: markRaw(UploadFile),
       componentProps: {
         filed: 'lrc_url',
         height: 1440,
-        path: 'manage/album/sound/cover',
+        path: 'manage/album/sound/lrc_url',
         width: 1440,
       },
       disabledOnChangeListener: false,
       fieldName: 'lrc_url',
-      formItemClass: 'col-span-1',
       label: '字幕文件',
     },
     {

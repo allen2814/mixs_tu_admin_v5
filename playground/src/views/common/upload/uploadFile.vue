@@ -1,0 +1,68 @@
+<script lang="ts" setup>
+import { ref } from 'vue';
+
+import { useAppConfig } from '@vben/hooks';
+
+import { message, Upload } from 'ant-design-vue';
+
+import { UploadContentFile } from '#/views/common/upload';
+
+import { uploadApiByItem } from './uploadStorage';
+
+interface Props {
+  aspectRatio?: string;
+  fileList: {
+    [x: string]: [
+      {
+        [x: string]: string;
+      },
+    ];
+  };
+  formApi?: any;
+  path: string;
+  size?: number;
+}
+const { fileList, path } = defineProps<Props>();
+
+const emit = defineEmits(['change']);
+
+const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
+
+const newFileList = ref<any>(fileList);
+
+async function customRequest(info: any) {
+  try {
+    const res = await uploadApiByItem(info, path);
+    const url = `${oss}${res?.item?.response?.url}`;
+    if (res.success) {
+      message.success('上传成功');
+      info.onSuccess!(res.success);
+      emit('change', url);
+    }
+  } catch {
+    info.onError!('上传失败');
+  }
+}
+
+const handleRemove = () => {
+  newFileList.value = [];
+  emit('change', '');
+};
+</script>
+
+<template>
+  <Upload
+    :custom-request="customRequest"
+    :max-count="1"
+    :accept="aspectRatio"
+    v-bind="$attrs"
+    v-model:file-list="newFileList"
+    @remove="handleRemove"
+    :progress="{
+      strokeWidth: 2,
+      showInfo: true,
+    }"
+  >
+    <UploadContentFile />
+  </Upload>
+</template>
