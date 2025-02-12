@@ -13,8 +13,9 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getAlbumListApi } from '#/api';
 
-import CvExtraModal from './component/cvModal.vue';
-import Drawer from './component/drawer.vue';
+// import CvExtraModal from './component/cvModal.vue';
+import ExtraDrawer from './component/drawer.vue';
+import RoleExtraDrawer from './component/roleDrawer.vue';
 import TeamExtraModal from './component/teamModal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
@@ -23,6 +24,9 @@ const { platformType } = defineProps<{
   platformType: string;
 }>();
 
+const emit = defineEmits<{
+  (e: 'openModal', isUpdate: boolean, row?: AlbumInfo): void;
+}>();
 const gridColumns = computed(() => {
   const col = columns(init);
   return col;
@@ -56,7 +60,7 @@ const gridOptions: VxeGridProps<AlbumInfo> = {
 const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [SoundDrawer, soundDrawerApi] = useVbenDrawer({
-  connectedComponent: Drawer,
+  connectedComponent: ExtraDrawer,
 });
 const openSoundDrawer = (id?: number) => {
   soundDrawerApi.setData({
@@ -66,16 +70,27 @@ const openSoundDrawer = (id?: number) => {
   soundDrawerApi.open();
 };
 
-const [CvModal, cvModalApi] = useVbenModal({
-  connectedComponent: CvExtraModal,
+const [RoleDrawer, roleDrawerApi] = useVbenDrawer({
+  connectedComponent: RoleExtraDrawer,
 });
-const openCvModal = (row: AlbumInfo) => {
-  cvModalApi.setData({
+const openRoleDrawer = (id?: number) => {
+  roleDrawerApi.setData({
+    album_id: id,
     reload,
-    row,
   });
-  cvModalApi.open();
+  roleDrawerApi.open();
 };
+
+// const [CvModal, cvModalApi] = useVbenModal({
+//   connectedComponent: CvExtraModal,
+// });
+// const openCvModal = (row: AlbumInfo) => {
+//   cvModalApi.setData({
+//     reload,
+//     row,
+//   });
+//   cvModalApi.open();
+// };
 
 const [TeamModal, teamModalApi] = useVbenModal({
   connectedComponent: TeamExtraModal,
@@ -142,11 +157,16 @@ defineExpose({
               key="list-update"
               class="anticon"
               type="text"
-              @click="() => openSoundDrawer(row.album_id)"
+              @click="openSoundDrawer(row.album_id)"
             >
               音频管理
             </Button>
-            <Button key="list-update" class="anticon" type="text">
+            <Button
+              key="list-update"
+              class="anticon"
+              type="text"
+              @click="emit('openModal', true, row)"
+            >
               编辑
             </Button>
           </div>
@@ -159,14 +179,14 @@ defineExpose({
             >
               审核
             </Button>
-            <Button
+            <!-- <Button
               key="list-update"
               class="anticon"
               type="text"
               @click="openCvModal(row)"
             >
               CV
-            </Button>
+            </Button> -->
             <Button
               key="list-update"
               class="anticon"
@@ -177,7 +197,12 @@ defineExpose({
             </Button>
           </div>
           <div>
-            <Button key="list-delete" class="anticon" type="text">
+            <Button
+              key="list-delete"
+              class="anticon"
+              type="text"
+              @click="openRoleDrawer(row.album_id)"
+            >
               角色组
             </Button>
             <Popconfirm
@@ -196,6 +221,7 @@ defineExpose({
       </template>
     </Grid>
     <SoundDrawer />
+    <RoleDrawer />
     <CvModal />
     <TeamModal />
   </div>

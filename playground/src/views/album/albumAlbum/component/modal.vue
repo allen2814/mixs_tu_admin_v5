@@ -17,13 +17,13 @@ import { createAlbumApi, getAlbumSortListApi, updateAlbumApi } from '#/api';
 import TagsFields from '#/views/common/tag/modules/tagsFields.vue';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
-import { defaultCronRule, defaultSeriesRule } from '../formData';
+import { defaultCronRule } from '../formData';
 import CronTwoFields from '../modules/cronTwoFields.vue';
 import SeriesTwoFields from '../modules/seriesTwoFields.vue';
 
 const data = ref<any>({});
 
-const [BaseForm, { getValues, validate }] = useVbenForm({
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
       class: 'w-4/5',
@@ -96,7 +96,7 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
     },
     {
       component: markRaw(SeriesTwoFields),
-      defaultValue: defaultSeriesRule,
+      defaultValue: [undefined, '第一季'],
       dependencies: {
         show: (e: Partial<AlbumFormData>) => {
           return e.series_type === 3;
@@ -107,17 +107,7 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       fieldName: 'series',
       formItemClass: 'col-span-1',
       label: '关联剧集',
-      rules: z
-        .tuple([
-          z.number({ required_error: '请选择剧集' }),
-          z.string({ required_error: '输入季' }).min(1, '输入季'),
-        ])
-        .refine((v) => v[0] !== undefined, {
-          message: '请选择剧集',
-        })
-        .refine((v) => v[1] !== undefined && v[1] !== '', {
-          message: '输入季',
-        }),
+      rules: 'required',
     },
     {
       component: markRaw(CronTwoFields),
@@ -135,9 +125,14 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       rules: z
         .array(z.string().optional())
         .length(2, '请选择周期和时间')
-        .refine((v) => !!v[0], {
-          message: '请选择周期',
-        })
+        .refine(
+          (v) => {
+            return !!v[0];
+          },
+          {
+            message: '请选择周期',
+          },
+        )
         .refine((v) => !!v[1] && v[1] !== '', {
           message: '　　　　　　　　　　　　　选择时间',
         }),
@@ -326,7 +321,7 @@ const [Modal, modalApi] = useVbenModal({
         } as AlbumFormData;
         // const omitParams = pick(params, ['info', 'album']); // 如果需要过滤提交数据时可用
         await (data.value.isUpdate
-          ? updateAlbumApi(params, data.value.row?.id)
+          ? updateAlbumApi(params, data.value.row?.album_id)
           : createAlbumApi(params));
         message.success('操作成功');
         modalApi.close();
@@ -341,6 +336,11 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
+      const { cron_date, info = {} } = init.row ?? {};
+      setValues({
+        ...info,
+        cron_date,
+      });
     }
   },
 });

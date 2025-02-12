@@ -113,9 +113,39 @@ interface AlbumTeamBind {
   user_product_team_id: number;
 }
 
+interface AlbumRoleInfo {
+  album_id: number;
+  created_at: string;
+  role: {
+    album_id: number;
+    avatar: string;
+    created_at: string;
+    is_feeding: number;
+    name: string;
+    role_id: number;
+    sort_order: number;
+    updated_at: string;
+  };
+  role_id: number;
+  sort_order: number;
+}
+
+interface AlbumRoleFormData extends AlbumRoleInfo {
+  role?: {
+    avatar?: string;
+    is_feeding?: number;
+    name?: string;
+  };
+  role_id?: number;
+  sort_order: number;
+  type: number;
+}
+
 export type {
   AlbumFormData,
   AlbumInfo,
+  AlbumRoleFormData,
+  AlbumRoleInfo,
   AlbumSound,
   AlbumSoundInfo,
   AlbumTeamBind,

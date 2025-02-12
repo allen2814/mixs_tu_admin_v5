@@ -4,7 +4,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
 
-import { Tag } from 'ant-design-vue';
+import { Avatar, Tag } from 'ant-design-vue';
 
 import { renderTag } from '#/views/common/tag';
 
@@ -179,5 +179,57 @@ export const soundColumns: VxeGridProps['columns'] = [
     slots: { default: 'action' },
     title: '操作',
     width: '14%',
+  },
+];
+
+export const roleColumns: VxeGridProps['columns'] = [
+  {
+    field: 'role.name',
+    title: '角色名称',
+  },
+  {
+    field: 'role.avatar',
+    slots: {
+      default: ({ row: { role } }: { row: AlbumInfo }) => {
+        if (!role) return '';
+        const { avatar } = role;
+        return h(Avatar, { src: avatar });
+      },
+    },
+    title: '角色头像',
+  },
+  {
+    field: 'role.is_feeding',
+    slots: {
+      default: ({ row: { role } }: { row: AlbumInfo }) => {
+        if (!role) return '';
+        const { is_feeding } = role;
+        const textMap = {
+          0: '否',
+          1: '是',
+        };
+        const colorMap = {
+          0: 'error',
+          1: 'success',
+        };
+        return renderTag(is_feeding, textMap, colorMap);
+      },
+    },
+    title: '允许投喂',
+  },
+  {
+    field: 'sort_order',
+    title: '排序',
+  },
+  {
+    field: 'created_at',
+    title: '创建时间',
+  },
+  {
+    field: 'action',
+    fixed: 'right',
+    slots: { default: 'action' },
+    title: '操作',
+    width: '20%',
   },
 ];

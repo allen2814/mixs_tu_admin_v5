@@ -76,7 +76,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
   <Drawer title="音频管理" class="w-[70%]" destroy-on-close>
     <template #extra>
       <Button style="margin-right: 40px" type="primary" @click="openModal()">
-        <PlusOutlined /> 上传音频
+        上传音频
       </Button>
     </template>
     <div>

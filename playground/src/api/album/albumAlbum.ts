@@ -5,6 +5,7 @@ import type { BaseListApiParams } from '../typings';
 import type {
   AlbumFormData,
   AlbumInfo,
+  AlbumRoleInfo,
   AlbumTeamBind,
 } from '#/views/album/albumAlbum/typings';
 
@@ -12,6 +13,11 @@ import { requestClient } from '../request';
 
 interface AlbumSoundListParams extends BaseListApiParams {
   album_id?: number;
+}
+
+interface AlbumRoleListParams extends BaseListApiParams {
+  album_id?: number;
+  search_key?: string;
 }
 
 interface AlbumListParams extends BaseListApiParams {
@@ -78,5 +84,26 @@ export async function getAlbumSoundListApi(params: AlbumSoundListParams) {
  * 删除音频
  */
 export async function deleteAlbumSoundApi(params: { ids: number }) {
-  return requestClient.get('/v1/album/sort/list', { params });
+  return requestClient.get('/album/audio/delete', { params });
+}
+
+/**
+ * 获取角色组列表
+ */
+export async function getAlbumRoleListApi(params: AlbumRoleListParams) {
+  return requestClient.get<AlbumRoleInfo[]>('/album/role/index', { params });
+}
+
+/**
+ * 获取角色下拉
+ */
+export async function getAlbumRoleSelectListApi(params: AlbumRoleListParams) {
+  return requestClient.get<AlbumRoleInfo[]>('/album/role/list', { params });
+}
+
+/**
+ * 删除角色组
+ */
+export async function deleteAlbumRoleApi(params: { ids: number }) {
+  return requestClient.get('/album/role/album/delete', { params });
 }

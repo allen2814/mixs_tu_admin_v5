@@ -10,7 +10,7 @@ import { getAlbumSeriesListApi } from '#/api';
 const emit = defineEmits(['blur', 'change']);
 
 const modelValue = defineModel<[string, string]>({
-  default: () => [undefined, undefined],
+  default: () => [undefined, '第一季'],
 });
 const series = ref<SelectOption[]>([]);
 

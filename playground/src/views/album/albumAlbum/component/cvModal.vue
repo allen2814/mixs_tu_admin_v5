@@ -75,7 +75,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 </script>
 <template>
-  <Modal destroy-on-close title="Cv绑定" class="w-[35%]">
+  <Modal destroy-on-close title="Cv绑定" class="w-[30%]">
     <BaseForm class="mt-2" />
   </Modal>
 </template>

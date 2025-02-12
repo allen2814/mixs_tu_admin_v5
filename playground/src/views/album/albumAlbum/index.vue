@@ -60,6 +60,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumInfo) => {
         :key="activeKey"
         :platform-type="activeKey"
         ref="tableRef"
+        @open-modal="openModal"
       />
     </Card>
     <Modal />

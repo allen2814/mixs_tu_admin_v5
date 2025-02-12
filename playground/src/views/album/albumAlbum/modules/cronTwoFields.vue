@@ -37,7 +37,7 @@ function onChange() {
       v-model:value="modelValue[1]"
       @change="onChange"
       @blur="emit('blur')"
-      :class="{ 'valid-success': !!modelValue[1] }"
+      :class="{ 'valid-success': modelValue[1] }"
       format="HH:mm"
       value-format="HH:mm"
     />
