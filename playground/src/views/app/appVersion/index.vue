@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { VbenFormProps } from '@vben/common-ui';
+
+import type { AppVersionInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { useVbenModal } from '@vben/common-ui';
+import { downloadFileFromUrl } from '@vben/utils';
 
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import { deleteAppVersionApi, getAppVersionListApi } from '#/api';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -21,13 +24,13 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const gridOptions: VxeGridProps<AppVersionInfo> = {
   columns,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
+        return await getAppVersionListApi({
+          orderBy: 'build_number',
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
@@ -43,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
+const openModal = (isUpdate?: boolean, row?: AppVersionInfo) => {
   modalApi.setData({
     isUpdate,
     reload,
@@ -52,8 +55,8 @@ const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
   modalApi.open();
 };
 
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
+const deleteVersion = async (item: AppVersionInfo) => {
+  const dele = await deleteAppVersionApi({ ids: item?.build_number });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -63,16 +66,33 @@ const deleteSort = async (item: StorySortInfo) => {
   }
   reload();
 };
+
+const downloadFile = async (row: AppVersionInfo) => {
+  const source = Array.isArray(row.url) ? row.url[0] : '';
+  downloadFileFromUrl({
+    fileName: `bunnyu_V${row.version}_${row.app_type}.apk`,
+    source: source as string,
+    target: '_self',
+  });
+};
 </script>
 
 <template>
   <div class="p-2">
-    <Card title="用户列表">
+    <Card title="版本列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button type="primary" @click="openModal()"> 创建版本 </Button>
       </template>
       <Grid>
         <template #action="{ row }">
+          <Button
+            key="list-update"
+            class="anticon"
+            type="link"
+            @click="downloadFile(row)"
+          >
+            下载
+          </Button>
           <Button
             key="list-update"
             class="anticon"
@@ -86,7 +106,7 @@ const deleteSort = async (item: StorySortInfo) => {
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteSort(row)"
+            @confirm="deleteVersion(row)"
           >
             <Button key="list-delete" class="anticon" type="link" danger>
               删除

@@ -20,6 +20,6 @@ export async function getCopyrightListApi(
 /**
  * 编辑版权
  */
-export async function deleteCommunityTopicApi(params: { ids: number }) {
-  return requestClient.delete('/social/topic/delete', { params });
-}
+// export async function deleteCommunityTopicApi(params: { ids: number }) {
+//   return requestClient.delete('/social/topic/delete', { params });
+// }

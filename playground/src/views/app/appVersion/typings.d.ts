@@ -1,16 +1,15 @@
-interface StorySortInfo {
-  [x: string]: any;
-  intro: null | string;
-  name: string;
-  parent_id: number;
-  sort_order: number;
+interface AppVersionInfo {
+  app_type: number;
+  build_number: number;
+  salt: string;
+  update_log: string;
+  update_time: string;
+  url: string[];
+  version: string;
 }
 
-interface StorySortModalData {
+interface AppVersionFormData extends AppVersionInfo {
   [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
 }
 
-export type { StorySortInfo, StorySortModalData };
+export type { AppVersionFormData, AppVersionInfo };

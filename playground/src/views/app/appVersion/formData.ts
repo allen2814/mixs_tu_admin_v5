@@ -1,7 +1,7 @@
 export const filterSchema = [
   {
     component: 'Input',
-    fieldName: 'name',
-    label: '分类名称',
+    fieldName: 'build_number',
+    label: '构建号',
   },
 ];

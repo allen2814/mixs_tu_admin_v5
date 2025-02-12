@@ -1,20 +1,15 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
+import type { AppVersionFormData } from '../typings';
 
-import type { BaseSelectMap } from '#/views/common/typings';
-
-import { computed, ref } from 'vue';
+import { computed, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
-} from '#/api';
+import { createAppVersionApi, updateAppVersionApi } from '#/api';
+import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
 
@@ -27,48 +22,72 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   layout: 'horizontal',
   schema: [
     {
-      component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
-      },
-      fieldName: 'parent_id',
-      label: '剧集分类',
+      component: 'InputNumber',
+      fieldName: 'build_number',
+      label: '构建号',
+      rules: 'required',
     },
     {
       component: 'Input',
-      componentProps: {
-        allowClear: true,
-      },
-      fieldName: 'name',
-      label: '名称',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
-      },
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
-      rules: 'required',
+      fieldName: 'version',
+      help: '版本号格式为x.x.x,且只能为数字',
+      label: '版本号',
     },
     {
       component: 'Textarea',
       componentProps: {
-        allowClear: true,
+        autoSize: { maxRows: 5, minRows: 3 },
+        maxlength: 100,
         showCount: true,
       },
-      fieldName: 'remark',
-      label: '备注',
+      fieldName: 'update_log',
+      label: '更新日志',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          {
+            label: 'Android',
+            value: 1,
+          },
+          {
+            disabled: true,
+            label: 'Ios',
+            value: 2,
+          },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'app_type',
+      label: '应用类型',
+      rules: 'required',
+    },
+    {
+      component: markRaw(UploadImage),
+      componentProps: {
+        filed: 'cover',
+        height: 1440,
+        path: 'manage/album/cover',
+        size: 5,
+        width: 1440,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'url',
+      formItemClass: 'col-span-1',
+      help: '上传版本文件前须填写构建号和版本号',
+      label: '版本文件',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      componentProps: {
+        disabled: true,
+        placeholder: '不可修改',
+      },
+      fieldName: 'salt',
+      label: '文件MD5值',
     },
   ],
   showDefaultActions: false,
@@ -84,17 +103,11 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
+      const formData = (await getValues()) as AppVersionFormData;
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
         await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+          ? updateAppVersionApi(formData, data.value.row?.build_number)
+          : createAppVersionApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -117,7 +130,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  return isUpdate ? '编辑版本' : '创建版本';
 });
 </script>
 <template>
