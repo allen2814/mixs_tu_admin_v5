@@ -1,3 +1,5 @@
+import type { Ref } from 'vue';
+
 import { isEmpty } from '@vben/utils';
 
 import OSS from 'ali-oss';
@@ -15,6 +17,7 @@ import { computeFileMD5 } from './uploadHelper';
 export async function uploadApiByItem(
   item: any,
   path: string,
+  uploadProgress: Ref<number>,
   album_id?: number,
   key?: string,
 ) {
@@ -26,6 +29,7 @@ export async function uploadApiByItem(
 
     if (!isEmpty(exist)) {
       item.percent = 100;
+      uploadProgress.value = 100;
       item.status = UploadResultStatus.SUCCESS;
       item.response = exist;
       return {
@@ -64,6 +68,7 @@ export async function uploadApiByItem(
         partSize: 1024 * 1024 * 10,
         progress: async (p: number, checkpoint) => {
           item.percent = Math.floor(p * 100);
+          uploadProgress.value = Math.floor(p * 100);
           localStorage.setItem(
             `upload_checkpoint_${hash}`,
             JSON.stringify(checkpoint),

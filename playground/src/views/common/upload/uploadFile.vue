@@ -3,7 +3,7 @@ import { ref } from 'vue';
 
 import { useAppConfig } from '@vben/hooks';
 
-import { message, Upload } from 'ant-design-vue';
+import { Button, message, Progress, Upload } from 'ant-design-vue';
 
 import { UploadContentFile } from '#/views/common/upload';
 
@@ -29,10 +29,11 @@ const emit = defineEmits(['change']);
 const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
 const newFileList = ref<any>(fileList);
+const uploadProgress = ref<number>(0);
 
 async function customRequest(info: any) {
   try {
-    const res = await uploadApiByItem(info, path);
+    const res = await uploadApiByItem(info, path, uploadProgress);
     const url = `${oss}${res?.item?.response?.url}`;
     if (res.success) {
       message.success('上传成功');
@@ -47,12 +48,12 @@ async function customRequest(info: any) {
 const handleRemove = () => {
   newFileList.value = [];
   emit('change', '');
+  uploadProgress.value = 0;
 };
 </script>
 
 <template>
   <Upload
-    :custom-request="customRequest"
     :max-count="1"
     :accept="aspectRatio"
     v-bind="$attrs"
@@ -62,7 +63,26 @@ const handleRemove = () => {
       strokeWidth: 2,
       showInfo: true,
     }"
+    :custom-request="customRequest"
   >
+    <template #itemRender="{ file }">
+      <div class="pt-1">
+        <span>{{ file.name }}</span>
+        <div class="flex items-center justify-between">
+          <Progress
+            :stroke-color="{
+              '0%': '#108ee9',
+              '100%': '#87d068',
+            }"
+            :percent="uploadProgress"
+            status="active"
+          />
+          <div>
+            <Button type="link" @click="handleRemove()"> 删除 </Button>
+          </div>
+        </div>
+      </div>
+    </template>
     <UploadContentFile />
   </Upload>
 </template>
