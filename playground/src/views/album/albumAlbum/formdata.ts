@@ -105,6 +105,3 @@ export const filterSchema = [
     label: '系列类型',
   },
 ];
-
-export const defaultCronRule = [undefined, undefined];
-export const defaultSeriesRule = [undefined, '第一季'];

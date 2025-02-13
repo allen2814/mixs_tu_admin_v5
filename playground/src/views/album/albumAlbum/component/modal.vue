@@ -7,21 +7,24 @@ import type { BaseSelectMap } from '#/views/common/typings';
 
 import { computed, markRaw, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenModal, z } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
-import { useVbenForm, z } from '#/adapter/form';
+import { useVbenForm } from '#/adapter/form';
 import { createAlbumApi, getAlbumSortListApi, updateAlbumApi } from '#/api';
 import TagsFields from '#/views/common/tag/modules/tagsFields.vue';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
-import { defaultCronRule } from '../formData';
 import CronTwoFields from '../modules/cronTwoFields.vue';
 import SeriesTwoFields from '../modules/seriesTwoFields.vue';
 
 const data = ref<any>({});
+const fileList = computed(() => {
+  const { row } = data.value;
+  return row?.info?.cover ? [{ url: row?.info?.cover }] : [];
+});
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -30,8 +33,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
   },
   fieldMappingTime: [
-    ['cron_rule', ['cron_rule_date', 'cron_rule_time'], null],
-    ['series', ['series_parent', 'series_alias'], null],
+    ['series', ['series_parent', 'series_alias'], ['0', '1']],
+    ['cron', ['cron_rule_date', 'cron_rule_time'], ['0', '1']],
   ],
   layout: 'horizontal',
   schema: [
@@ -48,6 +51,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: markRaw(UploadImage),
       componentProps: {
         filed: 'cover',
+        fileList,
         height: 1440,
         path: 'manage/album/cover',
         size: 5,
@@ -96,7 +100,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: markRaw(SeriesTwoFields),
-      defaultValue: [undefined, '第一季'],
+      defaultValue: [undefined, ''],
       dependencies: {
         show: (e: Partial<AlbumFormData>) => {
           return e.series_type === 3;
@@ -105,13 +109,21 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       disabledOnChangeListener: false,
       fieldName: 'series',
-      formItemClass: 'col-span-1',
       label: '关联剧集',
-      rules: 'required',
+      rules: z.tuple([
+        z.number({
+          required_error: '请选择剧集',
+        }),
+        z
+          .string({
+            required_error: '请输入季数',
+          })
+          .min(1, '请输入季数'),
+      ]),
     },
     {
       component: markRaw(CronTwoFields),
-      defaultValue: defaultCronRule,
+      defaultValue: [undefined, undefined],
       dependencies: {
         show: (e: Partial<AlbumFormData>) => {
           return e.status === 2 && e.series_type !== 2;
@@ -119,23 +131,16 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['status', 'series_type'],
       },
       disabledOnChangeListener: false,
-      fieldName: 'cron_rule',
-      formItemClass: 'col-span-1',
+      fieldName: 'cron',
       label: '更新时间',
-      rules: z
-        .array(z.string().optional())
-        .length(2, '请选择周期和时间')
-        .refine(
-          (v) => {
-            return !v[0];
-          },
-          {
-            message: '请选择周期',
-          },
-        )
-        .refine((v) => !!v[1] && v[1] !== '', {
-          message: '　　　　　　　　　　　　　选择时间',
+      rules: z.tuple([
+        z.string({
+          required_error: '请选择更新周期',
         }),
+        z.string({
+          required_error: '请选择更新时间',
+        }),
+      ]),
     },
     {
       component: 'DatePicker',
@@ -318,8 +323,7 @@ const [Modal, modalApi] = useVbenModal({
           album: { status: 0 },
           info: formData,
           ...formData,
-        } as AlbumFormData;
-        // const omitParams = pick(params, ['info', 'album']); // 如果需要过滤提交数据时可用
+        } as unknown as AlbumFormData;
         await (data.value.isUpdate
           ? updateAlbumApi(params, data.value.row?.album_id)
           : createAlbumApi(params));
@@ -336,11 +340,23 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      const { cron_date, info = {} } = init.row ?? {};
-      setValues({
-        ...info,
-        cron_date,
-      });
+      const {
+        cron_rule_date,
+        cron_rule_time,
+        info = {},
+        series = [],
+      } = init.row ?? {};
+      if (init.isUpdate) {
+        setValues({
+          ...info,
+          cron: cron_rule_date
+            ? [cron_rule_date, cron_rule_time]
+            : [undefined, undefined],
+          series: series
+            ? [series.parent_album_id, series.alias]
+            : [undefined, ''],
+        });
+      }
     }
   },
 });

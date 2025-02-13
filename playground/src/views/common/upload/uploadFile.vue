@@ -10,7 +10,7 @@ import { UploadContentFile } from '#/views/common/upload';
 import { uploadApiByItem } from './uploadStorage';
 
 interface Props {
-  aspectRatio?: string | string[] | undefined;
+  aspectRatio?: string | undefined;
   fileList: {
     [x: string]: [
       {
@@ -19,18 +19,19 @@ interface Props {
     ];
   };
   formApi?: any;
+  isUpdate?: boolean;
   path: string;
   size?: number;
 }
-const { fileList, path } = defineProps<Props>();
+const { fileList, isUpdate, path } = defineProps<Props>();
 
 const emit = defineEmits(['change']);
 
 const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
 const newFileList = ref<any>(fileList);
-const uploadProgress = ref<number>(0);
 
+const uploadProgress = ref<number>(isUpdate ? 100 : 0);
 async function customRequest(info: any) {
   try {
     const res = await uploadApiByItem(info, path, uploadProgress);
@@ -55,7 +56,7 @@ const handleRemove = () => {
 <template>
   <Upload
     :max-count="1"
-    :accept="aspectRatio"
+    :accept="Array.isArray(aspectRatio) ? aspectRatio.join(',') : aspectRatio"
     v-bind="$attrs"
     v-model:file-list="newFileList"
     @remove="handleRemove"

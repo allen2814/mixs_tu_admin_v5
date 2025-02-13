@@ -12,10 +12,34 @@ import dayjs from 'dayjs';
 
 import { useVbenForm, z } from '#/adapter/form';
 import { createAlbumSoundApi, updateAlbumSoundApi } from '#/api';
+import { urlHash } from '#/views/common/regx';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
+
+const fileImageList = computed(() => {
+  const { row } = data.value;
+  return row?.info?.cover ? [{ url: row?.info?.cover }] : [];
+});
+
+const isUpdate = computed(() => {
+  return data.value.isUpdate;
+});
+
+const fileUrlList = computed(() => {
+  const { row = {} } = data.value;
+  return row?.info?.url
+    ? [{ name: urlHash(row?.info?.url), url: row?.info?.url }]
+    : [];
+});
+
+const fileLrcList = computed(() => {
+  const { row } = data.value;
+  return row?.info?.lrc_url
+    ? [{ name: urlHash(row?.info?.lrc_url), url: row?.info?.lrc_url }]
+    : [];
+});
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -47,6 +71,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: markRaw(UploadImage),
       componentProps: {
         filed: 'cover',
+        fileList: fileImageList,
         height: 1440,
         path: 'manage/album/sound/cover',
         size: 5,
@@ -76,6 +101,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         aspectRatio: ['audio/*'],
         filed: 'url',
+        fileList: fileUrlList,
+        isUpdate,
         path: 'manage/album/sound/url',
       },
       dependencies: {
@@ -94,6 +121,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         aspectRatio: ['video/*'],
         filed: 'video_url',
+        fileList: fileUrlList,
+        isUpdate,
         path: 'manage/album/sound/video_url',
       },
       dependencies: {
@@ -112,7 +141,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         aspectRatio: ['.lrc'],
         filed: 'lrc_url',
-
+        fileList: fileLrcList,
+        isUpdate,
         path: 'manage/album/sound/lrc_url',
       },
       disabledOnChangeListener: false,
@@ -359,7 +389,7 @@ const [Modal, modalApi] = useVbenModal({
         if (formData.sound_type === 2) {
           params.info.url = formData.video_url;
         }
-        await (data.value.isUpdate
+        await (isUpdate.value
           ? updateAlbumSoundApi(params)
           : createAlbumSoundApi(params));
         message.success('操作成功');
@@ -380,7 +410,12 @@ const [Modal, modalApi] = useVbenModal({
         ...init.row,
       };
       if (init.isUpdate) {
-        setValues(values);
+        setValues({
+          ...values,
+          ...(init.row?.sound_type === 2
+            ? { video_url: init.row?.info?.url }
+            : {}),
+        });
       }
     }
   },
