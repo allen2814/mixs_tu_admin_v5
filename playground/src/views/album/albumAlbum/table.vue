@@ -12,12 +12,12 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getAlbumListApi } from '#/api';
-import { filterSchema } from '#/views/album/albumAlbum/formData';
 
 // import CvExtraModal from './component/cvModal.vue';
 import ExtraDrawer from './component/drawer.vue';
 import RoleExtraDrawer from './component/roleDrawer.vue';
 import TeamExtraModal from './component/teamModal.vue';
+import { filterSchema } from './formData';
 import { columns } from './tableData';
 
 const { platformType } = defineProps<{
