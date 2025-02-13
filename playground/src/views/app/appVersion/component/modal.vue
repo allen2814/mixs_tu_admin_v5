@@ -9,7 +9,7 @@ import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createAppVersionApi, updateAppVersionApi } from '#/api';
-import UploadImage from '#/views/common/upload/uploadImage.vue';
+import UploadFile from '#/views/common/upload/uploadFile.vue';
 
 const data = ref<any>({});
 
@@ -65,13 +65,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: markRaw(UploadImage),
+      component: markRaw(UploadFile),
       componentProps: {
-        filed: 'cover',
-        height: 1440,
-        path: 'manage/album/cover',
+        aspectRatio: ['.apk'],
+        filed: 'url',
+        path: 'manage/app/version',
         size: 5,
-        width: 1440,
       },
       disabledOnChangeListener: false,
       fieldName: 'url',
