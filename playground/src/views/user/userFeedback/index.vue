@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UserFeedback } from './typings';
+import type { UserFeedbackInfo } from './typings';
 
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
@@ -22,7 +22,7 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<UserFeedback> = {
+const gridOptions: VxeGridProps<UserFeedbackInfo> = {
   columns,
   proxyConfig: {
     ajax: {
@@ -44,7 +44,7 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: UserFeedback) => {
+const openModal = (isUpdate?: boolean, row?: UserFeedbackInfo) => {
   modalApi.setData({
     isUpdate,
     reload,

@@ -82,13 +82,7 @@ export const columns = (platformType: string, init: () => void) =>
       width: '5%',
     },
     {
-      cellRender: {
-        failText: '否',
-        name: 'CellBadge',
-        propsValue: 0,
-        successText: '是',
-      },
-      field: 'ahead',
+      field: 'sort_order',
       title: '排序',
       width: '5%',
     },

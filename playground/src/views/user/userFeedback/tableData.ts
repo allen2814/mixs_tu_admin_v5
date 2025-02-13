@@ -1,5 +1,7 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { h } from 'vue';
+
 export const columns = [
   {
     cellRender: {
@@ -18,7 +20,22 @@ export const columns = [
   },
   {
     field: 'content',
+    slots: {
+      default: ({ row }) => {
+        return h(
+          'div',
+          {
+            class: row.reply ? '' : 'text-rose-500',
+          },
+          row.content,
+        );
+      },
+    },
     title: '反馈内容',
+  },
+  {
+    field: 'reply',
+    title: '回复内容',
   },
   {
     cellRender: {

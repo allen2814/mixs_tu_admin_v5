@@ -9,7 +9,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getUserUserListApi } from '#/api';
+import { deleteUserUserApi, getUserUserListApi } from '#/api';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -56,7 +56,7 @@ const openModal = (isUpdate?: boolean, row?: UserUserInfo) => {
 };
 
 const deleteUser = async (item: UserUserInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.user_id });
+  const dele = await deleteUserUserApi({ ids: item?.user_id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -98,7 +98,6 @@ const deleteUser = async (item: UserUserInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>
