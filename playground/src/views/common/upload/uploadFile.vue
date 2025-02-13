@@ -10,7 +10,7 @@ import { UploadContentFile } from '#/views/common/upload';
 import { uploadApiByItem } from './uploadStorage';
 
 interface Props {
-  aspectRatio?: string;
+  aspectRatio?: string[];
   fileList: {
     [x: string]: [
       {

@@ -6,6 +6,7 @@ import type {
   AlbumFormData,
   AlbumInfo,
   AlbumRoleInfo,
+  AlbumSoundFormData,
   AlbumTeamBind,
 } from '#/views/album/albumAlbum/typings';
 
@@ -78,6 +79,20 @@ export async function albumTeamBindApi(params: AlbumTeamBind) {
  */
 export async function getAlbumSoundListApi(params: AlbumSoundListParams) {
   return requestClient.get('/album/audio/index', { params });
+}
+
+/**
+ * 创建音频
+ */
+export async function createAlbumSoundApi(params: AlbumSoundFormData) {
+  return requestClient.post<[]>('/album/audio/save', params);
+}
+
+/**
+ * 编辑音频
+ */
+export async function updateAlbumSoundApi(params: AlbumSoundFormData) {
+  return requestClient.put<any>(`/album/audio/update`, params);
 }
 
 /**

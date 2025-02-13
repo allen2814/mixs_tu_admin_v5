@@ -66,7 +66,9 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
   modalApi.setData({
+    album_id: data.value.album_id,
     isUpdate,
+    reload,
     row,
   });
   modalApi.open();

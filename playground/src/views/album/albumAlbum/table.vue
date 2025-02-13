@@ -28,7 +28,12 @@ const emit = defineEmits<{
   (e: 'openModal', isUpdate: boolean, row?: AlbumInfo): void;
 }>();
 const gridColumns = computed(() => {
-  const col = columns(init);
+  const col = columns(init)?.filter((it) => {
+    if (platformType === '1' && it.field === 'preview') {
+      return false;
+    }
+    return true;
+  });
   return col;
 });
 

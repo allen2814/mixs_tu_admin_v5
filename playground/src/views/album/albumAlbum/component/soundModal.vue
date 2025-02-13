@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { AlbumFormData, AlbumSound } from '../typings';
+import type { AlbumSound, AlbumSoundFormData } from '../typings';
 
 import { computed, markRaw, ref } from 'vue';
 
@@ -11,22 +11,18 @@ import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { useVbenForm, z } from '#/adapter/form';
-import { createAlbumApi, updateAlbumApi } from '#/api';
+import { createAlbumSoundApi, updateAlbumSoundApi } from '#/api';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
 
-const [BaseForm, { getValues, validate }] = useVbenForm({
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
       class: 'w-4/5',
     },
   },
-  fieldMappingTime: [
-    ['cron_rule', ['cron_rule_date', 'cron_rule_time'], null],
-    ['series', ['series_parent', 'series_alias'], null],
-  ],
   layout: 'horizontal',
   schema: [
     {
@@ -63,14 +59,6 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-      },
-      fieldName: 'alias',
-      label: '别名',
-    },
-    {
       component: 'RadioGroup',
       componentProps: {
         options: [
@@ -86,10 +74,9 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadFile),
       componentProps: {
+        aspectRatio: ['audio/*'],
         filed: 'url',
-        height: 1440,
         path: 'manage/album/sound/url',
-        width: 1440,
       },
       dependencies: {
         show: (e: Partial<AlbumSound>) => {
@@ -105,10 +92,9 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadFile),
       componentProps: {
+        aspectRatio: ['video/*'],
         filed: 'video_url',
-        height: 1440,
         path: 'manage/album/sound/video_url',
-        width: 1440,
       },
       dependencies: {
         show: (e: Partial<AlbumSound>) => {
@@ -124,10 +110,10 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadFile),
       componentProps: {
+        aspectRatio: ['.lrc'],
         filed: 'lrc_url',
-        height: 1440,
+
         path: 'manage/album/sound/lrc_url',
-        width: 1440,
       },
       disabledOnChangeListener: false,
       fieldName: 'lrc_url',
@@ -365,13 +351,17 @@ const [Modal, modalApi] = useVbenModal({
       const formData = await getValues();
       try {
         const params = {
-          album: { status: 0 },
+          album_id: data.value?.album_id,
+          album_sound_id: data.value?.row?.album_sound_id,
           info: formData,
           ...formData,
-        } as AlbumFormData;
+        } as unknown as AlbumSoundFormData;
+        if (formData.sound_type === 2) {
+          params.info.url = formData.video_url;
+        }
         await (data.value.isUpdate
-          ? updateAlbumApi(params, data.value.row?.id)
-          : createAlbumApi(params));
+          ? updateAlbumSoundApi(params)
+          : createAlbumSoundApi(params));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -385,6 +375,13 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
+      const values = {
+        ...init.row?.info,
+        ...init.row,
+      };
+      if (init.isUpdate) {
+        setValues(values);
+      }
     }
   },
 });

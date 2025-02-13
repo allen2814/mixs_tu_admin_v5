@@ -17,7 +17,7 @@ import { computeFileMD5 } from './uploadHelper';
 export async function uploadApiByItem(
   item: any,
   path: string,
-  uploadProgress: Ref<number>,
+  uploadProgress?: Ref<number>,
   album_id?: number,
   key?: string,
 ) {
@@ -29,7 +29,9 @@ export async function uploadApiByItem(
 
     if (!isEmpty(exist)) {
       item.percent = 100;
-      uploadProgress.value = 100;
+      if (uploadProgress) {
+        uploadProgress.value = 100;
+      }
       item.status = UploadResultStatus.SUCCESS;
       item.response = exist;
       return {
@@ -66,9 +68,11 @@ export async function uploadApiByItem(
         checkpoint,
         parallel: 10,
         partSize: 1024 * 1024 * 10,
-        progress: async (p: number, checkpoint) => {
+        progress: async (p: number, checkpoint: any) => {
           item.percent = Math.floor(p * 100);
-          uploadProgress.value = Math.floor(p * 100);
+          if (uploadProgress) {
+            uploadProgress.value = Math.floor(p * 100);
+          }
           localStorage.setItem(
             `upload_checkpoint_${hash}`,
             JSON.stringify(checkpoint),

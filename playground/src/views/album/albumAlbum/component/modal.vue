@@ -127,7 +127,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         .length(2, '请选择周期和时间')
         .refine(
           (v) => {
-            return !!v[0];
+            return !v[0];
           },
           {
             message: '请选择周期',

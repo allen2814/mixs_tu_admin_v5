@@ -108,6 +108,13 @@ interface AlbumSound {
   updated_at: string;
 }
 
+interface AlbumSoundFormData extends AlbumSound {
+  album: {
+    status: number;
+  };
+  info: AlbumSoundInfo;
+}
+
 interface AlbumTeamBind {
   album_id: number;
   user_product_team_id: number;
@@ -147,6 +154,7 @@ export type {
   AlbumRoleFormData,
   AlbumRoleInfo,
   AlbumSound,
+  AlbumSoundFormData,
   AlbumSoundInfo,
   AlbumTeamBind,
 };
