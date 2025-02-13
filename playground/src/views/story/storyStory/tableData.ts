@@ -20,7 +20,7 @@ export const columns = (platformType: string, init: () => void) =>
     {
       field: 'summary',
       title: '简介',
-      width: '8%',
+      width: '10%',
     },
     {
       field: 'keywords',
