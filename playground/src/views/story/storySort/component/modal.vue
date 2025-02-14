@@ -38,7 +38,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         api: getAlbumSortListApi,
       },
       fieldName: 'parent_id',
-      label: '剧集分类',
+      label: '文章分类',
     },
     {
       component: 'Input',

@@ -11,6 +11,7 @@ import ExtraModal from './component/modal.vue';
 import Table from './table.vue';
 
 const activeKey = ref<string>('1');
+const tableRef = ref<InstanceType<typeof Table> | null>(null);
 function handleTabChange(e: string) {
   activeKey.value = e;
 }
@@ -29,9 +30,16 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
+const reload = () => {
+  if (tableRef.value) {
+    tableRef.value.init();
+  }
+};
+
 const openModal = (isUpdate?: boolean, row?: StoryInfo) => {
   modalApi.setData({
     isUpdate,
+    reload,
     row,
   });
   modalApi.open();
@@ -48,7 +56,12 @@ const openModal = (isUpdate?: boolean, row?: StoryInfo) => {
       <template #extra>
         <Button type="primary" @click="openModal()"> 创建文章 </Button>
       </template>
-      <component :is="Table" :key="activeKey" :platform-type="activeKey" />
+      <component
+        :is="Table"
+        :key="activeKey"
+        :platform-type="activeKey"
+        ref="tableRef"
+      />
     </Card>
     <Modal />
   </div>

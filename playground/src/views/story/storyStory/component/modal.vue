@@ -5,7 +5,7 @@ import { useVbenModal } from '@vben/common-ui';
 
 import { useVbenForm } from '#/adapter/form';
 
-import { createAlbumSchema } from '../formData';
+import { createStorySchema } from '../formData';
 
 const data = ref<any>({});
 
@@ -16,7 +16,7 @@ const [BaseForm, { setValues, validate }] = useVbenForm({
     },
   },
   layout: 'horizontal',
-  schema: createAlbumSchema,
+  schema: createStorySchema,
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
@@ -64,7 +64,7 @@ const [Modal, modalApi] = useVbenModal({
 
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑广播剧' : '创建广播剧';
+  return isUpdate ? '编辑文章' : '创建文章';
 });
 </script>
 <template>

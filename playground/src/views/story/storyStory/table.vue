@@ -64,6 +64,10 @@ const deleteAlbum = async (item: StoryInfo) => {
   }
   init();
 };
+
+defineExpose({
+  init,
+});
 </script>
 
 <template>

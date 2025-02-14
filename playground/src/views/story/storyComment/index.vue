@@ -4,14 +4,11 @@ import type { StoryCommentInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
-
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryCommentApi, getStoryCommentListApi } from '#/api';
 
-import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -41,19 +38,6 @@ const gridOptions: VxeGridProps<StoryCommentInfo> = {
 };
 const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
 
-const [Modal, modalApi] = useVbenModal({
-  connectedComponent: ExtraModal,
-});
-
-const openModal = (isUpdate?: boolean, row?: StoryCommentInfo) => {
-  modalApi.setData({
-    isUpdate,
-    reload,
-    row,
-  });
-  modalApi.open();
-};
-
 const deleteComment = async (item: StoryCommentInfo) => {
   const dele = await deleteStoryCommentApi({
     ids: item?.user_story_comment_id,
@@ -72,10 +56,6 @@ const deleteComment = async (item: StoryCommentInfo) => {
 <template>
   <div class="p-2">
     <Card title="评论列表">
-      <template #extra>
-        <Button type="primary" @click="openModal()"> 新增评论 </Button>
-        <Button class="ml-2" @click="openModal()"> 批量新增 </Button>
-      </template>
       <Grid>
         <template #action="{ row }">
           <Popconfirm

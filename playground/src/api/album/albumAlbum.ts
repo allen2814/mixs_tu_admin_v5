@@ -43,6 +43,13 @@ export async function getAlbumListApi(params: AlbumListParams) {
 /**
  * 获取关联剧集列表
  */
+export async function getAlbumSelectListApi(params: { keyword: string }) {
+  return requestClient.get<AlbumInfo[]>('/album/album/select', { params });
+}
+
+/**
+ * 获取关联剧集列表
+ */
 export async function getAlbumSeriesListApi(params: AlbumSeriesListParams) {
   return requestClient.get<SelectOption[]>('/album/album/series', { params });
 }

@@ -25,7 +25,7 @@ export const columns = [
         return h(
           'div',
           {
-            class: row.reply ? '' : 'text-rose-500',
+            class: row.reply ? '' : 'text-orange-600',
           },
           row.content,
         );

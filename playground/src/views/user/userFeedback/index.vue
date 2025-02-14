@@ -66,7 +66,7 @@ const openModal = (isUpdate?: boolean, row?: UserFeedbackInfo) => {
             @click="openModal(true, row)"
             :disabled="row.reply"
           >
-            回复
+            {{ row.reply ? '已回复' : '回复' }}
           </Button>
         </template>
       </Grid>

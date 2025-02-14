@@ -1,6 +1,18 @@
+import type { AlbumInfo } from '#/views/album/albumAlbum/typings';
 import type { BaseSelectMap } from '#/views/common/typings';
+import type { UserUserInfo } from '#/views/user/userUser/typings';
 
-import { getAlbumSortListApi } from '#/api';
+import { h, ref } from 'vue';
+
+import { useDebounceFn } from '@vueuse/core';
+import { Spin } from 'ant-design-vue';
+
+import {
+  getAlbumSelectListApi,
+  getAlbumSortListApi,
+  getStorySortListApi,
+  getUserUserListApi,
+} from '#/api';
 
 export const filterSchema = [
   {
@@ -84,14 +96,17 @@ export const filterSchema = [
   },
 ];
 
-export const createAlbumSchema = [
+const user_id = ref<number>(0);
+const album_id = ref<number>(0);
+const fetching = ref<boolean>(false);
+export const createStorySchema = [
   {
     component: 'Input',
     componentProps: {
       allowClear: true,
     },
-    fieldName: 'name',
-    label: '剧集名',
+    fieldName: 'title',
+    label: '标题',
     rules: 'required',
   },
   {
@@ -99,12 +114,94 @@ export const createAlbumSchema = [
     componentProps: {
       allowClear: true,
     },
-    fieldName: 'info.alias',
-    label: '别名',
+    fieldName: 'recommend_title',
+    label: '推荐标语',
+  },
+  {
+    component: 'ApiSelect',
+    componentProps: () => {
+      return {
+        afterFetch: (data: UserUserInfo[]) => {
+          return data?.map((item: UserUserInfo) => ({
+            label: item?.lable,
+            value: item?.user_id,
+          }));
+        },
+        api: getUserUserListApi,
+        filterOption: false,
+        notFoundContent: fetching.value ? undefined : null,
+        onSearch: useDebounceFn((e: number) => {
+          user_id.value = e;
+        }, 500),
+        params: {
+          search_key: user_id.value,
+        },
+        showSearch: true,
+      };
+    },
+    fieldName: 'user_id',
+    label: '关联创作者',
+    renderComponentContent: () => {
+      return {
+        notFoundContent: fetching.value ? h(Spin) : undefined,
+      };
+    },
+  },
+  {
+    component: 'ApiSelect',
+    componentProps: () => {
+      return {
+        afterFetch: (data: { items: AlbumInfo[] }) => {
+          return data.items?.map((item: AlbumInfo) => ({
+            label: item?.album_name,
+            value: item?.album_id,
+          }));
+        },
+        api: getAlbumSelectListApi,
+        filterOption: false,
+        notFoundContent: fetching.value ? undefined : null,
+        onSearch: useDebounceFn((e: number) => {
+          album_id.value = e;
+        }, 500),
+        params: {
+          keyword: album_id.value,
+        },
+        showSearch: true,
+      };
+    },
+    fieldName: 'album_id',
+    label: '关联剧集',
+    renderComponentContent: () => {
+      return {
+        notFoundContent: fetching.value ? h(Spin) : undefined,
+      };
+    },
+  },
+  {
+    component: 'Input',
+    fieldName: 'author.nickname',
+    label: '作者',
+    required: true,
+  },
+  {
+    component: 'ApiSelect',
+    componentProps: {
+      afterFetch: (data: { items: AlbumInfo[] }) => {
+        return data.items?.map((item: AlbumInfo) => ({
+          label: item?.album_name,
+          value: item?.album_id,
+        }));
+      },
+      api: getStorySortListApi,
+      labelField: 'name',
+      resultField: 'items',
+      valueField: 'parent_id',
+    },
+    field: 'user_story_sort_id',
+    label: '上级分类',
   },
   {
     component: 'RadioGroup',
-
     componentProps: {
       options: [
         { label: '连载中', value: 2 },
