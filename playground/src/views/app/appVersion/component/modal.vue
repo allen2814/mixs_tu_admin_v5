@@ -12,6 +12,19 @@ import { createAppVersionApi, updateAppVersionApi } from '#/api';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
 
 const data = ref<any>({});
+const fileList = computed(() => {
+  const { row } = data.value;
+  if (!data.value.isUpdate) {
+    return [];
+  }
+  const url = Array.isArray(row?.url) ? row?.url[0] : row?.url;
+  const name = `bunnyu_V${row.version}_${row.app_type}.apk`;
+  return row?.url ? [{ name, url }] : [];
+});
+
+const isUpdate = computed(() => {
+  return data.value.isUpdate;
+});
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -69,6 +82,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         aspectRatio: ['.apk'],
         filed: 'url',
+        fileList,
+        isUpdate,
         path: 'manage/app/version',
         size: 5,
       },

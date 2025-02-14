@@ -31,8 +31,11 @@ const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
 const newFileList = ref<any>(fileList);
 
-const uploadProgress = ref<number>(isUpdate ? 100 : 0);
+const isUpdateFile = ref<boolean>(!isUpdate);
+
+const uploadProgress = ref<number>(0);
 async function customRequest(info: any) {
+  isUpdateFile.value = true;
   try {
     const res = await uploadApiByItem(info, path, uploadProgress);
     const url = `${oss}${res?.item?.response?.url}`;
@@ -68,8 +71,8 @@ const handleRemove = () => {
   >
     <template #itemRender="{ file }">
       <div class="pt-1">
-        <span>{{ file.name }}</span>
-        <div class="flex items-center justify-between">
+        <span style="color: #fc5531">{{ file.name }}</span>
+        <div class="flex items-center justify-between" v-if="isUpdateFile">
           <Progress
             :stroke-color="{
               '0%': '#108ee9',
@@ -79,7 +82,13 @@ const handleRemove = () => {
             status="active"
           />
           <div>
-            <Button type="link" @click="handleRemove()"> 删除 </Button>
+            <Button
+              type="link"
+              @click="handleRemove()"
+              v-if="uploadProgress === 100"
+            >
+              删除
+            </Button>
           </div>
         </div>
       </div>

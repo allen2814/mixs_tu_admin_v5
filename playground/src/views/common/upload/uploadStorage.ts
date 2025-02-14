@@ -61,22 +61,22 @@ export async function uploadApiByItem(
       if (key !== 'cover' && album_id) {
         filename = `audio/${Math.floor(album_id / 1000)}/${album_id}/mp3/${hash}.${ext}`;
       }
-      const checkpoint = JSON.parse(
-        localStorage.getItem(`upload_checkpoint_${hash}`) ?? '""',
-      );
+      // const checkpoint = JSON.parse(
+      //   localStorage.getItem(`upload_checkpoint_${hash}`) ?? '""',
+      // );
       const result = await client.multipartUpload(filename, item.file, {
-        checkpoint,
+        // checkpoint,
         parallel: 10,
         partSize: 1024 * 1024 * 10,
-        progress: async (p: number, checkpoint: any) => {
+        progress: async (p: number) => {
           item.percent = Math.floor(p * 100);
           if (uploadProgress) {
             uploadProgress.value = Math.floor(p * 100);
           }
-          localStorage.setItem(
-            `upload_checkpoint_${hash}`,
-            JSON.stringify(checkpoint),
-          );
+          // localStorage.setItem(
+          //   `upload_checkpoint_${hash}`,
+          //   JSON.stringify(checkpoint),
+          // );
         },
       });
       item.status = UploadResultStatus.SUCCESS;
