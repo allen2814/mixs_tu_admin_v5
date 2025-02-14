@@ -35,6 +35,11 @@ const fileImageList = computed(() => {
   return row?.cover_image ? [{ url: row?.cover_image }] : [];
 });
 
+const keywordArr = computed(() => {
+  const { row } = data.value;
+  return row?.keywords?.split(',') || [];
+});
+
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
