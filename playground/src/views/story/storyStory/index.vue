@@ -60,6 +60,7 @@ const openModal = (isUpdate?: boolean, row?: StoryInfo) => {
         :is="Table"
         :key="activeKey"
         :platform-type="activeKey"
+        @open-modal="openModal"
         ref="tableRef"
       />
     </Card>

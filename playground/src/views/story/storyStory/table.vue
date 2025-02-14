@@ -18,10 +18,12 @@ const { platformType } = defineProps<{
   platformType: string;
 }>();
 
+const emit = defineEmits<{
+  (e: 'openModal', isUpdate: boolean, row?: StoryInfo): void;
+}>();
 const gridColumns = computed(() => {
   return columns(platformType, init);
 });
-
 const formOptions: VbenFormProps = {
   collapsed: false,
   schema: filterSchema,
@@ -95,7 +97,14 @@ defineExpose({
           审核
         </Button>
         <Button key="list-update" class="anticon" type="text"> 内容 </Button>
-        <Button key="list-update" class="anticon" type="text"> 编辑 </Button>
+        <Button
+          key="list-update"
+          class="anticon"
+          type="text"
+          @click="emit('openModal', true, row)"
+        >
+          编辑
+        </Button>
         <Popconfirm
           cancel-text="否"
           ok-text="是"

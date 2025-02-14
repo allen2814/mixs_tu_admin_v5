@@ -20,7 +20,7 @@ interface StoryInfo {
   free_length: string;
   is_hot: number;
   is_vip: number;
-  keywords: string;
+  keywords: string | string[];
   recommend_title: string;
   review: number;
   sort_order: number;
@@ -39,4 +39,9 @@ interface StoryInfo {
   user_story_sort_id: number;
 }
 
-export type { StoryAuthor, StoryInfo, StorySource };
+interface getStorySourceListParams {
+  id: number;
+  name: string;
+}
+
+export type { getStorySourceListParams, StoryAuthor, StoryInfo, StorySource };

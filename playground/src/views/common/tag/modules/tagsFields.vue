@@ -3,13 +3,18 @@ import { nextTick, reactive, ref, unref } from 'vue';
 
 import { Input, Tag, Tooltip } from 'ant-design-vue';
 
+interface Props {
+  defaultValue: [] | string[];
+}
+const { defaultValue = [] } = defineProps<Props>();
+
 const emit = defineEmits(['blur', 'change']);
 
 const inputRef = ref();
 const state = reactive({
   inputValue: '',
   inputVisible: false,
-  tags: [] as string[],
+  tags: defaultValue as string[],
 });
 
 function handleInputConfirm() {

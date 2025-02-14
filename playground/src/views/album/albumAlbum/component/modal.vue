@@ -25,6 +25,11 @@ const fileList = computed(() => {
   const { row } = data.value;
   return row?.info?.cover ? [{ url: row?.info?.cover }] : [];
 });
+const tags = computed(() => {
+  const { isUpdate, row } = data.value;
+  if (!isUpdate) return [];
+  return row?.info?.tags ? row?.info?.tags.split(',') : [];
+});
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -263,9 +268,11 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: markRaw(TagsFields),
+      componentProps: {
+        defaultValue: tags,
+      },
       disabledOnChangeListener: false,
       fieldName: 'tags',
-      formItemClass: 'col-span-1',
       label: '标签',
     },
     {
@@ -318,6 +325,9 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = await getValues();
+      formData.tags = Array.isArray(formData.tags)
+        ? formData.tags.join(',')
+        : formData.tags;
       try {
         const params = {
           album: { status: 0 },
@@ -348,6 +358,7 @@ const [Modal, modalApi] = useVbenModal({
       } = init.row ?? {};
       if (init.isUpdate) {
         setValues({
+          ...init.row,
           ...info,
           cron: cron_rule_date
             ? [cron_rule_date, cron_rule_time]

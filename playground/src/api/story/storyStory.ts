@@ -1,10 +1,13 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { StoryInfo } from '#/views/story/storyStory/typings';
+import type {
+  getStorySourceListParams,
+  StoryInfo,
+} from '#/views/story/storyStory/typings';
 
 import { requestClient } from '../request';
 
-interface DeleteAlbumParams {
+interface DeleteStoryParams {
   ids: number;
 }
 
@@ -16,9 +19,32 @@ export async function getStoryListApi(params: BaseListApiParams) {
 }
 
 /**
+ * 获取来源文章列表
+ */
+export async function getStorySourceListApi(params: { keyword: string }) {
+  return requestClient.get<getStorySourceListParams[]>(
+    '/copyright/story/source',
+    { params },
+  );
+}
+/**
+ * 创建文章
+ */
+export async function createStoryApi(params: StoryInfo) {
+  return requestClient.post('/social/story/save', params);
+}
+
+/**
+ * 编辑文章
+ */
+export async function updateStoryApi(params: StoryInfo, id: number) {
+  return requestClient.put(`/social/story/update/${id}`, params);
+}
+
+/**
  * 删除文章
  */
-export async function deleteStoryApi(params: DeleteAlbumParams) {
+export async function deleteStoryApi(params: DeleteStoryParams) {
   return requestClient.delete<string[]>(`/social/story/delete`, {
     params,
   });
