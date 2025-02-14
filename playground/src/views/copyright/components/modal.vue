@@ -1,74 +1,93 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import type { CopyrightInfo, CopyrightSource } from './typings';
+
+import { computed, markRaw, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 
+import { useDebounceFn } from '@vueuse/core';
 import { message } from 'ant-design-vue';
+import dayjs from 'dayjs';
+
+import { copyrightAlbumSource, updateCopyrightApi } from '#/api';
+import { urlHash } from '#/views/common/regx';
+import UploadFile from '#/views/common/upload/uploadFile.vue';
 
 const data = ref<any>();
+const sign_type = ref<string>('');
+const copyright_source = ref<string>('');
+
+const fileList = computed(() => {
+  const url = data.value?.row?.copyright_file;
+  return data.value?.row?.copyright_file
+    ? [{ name: urlHash(url).filename, url }]
+    : [];
+});
+
+const update = computed(() => {
+  return data.value?.row?.copyright_file;
+});
 
 const schemas = computed(() => {
   return [
-    // {
-    //   component: 'ApiSelect',
-    //   componentProps: () => {
-    //     const searchAdver = reactive({
-    //       field: 'copyright_source',
-    //       keyword: undefined,
-    //     });
-    //     return {
-    //       afterFetch: (data) => {
-    //         if (!data || !Array.isArray(data)) return [];
-    //         const newData = data.map((item) => ({ label: item, value: item }));
-    //         return newData;
-    //       },
-    //       api: copyrightAlbumSource,
-    //       defaultActiveFirstOption: false,
-    //       filterOption: false,
-    //       immediate: true,
-    //       mode: 'SECRET_COMBOBOX_MODE_DO_NOT_USE',
-    //       onSearch: debounce((e) => {
-    //         searchAdver.keyword = e;
-    //       }, 500),
-    //       params: searchAdver,
-    //       placeholder: '请输入版权来源',
-    //       showSearch: true,
-    //     };
-    //   },
-    //   field: 'copyright_source',
-    //   label: '版权来源',
-    //   required: true,
-    // },
-    // {
-    //   component: 'ApiSelect',
-    //   componentProps: () => {
-    //     const searchAdver = reactive({
-    //       field: 'sign_type',
-    //       keyword: undefined,
-    //     });
-    //     return {
-    //       afterFetch: (data) => {
-    //         if (!data || !Array.isArray(data)) return [];
-    //         const newData = data.map((item) => ({ label: item, value: item }));
-    //         return newData;
-    //       },
-    //       api: copyrightAlbumSource,
-    //       filterOption: false,
-    //       immediate: true,
-    //       mode: 'SECRET_COMBOBOX_MODE_DO_NOT_USE',
-    //       onSearch: debounce((e) => {
-    //         searchAdver.keyword = e;
-    //       }, 500),
-    //       params: searchAdver,
-    //       placeholder: '请输入签约类型',
-    //       showArrow: false,
-    //       showSearch: true,
-    //     };
-    //   },
-    //   field: 'sign_type',
-    //   label: '签约类型',
-    //   required: true,
-    // },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: CopyrightSource[]) => {
+            if (!data || !Array.isArray(data)) return [];
+            const newData = data.map((item) => ({ label: item, value: item }));
+            return newData;
+          },
+          api: copyrightAlbumSource,
+          defaultActiveFirstOption: false,
+          filterOption: false,
+          immediate: true,
+          mode: 'SECRET_COMBOBOX_MODE_DO_NOT_USE',
+          onSearch: useDebounceFn((e: string) => {
+            copyright_source.value = e;
+          }, 500),
+          params: {
+            field: 'copyright_source',
+            keyword: copyright_source.value,
+          },
+          placeholder: '请输入版权来源',
+          showSearch: true,
+        };
+      },
+      fieldName: 'copyright_source',
+      label: '版权来源',
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: CopyrightSource[]) => {
+            if (!data || !Array.isArray(data)) return [];
+            const newData = data.map((item) => ({ label: item, value: item }));
+            return newData;
+          },
+          api: copyrightAlbumSource,
+          filterOption: false,
+          immediate: true,
+          mode: 'SECRET_COMBOBOX_MODE_DO_NOT_USE',
+          onSearch: useDebounceFn((value: string) => {
+            sign_type.value = value;
+          }, 500),
+          params: {
+            field: 'sign_type',
+            keyword: sign_type.value,
+          },
+          placeholder: '请输入签约类型',
+          showArrow: false,
+          showSearch: true,
+        };
+      },
+      fieldName: 'sign_type',
+      label: '签约类型',
+      rules: 'required',
+    },
     {
       component: 'RangePicker',
       componentProps: {
@@ -80,19 +99,43 @@ const schemas = computed(() => {
       rules: 'required',
     },
     {
-      component: 'InputTextArea',
+      component: markRaw(UploadFile),
+      componentProps: {
+        aspectRatio: ['.png', '.jpg', '.jpeg', '.pdf'],
+        filed: 'copyright_file',
+        fileList,
+        isUpdate: update,
+        path: 'manage/copyright/file',
+        size: 5,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'copyright_file',
+      formItemClass: 'col-span-1',
+      label: '版权文件',
+      rules: 'required',
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        autoSize: { maxRows: 10, minRows: 3 },
+        maxlength: 500,
+        showCount: true,
+      },
       fieldName: 'remark',
       label: '备注',
     },
   ];
 });
 
-const [BaseForm, { validate }] = useVbenForm({
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
       class: 'w-4/5',
     },
   },
+  fieldMappingTime: [
+    ['copyright_date', ['start_time', 'end_time'], 'YYYY-MM-DD'],
+  ],
   layout: 'horizontal',
   schema: schemas as any,
   showDefaultActions: false,
@@ -103,16 +146,15 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      // const formData = await getValues();
+      const formData = await getValues();
       try {
-        // const params = {
-        //   type_id: id.value,
-        //   ...formData,
-        //   copyright_file: isObject(formData.copyright_file)
-        //     ? (formData.copyright_file[0]?.copyright_file ??
-        //       formData.copyright_file[0])
-        //     : formData.copyright_file || '',
-        // };
+        const params = {
+          type: data.value.type,
+          type_id: data.value.row?.type_id,
+          ...formData,
+        } as CopyrightInfo;
+        const path = data.value.updateUrl;
+        await updateCopyrightApi(params, path);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -126,24 +168,22 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      // setValues({
-      //   ...init.row,
-      //   copyright_date: [
-      //     dayjs(init.row.start_time).format('YYYY-MM-DD'),
-      //     dayjs(init.row.end_time).format('YYYY-MM-DD'),
-      //   ],
-      // });
+      setValues({
+        ...init.row,
+        copyright_date: init.row?.start_time
+          ? [
+              dayjs(init.row.start_time).format('YYYY-MM-DD'),
+              dayjs(init.row.end_time).format('YYYY-MM-DD'),
+            ]
+          : [],
+      });
     }
   },
-});
-const titleMap = computed(() => {
-  const { isUpdate, item } = data.value ?? {};
-  return isUpdate ? `编辑${item?.tab}` : `创建${item?.tab}`;
 });
 </script>
 
 <template>
-  <Modal destroy-on-close :title="titleMap">
+  <Modal destroy-on-close title="版权信息填写">
     <BaseForm class="mt-2" />
   </Modal>
 </template>

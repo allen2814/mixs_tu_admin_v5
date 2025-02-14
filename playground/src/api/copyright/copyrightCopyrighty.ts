@@ -1,6 +1,9 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { CopyrightInfo } from '#/views/copyright/components/typings';
+import type {
+  CopyrightInfo,
+  CopyrightSource,
+} from '#/views/copyright/components/typings';
 
 import { requestClient } from '../request';
 
@@ -20,6 +23,13 @@ export async function getCopyrightListApi(
 /**
  * 编辑版权
  */
-// export async function deleteCommunityTopicApi(params: { ids: number }) {
-//   return requestClient.delete('/social/topic/delete', { params });
-// }
+export async function updateCopyrightApi(params: CopyrightInfo, path: string) {
+  return requestClient.put(path, params);
+}
+
+/**
+ * 获取版权来源
+ */
+export function copyrightAlbumSource(params: CopyrightSource) {
+  return requestClient.get<any>('/copyright/album/search', { params });
+}

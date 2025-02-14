@@ -50,6 +50,7 @@ function handleTabChange(e: string) {
         :key="activeKey"
         :active-key="activeKey"
         :column="[]"
+        :type="2"
         get-url="/copyright/story/index"
         update-url="/copyright/story/update"
       />

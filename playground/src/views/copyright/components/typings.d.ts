@@ -20,9 +20,13 @@ interface CopyrightInfo {
   start_time: string;
   type: number;
   type_id: number;
-  type_id: number;
   updated_at: string;
   updated_by: number;
 }
 
-export type { CopyrightInfo };
+interface CopyrightSource {
+  field: string;
+  keyword: string;
+}
+
+export type { CopyrightInfo, CopyrightSource };

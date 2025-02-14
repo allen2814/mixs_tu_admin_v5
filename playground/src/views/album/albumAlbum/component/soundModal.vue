@@ -30,14 +30,14 @@ const isUpdate = computed(() => {
 const fileUrlList = computed(() => {
   const { row = {} } = data.value;
   return row?.info?.url
-    ? [{ name: urlHash(row?.info?.url), url: row?.info?.url }]
+    ? [{ name: urlHash(row?.info?.url).filename, url: row?.info?.url }]
     : [];
 });
 
 const fileLrcList = computed(() => {
   const { row } = data.value;
   return row?.info?.lrc_url
-    ? [{ name: urlHash(row?.info?.lrc_url), url: row?.info?.lrc_url }]
+    ? [{ name: urlHash(row?.info?.lrc_url).filename, url: row?.info?.lrc_url }]
     : [];
 });
 

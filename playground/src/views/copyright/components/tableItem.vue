@@ -15,11 +15,12 @@ import { getCopyrightListApi } from '#/api';
 import ExtraModal from './modal.vue';
 import ReExtraModal from './reviewModal.vue';
 
-const { activeKey, column, getUrl, updateUrl } = defineProps<{
+const { activeKey, column, getUrl, type, updateUrl } = defineProps<{
   activeKey: string;
   auth?: string[];
   column?: VxeGridProps['columns'];
   getUrl: string;
+  type: number;
   updateUrl?: string;
 }>();
 
@@ -67,6 +68,7 @@ const openModal = (row: CopyrightInfo) => {
   modalApi.setData({
     reload,
     row,
+    type,
     updateUrl,
   });
   modalApi.open();
