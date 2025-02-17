@@ -1,16 +1,32 @@
-interface StorySortInfo {
+interface AppRuleInfo {
   [x: string]: any;
-  intro: null | string;
+  activity_end_time: null | string;
+  activity_give_egold: string;
+  activity_money: number;
+  activity_start_time: null | string;
+  category_id: number;
+  code: string;
+  coupon: string;
+  desc_1: string;
+  desc_2: string;
+  desc_3: string;
+  description: string;
+  egold: string;
+  icon: string;
+  id: number;
+  is_activity: number;
+  is_svip: number;
+  is_vip: number;
+  money: number;
+  month_time: number;
   name: string;
-  parent_id: number;
   sort_order: number;
+  status: number;
+  type_id: number;
 }
 
-interface StorySortModalData {
-  [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
+interface AppRuleFormData extends AppRuleInfo {
+  id: number;
 }
 
-export type { StorySortInfo, StorySortModalData };
+export type { AppRuleFormData, AppRuleInfo };

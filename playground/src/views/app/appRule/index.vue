@@ -1,18 +1,24 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { VbenFormProps } from '@vben/common-ui';
+
+import type { AppRuleInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, Card, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import { deleteAppRuleApi, getAppRuleListApi } from '#/api';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
+
+const activeKey = ref<string>('1');
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -21,12 +27,27 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+function handleTabChange(e: string) {
+  activeKey.value = e;
+}
+const tabList = [
+  {
+    key: '1',
+    tab: 'Android',
+  },
+  {
+    key: '2',
+    tab: 'IOS',
+  },
+];
+
+const gridOptions: VxeGridProps<AppRuleInfo> = {
   columns,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
+        return await getAppRuleListApi({
+          category_id: Number(activeKey.value),
           orderBy: 'sort_order',
           orderType: 'desc',
           page: page.currentPage,
@@ -43,7 +64,7 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
+const openModal = (isUpdate?: boolean, row?: AppRuleInfo) => {
   modalApi.setData({
     isUpdate,
     reload,
@@ -52,8 +73,8 @@ const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
   modalApi.open();
 };
 
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
+const deleteRule = async (item: AppRuleInfo) => {
+  const dele = await deleteAppRuleApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -67,11 +88,70 @@ const deleteSort = async (item: StorySortInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="用户列表">
+    <Card
+      :tab-list="tabList"
+      :active-tab-key="activeKey"
+      @tab-change="handleTabChange"
+    >
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button type="primary" @click="openModal()"> 创建规则 </Button>
       </template>
-      <Grid>
+      <Grid :key="activeKey">
+        <template #type_id="{ row }">
+          <div>
+            <div v-if="row.type_id === 1">
+              <div>
+                <span class="text-gray-400">类型: </span>
+                <span><Tag color="#bc64a4">充值</Tag></span>
+              </div>
+              <div>
+                <span class="text-gray-400">赠币: </span>
+                <span class="whitespace-pre-wrap">{{ row.egold }}</span>
+              </div>
+              <div>
+                <span class="text-gray-400">赠券: </span>
+                <span class="whitespace-pre-wrap">{{ row.coupon }} </span>
+              </div>
+            </div>
+            <div v-else>
+              <div>
+                <span class="text-gray-400">类型: </span>
+                <span>
+                  <Tag color="#e6b422" v-if="row.type_id === 2">包月</Tag>
+                  <Tag color="#c3d825" v-else-if="row.type_id === 3">
+                    连续包月
+                  </Tag>
+                  <Tag color="#ec6800" v-else-if="row.type_id === 4">包年</Tag>
+                  <span v-else-if="row.type_id === 5">
+                    <Tag color="#ec6800" v-if="row.day_type === 1">天</Tag>
+                    <Tag color="#ec6800" v-else-if="row.day_type === 2">
+                      小时
+                    </Tag>
+                    <Tag color="#ec6800" v-else-if="row.day_type === 3">
+                      分钟
+                    </Tag>
+                  </span>
+                </span>
+              </div>
+              <div>
+                <span class="text-gray-400">时长: </span>
+                <span class="whitespace-pre-wrap" v-if="row.type_id === 5">
+                  {{ row.day_time }}
+                  {{
+                    row.day_type === 1
+                      ? '天'
+                      : row.day_type === 2
+                        ? '小时'
+                        : '分钟'
+                  }}
+                </span>
+                <span class="whitespace-pre-wrap" v-else>
+                  {{ row.month_time / 86400 }}天
+                </span>
+              </div>
+            </div>
+          </div>
+        </template>
         <template #action="{ row }">
           <Button
             key="list-update"
@@ -86,7 +166,7 @@ const deleteSort = async (item: StorySortInfo) => {
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteSort(row)"
+            @confirm="deleteRule(row)"
           >
             <Button key="list-delete" class="anticon" type="link" danger>
               删除
