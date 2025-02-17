@@ -1,22 +1,23 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
+import type { AppActivityFormData } from '../typings';
 
-import type { BaseSelectMap } from '#/views/common/typings';
+import { computed, markRaw, ref } from 'vue';
 
-import { computed, ref } from 'vue';
-
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenModal, z } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
-import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
-} from '#/api';
+import { createAppActivityApi, updateAppActivityApi } from '#/api';
+import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
+
+const fileImageList = computed(() => {
+  const { row } = data.value;
+  return row?.image ? [{ url: row?.image }] : [];
+});
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -24,51 +25,117 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       class: 'w-4/5',
     },
   },
+  fieldMappingTime: [
+    ['time', ['start_time', 'end_time'], 'YYYY-MM-DD HH:mm:ss'],
+  ],
   layout: 'horizontal',
   schema: [
     {
-      component: 'ApiSelect',
+      component: 'Select',
       componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
+        options: [
+          {
+            label: '首页活动位',
+            value: 1,
+          },
+        ],
       },
-      fieldName: 'parent_id',
-      label: '剧集分类',
+      defaultValue: 1,
+      fieldName: 'position_id',
+      label: '位置',
+      rules: 'required',
     },
     {
-      component: 'Input',
+      component: 'Select',
       componentProps: {
-        allowClear: true,
+        options: [
+          {
+            disabled: true,
+            label: '站内',
+            value: 1,
+          },
+          {
+            label: '站外',
+            value: 2,
+          },
+        ],
       },
-      fieldName: 'name',
-      label: '名称',
+      defaultValue: 2,
+      fieldName: 'link_type',
+      label: '链接类型',
       rules: 'required',
     },
     {
       component: 'InputNumber',
-      componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
-      },
       defaultValue: 1,
       fieldName: 'sort_order',
       label: '排序',
       rules: 'required',
     },
     {
-      component: 'Textarea',
+      component: 'RadioGroup',
       componentProps: {
-        allowClear: true,
-        showCount: true,
+        options: [
+          {
+            label: '启用',
+            value: 1,
+          },
+          {
+            label: '禁用',
+            value: 0,
+          },
+        ],
       },
-      fieldName: 'remark',
-      label: '备注',
+      defaultValue: 1,
+      fieldName: 'status',
+      label: '状态',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      dependencies: {
+        show(values) {
+          return values.link_type === 2;
+        },
+        triggerFields: ['link_type'],
+      },
+      fieldName: 'link_url',
+      label: '链接地址',
+      rules: z
+        .string()
+        .nonempty('请输入链接地址')
+        .refine((value) => /^(?:http|https):\/\/[^ "]+$/.test(value), {
+          message: '请输入正确的链接地址',
+        }),
+    },
+    {
+      component: 'Input',
+      fieldName: 'title',
+      label: '标题',
+    },
+    {
+      component: markRaw(UploadImage),
+      componentProps: {
+        filed: 'image',
+        fileList: fileImageList,
+        height: 1440,
+        path: 'manage/app/activity/image',
+        size: 5,
+        width: 1440,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'image',
+      label: '封面',
+      rules: 'required',
+    },
+    {
+      component: 'RangePicker',
+      componentProps: {
+        showTime: true,
+      },
+      fieldName: 'time',
+      label: '有效时间',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -84,17 +151,11 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
+      const formData = (await getValues()) as AppActivityFormData;
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
         await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+          ? updateAppActivityApi(formData, data.value.row?.id)
+          : createAppActivityApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -108,20 +169,22 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+          time: [dayjs(init.row.start_time), dayjs(init.row.end_time)],
+        });
+      }
     }
   },
 });
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  return isUpdate ? '编辑活动位' : '创建活动位';
 });
 </script>
 <template>
-  <Modal destroy-on-close :title="titleMap">
+  <Modal destroy-on-close :title="titleMap" class="w-1/3">
     <BaseForm class="mt-2" />
   </Modal>
 </template>

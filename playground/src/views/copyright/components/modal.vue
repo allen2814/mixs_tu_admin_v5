@@ -101,7 +101,7 @@ const schemas = computed(() => {
     {
       component: markRaw(UploadFile),
       componentProps: {
-        aspectRatio: ['.png', '.jpg', '.jpeg', '.pdf'],
+        accept: ['.png', '.jpg', '.jpeg', '.pdf'],
         filed: 'copyright_file',
         fileList,
         isUpdate: update,

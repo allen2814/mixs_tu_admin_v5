@@ -10,7 +10,7 @@ import { UploadContentFile } from '#/views/common/upload';
 import { uploadApiByItem } from './uploadStorage';
 
 interface Props {
-  aspectRatio?: string | undefined;
+  accept?: string | undefined;
   fileList: {
     [x: string]: [
       {
@@ -59,7 +59,7 @@ const handleRemove = () => {
 <template>
   <Upload
     :max-count="1"
-    :accept="Array.isArray(aspectRatio) ? aspectRatio.join(',') : aspectRatio"
+    :accept="Array.isArray(accept) ? accept.join(',') : accept"
     v-bind="$attrs"
     v-model:file-list="newFileList"
     @remove="handleRemove"

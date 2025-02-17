@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { AppActivityInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -8,42 +8,33 @@ import { useVbenModal } from '@vben/common-ui';
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import { deleteAppActivityApi, getAppActivityListApi } from '#/api';
 
 import ExtraModal from './component/modal.vue';
-import { filterSchema } from './formData';
 import { columns } from './tableData';
 
-const formOptions: VbenFormProps = {
-  collapsed: false,
-  schema: filterSchema,
-  showCollapseButton: true,
-  submitOnEnter: true,
-};
-
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const gridOptions: VxeGridProps<AppActivityInfo> = {
   columns,
   proxyConfig: {
     ajax: {
-      query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
+      query: async ({ page }) => {
+        return await getAppActivityListApi({
+          orderBy: 'id',
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
-          ...formValues,
         });
       },
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
+const openModal = (isUpdate?: boolean, row?: AppActivityInfo) => {
   modalApi.setData({
     isUpdate,
     reload,
@@ -52,9 +43,9 @@ const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
   modalApi.open();
 };
 
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
-  if (dele) {
+const deleteActivity = async (item: AppActivityInfo) => {
+  const del = await deleteAppActivityApi({ ids: item?.id });
+  if (del) {
     message.success('删除成功');
   } else {
     message.warning({
@@ -67,9 +58,9 @@ const deleteSort = async (item: StorySortInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="用户列表">
+    <Card title="活动位列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button type="primary" @click="openModal()"> 创建活动位 </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -86,7 +77,7 @@ const deleteSort = async (item: StorySortInfo) => {
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteSort(row)"
+            @confirm="deleteActivity(row)"
           >
             <Button key="list-delete" class="anticon" type="link" danger>
               删除

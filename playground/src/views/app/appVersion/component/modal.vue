@@ -80,7 +80,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadFile),
       componentProps: {
-        aspectRatio: ['.apk'],
+        accept: ['.apk'],
         filed: 'url',
         fileList,
         isUpdate,
