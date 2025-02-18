@@ -21,6 +21,11 @@ interface AlbumRoleListParams extends BaseListApiParams {
   search_key?: string;
 }
 
+interface AlbumCvListParams extends BaseListApiParams {
+  album_id?: number;
+  type_id?: number;
+}
+
 interface AlbumListParams extends BaseListApiParams {
   platformType?: string;
 }
@@ -66,6 +71,13 @@ export async function createAlbumApi(params: AlbumFormData) {
  */
 export async function updateAlbumApi(params: AlbumFormData, ids: number) {
   return requestClient.put<any>(`/album/album/update/${ids}`, params);
+}
+
+/**
+ * 剧集审核
+ */
+export async function updateAlbumReviewApi(params: AlbumFormData, ids: number) {
+  return requestClient.put<any>(`/album/album/review/${ids}`, params);
 }
 
 /**
@@ -128,4 +140,12 @@ export async function getAlbumRoleSelectListApi(params: AlbumRoleListParams) {
  */
 export async function deleteAlbumRoleApi(params: { ids: number }) {
   return requestClient.get('/album/role/album/delete', { params });
+}
+
+export function getAlbumAlbumCvListApi(params: AlbumCvListParams) {
+  return requestClient.get('/album/album/cv/index', { params });
+}
+export function createAlbumAlbumCvApi(albumId: number, data: any) {
+  const params = { albun_id: albumId, data };
+  return requestClient.post('/album/album/cv/save', params);
 }

@@ -112,6 +112,15 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.album.albumSurge'),
         },
       },
+      {
+        name: 'AlbumCvtheater',
+        path: 'cvtheater',
+        component: () => import('#/views/album/albumCvtheater/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumCvtheater'),
+        },
+      },
     ],
   },
 ];

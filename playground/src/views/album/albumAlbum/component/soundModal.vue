@@ -79,7 +79,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       disabledOnChangeListener: false,
       fieldName: 'cover',
-      formItemClass: 'col-span-1',
       label: '封面',
       rules: 'required',
     },
@@ -99,7 +98,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadFile),
       componentProps: {
-        aspectRatio: ['audio/*'],
+        accept: ['audio/*'],
         filed: 'url',
         fileList: fileUrlList,
         isUpdate,
@@ -119,7 +118,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadFile),
       componentProps: {
-        aspectRatio: ['video/*'],
+        accept: ['video/*'],
         filed: 'video_url',
         fileList: fileUrlList,
         isUpdate,
@@ -139,7 +138,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadFile),
       componentProps: {
-        aspectRatio: ['.lrc'],
+        accept: ['.lrc'],
         filed: 'lrc_url',
         fileList: fileLrcList,
         isUpdate,
