@@ -6,11 +6,14 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed } from 'vue';
 
+import { useVbenModal } from '@vben/common-ui';
+
 import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, getStoryListApi } from '#/api';
 
+import ExtraContentModal from './component/contentModal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -55,7 +58,18 @@ async function init() {
   reload();
 }
 
-const deleteAlbum = async (item: StoryInfo) => {
+const [ContentModal, modalApi] = useVbenModal({
+  connectedComponent: ExtraContentModal,
+});
+const openModal = (row?: StoryInfo) => {
+  modalApi.setData({
+    reload,
+    row,
+  });
+  modalApi.open();
+};
+
+const deleteStory = async (item: StoryInfo) => {
   const dele = await deleteStoryApi({ ids: item?.user_story_id });
   if (dele) {
     message.success('删除成功');
@@ -96,7 +110,14 @@ defineExpose({
         >
           审核
         </Button>
-        <Button key="list-update" class="anticon" type="text"> 内容 </Button>
+        <Button
+          key="list-update"
+          class="anticon"
+          type="text"
+          @click="openModal(row)"
+        >
+          内容
+        </Button>
         <Button
           key="list-update"
           class="anticon"
@@ -110,7 +131,7 @@ defineExpose({
           ok-text="是"
           title="确认删除吗？"
           @cancel="() => {}"
-          @confirm="deleteAlbum(row)"
+          @confirm="deleteStory(row)"
         >
           <Button key="list-delete" class="anticon" type="text" danger>
             删除
@@ -118,6 +139,7 @@ defineExpose({
         </Popconfirm>
       </template>
     </Grid>
+    <ContentModal />
   </div>
 </template>
 
