@@ -110,8 +110,11 @@ export async function createAlbumSoundApi(params: AlbumSoundFormData) {
 /**
  * 编辑音频
  */
-export async function updateAlbumSoundApi(params: AlbumSoundFormData) {
-  return requestClient.put<any>(`/album/audio/update`, params);
+export async function updateAlbumSoundApi(
+  params: AlbumSoundFormData,
+  ids: number,
+) {
+  return requestClient.put<any>(`/album/audio/update/${ids}`, params);
 }
 
 /**

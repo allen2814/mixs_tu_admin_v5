@@ -353,11 +353,27 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '可否下载',
       rules: 'required',
     },
+  ],
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-1',
+});
+
+const [
+  IntroBaseForm,
+  { getValues: getIntroValues, setValues: setIntroValues },
+] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-full',
+    },
+  },
+  layout: 'horizontal',
+  schema: [
     {
       component: 'Textarea',
       componentProps: {
         allowClear: true,
-        autoSize: { maxRows: 7, minRows: 4 },
+        autoSize: { maxRows: 28, minRows: 25 },
         showCount: true,
       },
       fieldName: 'intro',
@@ -367,7 +383,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
-
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
   onCancel() {
@@ -378,18 +393,20 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = await getValues();
+      const introData = await getIntroValues();
       try {
         const params = {
           album_id: data.value?.album_id,
           album_sound_id: data.value?.row?.album_sound_id,
-          info: formData,
+          info: { ...formData, intro: introData.intro },
           ...formData,
+          intro: introData.intro,
         } as unknown as AlbumSoundFormData;
         if (formData.sound_type === 2) {
           params.info.url = formData.video_url;
         }
         await (isUpdate.value
-          ? updateAlbumSoundApi(params)
+          ? updateAlbumSoundApi(params, data.value?.row?.album_sound_id)
           : createAlbumSoundApi(params));
         message.success('操作成功');
         modalApi.close();
@@ -415,6 +432,9 @@ const [Modal, modalApi] = useVbenModal({
             ? { video_url: init.row?.info?.url }
             : {}),
         });
+        setIntroValues({
+          intro: init.row?.info?.intro,
+        });
       }
     }
   },
@@ -426,7 +446,10 @@ const titleMap = computed(() => {
 });
 </script>
 <template>
-  <Modal destroy-on-close :title="titleMap" class="w-[35%]">
-    <BaseForm class="mt-2" />
+  <Modal destroy-on-close :title="titleMap" class="w-[60%]">
+    <div class="flex">
+      <BaseForm class="mt-2 w-[40%]" />
+      <IntroBaseForm class="mt-2 w-[60%]" />
+    </div>
   </Modal>
 </template>
