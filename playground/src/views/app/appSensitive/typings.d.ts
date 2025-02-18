@@ -1,16 +1,10 @@
-interface StorySortInfo {
-  [x: string]: any;
-  intro: null | string;
+interface AppSensitiveInfo {
   name: string;
-  parent_id: number;
-  sort_order: number;
+  sensitive_words_id?: number;
 }
 
-interface StorySortModalData {
+interface AppSensitiveFormData extends AppSensitiveInfo {
   [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
 }
 
-export type { StorySortInfo, StorySortModalData };
+export type { AppSensitiveFormData, AppSensitiveInfo };

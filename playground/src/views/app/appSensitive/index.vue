@@ -1,108 +1,151 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { AppSensitiveFormData } from './typings';
 
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import { nextTick, onMounted, reactive, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Button, Card, Input, message, Space, Tag } from 'ant-design-vue';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { useVbenForm } from '#/adapter/form';
+import {
+  createAppSensitiveApi,
+  deleteAppSensitiveApi,
+  getAppSensitiveListApi,
+} from '#/api';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
-
-import ExtraModal from './component/modal.vue';
-import { filterSchema } from './formData';
-import { columns } from './tableData';
-
-const formOptions: VbenFormProps = {
-  collapsed: false,
-  schema: filterSchema,
-  showCollapseButton: true,
-  submitOnEnter: true,
+const inputRef = ref();
+const loading = ref(true);
+const state = reactive({
+  inputValue: '',
+  inputVisible: false,
+  tags: [{ name: '', sensitive_words_id: 0 }],
+});
+const fetch = async (params?: { name?: string }) => {
+  const data = await getAppSensitiveListApi(params);
+  if (data?.items) {
+    loading.value = false;
+    state.tags = data?.items;
+  }
+};
+onMounted(async () => {
+  fetch();
+});
+const handleClose = async (removedTag: {
+  name: string;
+  sensitive_words_id: number;
+}) => {
+  const deleteTag = await deleteAppSensitiveApi({
+    ids: removedTag.sensitive_words_id,
+  });
+  if (deleteTag) {
+    const tags = state.tags.filter(
+      (tag: { name: string; sensitive_words_id: number }) =>
+        tag.sensitive_words_id !== removedTag?.sensitive_words_id,
+    );
+    state.tags = tags;
+    message.success('删除成功');
+    return;
+  }
+  message.warning('删除失败');
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
-  columns,
-  proxyConfig: {
-    ajax: {
-      query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
-          orderType: 'desc',
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          ...formValues,
-        });
-      },
+const showInput = () => {
+  state.inputVisible = true;
+  nextTick(() => {
+    inputRef.value.focus();
+  });
+};
+const handleInputConfirm = async () => {
+  const inputValue = state.inputValue;
+  let tags = state.tags;
+  if (inputValue) {
+    const addTag = await createAppSensitiveApi({
+      name: inputValue,
+    });
+    if (addTag) {
+      tags = [addTag, ...tags];
+      Object.assign(state, {
+        inputValue: '',
+        inputVisible: false,
+        tags,
+      });
+      message.success('新增成功');
+      return;
+    }
+    message.warning('新增失败');
+  }
+};
+
+const [QueryForm, { getValues, setValues }] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-full',
     },
   },
-};
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
-
-const [Modal, modalApi] = useVbenModal({
-  connectedComponent: ExtraModal,
+  handleReset,
+  handleSubmit,
+  layout: 'horizontal',
+  schema: [
+    {
+      component: 'Input',
+      componentProps: {
+        allowClear: true,
+      },
+      fieldName: 'name',
+      label: '敏感词搜索',
+    },
+  ],
+  wrapperClass: 'grid-cols-1',
 });
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
-  modalApi.setData({
-    isUpdate,
-    reload,
-    row,
-  });
-  modalApi.open();
-};
-
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
-  if (dele) {
-    message.success('删除成功');
-  } else {
-    message.warning({
-      content: '删除失败',
-    });
-  }
-  reload();
-};
+async function handleSubmit() {
+  const data = (await getValues()) as unknown as AppSensitiveFormData;
+  fetch(data);
+}
+async function handleReset() {
+  setValues({ name: '' });
+  fetch();
+}
 </script>
 
 <template>
   <div class="p-2">
-    <Card title="用户列表">
-      <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
-      </template>
-      <Grid>
-        <template #action="{ row }">
-          <Button
-            key="list-update"
-            class="anticon"
-            type="link"
-            @click="openModal(true, row)"
-          >
-            编辑
-          </Button>
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteSort(row)"
-          >
-            <Button key="list-delete" class="anticon" type="link" danger>
-              删除
-            </Button>
-          </Popconfirm>
+    <Card :title="`敏感词管理（${state.tags?.length}）`" :loading="loading">
+      <div class="w-1/3">
+        <QueryForm />
+      </div>
+      <div style="margin-bottom: 10px" v-auth="['album:role:save']">
+        <Input
+          v-if="state.inputVisible"
+          ref="inputRef"
+          v-model:value="state.inputValue"
+          type="text"
+          :style="{ maxWidth: '200px' }"
+          @blur="handleInputConfirm"
+          @keyup.enter="handleInputConfirm"
+        />
+        <Button
+          v-else
+          type="primary"
+          ghost
+          style="font-size: 14px"
+          @click="showInput"
+        >
+          + 新增敏感词
+        </Button>
+      </div>
+      <Space :size="[8, 16]" wrap>
+        <template v-for="item in state.tags" :key="item.sensitive_words_id">
+          <Tag closable class="tagStyle" @close.prevent="handleClose(item)">
+            {{ item.name }}
+          </Tag>
         </template>
-      </Grid>
+      </Space>
     </Card>
-    <Drawer />
-    <Modal />
   </div>
 </template>
 
-<style scoped lang="less">
-.anticon {
-  font-weight: 550;
-  font-size: 15px;
+<style lang="less" scoped>
+.tagStyle {
+  color: #cd201f;
 }
 </style>
