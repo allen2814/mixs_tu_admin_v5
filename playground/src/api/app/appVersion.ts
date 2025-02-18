@@ -32,6 +32,6 @@ export async function updateAppVersionApi(
 /**
  * 删除版本
  */
-export async function deleteAppVersionApi(params: { ids: number }) {
-  return requestClient.delete('/app/copyright/delete', { params });
+export async function deleteAppVersionApi(data: { ids: number }) {
+  return requestClient.delete('/app/copyright/delete', { data });
 }

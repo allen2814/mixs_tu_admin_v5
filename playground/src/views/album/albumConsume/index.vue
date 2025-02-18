@@ -58,7 +58,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumCommentInfo) => {
 };
 
 const deleteConsume = async (item: AlbumCommentInfo) => {
-  const dele = await deleteAlbumConsumeApi({ id: item?.id });
+  const dele = await deleteAlbumConsumeApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {

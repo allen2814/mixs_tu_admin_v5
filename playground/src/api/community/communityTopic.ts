@@ -13,6 +13,6 @@ export async function getCommunityTopicListApi(params: BaseListApiParams) {
 /**
  * 删除话题
  */
-export async function deleteCommunityTopicApi(params: { ids: number }) {
-  return requestClient.delete('/social/topic/delete', { params });
+export async function deleteCommunityTopicApi(data: { ids: number }) {
+  return requestClient.delete('/social/topic/delete', { data });
 }

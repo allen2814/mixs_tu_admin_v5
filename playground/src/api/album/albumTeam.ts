@@ -36,6 +36,6 @@ export async function updateAlbumTeamApi(
 /**
  * 删除制作组
  */
-export async function deleteAlbumTeamApi(params: { ids: number }) {
-  return requestClient.delete('/album/team/delete', { params });
+export async function deleteAlbumTeamApi(data: { ids: number }) {
+  return requestClient.delete('/album/team/delete', { data });
 }

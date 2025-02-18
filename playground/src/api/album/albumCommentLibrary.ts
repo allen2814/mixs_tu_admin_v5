@@ -32,5 +32,7 @@ export async function createAlbumCommentLibraryApi(
  * 删除通用评论库
  */
 export async function deleteAlbumCommentLibraryApi(id: number) {
-  return requestClient.delete(`/album/comment/library/delete/${id}`);
+  return requestClient.delete(`/album/comment/library/delete`, {
+    data: { ids: id },
+  });
 }

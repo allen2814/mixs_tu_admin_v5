@@ -83,9 +83,9 @@ export async function updateAlbumReviewApi(params: AlbumFormData, ids: number) {
 /**
  * 删除剧集
  */
-export async function deleteAlbumApi(params: DeleteAlbumParams) {
+export async function deleteAlbumApi(data: DeleteAlbumParams) {
   return requestClient.delete<string[]>(`/album/album/delete`, {
-    params,
+    data,
   });
 }
 

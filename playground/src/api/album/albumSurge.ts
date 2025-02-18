@@ -41,8 +41,8 @@ export async function updateAlbumSurgeApi(
 /**
  * 删除飙升榜
  */
-export async function deleteAlbumSurgeApi(params: DeleteAlbumSurgeParams) {
+export async function deleteAlbumSurgeApi(data: DeleteAlbumSurgeParams) {
   return requestClient.delete<string[]>(`/rank/surge/delete`, {
-    params,
+    data,
   });
 }

@@ -21,15 +21,15 @@ export async function getStoryCommentListApi(params: StoryCommentListParams) {
 }
 
 /**
- * 创建分类
+ * 创建评论
  */
-export async function createStoryCommentApi(params) {
+export async function createStoryCommentApi(params: StoryCommentInfo) {
   return requestClient.post('/album/sort/save', params);
 }
 
 /**
  * 删除评论
  */
-export async function deleteStoryCommentApi(params: { ids: number }) {
-  return requestClient.delete('/album/comment/delete', { params });
+export async function deleteStoryCommentApi(data: { ids: number }) {
+  return requestClient.delete('/album/comment/delete', { data });
 }

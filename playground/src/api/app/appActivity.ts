@@ -36,6 +36,6 @@ export async function updateAppActivityApi(
 /**
  * 删除活动位
  */
-export async function deleteAppActivityApi(params: { ids: number }) {
-  return requestClient.delete('/featured/banner/delete', { params });
+export async function deleteAppActivityApi(data: { ids: number }) {
+  return requestClient.delete('/featured/banner/delete', { data });
 }

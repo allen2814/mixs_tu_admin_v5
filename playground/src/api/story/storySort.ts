@@ -21,8 +21,8 @@ export async function createStorySortApi(params: StorySortInfo) {
 /**
  * 删除分类
  */
-export async function deleteStorySortApi(params: { ids: number }) {
-  return requestClient.delete('/social/sort/delete', { params });
+export async function deleteStorySortApi(data: { ids: number }) {
+  return requestClient.delete('/social/sort/delete', { data });
 }
 
 /**

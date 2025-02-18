@@ -90,7 +90,7 @@ export const itemLists = [
   {
     columns: albumColumns,
     createUrl: '/album/rank/album/save',
-    deleteUrl: '/album/rank/album/delete/',
+    deleteUrl: '/album/rank/album/delete',
     editUrl: '/album/rank/album/update/',
     id: 'album_id',
     key: 'album',
@@ -102,7 +102,7 @@ export const itemLists = [
   {
     columns: cvColumns,
     createUrl: '/album/rank/cv/save',
-    deleteUrl: '/album/rank/cv/delete/',
+    deleteUrl: '/album/rank/cv/delete',
     editUrl: '/album/rank/cv/update/',
     id: 'cv',
     key: 'cv',
@@ -114,7 +114,7 @@ export const itemLists = [
   {
     columns: hotColumns,
     createUrl: '/app/tag/save',
-    deleteUrl: '/app/tag/delete/',
+    deleteUrl: '/app/tag/delete',
     editUrl: '/app/tag/update/',
     id: 'hot',
     key: 'hot',
@@ -126,7 +126,7 @@ export const itemLists = [
   {
     columns: searchColumns,
     createUrl: '/album/word/save',
-    deleteUrl: '/album/word/delete/',
+    deleteUrl: '/album/word/delete',
     editUrl: '/album/word/update/',
     id: 'search',
     key: 'word',

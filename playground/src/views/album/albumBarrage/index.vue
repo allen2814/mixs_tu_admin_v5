@@ -55,7 +55,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumBarrageInfo) => {
 };
 
 const deleteBarrage = async (item: AlbumBarrageInfo) => {
-  const dele = await deleteAlbumBarrageApi({ id: item?.id });
+  const dele = await deleteAlbumBarrageApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {

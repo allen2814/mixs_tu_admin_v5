@@ -34,6 +34,6 @@ export async function updateAppRuleApi(params: AppRuleFormData, ids: number) {
 /**
  * 删除规则
  */
-export async function deleteAppRuleApi(params: { ids: number }) {
-  return requestClient.delete('/order/recharge/rule/delete', { params });
+export async function deleteAppRuleApi(data: { ids: number }) {
+  return requestClient.delete('/order/recharge/rule/delete', { data });
 }

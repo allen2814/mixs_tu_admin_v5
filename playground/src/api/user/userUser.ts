@@ -29,8 +29,8 @@ export async function createUserUserApi(params: UserUserFormData) {
 /**
  * 删除注册用户
  */
-export async function deleteUserUserApi(params: { ids: number }) {
-  return requestClient.delete('/user/user/delete', { params });
+export async function deleteUserUserApi(data: { ids: number }) {
+  return requestClient.delete('/user/user/delete', { data });
 }
 
 /**

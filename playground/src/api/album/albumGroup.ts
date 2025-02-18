@@ -36,6 +36,6 @@ export async function updateAlbumGroupApi(
 /**
  * 删除团体
  */
-export async function deleteAlbumGroupApi(params: { ids: number }) {
-  return requestClient.delete('/album/comment/delete', { params });
+export async function deleteAlbumGroupApi(data: { ids: number }) {
+  return requestClient.delete('/album/comment/delete', { data });
 }

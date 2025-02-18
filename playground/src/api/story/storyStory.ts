@@ -44,8 +44,8 @@ export async function updateStoryApi(params: StoryInfo, id: number) {
 /**
  * 删除文章
  */
-export async function deleteStoryApi(params: DeleteStoryParams) {
+export async function deleteStoryApi(data: DeleteStoryParams) {
   return requestClient.delete<string[]>(`/social/story/delete`, {
-    params,
+    data,
   });
 }

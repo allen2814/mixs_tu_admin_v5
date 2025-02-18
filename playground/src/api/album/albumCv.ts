@@ -33,6 +33,6 @@ export async function updateAlbumCvApi(params: AlbumCvFormData, id: number) {
 /**
  * 删除Cv
  */
-export async function deleteAlbumCvApi(params: { ids: number }) {
-  return requestClient.delete('/album/cv/delete', { params });
+export async function deleteAlbumCvApi(data: { ids: number }) {
+  return requestClient.delete('/album/cv/delete', { data });
 }

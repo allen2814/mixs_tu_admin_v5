@@ -36,6 +36,6 @@ export async function updateAlbumCvtheaterApi(
 /**
  * 删除Cv剧场
  */
-export async function deleteAlbumCvtheaterApi(params: { ids: number }) {
-  return requestClient.delete('/featured/cv/delete', { params });
+export async function deleteAlbumCvtheaterApi(data: { ids: number }) {
+  return requestClient.delete('/featured/cv/delete', { data });
 }

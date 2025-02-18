@@ -35,6 +35,6 @@ export async function createBatchAlbumBarrageApi(
 /**
  * 删除弹幕
  */
-export async function deleteAlbumBarrageApi(params: { id: number }) {
-  return requestClient.delete('/album/barrage/delete', { params });
+export async function deleteAlbumBarrageApi(data: { ids: number }) {
+  return requestClient.delete('/album/barrage/delete', { data });
 }

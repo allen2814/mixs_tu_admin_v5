@@ -41,5 +41,5 @@ export async function updateAlbumRankApi(
  * 删除热搜榜
  */
 export async function deleteAlbumRankApi(ids: number, path: string) {
-  return requestClient.delete(`${path}${ids}`);
+  return requestClient.delete(`${path}`, { data: { ids } });
 }

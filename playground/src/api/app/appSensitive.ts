@@ -23,6 +23,6 @@ export async function createAppSensitiveApi(params: AppSensitiveFormData) {
 /**
  * 删除敏感词
  */
-export async function deleteAppSensitiveApi(params: { ids: number }) {
-  return requestClient.delete('/app/sensitive/delete', { params });
+export async function deleteAppSensitiveApi(data: { ids: number }) {
+  return requestClient.delete('/app/sensitive/delete', { data });
 }

@@ -40,6 +40,6 @@ export async function createBatchAlbumCommentApi(
 /**
  * 删除评论
  */
-export async function deleteAlbumCommentApi(params: { id: number }) {
-  return requestClient.delete('/album/comment/delete', { params });
+export async function deleteAlbumCommentApi(data: { ids: number }) {
+  return requestClient.delete('/album/comment/delete', { data });
 }

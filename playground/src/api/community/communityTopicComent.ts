@@ -27,6 +27,6 @@ export async function restoreCommunityTopicComentApi(id: number) {
 /**
  * 删除话题评论
  */
-export async function deleteCommunityTopicComentApi(params: { ids: number }) {
-  return requestClient.delete('/social/topic/delete', { params });
+export async function deleteCommunityTopicComentApi(data: { ids: number }) {
+  return requestClient.delete('/social/topic/delete', { data });
 }
