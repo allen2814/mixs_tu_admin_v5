@@ -1,16 +1,20 @@
-interface StorySortInfo {
-  [x: string]: any;
-  intro: null | string;
-  name: string;
-  parent_id: number;
-  sort_order: number;
+interface AppNotifyInfo {
+  click_count: number;
+  created_at: string;
+  cron_time: number;
+  jump_url: string;
+  message_content: string;
+  message_type: number;
+  receiver_count: number;
+  status: number;
+  system_messages_id: number;
+  title: string;
+  updated_at: string;
+  view_count: number;
 }
 
-interface StorySortModalData {
-  [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
+interface AppNotifyFormData extends AppNotifyInfo {
+  id?: number;
 }
 
-export type { StorySortInfo, StorySortModalData };
+export type { AppNotifyFormData, AppNotifyInfo };

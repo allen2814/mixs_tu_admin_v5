@@ -1,14 +1,21 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { VbenFormProps } from '@vben/common-ui';
+
+import type { AppNotifyInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import {
+  deleteAppNotifyApi,
+  getAppNotifyListApi,
+  refreshAppNotifyApi,
+} from '#/api';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -21,14 +28,14 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const gridOptions: VxeGridProps<AppNotifyInfo> = {
   columns,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
-          orderType: 'desc',
+        return await getAppNotifyListApi({
+          orderBy: ['updated_at', 'system_messages_id'],
+          orderType: ['desc', 'desc'],
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
@@ -43,17 +50,22 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
+const openModal = () => {
   modalApi.setData({
-    isUpdate,
     reload,
-    row,
   });
   modalApi.open();
 };
 
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
+const freshNotify = async (item: AppNotifyInfo) => {
+  const res = await refreshAppNotifyApi(item.system_messages_id);
+  if (res) {
+    message.success('操作成功');
+  }
+  reload();
+};
+const deleteNotify = async (item: AppNotifyInfo) => {
+  const dele = await deleteAppNotifyApi({ ids: item?.system_messages_id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -67,9 +79,9 @@ const deleteSort = async (item: StorySortInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="用户列表">
+    <Card title="系统通知">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button type="primary" @click="openModal()"> 创建通知 </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -77,16 +89,19 @@ const deleteSort = async (item: StorySortInfo) => {
             key="list-update"
             class="anticon"
             type="link"
-            @click="openModal(true, row)"
+            @click="freshNotify(row)"
+            :disabled="
+              !(dayjs().diff(row.updated_at, 'day') <= 5 && row.status === 1)
+            "
           >
-            编辑
+            更新数据
           </Button>
           <Popconfirm
             cancel-text="否"
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteSort(row)"
+            @confirm="deleteNotify(row)"
           >
             <Button key="list-delete" class="anticon" type="link" danger>
               删除
@@ -95,7 +110,6 @@ const deleteSort = async (item: StorySortInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

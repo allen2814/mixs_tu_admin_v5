@@ -1,22 +1,23 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
+import type { AppNotifyFormData } from '../typings';
 
-import type { BaseSelectMap } from '#/views/common/typings';
+import type { AlbumInfo } from '#/views/album/albumAlbum/typings';
 
-import { computed, ref } from 'vue';
+import { h, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { useDebounceFn } from '@vueuse/core';
+import { message, Spin } from 'ant-design-vue';
+import dayjs, { Dayjs } from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
-import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
-} from '#/api';
+import { createAppNotifyApi, getAlbumListApi, pushAppNotifyApi } from '#/api';
 
 const data = ref<any>({});
+const fetching = ref(false);
+const album_id = ref<string>('');
+const loadingTest = ref(false);
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -27,53 +28,232 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   layout: 'horizontal',
   schema: [
     {
-      component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
-      },
-      fieldName: 'parent_id',
-      label: '剧集分类',
-    },
-    {
       component: 'Input',
       componentProps: {
-        allowClear: true,
+        maxlength: 32,
+        showCount: true,
       },
-      fieldName: 'name',
-      label: '名称',
+      fieldName: 'title',
+      label: '标题',
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        autosize: {
+          maxRows: 8,
+          minRows: 4,
+        },
+        maxlength: 100,
+        showCount: true,
+      },
+      fieldName: 'alert',
+      label: '内容',
       rules: 'required',
     },
     {
-      component: 'InputNumber',
+      component: 'RadioGroup',
       componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
+        options: [
+          {
+            label: '立即发送',
+            value: 1,
+          },
+          {
+            label: '定时发送',
+            value: 8,
+          },
+        ],
       },
       defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
+      fieldName: 'status',
+      label: '发送状态',
+      rules: 'required',
+    },
+    {
+      component: 'DatePicker',
+      componentProps: () => {
+        const currentValue = dayjs().add(1, 'hour').format('HH:mm');
+        return {
+          disabledDate: (current: Dayjs) => {
+            return current && current < dayjs().startOf('hour');
+          },
+          showNow: false,
+          showTime: {
+            defaultValue: dayjs(currentValue, 'HH:mm'),
+            format: 'HH:mm',
+          },
+          valueFormat: 'YYYY-MM-DD HH:mm',
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.status === 8;
+        },
+        triggerFields: ['status'],
+      },
+      fieldName: 'cron_time',
+      label: '发送时间',
+      rules: 'required',
+    },
+    {
+      component: 'Divider',
+      fieldName: 'divider',
+      label: '跳转页面信息',
+    },
+    {
+      component: 'Select',
+      componentProps: {
+        options: [
+          {
+            label: '首页',
+            value: 'home',
+          },
+          {
+            label: '剧集详情页',
+            value: 'work_detail',
+          },
+          {
+            label: '开通会员页',
+            value: 'become_vip',
+          },
+          {
+            label: '活动页面',
+            value: 'activity',
+          },
+        ],
+      },
+      defaultValue: 'home',
+      fieldName: 'path',
+      label: '跳转页面',
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: item?.info?.name,
+              value: item?.info?.album_id,
+            }));
+          },
+          api: getAlbumListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            album_id.value = value;
+          }, 500),
+          params: {
+            keyword: album_id.value,
+          },
+          showSearch: true,
+        };
+      },
+
+      dependencies: {
+        show(values) {
+          return values.path === 'work_detail';
+        },
+        triggerFields: ['path'],
+      },
+      fieldName: 'album_id',
+      label: '剧集',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'Divider',
+      fieldName: 'divider',
+      label: '接收用户信息',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          {
+            label: '全部用户',
+            value: 'all',
+          },
+          {
+            label: '指定用户',
+            value: 'user',
+          },
+          {
+            disabled: true,
+            label: '条件用户',
+            value: 'condition',
+          },
+        ],
+      },
+      defaultValue: 'all',
+      fieldName: 'receiver_type',
+      label: '接收用户群',
+      labelWidth: 120,
       rules: 'required',
     },
     {
       component: 'Textarea',
       componentProps: {
-        allowClear: true,
-        showCount: true,
+        autosize: {
+          maxRows: 8,
+          minRows: 4,
+        },
+        placeholder: '请输入用户ID，多个用户ID用英文逗号分隔,最多1000个',
       },
-      fieldName: 'remark',
-      label: '备注',
+      dependencies: {
+        show(values) {
+          return values.receiver_type === 'user';
+        },
+        triggerFields: ['receiver_type'],
+      },
+      fieldName: 'receiver_ids',
+      label: '用户ID',
+      rules: 'required',
+    },
+    {
+      component: 'InputSearch',
+      componentProps: {
+        enterButton: '发送测试',
+        loading: loadingTest.value,
+        onSearch: handleTest,
+        placeholder: '最多发送5个用户,用户ID用英文逗号分隔',
+      },
+      fieldName: 'test_uid',
+      label: '测试用户ID',
     },
   ],
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
+
+async function handleTest(e: string) {
+  try {
+    const uIds = e;
+    if (!uIds) {
+      message.error('请输入测试用户ID');
+      return;
+    }
+    const isValid = await validate();
+    if (isValid.valid) {
+      const value = (await getValues()) as AppNotifyFormData;
+      try {
+        loadingTest.value = true;
+        const data = { ...value, uid: uIds } as unknown as AppNotifyFormData;
+        await pushAppNotifyApi(data, true);
+        await pushAppNotifyApi(data, false);
+        message.success('推送成功');
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  } finally {
+    loadingTest.value = false;
+  }
+}
 
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
@@ -84,17 +264,9 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
+      const formData = (await getValues()) as AppNotifyFormData;
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
-        await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+        await createAppNotifyApi(formData);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -110,18 +282,13 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       setValues({
         ...init.row,
-        parent_id: init.row?.parent_id || undefined,
       });
     }
   },
 });
-const titleMap = computed(() => {
-  const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
-});
 </script>
 <template>
-  <Modal destroy-on-close :title="titleMap">
+  <Modal destroy-on-close title="创建通知" class="w-1/3">
     <BaseForm class="mt-2" />
   </Modal>
 </template>
