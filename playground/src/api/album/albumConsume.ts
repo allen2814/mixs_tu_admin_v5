@@ -41,10 +41,3 @@ export async function createBatchAlbumConsumeApi(
     is_fake: 1,
   });
 }
-
-/**
- * 删除弹幕
- */
-export async function deleteAlbumConsumeApi(data: { ids: number }) {
-  return requestClient.delete('/album/barrage/delete', { data });
-}
