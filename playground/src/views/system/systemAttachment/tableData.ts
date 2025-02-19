@@ -1,21 +1,61 @@
+import type { SystemAttachmentInfo } from './typings';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { renderTag } from '#/views/common/tag';
 
 export const columns: VxeGridProps['columns'] = [
   {
-    field: 'id',
-    title: 'ID',
+    cellRender: {
+      name: 'CellImage',
+    },
+    field: 'url',
+    title: '预览',
   },
   {
-    field: 'name',
-    title: '分类名称',
+    field: 'object_name',
+    title: '文件名',
   },
   {
-    field: 'sort_order',
-    title: '排序',
+    field: 'origin_name',
+    title: '原文件名',
   },
   {
-    field: 'intro',
-    title: '备注',
+    field: 'storage_mode',
+    slots: {
+      default: ({ row: { storage_mode } }: { row: SystemAttachmentInfo }) => {
+        const textMap = {
+          1: '本地存储',
+          2: '阿里云',
+          3: '七牛云',
+          4: '腾讯云',
+        };
+        const colorMap = {
+          1: '#1890ff',
+          2: '#f50',
+          3: '#87d068',
+          4: '#2db7f5',
+        };
+        return renderTag(storage_mode, textMap, colorMap);
+      },
+    },
+    title: '存储方式',
+  },
+  {
+    field: 'mime_type',
+    title: '文件类型',
+  },
+  {
+    field: 'storage_path',
+    title: '存储路径',
+  },
+  {
+    field: 'size_info',
+    title: '文件大小',
+  },
+  {
+    field: 'created_at',
+    title: '创建时间',
   },
   {
     field: 'action',

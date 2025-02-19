@@ -14,7 +14,7 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         name: 'SystemAttachment',
-        path: 'user',
+        path: 'attachment',
         component: () => import('#/views/system/systemAttachment/index.vue'),
         meta: {
           icon: 'lucide:area-chart',

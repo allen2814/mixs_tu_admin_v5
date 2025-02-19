@@ -1,16 +1,25 @@
-interface StorySortInfo {
+interface SystemAttachmentInfo {
   [x: string]: any;
-  intro: null | string;
-  name: string;
-  parent_id: number;
-  sort_order: number;
+  created_at: string;
+  created_by: number;
+  hash: string;
+  id: number;
+  mime_type: string;
+  object_name: string;
+  origin_name: string;
+  remark: null | string;
+  size_byte: number;
+  size_info: string;
+  storage_mode: number;
+  storage_path: string;
+  suffix: string;
+  updated_at: string;
+  updated_by: number;
+  url: string;
 }
 
-interface StorySortModalData {
+interface SystemAttachmentFormData extends SystemAttachmentInfo {
   [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
 }
 
-export type { StorySortInfo, StorySortModalData };
+export type { SystemAttachmentFormData, SystemAttachmentInfo };
