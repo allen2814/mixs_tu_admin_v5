@@ -1,23 +1,21 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
+import type { MusicAlbumFormData } from '../typings';
 
-import type { BaseSelectMap } from '#/views/common/typings';
-
-import { computed, ref } from 'vue';
+import { computed, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
-} from '#/api';
+import { createMusicAlbumApi, updateMusicAlbumApi } from '#/api';
+import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
-
+const fileImageList = computed(() => {
+  const { row } = data.value;
+  return row?.img ? [{ url: row?.img }] : [];
+});
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
@@ -27,48 +25,45 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   layout: 'horizontal',
   schema: [
     {
-      component: 'ApiSelect',
+      component: markRaw(UploadImage),
       componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
+        filed: 'img',
+        fileList: fileImageList,
+        height: 1440,
+        path: 'manage/music/album/cover',
+        width: 1440,
       },
-      fieldName: 'parent_id',
-      label: '剧集分类',
-    },
-    {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-      },
-      fieldName: 'name',
-      label: '名称',
+      disabledOnChangeListener: false,
+      fieldName: 'img',
+      label: '封面',
       rules: 'required',
     },
     {
-      component: 'InputNumber',
+      component: 'DatePicker',
       componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
+        showTime: true,
+        valueFormat: 'YYYY-MM-DD HH:mm:ss',
       },
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
+      fieldName: 'published_at',
+      label: '发布日期',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      fieldName: 'name',
+      label: '专辑名称',
       rules: 'required',
     },
     {
       component: 'Textarea',
       componentProps: {
-        allowClear: true,
+        autoSize: { maxRows: 5, minRows: 3 },
+        maxlength: 300,
         showCount: true,
       },
-      fieldName: 'remark',
-      label: '备注',
+      fieldName: 'intro',
+      label: '简介',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -84,17 +79,11 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
+      const formData = (await getValues()) as MusicAlbumFormData;
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
         await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+          ? updateMusicAlbumApi(formData, data.value.row?.id)
+          : createMusicAlbumApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -108,16 +97,17 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+        });
+      }
     }
   },
 });
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  return isUpdate ? '编辑专辑' : '创建专辑';
 });
 </script>
 <template>

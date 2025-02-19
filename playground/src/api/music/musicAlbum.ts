@@ -1,6 +1,9 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { MusicAlbumFormData } from '#/views/music/musicAlbum/typings';
+import type {
+  MusicAlbumFormData,
+  MusicAlbumInfo,
+} from '#/views/music/musicAlbum/typings';
 
 import { requestClient } from '../request';
 
@@ -8,8 +11,7 @@ import { requestClient } from '../request';
  * 获取音乐列表
  */
 export async function getMusicAlbumListApi(params: BaseListApiParams) {
-  // return requestClient.get<MusicMusicInfo[]>('/music/album/index', {
-  return requestClient.get('/music/album/index', {
+  return requestClient.get<MusicAlbumInfo[]>('/music/album/index', {
     params,
   });
 }
