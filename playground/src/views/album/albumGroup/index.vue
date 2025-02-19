@@ -96,7 +96,6 @@ const deleteGroup = async (item: AlbumGroupInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

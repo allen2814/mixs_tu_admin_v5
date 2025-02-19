@@ -85,7 +85,6 @@ const deleteSort = async (item: AlbumSortInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

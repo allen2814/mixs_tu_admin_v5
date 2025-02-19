@@ -89,7 +89,6 @@ const deleteBarrage = async (item: AlbumBarrageInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

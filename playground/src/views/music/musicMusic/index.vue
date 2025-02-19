@@ -97,7 +97,6 @@ const deleteMusic = async (item: MusicMusicInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

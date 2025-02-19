@@ -175,7 +175,6 @@ const deleteRule = async (item: AppRuleInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

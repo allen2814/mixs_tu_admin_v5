@@ -71,7 +71,6 @@ const openModal = (isUpdate?: boolean, row?: UserFeedbackInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

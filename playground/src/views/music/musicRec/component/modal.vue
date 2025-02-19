@@ -1,22 +1,37 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
+import type { MusicMusicInfo } from '../../musicMusic/typings';
+import type { MusicRecCategory, MusicRecFormData } from '../typings';
 
-import type { BaseSelectMap } from '#/views/common/typings';
-
-import { computed, ref } from 'vue';
+import { computed, h, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { useDebounceFn } from '@vueuse/core';
+import { message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
+  createMusicRecApi,
+  getMusicMusicListApi,
+  updateMusicRecApi,
 } from '#/api';
+import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
+const fetching = ref(false);
+const keyword = ref<string>('');
+
+const fileImageList = computed(() => {
+  const { row } = data.value;
+  return row?.thumb_url ? [{ url: row?.thumb_url }] : [];
+});
+
+const options = computed(() => {
+  return data.value?.categoryList?.map((item: MusicRecCategory) => ({
+    label: item.tab,
+    value: item.key,
+  }));
+});
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -28,33 +43,63 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   schema: [
     {
       component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: MusicMusicInfo[] }) => {
+            return data.items?.map((item: MusicMusicInfo) => ({
+              label: item?.audio_name,
+              value: item?.id,
+            }));
+          },
+          api: getMusicMusicListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            keyword.value = value;
+          }, 500),
+          params: {
+            keyword: keyword.value,
+          },
+          showSearch: true,
+        };
       },
-      fieldName: 'parent_id',
-      label: '剧集分类',
+      fieldName: 'music_id',
+      label: '关联音乐',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
     },
     {
-      component: 'Input',
+      component: 'Select',
       componentProps: {
-        allowClear: true,
+        disabled: true,
+        options,
       },
-      fieldName: 'name',
-      label: '名称',
+      fieldName: 'category',
+      label: '分类',
+      rules: 'required',
+    },
+    {
+      component: markRaw(UploadImage),
+      componentProps: {
+        filed: 'thumb_url',
+        fileList: fileImageList,
+        height: 1440,
+        path: 'manage/music/rec/cover',
+        width: 1440,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'thumb_url',
+      label: '封面',
       rules: 'required',
     },
     {
       component: 'InputNumber',
       componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
+        min: 1,
       },
       defaultValue: 1,
       fieldName: 'sort_order',
@@ -62,13 +107,42 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: 'Textarea',
+      component: 'Select',
       componentProps: {
-        allowClear: true,
-        showCount: true,
+        options: [
+          {
+            label: '正常',
+            value: 1,
+          },
+          {
+            label: '隐藏',
+            value: 0,
+          },
+        ],
       },
-      fieldName: 'remark',
-      label: '备注',
+      fieldName: 'status',
+      label: '状态',
+      rules: 'required',
+    },
+    {
+      component: 'DatePicker',
+      componentProps: {
+        showTime: true,
+        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      },
+      fieldName: 'start_time',
+      label: '生效日期',
+      rules: 'required',
+    },
+    {
+      component: 'DatePicker',
+      componentProps: {
+        showTime: true,
+        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      },
+      fieldName: 'end_time',
+      label: '到期日期',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -84,17 +158,12 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
+      const formData = (await getValues()) as MusicRecFormData;
+      formData.category = data.value.activeKey;
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
         await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+          ? updateMusicRecApi(formData, data.value.row?.id)
+          : createMusicRecApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -108,16 +177,22 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+          category: init.row.category,
+        });
+      } else {
+        setValues({
+          category: init.activeKey.value,
+        });
+      }
     }
   },
 });
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  return isUpdate ? '编辑音乐推荐位' : '创建音乐推荐位';
 });
 </script>
 <template>

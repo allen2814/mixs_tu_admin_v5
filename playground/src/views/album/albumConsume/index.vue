@@ -92,7 +92,6 @@ const deleteConsume = async (item: AlbumCommentInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

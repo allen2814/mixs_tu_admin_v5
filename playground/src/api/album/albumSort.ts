@@ -29,5 +29,5 @@ export async function deleteAlbumSortApi(data: { ids: number }) {
  * 编辑分类
  */
 export async function updateAlbumSortApi(params: AlbumSortInfo, id: number) {
-  return requestClient.put(`/album/sort/update/${id}`, { params });
+  return requestClient.put(`/album/sort/update/${id}`, params);
 }

@@ -95,7 +95,6 @@ const deleteAward = async (item: AppAwardInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

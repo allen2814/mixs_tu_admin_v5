@@ -95,7 +95,6 @@ const deleteSort = async (item: StorySortInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

@@ -115,7 +115,6 @@ const downloadFile = async (row: AppVersionInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

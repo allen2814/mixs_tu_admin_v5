@@ -83,7 +83,6 @@ const deleteCommentLibrary = async (item: AlbumCommentLibraryInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

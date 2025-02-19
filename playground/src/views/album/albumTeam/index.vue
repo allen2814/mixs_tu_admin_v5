@@ -96,7 +96,6 @@ const deleteTeam = async (item: AlbumTeamInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

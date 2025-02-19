@@ -72,7 +72,6 @@ const deleteComment = async (item: StoryCommentInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

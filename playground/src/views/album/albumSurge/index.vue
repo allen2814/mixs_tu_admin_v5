@@ -107,7 +107,6 @@ const deleteSurge = async (item: AlbumSurgeInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

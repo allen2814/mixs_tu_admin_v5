@@ -1,7 +1,7 @@
 export const filterSchema = [
   {
     component: 'Input',
-    fieldName: 'name',
-    label: '分类名称',
+    fieldName: 'audio_name',
+    label: '音乐名称',
   },
 ];

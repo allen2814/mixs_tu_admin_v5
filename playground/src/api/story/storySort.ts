@@ -29,5 +29,5 @@ export async function deleteStorySortApi(data: { ids: number }) {
  * 编辑分类
  */
 export async function updateStorySortApi(params: StorySortInfo, id: number) {
-  return requestClient.put(`/album/sort/update/${id}`, { params });
+  return requestClient.put(`/album/sort/update/${id}`, params);
 }

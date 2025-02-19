@@ -86,7 +86,6 @@ const deleteActivity = async (item: AppActivityInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

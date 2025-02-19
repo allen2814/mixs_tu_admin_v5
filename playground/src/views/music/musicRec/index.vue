@@ -1,18 +1,48 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { VbenFormProps } from '@vben/common-ui';
+
+import type { MusicRecCategory, MusicRecInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { onMounted, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import {
+  deleteMusicRecApi,
+  getMusicRecCategoryListApi,
+  getMusicRecListApi,
+} from '#/api';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
+
+const activeKey = ref<string>('1');
+const categoryList = ref<MusicRecCategory[]>([]);
+const whMap = ref<any>({});
+
+function handleTabChange(e: string) {
+  activeKey.value = e;
+}
+onMounted(async () => {
+  const res = await getMusicRecCategoryListApi();
+  if (Array.isArray(res)) {
+    categoryList.value = res.map((it) => {
+      whMap.value[it.id] = { height: it.height, width: it.width };
+      return {
+        height: it.height,
+        key: it.id,
+        tab: it.name,
+        width: it.width,
+      };
+    });
+  }
+});
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -21,13 +51,14 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const gridOptions: VxeGridProps<MusicRecInfo> = {
   columns,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
+        return await getMusicRecListApi({
+          category: activeKey.value,
+          orderBy: 'id',
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
@@ -43,8 +74,10 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
+const openModal = (isUpdate?: boolean, row?: MusicRecInfo) => {
   modalApi.setData({
+    activeKey,
+    categoryList: categoryList.value,
     isUpdate,
     reload,
     row,
@@ -52,8 +85,8 @@ const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
   modalApi.open();
 };
 
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
+const deleteRec = async (item: MusicRecInfo) => {
+  const dele = await deleteMusicRecApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -67,11 +100,15 @@ const deleteSort = async (item: StorySortInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="分类列表">
+    <Card
+      :tab-list="categoryList"
+      :active-tab-key="activeKey"
+      @tab-change="handleTabChange"
+    >
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button type="primary" @click="openModal()"> 创建推荐位 </Button>
       </template>
-      <Grid>
+      <Grid :key="activeKey">
         <template #action="{ row }">
           <Button
             key="list-update"
@@ -86,7 +123,7 @@ const deleteSort = async (item: StorySortInfo) => {
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteSort(row)"
+            @confirm="deleteRec(row)"
           >
             <Button key="list-delete" class="anticon" type="link" danger>
               删除
@@ -95,7 +132,6 @@ const deleteSort = async (item: StorySortInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>

@@ -97,7 +97,6 @@ const deleteAlbum = async (item: MusicAlbumInfo) => {
         </template>
       </Grid>
     </Card>
-    <Drawer />
     <Modal />
   </div>
 </template>
