@@ -7,17 +7,18 @@ import { Button, message, Progress, Upload } from 'ant-design-vue';
 
 import { UploadContentFile } from '#/views/common/upload';
 
+import { urlHash } from '../regx';
 import { uploadApiByItem } from './uploadStorage';
 
 interface Props {
   accept?: string | undefined;
-  fileList: {
-    [x: string]: [
-      {
-        [x: string]: string;
-      },
-    ];
-  };
+  fileList: [
+    {
+      [x: string]: string;
+      name: string;
+      url: string;
+    },
+  ];
   formApi?: any;
   isUpdate?: boolean;
   path: string;
@@ -29,7 +30,12 @@ const emit = defineEmits(['change']);
 
 const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
-const newFileList = ref<any>(fileList);
+const newFileList = ref<any>(
+  fileList?.map((item) => ({
+    name: item.name || urlHash(item.url).filename,
+    url: item.url,
+  })),
+);
 
 const isUpdateFile = ref<boolean>(!isUpdate);
 
@@ -71,7 +77,7 @@ const handleRemove = () => {
   >
     <template #itemRender="{ file }">
       <div class="pt-1">
-        <span style="color: #fc5531">{{ file.name }}</span>
+        <span style="color: #fc5531">{{ file.name ?? '文件' }}</span>
         <div class="flex items-center justify-between" v-if="isUpdateFile">
           <Progress
             :stroke-color="{

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { VbenFormProps } from '@vben/common-ui';
+
+import type { MusicMusicInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -8,7 +10,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import { deleteMusicMusicApi, getMusicMusicListApi } from '#/api';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -21,13 +23,13 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const gridOptions: VxeGridProps<MusicMusicInfo> = {
   columns,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
+        return await getMusicMusicListApi({
+          orderBy: 'created_at',
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
@@ -43,7 +45,7 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
+const openModal = (isUpdate?: boolean, row?: MusicMusicInfo) => {
   modalApi.setData({
     isUpdate,
     reload,
@@ -52,8 +54,8 @@ const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
   modalApi.open();
 };
 
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
+const deleteMusic = async (item: MusicMusicInfo) => {
+  const dele = await deleteMusicMusicApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -67,9 +69,9 @@ const deleteSort = async (item: StorySortInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="分类列表">
+    <Card title="音乐列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button type="primary" @click="openModal()"> 创建音乐 </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -86,7 +88,7 @@ const deleteSort = async (item: StorySortInfo) => {
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteSort(row)"
+            @confirm="deleteMusic(row)"
           >
             <Button key="list-delete" class="anticon" type="link" danger>
               删除

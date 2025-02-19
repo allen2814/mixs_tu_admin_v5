@@ -29,9 +29,7 @@ const isUpdate = computed(() => {
 
 const fileUrlList = computed(() => {
   const { row = {} } = data.value;
-  return row?.info?.url
-    ? [{ name: urlHash(row?.info?.url).filename, url: row?.info?.url }]
-    : [];
+  return row?.info?.url ? [{ url: row?.info?.url }] : [];
 });
 
 const fileLrcList = computed(() => {

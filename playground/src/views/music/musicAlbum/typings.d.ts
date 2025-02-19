@@ -1,16 +1,18 @@
-interface StorySortInfo {
+interface MusicAlbumInfo {
   [x: string]: any;
-  intro: null | string;
+  created_at: string;
+  created_by: number;
+  id: number;
+  img: string;
+  intro: string;
   name: string;
-  parent_id: number;
-  sort_order: number;
+  published_at: string;
+  review: number;
+  updated_at: string;
 }
 
-interface StorySortModalData {
+interface MusicAlbumFormData extends MusicAlbumInfo {
   [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
 }
 
-export type { StorySortInfo, StorySortModalData };
+export type { MusicAlbumFormData, MusicAlbumInfo };
