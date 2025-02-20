@@ -8,6 +8,7 @@ import { Button, message, Progress, Upload } from 'ant-design-vue';
 import { UploadContentFile } from '#/views/common/upload';
 
 import { urlHash } from '../regx';
+import { getMediaDuration } from './upload-utils';
 import { uploadApiByItem } from './uploadStorage';
 
 interface Props {
@@ -55,6 +56,16 @@ async function customRequest(info: any) {
   }
 }
 
+const beforeUpload = async (file: any) => {
+  const isGetDuration =
+    file.type.startsWith('audio/') || file.type.startsWith('video/');
+  let duration = 0;
+  if (isGetDuration) {
+    duration = await getMediaDuration(file);
+    emit('change', duration);
+  }
+};
+
 const handleRemove = () => {
   newFileList.value = [];
   emit('change', '');
@@ -64,6 +75,7 @@ const handleRemove = () => {
 
 <template>
   <Upload
+    :before-upload="beforeUpload"
     :max-count="1"
     :accept="Array.isArray(accept) ? accept.join(',') : accept"
     v-bind="$attrs"

@@ -13,6 +13,7 @@ import dayjs from 'dayjs';
 import { useVbenForm, z } from '#/adapter/form';
 import { createAlbumSoundApi, updateAlbumSoundApi } from '#/api';
 import { urlHash } from '#/views/common/regx';
+import { formatDuration } from '#/views/common/upload/upload-utils';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
@@ -100,6 +101,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         filed: 'url',
         fileList: fileUrlList,
         isUpdate,
+        onChange: (info: any) => formatDuration(info, setValues),
         path: 'manage/album/sound/url',
       },
       dependencies: {
@@ -120,6 +122,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         filed: 'video_url',
         fileList: fileUrlList,
         isUpdate,
+        onChange: (info: any) => formatDuration(info, setValues),
         path: 'manage/album/sound/video_url',
       },
       dependencies: {
@@ -152,6 +155,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         allowClear: false,
         showNow: false,
         valueFormat: 'HH:mm:ss',
+      },
+      dependencies: {
+        disabled(e: Partial<AlbumSound>) {
+          return !!e.duration;
+        },
+        triggerFields: ['duration'],
       },
       fieldName: 'duration',
       label: '时长',
