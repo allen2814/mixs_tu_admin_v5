@@ -154,7 +154,7 @@ const deleteRule = async (item: AppRuleInfo) => {
         </template>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-app-rule-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -168,7 +168,12 @@ const deleteRule = async (item: AppRuleInfo) => {
             @cancel="() => {}"
             @confirm="deleteRule(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-app-rule-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

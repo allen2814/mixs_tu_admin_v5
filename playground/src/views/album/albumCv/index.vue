@@ -75,7 +75,7 @@ const deleteCv = async (item: AlbumCvInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-album-cv-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -89,7 +89,12 @@ const deleteCv = async (item: AlbumCvInfo) => {
             @cancel="() => {}"
             @confirm="deleteCv(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-album-cv-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

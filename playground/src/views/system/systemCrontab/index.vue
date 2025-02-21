@@ -99,7 +99,7 @@ const deleteCrontab = async (item: SystemCrontabInfo) => {
       <Grid :key="activeKey">
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-system-crontab-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -113,7 +113,12 @@ const deleteCrontab = async (item: SystemCrontabInfo) => {
             @cancel="() => {}"
             @confirm="deleteCrontab(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-system-crontab-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

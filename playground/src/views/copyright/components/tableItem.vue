@@ -79,7 +79,7 @@ const openModal = (row: CopyrightInfo) => {
   <Grid>
     <template #action="{ row }">
       <Button
-        key="list-update"
+        key="list-copyright-review"
         class="anticon"
         type="link"
         :disabled="!row.copyright_file"
@@ -88,7 +88,7 @@ const openModal = (row: CopyrightInfo) => {
         查看附件
       </Button>
       <Button
-        key="list-update"
+        key="list-copyright-update"
         class="anticon"
         type="link"
         @click="openModal(row)"

@@ -77,7 +77,7 @@ const deleteUser = async (item: UserUserInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-user-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -91,7 +91,7 @@ const deleteUser = async (item: UserUserInfo) => {
             @cancel="() => {}"
             @confirm="deleteUser(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button key="list-user-delete" class="anticon" type="link" danger>
               删除
             </Button>
           </Popconfirm>

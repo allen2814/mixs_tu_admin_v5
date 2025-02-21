@@ -65,7 +65,7 @@ const deleteActivity = async (item: AppActivityInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-app-activity-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -79,7 +79,12 @@ const deleteActivity = async (item: AppActivityInfo) => {
             @cancel="() => {}"
             @confirm="deleteActivity(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-app-activity-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

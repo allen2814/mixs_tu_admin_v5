@@ -60,7 +60,12 @@ const deleteTopic = async (item: CommunityTopic) => {
             @cancel="() => {}"
             @confirm="deleteTopic(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-community-topic-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

@@ -65,7 +65,12 @@ const deleteComment = async (item: StoryCommentInfo) => {
             @cancel="() => {}"
             @confirm="deleteComment(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-story-comment-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

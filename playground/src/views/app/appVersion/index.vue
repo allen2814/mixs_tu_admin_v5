@@ -86,7 +86,7 @@ const downloadFile = async (row: AppVersionInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-app-version-download"
             class="anticon"
             type="link"
             @click="downloadFile(row)"
@@ -94,7 +94,7 @@ const downloadFile = async (row: AppVersionInfo) => {
             下载
           </Button>
           <Button
-            key="list-update"
+            key="list-app-version-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -108,7 +108,12 @@ const downloadFile = async (row: AppVersionInfo) => {
             @cancel="() => {}"
             @confirm="deleteVersion(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-app-version-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

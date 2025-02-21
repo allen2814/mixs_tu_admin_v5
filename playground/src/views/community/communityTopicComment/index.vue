@@ -66,7 +66,7 @@ const deleteTopicComment = async (item: CommunityTopicComent) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-community-topic-comment-restore"
             class="anticon"
             type="link"
             @click="handleRestore(row)"
@@ -81,7 +81,12 @@ const deleteTopicComment = async (item: CommunityTopicComent) => {
             @cancel="() => {}"
             @confirm="deleteTopicComment(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-community-topic-comment-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

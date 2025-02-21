@@ -86,7 +86,7 @@ const deleteSurge = async (item: AlbumSurgeInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-album-surge-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -100,7 +100,12 @@ const deleteSurge = async (item: AlbumSurgeInfo) => {
             @cancel="() => {}"
             @confirm="deleteSurge(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-album-surge-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

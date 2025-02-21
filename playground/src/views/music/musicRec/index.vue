@@ -111,7 +111,7 @@ const deleteRec = async (item: MusicRecInfo) => {
       <Grid :key="activeKey">
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-music-rec-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -125,7 +125,12 @@ const deleteRec = async (item: MusicRecInfo) => {
             @cancel="() => {}"
             @confirm="deleteRec(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-music-rec-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

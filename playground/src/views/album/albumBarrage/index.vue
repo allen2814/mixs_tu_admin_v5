@@ -82,7 +82,12 @@ const deleteBarrage = async (item: AlbumBarrageInfo) => {
             @cancel="() => {}"
             @confirm="deleteBarrage(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-album-barrage-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

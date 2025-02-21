@@ -78,7 +78,7 @@ defineExpose({
   <Grid>
     <template #action="{ row }">
       <Button
-        key="list-update"
+        key="list-album-rank-update"
         class="anticon"
         type="link"
         @click="openModal(true, row)"
@@ -92,7 +92,7 @@ defineExpose({
         @cancel="() => {}"
         @confirm="deleteAlbumRank(row)"
       >
-        <Button key="list-delete" class="anticon" type="link" danger>
+        <Button key="list-album-rank-delete" class="anticon" type="link" danger>
           删除
         </Button>
       </Popconfirm>

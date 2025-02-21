@@ -75,7 +75,7 @@ const deleteTeam = async (item: AlbumTeamInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-album-team-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -89,7 +89,12 @@ const deleteTeam = async (item: AlbumTeamInfo) => {
             @cancel="() => {}"
             @confirm="deleteTeam(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-album-team-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

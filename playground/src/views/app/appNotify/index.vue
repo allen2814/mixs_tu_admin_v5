@@ -57,7 +57,7 @@ const openModal = () => {
   modalApi.open();
 };
 
-const freshNotify = async (item: AppNotifyInfo) => {
+const refreshNotify = async (item: AppNotifyInfo) => {
   const res = await refreshAppNotifyApi(item.system_messages_id);
   if (res) {
     message.success('操作成功');
@@ -86,10 +86,10 @@ const deleteNotify = async (item: AppNotifyInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-app-notify-refresh"
             class="anticon"
             type="link"
-            @click="freshNotify(row)"
+            @click="refreshNotify(row)"
             :disabled="
               !(dayjs().diff(row.updated_at, 'day') <= 5 && row.status === 1)
             "
@@ -103,7 +103,12 @@ const deleteNotify = async (item: AppNotifyInfo) => {
             @cancel="() => {}"
             @confirm="deleteNotify(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-app-notify-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

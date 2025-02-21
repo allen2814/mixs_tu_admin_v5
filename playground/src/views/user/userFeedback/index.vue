@@ -60,7 +60,7 @@ const openModal = (isUpdate?: boolean, row?: UserFeedbackInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-user-feedback-reply"
             class="anticon"
             type="link"
             @click="openModal(true, row)"

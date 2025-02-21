@@ -101,7 +101,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
         </template>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-album-sound-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -115,7 +115,14 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
             @cancel="() => {}"
             @confirm="deleteSound(row)"
           >
-            <Button class="anticon" type="link" danger> 删除 </Button>
+            <Button
+              key="list-album-sound-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
+              删除
+            </Button>
           </Popconfirm>
         </template>
       </Grid>

@@ -90,7 +90,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumRoleInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-album-role-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -104,7 +104,14 @@ const openModal = (isUpdate?: boolean, row?: AlbumRoleInfo) => {
             @cancel="() => {}"
             @confirm="deleteRole(row)"
           >
-            <Button class="anticon" type="link" danger> 删除 </Button>
+            <Button
+              key="list-album-role-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
+              删除
+            </Button>
           </Popconfirm>
         </template>
       </Grid>

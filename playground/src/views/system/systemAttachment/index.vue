@@ -62,7 +62,7 @@ const downloadAttachment = (item: SystemAttachmentInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-system-attachment-download"
             class="anticon"
             type="link"
             @click="downloadAttachment(row)"
@@ -76,7 +76,12 @@ const downloadAttachment = (item: SystemAttachmentInfo) => {
             @cancel="() => {}"
             @confirm="deleteAttachment(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-system-attachment-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

@@ -104,14 +104,14 @@ defineExpose({
       <template #action="{ row }">
         <Button
           v-if="platformType === '2'"
-          key="list-update"
+          key="list-story-review"
           class="anticon"
           type="text"
         >
           审核
         </Button>
         <Button
-          key="list-update"
+          key="list-story-content"
           class="anticon"
           type="text"
           @click="openModal(row)"
@@ -119,7 +119,7 @@ defineExpose({
           内容
         </Button>
         <Button
-          key="list-update"
+          key="list-story-update"
           class="anticon"
           type="text"
           @click="emit('openModal', true, row)"
@@ -133,7 +133,7 @@ defineExpose({
           @cancel="() => {}"
           @confirm="deleteStory(row)"
         >
-          <Button key="list-delete" class="anticon" type="text" danger>
+          <Button key="list-story-delete" class="anticon" type="text" danger>
             删除
           </Button>
         </Popconfirm>

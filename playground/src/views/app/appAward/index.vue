@@ -74,7 +74,7 @@ const deleteAward = async (item: AppAwardInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-app-award-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -88,7 +88,12 @@ const deleteAward = async (item: AppAwardInfo) => {
             @cancel="() => {}"
             @confirm="deleteAward(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-app-award-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>

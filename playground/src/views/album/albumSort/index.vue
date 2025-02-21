@@ -64,7 +64,7 @@ const deleteSort = async (item: AlbumSortInfo) => {
       <Grid>
         <template #action="{ row }">
           <Button
-            key="list-update"
+            key="list-album-sort-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
@@ -78,7 +78,12 @@ const deleteSort = async (item: AlbumSortInfo) => {
             @cancel="() => {}"
             @confirm="deleteSort(row)"
           >
-            <Button key="list-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-album-sort-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
               删除
             </Button>
           </Popconfirm>
