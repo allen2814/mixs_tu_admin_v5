@@ -3,6 +3,7 @@ import type { SelectOption } from '@vben/types';
 import type { BaseListApiParams } from '../typings';
 
 import type {
+  AlbumAlbumCvFormData,
   AlbumFormData,
   AlbumInfo,
   AlbumRoleInfo,
@@ -145,10 +146,47 @@ export async function deleteAlbumRoleApi(params: { ids: number }) {
   return requestClient.get('/album/role/album/delete', { params });
 }
 
+/**
+ * 获取CV绑定列表
+ */
 export function getAlbumAlbumCvListApi(params: AlbumCvListParams) {
   return requestClient.get('/album/album/cv/index', { params });
 }
-export function createAlbumAlbumCvApi(albumId: number, data: any) {
-  const params = { albun_id: albumId, data };
+
+/**
+ * 创建CV绑定
+ */
+export function createAlbumAlbumCvApi(params: AlbumAlbumCvFormData) {
   return requestClient.post('/album/album/cv/save', params);
+}
+
+/**
+ * 更新CV绑定
+ */
+export function updateAlbumAlbumCvApi(
+  params: AlbumAlbumCvFormData,
+  ids: number,
+) {
+  return requestClient.put<any>(`/album/album/cv/update/${ids}`, params);
+}
+
+/**
+ * 删除V绑定
+ */
+export function deleteAlbumAlbumCvApi(params: { ids: number }) {
+  return requestClient.delete('/album/album/cv/delete', { params });
+}
+
+/**
+ * 获取CV下拉列表
+ */
+export function getAlbumCvInfoListApi(params: BaseListApiParams) {
+  return requestClient.get('/album/cv/info', { params });
+}
+
+/**
+ * 获取角色下拉列表
+ */
+export function getAlbumRoleInfoListApi(params: BaseListApiParams) {
+  return requestClient.get('/album/role/index', { params });
 }

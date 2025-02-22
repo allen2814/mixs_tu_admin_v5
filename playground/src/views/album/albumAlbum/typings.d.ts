@@ -148,7 +148,17 @@ interface AlbumRoleFormData extends AlbumRoleInfo {
   type: number;
 }
 
+interface AlbumAlbumCvFormData {
+  actor: string;
+  album_id: number;
+  cv_id: null | number;
+  role_id: null | number;
+  sort_order: number;
+  type_id: number;
+}
+
 export type {
+  AlbumAlbumCvFormData,
   AlbumFormData,
   AlbumInfo,
   AlbumRoleFormData,

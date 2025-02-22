@@ -100,7 +100,7 @@ setupVbenVxeTable({
           // 全局禁用vxe-table的表单配置，使用formOptions
           enabled: false,
         },
-        minHeight: 180,
+        minHeight: 220,
         pagerConfig: {
           pageSize: 10,
         },

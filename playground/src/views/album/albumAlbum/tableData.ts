@@ -26,15 +26,10 @@ export const columns = (init: () => void) =>
       field: 'statusTag',
       slots: {
         default: ({ row: { status } }: { row: AlbumInfo }) => {
-          const textMap = {
-            0: '已完结',
-            1: '连载中',
-          };
-          const colorMap = {
-            0: '#747474',
-            1: '#00a497',
-          };
-          return renderTag(status, textMap, colorMap);
+          const origin = status === 1;
+          const title = origin ? '已完结' : '连载中';
+          const color = origin ? '#c3d825' : '#00a497';
+          return h(Tag, { color }, () => title);
         },
       },
       title: '剧集状态',

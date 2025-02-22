@@ -43,6 +43,17 @@ interface AlbumCvInfo {
   user_id: number;
 }
 
+interface AlbumAlbumCvInfo {
+  [x: string]: any;
+  actor: string;
+  album_id: number;
+  cv_id: null | number;
+  id: number;
+  role_id: null | number;
+  sort_order: number;
+  type_id: number;
+}
+
 interface AlbumCvFormInfoData {
   alias: string;
   avatar: null | string;
@@ -61,4 +72,9 @@ interface AlbumCvFormData extends AlbumCvFormInfoData {
   user_id: number;
 }
 
-export type { AlbumCvFormData, AlbumCvFormInfoData, AlbumCvInfo };
+export type {
+  AlbumAlbumCvInfo,
+  AlbumCvFormData,
+  AlbumCvFormInfoData,
+  AlbumCvInfo,
+};

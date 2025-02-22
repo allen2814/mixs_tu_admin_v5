@@ -13,8 +13,9 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getAlbumListApi } from '#/api';
 
-// import CvExtraModal from './component/cvModal.vue';
+import CvExtraDrawer from './component/cvDrawer.vue';
 import ExtraDrawer from './component/drawer.vue';
+import ReviewExtraModal from './component/reviewModal.vue';
 import RoleExtraDrawer from './component/roleDrawer.vue';
 import TeamExtraModal from './component/teamModal.vue';
 import { filterSchema } from './formData';
@@ -62,7 +63,7 @@ const gridOptions: VxeGridProps<AlbumInfo> = {
   },
 };
 
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [SoundDrawer, soundDrawerApi] = useVbenDrawer({
   connectedComponent: ExtraDrawer,
@@ -70,7 +71,7 @@ const [SoundDrawer, soundDrawerApi] = useVbenDrawer({
 const openSoundDrawer = (id?: number) => {
   soundDrawerApi.setData({
     album_id: id,
-    reload,
+    reload: query,
   });
   soundDrawerApi.open();
 };
@@ -81,21 +82,32 @@ const [RoleDrawer, roleDrawerApi] = useVbenDrawer({
 const openRoleDrawer = (id?: number) => {
   roleDrawerApi.setData({
     album_id: id,
-    reload,
+    reload: query,
   });
   roleDrawerApi.open();
 };
 
-// const [CvModal, cvModalApi] = useVbenModal({
-//   connectedComponent: CvExtraModal,
-// });
-// const openCvModal = (row: AlbumInfo) => {
-//   cvModalApi.setData({
-//     reload,
-//     row,
-//   });
-//   cvModalApi.open();
-// };
+const [CvDrawer, cvDrawerApi] = useVbenDrawer({
+  connectedComponent: CvExtraDrawer,
+});
+const openCvDrawer = (row: AlbumInfo) => {
+  cvDrawerApi.setData({
+    reload: query,
+    row,
+  });
+  cvDrawerApi.open();
+};
+
+const [ReviewModal, reviewModalApi] = useVbenModal({
+  connectedComponent: ReviewExtraModal,
+});
+const openReviewModal = (row: AlbumInfo) => {
+  reviewModalApi.setData({
+    reload: query,
+    row,
+  });
+  reviewModalApi.open();
+};
 
 const [TeamModal, teamModalApi] = useVbenModal({
   connectedComponent: TeamExtraModal,
@@ -103,12 +115,12 @@ const [TeamModal, teamModalApi] = useVbenModal({
 const openTeamModal = (id?: number) => {
   teamModalApi.setData({
     album_id: id,
-    reload,
+    reload: query,
   });
   teamModalApi.open();
 };
 async function init() {
-  reload();
+  query();
 }
 
 const deleteAlbum = async (item: AlbumInfo) => {
@@ -124,7 +136,7 @@ const deleteAlbum = async (item: AlbumInfo) => {
 };
 
 defineExpose({
-  reload,
+  reload: query,
 });
 </script>
 
@@ -159,7 +171,7 @@ defineExpose({
         <div class="flex justify-between">
           <div>
             <Button
-              key="list-update"
+              key="list-album-sound"
               class="anticon"
               type="text"
               @click="openSoundDrawer(row.album_id)"
@@ -167,7 +179,7 @@ defineExpose({
               音频管理
             </Button>
             <Button
-              key="list-update"
+              key="list-album-update"
               class="anticon"
               type="text"
               @click="emit('openModal', true, row)"
@@ -178,22 +190,24 @@ defineExpose({
           <div>
             <Button
               v-if="platformType === '2'"
-              key="list-update"
+              key="list-album-review"
               class="anticon"
               type="text"
+              @click="openReviewModal(row)"
+              :disabled="row.review !== 3"
             >
-              审核
+              {{ row.review === 3 ? '审核' : '已审核' }}
             </Button>
-            <!-- <Button
-              key="list-update"
+            <Button
+              key="list-album-cv"
               class="anticon"
               type="text"
-              @click="openCvModal(row)"
+              @click="openCvDrawer(row)"
             >
               CV
-            </Button> -->
+            </Button>
             <Button
-              key="list-update"
+              key="list-album-team"
               class="anticon"
               type="text"
               @click="openTeamModal(row.album_id)"
@@ -203,7 +217,7 @@ defineExpose({
           </div>
           <div>
             <Button
-              key="list-delete"
+              key="list-album-role"
               class="anticon"
               type="text"
               @click="openRoleDrawer(row.album_id)"
@@ -217,7 +231,12 @@ defineExpose({
               @cancel="() => {}"
               @confirm="deleteAlbum(row)"
             >
-              <Button key="list-delete" class="anticon" type="text" danger>
+              <Button
+                key="list-album-delete"
+                class="anticon"
+                type="text"
+                danger
+              >
                 删除
               </Button>
             </Popconfirm>
@@ -227,8 +246,9 @@ defineExpose({
     </Grid>
     <SoundDrawer />
     <RoleDrawer />
-    <CvModal />
+    <CvDrawer />
     <TeamModal />
+    <ReviewModal />
   </div>
 </template>
 

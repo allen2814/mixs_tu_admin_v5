@@ -32,7 +32,7 @@ const gridOptions: VxeGridProps<AlbumSound> = {
   showHeader: true,
 };
 
-const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
 
 const [Drawer, drawerApi] = useVbenDrawer({
   onCancel() {
@@ -58,7 +58,7 @@ const deleteSound = async (row: AlbumSound) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -68,7 +68,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
   modalApi.setData({
     album_id: data.value.album_id,
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
