@@ -256,11 +256,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
     drawerApi.close();
   },
   async onOpenChange(isOpen: boolean) {
-    if (isOpen) {
-      const init = drawerApi.getData<Record<string, any>>();
-      data.value = init;
-      await Promise.all([fetchCvList(), fetchRoleList()]);
+    if (!isOpen) {
+      data.value?.reload?.();
+      return;
     }
+    const init = drawerApi.getData<Record<string, any>>();
+    data.value = init;
+    await Promise.all([fetchCvList(), fetchRoleList()]);
   },
 });
 
@@ -282,7 +284,7 @@ const clearCv = async (row: AlbumAlbumCvInfo) => {
 };
 
 const clearRole = async (row: AlbumAlbumCvInfo) => {
-  row.role_id = null;
+  row.role_id = undefined;
   row.role_name = '';
   await fetchRoleList();
 };
