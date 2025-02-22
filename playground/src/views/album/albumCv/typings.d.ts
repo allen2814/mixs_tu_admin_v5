@@ -49,7 +49,7 @@ interface AlbumAlbumCvInfo {
   album_id: number;
   cv_id: null | number;
   id: number;
-  role_id: null | number;
+  role_id: number | undefined;
   sort_order: number;
   type_id: number;
 }

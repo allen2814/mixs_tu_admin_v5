@@ -170,7 +170,7 @@ const addEvent = async () => {
   const record = {
     actor: '',
     cv_id: null,
-    role_id: null,
+    role_id: undefined,
     sort_order: undefined,
   };
   const { row: insertedRow } = (await gridApi.grid?.insertAt(record)) || {};
@@ -185,7 +185,7 @@ function hasEditStatus(row: AlbumAlbumCvInfo) {
 
 async function editRowEvent(row: AlbumAlbumCvInfo) {
   if (row.role_id === 0) {
-    row.role_id = null;
+    row.role_id = undefined;
   }
   const recordset = gridApi.grid?.getRecordset();
   recordset?.insertRecords?.forEach((item) => {
