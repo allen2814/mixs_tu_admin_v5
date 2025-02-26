@@ -102,6 +102,18 @@ setupVbenVxeTable({
         },
         minHeight: 220,
         pagerConfig: {
+          layouts: [
+            'Home',
+            'PrevJump',
+            'PrevPage',
+            'Number',
+            'NextPage',
+            'NextJump',
+            'End',
+            'Sizes',
+            'FullJump',
+            'Total',
+          ],
           pageSize: 10,
         },
         proxyConfig: {
