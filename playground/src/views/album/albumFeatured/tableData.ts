@@ -57,6 +57,7 @@ export const featuredColumns = [
     },
     field: 'thumb_url',
     title: '图片',
+    width: '10%',
   },
   {
     field: 'sort_order',

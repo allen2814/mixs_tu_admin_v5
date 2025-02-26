@@ -1,23 +1,34 @@
 <script lang="ts" setup>
-import type { AlbumFeaturedTreeRootInfo } from '../typings';
+import type { Dayjs } from 'dayjs';
 
-import { computed, h, ref } from 'vue';
+import type { AlbumInfo, AlbumSound } from '../../albumAlbum/typings';
+import type { AlbumFeaturedItem } from '../typings';
+
+import { computed, h, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { useDebounceFn } from '@vueuse/core';
 import { message, Spin } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
 import {
-  createAlbumFeaturedApi,
-  getAlbumFeaturedListApi,
-  updateAlbumFeaturedApi,
+  createAlbumFeaturedItemApi,
+  getAlbumListApi,
+  getAlbumSoundListApi,
+  updateAlbumFeaturedItemApi,
 } from '#/api';
+import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
 const fetching = ref(false);
-const parent_id = ref<string>('');
+const album_id = ref<string>('');
+
+const fileList = computed(() => {
+  const { row } = data.value;
+  return row?.thumb_url ? [{ url: row?.thumb_url }] : [];
+});
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -25,39 +36,68 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       class: 'w-4/5',
     },
   },
+  fieldMappingTime: [
+    ['between_time', ['start_time', 'end_time'], 'YYYY-MM-DD HH:mm:ss'],
+  ],
   layout: 'horizontal',
   schema: [
     {
-      component: 'ApiTreeSelect',
+      component: 'ApiSelect',
       componentProps: () => {
         return {
-          afterFetch: (data: AlbumFeaturedTreeRootInfo[]) => {
-            return data.map((item: AlbumFeaturedTreeRootInfo) => ({
-              label: item.name,
-              value: item.id,
-              children: Array.isArray(item.children)
-                ? item.children.map((child) => ({
-                    label: child.name,
-                    value: child.id,
-                  }))
-                : [],
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: item?.info?.name,
+              value: item?.info?.album_id,
             }));
           },
-          api: getAlbumFeaturedListApi,
+          api: getAlbumListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
           onSearch: useDebounceFn((value: string) => {
-            parent_id.value = value;
+            album_id.value = value;
           }, 500),
           params: {
-            search_key: parent_id.value,
-            type: 1,
+            keyword: album_id.value,
           },
           showSearch: true,
         };
       },
-      fieldName: 'parent_id',
-      label: '上级分类',
+      fieldName: 'album_id',
+      label: '关联剧集',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        return {
+          afterFetch: (data: AlbumSound[]) => {
+            return data.map((item: AlbumSound) => ({
+              label: item.info?.name,
+              value: item.info?.album_sound_id,
+            }));
+          },
+          api: getAlbumSoundListApi,
+          filterOption: false,
+          immediate: false,
+          notFoundContent: fetching.value ? undefined : null,
+          params: { album_id: formModel.album_id },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show(values: Record<string, any>) {
+          return !!values.album_id;
+        },
+        triggerFields: ['album_id'],
+      },
+      fieldName: 'sound_id',
+      label: '关联章节',
       renderComponentContent: () => {
         return {
           notFoundContent: fetching.value ? h(Spin) : undefined,
@@ -65,15 +105,18 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
     },
     {
-      component: 'Input',
-      fieldName: 'name',
-      label: '分类名称',
-      rules: 'required',
-    },
-    {
-      component: 'Input',
-      fieldName: 'sign',
-      label: '分类标识',
+      component: markRaw(UploadImage),
+      componentProps: {
+        filed: 'thumb_url',
+        fileList,
+        height: 1440,
+        path: 'manage/album/featured/cover',
+        size: 5,
+        width: 1440,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'thumb_url',
+      label: '封面',
       rules: 'required',
     },
     {
@@ -82,6 +125,40 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       fieldName: 'sort_order',
       label: '排序',
       rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '启用', value: 1 },
+          { label: '禁用', value: 0 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'status',
+      label: '状态',
+      rules: 'required',
+    },
+    {
+      component: 'RangePicker',
+      componentProps: {
+        disabledDate: (current: Dayjs) => {
+          return current && current < dayjs();
+        },
+        format: 'YYYY-MM-DD HH:mm',
+        showTime: true,
+      },
+      fieldName: 'between_time',
+      label: '有效时间',
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        autoSize: { maxRows: 15, minRows: 3 },
+        showCount: true,
+      },
+      fieldName: 'description',
+      label: '描述',
     },
   ],
   showDefaultActions: false,
@@ -97,11 +174,13 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = (await getValues()) as AlbumFeaturedTreeRootInfo;
+      const formData = (await getValues()) as AlbumFeaturedItem;
+      formData.type = 1;
+      formData.category_id = data.value?.category_id;
       try {
         await (data.value.isUpdate
-          ? updateAlbumFeaturedApi(formData, data.value.row?.id)
-          : createAlbumFeaturedApi(formData));
+          ? updateAlbumFeaturedItemApi(formData, data.value.row?.id)
+          : createAlbumFeaturedItemApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -118,6 +197,9 @@ const [Modal, modalApi] = useVbenModal({
       if (init.isUpdate) {
         setValues({
           ...init.row,
+          between_time: init.row.start_time
+            ? [dayjs(init.row.start_time), dayjs(init.row.end_time)]
+            : undefined,
         });
       }
     }

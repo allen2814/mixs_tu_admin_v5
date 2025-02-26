@@ -69,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = (isUpdate?: boolean, row?: AlbumFeaturedTreeRootInfo) => {
   modalApi.setData({
-    album_id: data.value.album_id,
+    category_id: data.value.row.id,
     isUpdate,
     reload: query,
     row,

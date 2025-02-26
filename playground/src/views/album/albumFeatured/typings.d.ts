@@ -42,6 +42,7 @@ interface AlbumFeaturedItem {
   start_time: string;
   status: number;
   thumb_url: string;
+  type: number;
   updated_at: string;
   width: number;
 }
