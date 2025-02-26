@@ -21,7 +21,8 @@
     "albumConsume": "Consume",
     "albumRank": "Rank",
     "albumSurge": "Surge",
-    "albumCvtheater": "CV Theater"
+    "albumCvtheater": "CV Theater",
+    "albumFeatured": "Featured"
   },
   "story": {
     "story": "Story",

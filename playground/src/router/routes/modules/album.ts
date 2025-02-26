@@ -121,6 +121,15 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.album.albumCvtheater'),
         },
       },
+      {
+        name: 'AlbumFeatured',
+        path: 'featured',
+        component: () => import('#/views/album/albumFeatured/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumFeatured'),
+        },
+      },
     ],
   },
 ];

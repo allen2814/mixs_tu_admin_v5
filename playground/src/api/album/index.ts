@@ -3,6 +3,7 @@ export * from './albumBarrage';
 export * from './albumComment';
 export * from './albumCommentLibrary';
 export * from './albumCv';
+export * from './albumFeatured';
 export * from './albumGroup';
 export * from './albumRank';
 export * from './albumSort';

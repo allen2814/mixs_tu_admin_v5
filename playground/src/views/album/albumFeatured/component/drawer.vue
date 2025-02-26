@@ -1,0 +1,128 @@
+<script lang="ts" setup>
+import type { AlbumFeaturedTreeRootInfo } from '../typings';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { computed, ref } from 'vue';
+
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
+
+import { Button, message, Popconfirm } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { deleteAlbumFeaturedItemApi, getAlbumFeaturedItemListApi } from '#/api';
+
+import { featuredColumns } from '../tableData';
+import FeatureExtraModal from './featuredModal.vue';
+
+const data = ref<any>();
+const gridOptions: VxeGridProps<AlbumFeaturedTreeRootInfo> = {
+  columns: featuredColumns,
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }) => {
+        return await getAlbumFeaturedItemListApi({
+          category_id: data.value.row.id,
+          orderBy: 'sort_order',
+          orderType: 'asc',
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          type: 1,
+        });
+      },
+    },
+  },
+  showHeader: true,
+};
+
+const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
+
+const [Drawer, drawerApi] = useVbenDrawer({
+  onCancel() {
+    data.value.reload?.();
+    drawerApi.close();
+  },
+  onConfirm() {
+    data.value.reload?.();
+    drawerApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      data.value = drawerApi.getData<Record<string, any>>();
+    }
+  },
+});
+const deleteFeaturedItem = async (row: AlbumFeaturedTreeRootInfo) => {
+  const res = await deleteAlbumFeaturedItemApi({ ids: row.id });
+  if (res) {
+    message.success('删除成功');
+  } else {
+    message.warning({
+      content: '删除失败',
+    });
+  }
+  query();
+};
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: FeatureExtraModal,
+});
+
+const openModal = (isUpdate?: boolean, row?: AlbumFeaturedTreeRootInfo) => {
+  modalApi.setData({
+    album_id: data.value.album_id,
+    isUpdate,
+    reload: query,
+    row,
+  });
+  modalApi.open();
+};
+const title = computed(() => {
+  return data.value?.row?.name;
+});
+</script>
+<template>
+  <Drawer :title="title" class="w-[75%]" destroy-on-close>
+    <template #extra>
+      <Button style="margin-right: 40px" type="primary" @click="openModal()">
+        创建
+      </Button>
+    </template>
+    <div>
+      <Grid>
+        <template #action="{ row }">
+          <Button
+            key="list-album-featured-update"
+            class="anticon"
+            type="link"
+            @click="openModal(true, row)"
+          >
+            编辑
+          </Button>
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="确认删除吗？"
+            @cancel="() => {}"
+            @confirm="deleteFeaturedItem(row)"
+          >
+            <Button
+              key="list-album-featured-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
+              删除
+            </Button>
+          </Popconfirm>
+        </template>
+      </Grid>
+    </div>
+  </Drawer>
+  <Modal />
+</template>
+<style scoped lang="less">
+.anticon {
+  font-weight: 550;
+  font-size: 15px;
+}
+</style>

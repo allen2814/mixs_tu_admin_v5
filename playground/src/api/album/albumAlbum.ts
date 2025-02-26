@@ -122,7 +122,7 @@ export async function updateAlbumSoundApi(
  * 删除音频
  */
 export async function deleteAlbumSoundApi(params: { ids: number }) {
-  return requestClient.get('/album/audio/delete', { params });
+  return requestClient.delete('/album/audio/delete', { params });
 }
 
 /**
@@ -143,7 +143,7 @@ export async function getAlbumRoleSelectListApi(params: AlbumRoleListParams) {
  * 删除角色组
  */
 export async function deleteAlbumRoleApi(params: { ids: number }) {
-  return requestClient.get('/album/role/album/delete', { params });
+  return requestClient.delete('/album/role/album/delete', { params });
 }
 
 /**

@@ -1,0 +1,131 @@
+<script setup lang="ts">
+import type { AlbumFeaturedTreeRootInfo } from './typings';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
+
+import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { deleteAlbumFeaturedApi, getAlbumFeaturedListApi } from '#/api';
+
+import ExtraDrawer from './component/drawer.vue';
+import ExtraModal from './component/modal.vue';
+import { columns } from './tableData';
+
+const gridOptions: VxeGridProps<AlbumFeaturedTreeRootInfo> = {
+  columns,
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }) => {
+        const res = await getAlbumFeaturedListApi({
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          type: 1,
+        });
+        return { pageInfo: { total: res.length }, items: res };
+      },
+    },
+  },
+  treeConfig: {
+    rowField: 'id',
+    showLine: true,
+    childrenField: 'children',
+  },
+};
+const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: ExtraModal,
+});
+
+const openModal = (isUpdate?: boolean, row?: AlbumFeaturedTreeRootInfo) => {
+  modalApi.setData({
+    isUpdate,
+    reload,
+    row,
+  });
+  modalApi.open();
+};
+
+const [Drawer, drawerApi] = useVbenDrawer({
+  connectedComponent: ExtraDrawer,
+});
+
+const openDrawer = (row: AlbumFeaturedTreeRootInfo) => {
+  drawerApi.setData({
+    reload,
+    row,
+  });
+  drawerApi.open();
+};
+
+const deleteFeatured = async (item: AlbumFeaturedTreeRootInfo) => {
+  const dele = await deleteAlbumFeaturedApi({ ids: item?.id });
+  if (dele) {
+    message.success('删除成功');
+  } else {
+    message.warning({
+      content: '删除失败',
+    });
+  }
+  reload();
+};
+</script>
+
+<template>
+  <div class="p-2">
+    <Card title="推荐位列表">
+      <template #extra>
+        <Button type="primary" @click="openModal()"> 新增推荐位 </Button>
+      </template>
+      <Grid>
+        <template #action="{ row }">
+          <Button
+            key="list-album-cv-update"
+            class="anticon"
+            type="text"
+            :disabled="row.children"
+            @click="openDrawer(row)"
+          >
+            推荐位
+          </Button>
+          <Button
+            key="list-album-featured-update"
+            class="anticon"
+            type="link"
+            @click="openModal(true, row)"
+          >
+            编辑
+          </Button>
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="确认删除吗？"
+            @cancel="() => {}"
+            @confirm="deleteFeatured(row)"
+          >
+            <Button
+              key="list-album-cv-delete"
+              class="anticon"
+              type="link"
+              danger
+            >
+              删除
+            </Button>
+          </Popconfirm>
+        </template>
+      </Grid>
+    </Card>
+    <Modal />
+    <Drawer />
+  </div>
+</template>
+
+<style scoped lang="less">
+.anticon {
+  font-weight: 550;
+  font-size: 15px;
+}
+</style>
