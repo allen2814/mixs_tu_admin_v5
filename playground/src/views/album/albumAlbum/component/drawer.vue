@@ -87,13 +87,13 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
           <div class="py-5">
             <audio
               v-if="row.sound_type === 1"
-              :src="row?.url"
+              :src="row?.info?.url"
               class="w-full"
               controls="true"
             ></audio>
             <video
               v-else
-              :src="row?.url"
+              :src="row?.info?.url"
               class="h-32 w-full"
               controls="true"
             ></video>
