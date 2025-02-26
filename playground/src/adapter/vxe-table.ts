@@ -119,7 +119,7 @@ setupVbenVxeTable({
           isHover: true,
         },
         showOverflow: false,
-        size: 'small',
+        size: 'medium',
         toolbarConfig: {
           custom: true,
           export: false,
