@@ -42,7 +42,7 @@ const props = withDefaults(defineProps<Props>(), {
   footerEnable: false,
   footerFixed: true,
   footerHeight: 32,
-  headerHeight: 120,
+  headerHeight: 100,
   headerHidden: false,
   headerMode: 'fixed',
   headerToggleSidebarButton: true,
