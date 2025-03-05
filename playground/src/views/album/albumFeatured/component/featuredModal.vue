@@ -2,7 +2,7 @@
 import type { Dayjs } from 'dayjs';
 
 import type { AlbumInfo, AlbumSound } from '../../albumAlbum/typings';
-import type { AlbumFeaturedItem } from '../typings';
+import type { AlbumFeaturedItem, AlbumFeaturedTreeRootInfo } from '../typings';
 
 import { computed, h, markRaw, ref } from 'vue';
 
@@ -24,23 +24,31 @@ import UploadImage from '#/views/common/upload/uploadImage.vue';
 const data = ref<any>({});
 const fetching = ref(false);
 const album_id = ref<string>('');
-
 const fileList = computed(() => {
   const { row } = data.value;
   return row?.thumb_url ? [{ url: row?.thumb_url }] : [];
 });
 
-const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
-  commonConfig: {
-    componentProps: {
-      class: 'w-4/5',
+const schemas = ref<any[]>([]);
+
+const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
+  const sign = init?.sign;
+  const map = {
+    'home/across': {
+      height: 507,
+      title: '首页横幅，长方形，尺寸为：1053 * 507',
+      width: 1053,
     },
-  },
-  fieldMappingTime: [
-    ['between_time', ['start_time', 'end_time'], 'YYYY-MM-DD HH:mm:ss'],
-  ],
-  layout: 'horizontal',
-  schema: [
+    'home/week': {
+      height: 336,
+      title: '精品周更，长方形，尺寸为：516 * 336',
+      width: 516,
+    },
+  };
+  const value = Object.keys(map).includes(sign)
+    ? map[sign as keyof typeof map]
+    : {};
+  schemas.value = [
     {
       component: 'ApiSelect',
       componentProps: () => {
@@ -109,10 +117,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         filed: 'thumb_url',
         fileList,
-        height: 1440,
+        ...value,
         path: 'manage/album/featured/cover',
         size: 5,
-        width: 1440,
       },
       disabledOnChangeListener: false,
       fieldName: 'thumb_url',
@@ -160,7 +167,20 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       fieldName: 'description',
       label: '描述',
     },
+  ];
+};
+
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-4/5',
+    },
+  },
+  fieldMappingTime: [
+    ['between_time', ['start_time', 'end_time'], 'YYYY-MM-DD HH:mm:ss'],
   ],
+  layout: 'horizontal',
+  schema: schemas,
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
@@ -194,6 +214,7 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
+      updateSchemas(init as AlbumFeaturedTreeRootInfo);
       if (init.isUpdate) {
         setValues({
           ...init.row,

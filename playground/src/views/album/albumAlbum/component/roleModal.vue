@@ -88,10 +88,8 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadImage),
       componentProps: {
-        filed: 'lrc_url',
-        height: 1440,
+        filed: 'avatar',
         path: 'manage/album/sound/cover',
-        width: 1440,
       },
       dependencies: {
         show: (e: Partial<AlbumRoleFormData>) => {

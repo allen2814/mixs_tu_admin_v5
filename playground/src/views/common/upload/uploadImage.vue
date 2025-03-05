@@ -23,11 +23,11 @@ interface Props {
   height?: number;
   path: string;
   size?: number;
+  title?: string;
   width?: number;
 }
-const { aspectRatio, fileList, height, path, size, width } =
+const { aspectRatio, fileList, height, path, size, title, width } =
   defineProps<Props>();
-
 const emit = defineEmits(['change']);
 
 const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
@@ -60,16 +60,18 @@ const handleRemove = () => {
 };
 </script>
 <template>
-  <Upload
-    :before-upload="beforeUpload"
-    :custom-request="customRequest"
-    :max-count="1"
-    accept="image/*"
-    list-type="picture-card"
-    v-bind="$attrs"
-    v-model:file-list="newFileList"
-    @remove="handleRemove"
-  >
-    <UploadContentImage />
-  </Upload>
+  <Tooltip :title="title">
+    <Upload
+      :before-upload="beforeUpload"
+      :custom-request="customRequest"
+      :max-count="1"
+      accept="image/*"
+      list-type="picture-card"
+      v-bind="$attrs"
+      v-model:file-list="newFileList"
+      @remove="handleRemove"
+    >
+      <UploadContentImage />
+    </Upload>
+  </Tooltip>
 </template>

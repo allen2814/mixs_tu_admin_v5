@@ -74,6 +74,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         height: 1440,
         path: 'manage/album/sound/cover',
         size: 5,
+        title: '标准图，正方形，尺寸为：1440*1440',
         width: 1440,
       },
       disabledOnChangeListener: false,

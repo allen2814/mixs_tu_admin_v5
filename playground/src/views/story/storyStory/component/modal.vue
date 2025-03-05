@@ -125,10 +125,11 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         filed: 'cover_image',
         fileList: fileImageList,
-        height: 1440,
+        height: 336,
         path: 'manage/story/cover',
         size: 5,
-        width: 1440,
+        title: '标准图，正方形，尺寸为：336*336',
+        width: 336,
       },
       disabledOnChangeListener: false,
       fieldName: 'cover_image',

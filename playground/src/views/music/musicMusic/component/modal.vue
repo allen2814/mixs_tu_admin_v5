@@ -161,9 +161,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         filed: 'img',
         fileList: fileImageList,
-        height: 1440,
+        height: 336,
         path: 'manage/music/cover',
-        width: 1440,
+        title: '标准图，正方形，尺寸为：336*336',
+        width: 336,
       },
       disabledOnChangeListener: false,
       fieldName: 'img',

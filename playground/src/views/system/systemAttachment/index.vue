@@ -26,8 +26,8 @@ const gridOptions: VxeGridProps<SystemAttachmentInfo> = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getSystemAttachmentListApi({
-          orderBy: 'id',
-          orderType: 'desc',
+          orderBy: ['id'],
+          orderType: ['desc'],
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,

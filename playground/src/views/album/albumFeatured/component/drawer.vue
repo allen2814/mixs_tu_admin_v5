@@ -3,7 +3,7 @@ import type { AlbumFeaturedTreeRootInfo } from '../typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
@@ -73,15 +73,13 @@ const openModal = (isUpdate?: boolean, row?: AlbumFeaturedTreeRootInfo) => {
     isUpdate,
     reload: query,
     row,
+    sign: data.value.row.sign,
   });
   modalApi.open();
 };
-const title = computed(() => {
-  return data.value?.row?.name;
-});
 </script>
 <template>
-  <Drawer :title="title" class="w-[75%]" destroy-on-close>
+  <Drawer title="推荐位" class="w-[75%]" destroy-on-close>
     <template #extra>
       <Button style="margin-right: 40px" type="primary" @click="openModal()">
         创建

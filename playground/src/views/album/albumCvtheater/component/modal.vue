@@ -47,14 +47,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         filed: 'image_url',
         fileList,
-        height: 1440,
         path: 'manage/album/cvtheater/cover',
         size: 5,
-        width: 1440,
       },
       disabledOnChangeListener: false,
       fieldName: 'image_url',
-      label: '封面',
+      label: 'CV图',
       rules: 'required',
     },
     {

@@ -29,8 +29,8 @@ export const useUpload = (
           return;
         }
       }
-      if (hei !== height && wid !== width && !aspectRatio) {
-        message.error(`封面图片尺寸为${height}x${width}!`);
+      if (height && hei !== height && width && wid !== width && !aspectRatio) {
+        message.error(`封面图片尺寸为${width}x${height}!`);
         return;
       }
       resolve(true);

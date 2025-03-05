@@ -131,10 +131,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         filed: 'image',
         fileList: fileImageList,
-        height: 1440,
         path: 'manage/app/award/image',
         size: 5,
-        width: 1440,
       },
       disabledOnChangeListener: false,
       fieldName: 'image',
