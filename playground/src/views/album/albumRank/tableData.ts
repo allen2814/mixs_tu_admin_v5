@@ -4,7 +4,7 @@ import { albumSchemas, cvSchemas, hotSchemas, searchSchemas } from './formData';
 
 export const cvColumns = [
   {
-    field: ['cv', 'nickname'],
+    field: 'cv.nickname',
     title: 'CV',
   },
   {
@@ -14,6 +14,11 @@ export const cvColumns = [
   {
     field: 'created_at',
     title: '添加时间',
+  },
+  {
+    field: 'sort_order',
+    slots: { default: 'edit_num' },
+    title: '排序',
   },
   {
     field: 'action',
@@ -43,6 +48,11 @@ export const albumColumns = [
     title: '添加时间',
   },
   {
+    field: 'sort_order',
+    slots: { default: 'edit_num' },
+    title: '排序',
+  },
+  {
     field: 'action',
     slots: { default: 'action' },
     title: '操作',
@@ -62,6 +72,11 @@ export const hotColumns = [
   {
     field: 'created_at',
     title: '添加时间',
+  },
+  {
+    field: 'sort_order',
+    slots: { default: 'edit_num' },
+    title: '排序',
   },
   {
     field: 'action',
@@ -91,7 +106,7 @@ export const itemLists = [
     columns: albumColumns,
     createUrl: '/album/rank/album/save',
     deleteUrl: '/album/rank/album/delete',
-    editUrl: '/album/rank/album/update/',
+    editUrl: '/album/rank/album/update',
     id: 'album_id',
     key: 'album',
     rowKey: 'album_search_hot_id',
@@ -103,7 +118,7 @@ export const itemLists = [
     columns: cvColumns,
     createUrl: '/album/rank/cv/save',
     deleteUrl: '/album/rank/cv/delete',
-    editUrl: '/album/rank/cv/update/',
+    editUrl: '/album/rank/cv/update',
     id: 'cv',
     key: 'cv',
     rowKey: 'cv_search_hot_id',
@@ -115,7 +130,7 @@ export const itemLists = [
     columns: hotColumns,
     createUrl: '/app/tag/save',
     deleteUrl: '/app/tag/delete',
-    editUrl: '/app/tag/update/',
+    editUrl: '/app/tag/update',
     id: 'hot',
     key: 'hot',
     rowKey: 'id',
@@ -127,7 +142,7 @@ export const itemLists = [
     columns: searchColumns,
     createUrl: '/album/word/save',
     deleteUrl: '/album/word/delete',
-    editUrl: '/album/word/update/',
+    editUrl: '/album/word/update',
     id: 'search',
     key: 'word',
     omitArr: ['defSort'],

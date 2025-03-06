@@ -11,6 +11,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumFeaturedItemApi, getAlbumFeaturedItemListApi } from '#/api';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import { featuredColumns } from '../tableData';
 import FeatureExtraModal from './featuredModal.vue';
@@ -87,6 +88,15 @@ const openModal = (isUpdate?: boolean, row?: AlbumFeaturedTreeRootInfo) => {
     </template>
     <div>
       <Grid>
+        <template #edit_num="{ row }">
+          <EditableSort
+            :id="row.id"
+            path="/featured/category/update"
+            field="sort_order"
+            :query="query"
+            :row="row"
+          />
+        </template>
         <template #action="{ row }">
           <Button
             key="list-album-featured-update"

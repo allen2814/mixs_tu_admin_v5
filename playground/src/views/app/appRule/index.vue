@@ -13,6 +13,7 @@ import { Button, Card, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAppRuleApi, getAppRuleListApi } from '#/api';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -58,7 +59,7 @@ const gridOptions: VxeGridProps<AppRuleInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -67,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: AppRuleInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -82,7 +83,7 @@ const deleteRule = async (item: AppRuleInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 
@@ -97,6 +98,15 @@ const deleteRule = async (item: AppRuleInfo) => {
         <Button type="primary" @click="openModal()"> 创建规则 </Button>
       </template>
       <Grid :key="activeKey">
+        <template #edit_num="{ row }">
+          <EditableSort
+            :id="row.id"
+            path="/order/recharge/rule/update"
+            field="sort_order"
+            :query="query"
+            :row="row"
+          />
+        </template>
         <template #type_id="{ row }">
           <div>
             <div v-if="row.type_id === 1">

@@ -41,16 +41,17 @@ export const columns = [
     title: '状态',
   },
   {
-    field: 'sort',
-    title: '排序',
-  },
-  {
     field: 'start_time',
     title: '生效时间',
   },
   {
     field: 'end_time',
     title: '失效时间',
+  },
+  {
+    field: 'sort',
+    slots: { default: 'edit_num' },
+    title: '排序',
   },
   {
     field: 'action',

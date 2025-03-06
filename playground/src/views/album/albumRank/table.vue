@@ -9,6 +9,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumRankApi, getAlbumRankListApi } from '#/api';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraModal from './component/modal.vue';
 
@@ -40,7 +41,7 @@ const gridOptions: VxeGridProps<UnifiedSearchHotInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -50,7 +51,7 @@ const openModal = (isUpdate?: boolean, row?: UnifiedSearchHotInfo) => {
   modalApi.setData({
     isUpdate,
     item,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -66,16 +67,25 @@ const deleteAlbumRank = async (row: UnifiedSearchHotInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 
 defineExpose({
-  reload,
+  query,
 });
 </script>
 
 <template>
   <Grid>
+    <template #edit_num="{ row }">
+      <EditableSort
+        :id="row[item?.rowKey]"
+        :path="item?.editUrl"
+        field="sort_order"
+        :query="query"
+        :row="row"
+      />
+    </template>
     <template #action="{ row }">
       <Button
         key="list-album-rank-update"

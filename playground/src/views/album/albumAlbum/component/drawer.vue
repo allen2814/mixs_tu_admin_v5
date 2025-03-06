@@ -11,6 +11,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumSoundApi, getAlbumSoundListApi } from '#/api';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import { soundColumns } from '../tableData';
 import ExtraModal from './soundModal.vue';
@@ -75,7 +76,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
 };
 </script>
 <template>
-  <Drawer title="音频管理" class="w-[70%]" destroy-on-close>
+  <Drawer title="音频管理" class="w-[75%]" destroy-on-close>
     <template #extra>
       <Button style="margin-right: 40px" type="primary" @click="openModal()">
         上传音频
@@ -98,6 +99,15 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
               controls="true"
             ></video>
           </div>
+        </template>
+        <template #edit_num="{ row }">
+          <EditableSort
+            :id="row.album_sound_id"
+            path="/album/audio/change/order"
+            field="sort_order"
+            :query="query"
+            :row="row"
+          />
         </template>
         <template #action="{ row }">
           <Button

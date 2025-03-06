@@ -10,6 +10,7 @@ import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumCvApi, getAlbumCvListApi } from '#/api';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -38,7 +39,7 @@ const gridOptions: VxeGridProps<AlbumCvInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -47,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: AlbumCvInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -62,7 +63,7 @@ const deleteCv = async (item: AlbumCvInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 
@@ -98,6 +99,15 @@ const deleteCv = async (item: AlbumCvInfo) => {
               删除
             </Button>
           </Popconfirm>
+        </template>
+        <template #edit_num="{ row }">
+          <EditableSort
+            :id="row.cv_id"
+            path="/featured/cv/updateCv"
+            field="sort_order"
+            :query="query"
+            :row="row"
+          />
         </template>
       </Grid>
     </Card>

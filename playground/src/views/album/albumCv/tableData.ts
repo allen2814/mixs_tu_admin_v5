@@ -8,21 +8,11 @@ import { Avatar } from 'ant-design-vue';
 
 export const columns = [
   {
-    field: 'name',
-    slots: {
-      default: ({ row: { user } }: { row: AlbumCvInfo }) => {
-        if (!user) return '';
-        return h('span', user?.name);
-      },
-    },
+    field: 'user.name',
     title: '用户',
   },
   {
-    field: 'nickname',
-    formatter: ({ row: { info } }: { row: AlbumCvInfo }) => {
-      if (!info) return '';
-      return info?.nickname;
-    },
+    field: 'info.nickname',
     title: '昵称',
   },
   {
@@ -49,11 +39,7 @@ export const columns = [
     title: '性别',
   },
   {
-    field: 'org',
-    formatter: ({ row: { org } }: { row: AlbumCvInfo }) => {
-      if (!org) return '';
-      return org?.name;
-    },
+    field: 'org.name',
     title: '组织',
   },
   {
@@ -74,6 +60,11 @@ export const columns = [
     field: 'status',
     title: '是否推荐',
     width: 100,
+  },
+  {
+    field: 'sort_order',
+    slots: { default: 'edit_num' },
+    title: '排序',
   },
   {
     field: 'action',

@@ -34,7 +34,7 @@ export async function updateAlbumRankApi(
   id: number,
   path: string,
 ) {
-  return requestClient.put(`${path}${id}`, params);
+  return requestClient.put(`${path}/${id}`, params);
 }
 
 /**

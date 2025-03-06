@@ -18,6 +18,7 @@ export const columns = [
   },
   {
     field: 'sort_order',
+    slots: { default: 'edit_num' },
     title: '排序',
   },
   {
@@ -60,10 +61,6 @@ export const featuredColumns = [
     width: '10%',
   },
   {
-    field: 'sort_order',
-    title: '排序',
-  },
-  {
     field: 'status',
     slots: {
       default: ({ row }: { row: AlbumFeaturedItem }) => {
@@ -97,6 +94,12 @@ export const featuredColumns = [
     },
     title: '有效时间',
     width: '16%',
+  },
+  {
+    field: 'sort_order',
+    slots: { default: 'edit_num' },
+    title: '排序',
+    width: '12%',
   },
   {
     field: 'action',

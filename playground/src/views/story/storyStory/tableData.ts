@@ -10,7 +10,7 @@ export const columns = (platformType: string, init: () => void) =>
       cellRender: { name: 'CellStoryInfo' },
       field: 'info',
       title: '文章详情',
-      width: '21%',
+      width: '20%',
     },
     {
       field: 'recommend_title',
@@ -83,8 +83,9 @@ export const columns = (platformType: string, init: () => void) =>
     },
     {
       field: 'sort_order',
+      slots: { default: 'edit_num' },
       title: '排序',
-      width: '5%',
+      width: '9%',
     },
     {
       cellRender: {
@@ -122,6 +123,6 @@ export const columns = (platformType: string, init: () => void) =>
       field: 'action',
       slots: { default: 'action' },
       title: '操作',
-      width: '15%',
+      width: '12%',
     },
   ] as VxeGridProps['columns'];

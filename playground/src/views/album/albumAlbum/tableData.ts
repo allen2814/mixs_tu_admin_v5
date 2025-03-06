@@ -105,14 +105,14 @@ export const soundColumns: VxeGridProps['columns'] = [
     cellRender: { name: 'CellAlbumSoundInfo' },
     field: 'soundInfo',
     title: '音频',
-    width: '30%',
+    width: '28%',
   },
   { field: 'url', slots: { default: 'audio' }, title: '音频', width: '18%' },
   {
     field: 'price',
     formatter: ({ row }) => row.duration,
     title: '时长',
-    width: '10%',
+    width: '8%',
   },
   {
     field: 'releaseDate',
@@ -125,7 +125,7 @@ export const soundColumns: VxeGridProps['columns'] = [
       },
     },
     title: '类型',
-    width: '8%',
+    width: '6%',
   },
   {
     field: 'status',
@@ -145,7 +145,7 @@ export const soundColumns: VxeGridProps['columns'] = [
       },
     },
     title: '状态',
-    width: '10%',
+    width: '8%',
   },
   {
     field: 'created_at',
@@ -165,14 +165,20 @@ export const soundColumns: VxeGridProps['columns'] = [
       },
     },
     title: '审核状态',
-    width: '10%',
+    width: '8%',
+  },
+  {
+    field: 'sort_order',
+    slots: { default: 'edit_num' },
+    title: '排序',
+    width: '12%',
   },
   {
     field: 'action',
     fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
-    width: '14%',
+    width: '12%',
   },
 ];
 

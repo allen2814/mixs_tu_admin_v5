@@ -12,6 +12,7 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, getStoryListApi } from '#/api';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraContentModal from './component/contentModal.vue';
 import { filterSchema } from './formData';
@@ -89,6 +90,15 @@ defineExpose({
 <template>
   <div>
     <Grid>
+      <template #edit_num="{ row }">
+        <EditableSort
+          :id="row.user_story_id"
+          path="/social/story/update"
+          field="sort_order"
+          :query="reload"
+          :row="row"
+        />
+      </template>
       <template #keywords="{ row }">
         <div v-if="row.keywords" class="whitespace-pre-wrap">
           <Tag

@@ -32,10 +32,6 @@ export const columns: VxeGridProps['columns'] = [
     title: '描述',
   },
   {
-    field: 'sort_order',
-    title: '排序',
-  },
-  {
     field: 'money',
     slots: {
       default: ({ row }) => {
@@ -60,6 +56,11 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'desc_3',
     title: '描述3',
+  },
+  {
+    field: 'sort_order',
+    slots: { default: 'edit_num' },
+    title: '排序',
   },
   {
     field: 'is_svip',

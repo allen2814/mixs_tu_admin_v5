@@ -12,6 +12,7 @@ import {
   deleteAlbumCvtheaterApi,
   getAlbumCvtheaterListApi,
 } from '#/api/album/albumCvtheater';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraModal from './component/modal.vue';
 import { columns } from './tableData';
@@ -29,7 +30,7 @@ const gridOptions: VxeGridProps<AlbumCvtheaterInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -38,7 +39,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: AlbumCvtheaterInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -53,7 +54,7 @@ const deleteCvtheater = async (item: AlbumCvtheaterInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 
@@ -64,13 +65,17 @@ const deleteCvtheater = async (item: AlbumCvtheaterInfo) => {
         <Button type="primary" @click="openModal()"> 新增CV剧场 </Button>
       </template>
       <Grid>
+        <template #edit_num="{ row }">
+          <EditableSort
+            :id="row.id"
+            path="/featured/cv/updateCv"
+            field="sort"
+            :query="query"
+            :row="row"
+          />
+        </template>
         <template #action="{ row }">
-          <Button
-            key="list-album-cvtheater-update"
-            class="anticon"
-            type="link"
-            @click="openModal(true, row)"
-          >
+          <Button key="list-album-cvtheater-update" class="anticon" type="link">
             编辑
           </Button>
           <Popconfirm

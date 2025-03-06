@@ -9,6 +9,7 @@ import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumFeaturedApi, getAlbumFeaturedListApi } from '#/api';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraDrawer from './component/drawer.vue';
 import ExtraModal from './component/modal.vue';
@@ -34,7 +35,7 @@ const gridOptions: VxeGridProps<AlbumFeaturedTreeRootInfo> = {
     childrenField: 'children',
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -43,7 +44,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: AlbumFeaturedTreeRootInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -55,7 +56,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 const openDrawer = (row: AlbumFeaturedTreeRootInfo) => {
   drawerApi.setData({
-    reload,
+    reload: query,
     row,
   });
   drawerApi.open();
@@ -70,7 +71,7 @@ const deleteFeatured = async (item: AlbumFeaturedTreeRootInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 
@@ -81,6 +82,15 @@ const deleteFeatured = async (item: AlbumFeaturedTreeRootInfo) => {
         <Button type="primary" @click="openModal()"> 新增推荐位 </Button>
       </template>
       <Grid>
+        <template #edit_num="{ row }">
+          <EditableSort
+            :id="row.id"
+            path="/featured/category/update"
+            field="sort_order"
+            :query="query"
+            :row="row"
+          />
+        </template>
         <template #action="{ row }">
           <Button
             key="list-album-cv-update"
