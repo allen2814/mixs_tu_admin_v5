@@ -72,6 +72,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'Input',
+      fieldName: 'recommend_text',
+      label: '推荐语',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
       fieldName: 'sign',
       label: '分类标识',
       rules: 'required',
