@@ -71,6 +71,7 @@ const [SoundDrawer, soundDrawerApi] = useVbenDrawer({
 const openSoundDrawer = (id?: number) => {
   soundDrawerApi.setData({
     album_id: id,
+    platformType,
     reload: query,
   });
   soundDrawerApi.open();
@@ -103,6 +104,8 @@ const [ReviewModal, reviewModalApi] = useVbenModal({
 });
 const openReviewModal = (row: AlbumInfo) => {
   reviewModalApi.setData({
+    id: row.album_id,
+    path: '/album/album/review',
     reload: query,
     row,
   });

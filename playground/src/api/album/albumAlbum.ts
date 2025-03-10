@@ -75,10 +75,14 @@ export async function updateAlbumApi(params: AlbumFormData, ids: number) {
 }
 
 /**
- * 剧集审核
+ * 剧集,音频审核
  */
-export async function updateAlbumReviewApi(params: AlbumFormData, ids: number) {
-  return requestClient.put<any>(`/album/album/review/${ids}`, params);
+export async function updateAlbumReviewApi(
+  params: AlbumFormData,
+  ids: number,
+  path: string,
+) {
+  return requestClient.put<any>(`${path}/${ids}`, params);
 }
 
 /**

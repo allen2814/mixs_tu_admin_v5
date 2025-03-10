@@ -66,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
     if (isValid.valid) {
       const formData = (await getValues()) as AlbumFormData;
       try {
-        await updateAlbumReviewApi(formData, data.value.row?.album_id);
+        await updateAlbumReviewApi(formData, data.value?.id, data.value?.path);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {

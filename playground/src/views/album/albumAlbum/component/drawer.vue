@@ -3,7 +3,7 @@ import type { AlbumSound } from '../typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
@@ -14,6 +14,7 @@ import { deleteAlbumSoundApi, getAlbumSoundListApi } from '#/api';
 import EditableSort from '#/views/components/editableSort.vue';
 
 import { soundColumns } from '../tableData';
+import ReviewExtraModal from './reviewModal.vue';
 import ExtraModal from './soundModal.vue';
 
 const data = ref<any>();
@@ -65,6 +66,19 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
+const [ReviewModal, reviewModalApi] = useVbenModal({
+  connectedComponent: ReviewExtraModal,
+});
+const openReviewModal = (row: AlbumSound) => {
+  reviewModalApi.setData({
+    id: row.album_sound_id,
+    path: '/album/audio/review',
+    reload: query,
+    row,
+  });
+  reviewModalApi.open();
+};
+
 const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
   modalApi.setData({
     album_id: data.value.album_id,
@@ -74,6 +88,10 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
   });
   modalApi.open();
 };
+
+const platformComputed = computed(() => {
+  return data.value.platformType === '2';
+});
 </script>
 <template>
   <Drawer title="音频管理" class="w-[75%]" destroy-on-close>
@@ -111,6 +129,16 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
         </template>
         <template #action="{ row }">
           <Button
+            v-if="platformComputed"
+            key="list-album-review"
+            class="anticon"
+            type="text"
+            @click="openReviewModal(row)"
+            :disabled="row.review !== 3"
+          >
+            {{ row.review === 3 ? '审核' : '已审核' }}
+          </Button>
+          <Button
             key="list-album-sound-update"
             class="anticon"
             type="link"
@@ -138,6 +166,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
       </Grid>
     </div>
   </Drawer>
+  <ReviewModal />
   <Modal />
 </template>
 <style scoped lang="less">
