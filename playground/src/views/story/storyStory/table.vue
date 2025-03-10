@@ -15,6 +15,7 @@ import { deleteStoryApi, getStoryListApi } from '#/api';
 import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraContentModal from './component/contentModal.vue';
+import ReviewExtraModal from './component/reviewModal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -53,10 +54,10 @@ const gridOptions: VxeGridProps<StoryInfo> = {
   },
 };
 
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 async function init() {
-  reload();
+  query();
 }
 
 const [ContentModal, modalApi] = useVbenModal({
@@ -64,7 +65,7 @@ const [ContentModal, modalApi] = useVbenModal({
 });
 const openModal = (row?: StoryInfo) => {
   modalApi.setData({
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -82,6 +83,19 @@ const deleteStory = async (item: StoryInfo) => {
   init();
 };
 
+const [ReviewModal, reviewModalApi] = useVbenModal({
+  connectedComponent: ReviewExtraModal,
+});
+const openReviewModal = (row: StoryInfo) => {
+  reviewModalApi.setData({
+    id: row.user_story_id,
+    path: '/social/story/review',
+    reload: query,
+    row,
+  });
+  reviewModalApi.open();
+};
+
 defineExpose({
   init,
 });
@@ -95,7 +109,7 @@ defineExpose({
           :id="row.user_story_id"
           path="/social/story/update"
           field="sort_order"
-          :query="reload"
+          :query="query"
           :row="row"
         />
       </template>
@@ -117,8 +131,10 @@ defineExpose({
           key="list-story-review"
           class="anticon"
           type="text"
+          @click="openReviewModal(row)"
+          :disabled="row.review !== 3"
         >
-          审核
+          {{ row.review === 3 ? '审核' : '已审核' }}
         </Button>
         <Button
           key="list-story-content"
@@ -150,6 +166,7 @@ defineExpose({
       </template>
     </Grid>
     <ContentModal />
+    <ReviewModal />
   </div>
 </template>
 

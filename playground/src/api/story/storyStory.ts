@@ -49,3 +49,14 @@ export async function deleteStoryApi(data: DeleteStoryParams) {
     data,
   });
 }
+
+/**
+ * 小说审核
+ */
+export async function updateStoryReviewApi(
+  params: StoryInfo,
+  ids: number,
+  path: string,
+) {
+  return requestClient.put<any>(`${path}/${ids}`, params);
+}
