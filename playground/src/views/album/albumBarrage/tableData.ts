@@ -1,68 +1,69 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-export const columns = [
-  {
-    cellRender: {
-      name: 'CellBasicAlbumInfo',
+export const columns = (init: () => void) =>
+  [
+    {
+      cellRender: {
+        name: 'CellBasicAlbumInfo',
+      },
+      field: 'name',
+      title: '剧集',
     },
-    field: 'name',
-    title: '剧集',
-  },
-  {
-    field: 'sound_name',
-    title: '章节',
-  },
-  {
-    cellRender: {
-      name: 'CellUserInfo',
+    {
+      field: 'sound_name',
+      title: '章节',
     },
-    field: 'user',
-    title: '用户',
-  },
-  {
-    field: 'content',
-    title: '内容',
-  },
-  {
-    cellRender: {
-      name: 'CellPosition',
+    {
+      cellRender: {
+        name: 'CellUserInfo',
+      },
+      field: 'user',
+      title: '用户',
     },
-    field: 'position',
-    title: '弹幕位置/秒',
-  },
-  {
-    cellRender: {
-      failText: '虚拟',
-      name: 'CellBadge',
-      propsValue: 2,
-      successText: '真实',
+    {
+      field: 'content',
+      title: '内容',
     },
-    field: 'type_id',
-    title: '来源',
-    width: 100,
-  },
-  {
-    field: 'created_at',
-    title: '时间',
-  },
-  {
-    cellRender: {
-      checkedChildren: '是',
-      checkedValue: 1,
-      id: 'id',
-      name: 'CellStatusSwitch',
-      path: '/album/barrage/change/status',
-      // reload: init,
-      unCheckedChildren: '否',
-      unCheckedValue: 0,
+    {
+      cellRender: {
+        name: 'CellPosition',
+      },
+      field: 'position',
+      title: '弹幕位置/秒',
     },
-    field: 'status',
-    title: '是否展示',
-  },
-  {
-    field: 'action',
-    slots: { default: 'action' },
-    title: '操作',
-    width: 100,
-  },
-] as VxeGridProps['columns'];
+    {
+      cellRender: {
+        failText: '虚拟',
+        name: 'CellBadge',
+        propsValue: 2,
+        successText: '真实',
+      },
+      field: 'type_id',
+      title: '来源',
+      width: 100,
+    },
+    {
+      field: 'created_at',
+      title: '时间',
+    },
+    {
+      cellRender: {
+        checkedChildren: '是',
+        checkedValue: 1,
+        id: 'id',
+        name: 'CellStatusSwitch',
+        path: '/album/barrage/change/status',
+        reload: init,
+        unCheckedChildren: '否',
+        unCheckedValue: 0,
+      },
+      field: 'status',
+      title: '是否展示',
+    },
+    {
+      field: 'action',
+      slots: { default: 'action' },
+      title: '操作',
+      width: 100,
+    },
+  ] as VxeGridProps['columns'];

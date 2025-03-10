@@ -4,6 +4,8 @@ import type { UserUserInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { computed } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
 
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
@@ -22,8 +24,12 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
+const gridColumns = computed(() => {
+  return columns(init);
+});
+
 const gridOptions: VxeGridProps<UserUserInfo> = {
-  columns,
+  columns: gridColumns.value,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -40,7 +46,7 @@ const gridOptions: VxeGridProps<UserUserInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -49,7 +55,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: UserUserInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -64,8 +70,12 @@ const deleteUser = async (item: UserUserInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  init();
 };
+
+function init() {
+  query();
+}
 </script>
 
 <template>

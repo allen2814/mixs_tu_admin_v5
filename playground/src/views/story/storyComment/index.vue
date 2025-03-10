@@ -4,6 +4,8 @@ import type { StoryCommentInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { computed } from 'vue';
+
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -19,8 +21,12 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
+const gridColumns = computed(() => {
+  return columns(init);
+});
+
 const gridOptions: VxeGridProps<StoryCommentInfo> = {
-  columns,
+  columns: gridColumns.value,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -36,7 +42,11 @@ const gridOptions: VxeGridProps<StoryCommentInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+
+function init() {
+  query();
+}
 
 const deleteComment = async (item: StoryCommentInfo) => {
   const dele = await deleteStoryCommentApi({
@@ -49,7 +59,7 @@ const deleteComment = async (item: StoryCommentInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  init();
 };
 </script>
 

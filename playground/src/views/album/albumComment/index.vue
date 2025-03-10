@@ -4,6 +4,8 @@ import type { AlbumCommentInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { computed } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
 
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
@@ -23,8 +25,12 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
+const gridColumns = computed(() => {
+  return columns(init);
+});
+
 const gridOptions: VxeGridProps<AlbumCommentInfo> = {
-  columns,
+  columns: gridColumns.value,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -40,7 +46,7 @@ const gridOptions: VxeGridProps<AlbumCommentInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -53,7 +59,7 @@ const [BatchModal, batchModalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: AlbumCommentInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -62,14 +68,18 @@ const openModal = (isUpdate?: boolean, row?: AlbumCommentInfo) => {
 const openBatchModal = (isUpdate?: boolean, row?: AlbumCommentInfo) => {
   batchModalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   batchModalApi.open();
 };
 
+function init() {
+  query();
+}
+
 const deleteComment = async (item: AlbumCommentInfo) => {
-  const dele = await deleteAlbumCommentApi({ id: item?.comment_id });
+  const dele = await deleteAlbumCommentApi({ ids: item?.comment_id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -77,7 +87,7 @@ const deleteComment = async (item: AlbumCommentInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 

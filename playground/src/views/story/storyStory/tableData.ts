@@ -15,7 +15,6 @@ export const columns = (init: () => void) =>
     {
       field: 'recommend_title',
       title: '推荐标语',
-      width: '8%',
     },
     {
       field: 'summary',
@@ -108,7 +107,7 @@ export const columns = (init: () => void) =>
         checkedChildren: '是',
         checkedValue: 1,
         fieldValue: 'spread_status',
-        id: 'album_id',
+        id: 'user_story_id',
         name: 'CellStatusSwitch',
         path: '/social/story/spread',
         reload: init,

@@ -4,6 +4,8 @@ import type { AlbumBarrageInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { computed } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
 
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
@@ -22,8 +24,11 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
+const gridColumns = computed(() => {
+  return columns(init);
+});
 const gridOptions: VxeGridProps<AlbumBarrageInfo> = {
-  columns,
+  columns: gridColumns.value,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -39,16 +44,20 @@ const gridOptions: VxeGridProps<AlbumBarrageInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
+function init() {
+  query();
+}
+
 const openModal = (isUpdate?: boolean, row?: AlbumBarrageInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -63,7 +72,7 @@ const deleteBarrage = async (item: AlbumBarrageInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  init();
 };
 </script>
 
