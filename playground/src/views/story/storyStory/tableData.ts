@@ -4,7 +4,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { renderTag } from '#/views/common/tag';
 
-export const columns = (platformType: string, init: () => void) =>
+export const columns = (init: () => void) =>
   [
     {
       cellRender: { name: 'CellStoryInfo' },

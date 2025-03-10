@@ -27,7 +27,13 @@ const emit = defineEmits<{
   (e: 'openModal', isUpdate: boolean, row?: StoryInfo): void;
 }>();
 const gridColumns = computed(() => {
-  return columns(platformType, init);
+  const col = columns(init)?.filter((it) => {
+    if (platformType === '1' && it.field === 'preview') {
+      return false;
+    }
+    return true;
+  });
+  return col;
 });
 const formOptions: VbenFormProps = {
   collapsed: false,
