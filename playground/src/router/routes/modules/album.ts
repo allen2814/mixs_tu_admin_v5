@@ -103,15 +103,15 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.album.albumRank'),
         },
       },
-      {
-        name: 'AlbumSurge',
-        path: 'surge',
-        component: () => import('#/views/album/albumSurge/index.vue'),
-        meta: {
-          icon: 'lucide:area-chart',
-          title: $t('page.album.albumSurge'),
-        },
-      },
+      // {
+      //   name: 'AlbumSurge',
+      //   path: 'surge',
+      //   component: () => import('#/views/album/albumSurge/index.vue'),
+      //   meta: {
+      //     icon: 'lucide:area-chart',
+      //     title: $t('page.album.albumSurge'),
+      //   },
+      // },
       {
         name: 'AlbumCvtheater',
         path: 'cvtheater',
@@ -128,6 +128,15 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: 'lucide:area-chart',
           title: $t('page.album.albumFeatured'),
+        },
+      },
+      {
+        name: 'AlbumHeat',
+        path: 'heat',
+        component: () => import('#/views/album/albumHeat/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.album.albumHeat'),
         },
       },
     ],

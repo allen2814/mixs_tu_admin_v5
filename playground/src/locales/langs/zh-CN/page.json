@@ -22,7 +22,8 @@
     "albumRank": "热搜榜",
     "albumSurge": "飙升榜",
     "albumCvtheater": "CV剧场",
-    "albumFeatured": "推荐位"
+    "albumFeatured": "推荐位",
+    "albumHeat": "热度值"
   },
   "story": {
     "story": "短篇小说",

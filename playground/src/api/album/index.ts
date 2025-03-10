@@ -5,6 +5,7 @@ export * from './albumCommentLibrary';
 export * from './albumCv';
 export * from './albumFeatured';
 export * from './albumGroup';
+export * from './albumHeat';
 export * from './albumRank';
 export * from './albumSort';
 export * from './albumSurge';
