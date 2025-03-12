@@ -112,7 +112,6 @@ const schemas = computed(() => {
       fieldName: 'copyright_file',
       formItemClass: 'col-span-1',
       label: '版权文件',
-      rules: 'required',
     },
     {
       component: 'Textarea',
