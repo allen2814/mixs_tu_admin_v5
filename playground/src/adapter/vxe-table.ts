@@ -1,5 +1,6 @@
 import { h } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { setupVbenVxeTable, useVbenVxeGrid } from '@vben/plugins/vxe-table';
 
 import { Avatar, Badge, Image, message, Switch, Tooltip } from 'ant-design-vue';
@@ -611,42 +612,43 @@ setupVbenVxeTable({
       },
     });
 
-    vxeUI.renderer.add('CellPreviewSwitch', {
-      renderTableDefault(props, params) {
-        const { row } = params;
-        const {
-          checkedChildren = '上架',
-          checkedValue = '1',
-          unCheckedChildren = '下架',
-          unCheckedValue = '0',
-        } = props as any;
-        const isReview = Number(row?.review) === 1;
-        return h(
-          Tooltip,
-          {
-            placement: 'top',
-            title: isReview ? '作品审核通过后即可操作上下架' : '',
-          },
-          {
-            default: () =>
-              h(Switch, {
-                checked: String(row?.status),
-                checkedChildren,
-                checkedValue,
-                disabled: isReview,
-                onChange: (e) => onChange(e, row, props),
-                unCheckedChildren,
-                unCheckedValue,
-              }),
-          },
-        );
-      },
-    });
+    // vxeUI.renderer.add('CellPreviewSwitch', {
+    //   renderTableDefault(props, params) {
+    //     const { row } = params;
+    //     const {
+    //       checkedChildren = '上架',
+    //       checkedValue = '1',
+    //       unCheckedChildren = '下架',
+    //       unCheckedValue = '0',
+    //     } = props as any;
+    //     const isReview = Number(row?.review) === 1;
+    //     return h(
+    //       Tooltip,
+    //       {
+    //         placement: 'top',
+    //         title: isReview ? '作品审核通过后即可操作上下架' : '',
+    //       },
+    //       {
+    //         default: () =>
+    //           h(Switch, {
+    //             checked: String(row?.status),
+    //             checkedChildren,
+    //             checkedValue,
+    //             disabled: isReview,
+    //             onChange: (e) => onChange(e, row, props),
+    //             unCheckedChildren,
+    //             unCheckedValue,
+    //           }),
+    //       },
+    //     );
+    //   },
+    // });
 
     vxeUI.renderer.add('CellStatusSwitch', {
       renderTableDefault(props, params) {
         const { column, row } = params;
         const {
+          authCode,
           checkedChildren = '是',
           checkedValue = '1',
           isDeep = false,
@@ -662,6 +664,35 @@ setupVbenVxeTable({
             ? String(row?.[column.field])
             : row?.[column.field];
         }
+
+        // 使用权限
+        const { hasAccessByCodes } = useAccess();
+
+        // 检查是否有权限
+        const hasAlbumSpreadPermission = hasAccessByCodes(authCode ?? []);
+
+        if (!hasAlbumSpreadPermission) {
+          // 选项1: 返回禁用状态的 Switch
+          return h(
+            Tooltip,
+            {
+              placement: 'top',
+              title: '暂无权限',
+            },
+            {
+              default: () =>
+                h(Switch, {
+                  checked,
+                  checkedChildren,
+                  checkedValue,
+                  disabled: true,
+                  unCheckedChildren,
+                  unCheckedValue,
+                }),
+            },
+          );
+        }
+        // 有权限时正常显示 Switch
         return h(Switch, {
           checked,
           checkedChildren,

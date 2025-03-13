@@ -49,11 +49,12 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['album:cv:update'],
         checkedChildren: '是',
         checkedValue: 1,
         id: 'cv_id',
         name: 'CellStatusSwitch',
-        path: '/featured/cv/updateCv/',
+        path: '/featured/cv/updateCv',
         reload: init,
         unCheckedChildren: '否',
         unCheckedValue: 0,

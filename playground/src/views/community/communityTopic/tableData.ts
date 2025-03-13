@@ -44,6 +44,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['social:topic:update'],
         checkedChildren: '发布',
         checkedValue: 1,
         id: 'social_topic_id',

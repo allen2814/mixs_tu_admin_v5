@@ -48,6 +48,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['album:barrage:status'],
         checkedChildren: '是',
         checkedValue: 1,
         id: 'id',

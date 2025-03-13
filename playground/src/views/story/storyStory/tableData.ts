@@ -88,6 +88,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['social:story:change_status'],
         checkedChildren: '上架',
         checkedValue: '1',
         id: 'user_story_id',
@@ -104,6 +105,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['album:album:review', 'album:album:spread'],
         checkedChildren: '是',
         checkedValue: 1,
         fieldValue: 'spread_status',

@@ -40,6 +40,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['social:story:comment:update'],
         checkedChildren: '是',
         checkedValue: 1,
         id: 'comment_id',
@@ -55,6 +56,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['social:story:comment:update'],
         checkedChildren: '是',
         checkedValue: 1,
         id: 'comment_id',
@@ -70,6 +72,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['social:story:comment:update'],
         checkedChildren: '是',
         checkedValue: 1,
         id: 'comment_id',
@@ -85,6 +88,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['social:story:comment:update'],
         checkedChildren: '是',
         checkedValue: -3,
         fieldValue: 'status',

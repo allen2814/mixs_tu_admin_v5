@@ -240,7 +240,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         triggerFields: ['path', 'album_id'],
       },
-      fieldName: 'album_sound_id',
+      fieldName: 'sound_id',
       label: '章节',
       renderComponentContent: () => {
         return {

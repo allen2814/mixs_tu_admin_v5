@@ -44,6 +44,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['album:comment:filter'],
         checkedChildren: '是',
         checkedValue: 1,
         id: 'comment_id',
@@ -59,6 +60,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['album:comment:recommend'],
         checkedChildren: '是',
         checkedValue: 1,
         id: 'comment_id',
@@ -74,6 +76,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['album:comment:top'],
         checkedChildren: '是',
         checkedValue: 1,
         id: 'comment_id',
@@ -89,6 +92,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['album:comment:user'],
         checkedChildren: '是',
         checkedValue: -3,
         fieldValue: 'status',
