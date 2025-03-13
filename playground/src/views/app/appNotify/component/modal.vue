@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import type { AppNotifyFormData } from '../typings';
 
-import type { AlbumInfo } from '#/views/album/albumAlbum/typings';
+import type { AlbumInfo, AlbumSound } from '#/views/album/albumAlbum/typings';
+import type { StoryInfo } from '#/views/story/storyStory/typings';
 
 import { h, ref } from 'vue';
 
@@ -12,11 +13,18 @@ import { message, Spin } from 'ant-design-vue';
 import dayjs, { Dayjs } from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
-import { createAppNotifyApi, getAlbumListApi, pushAppNotifyApi } from '#/api';
+import {
+  createAppNotifyApi,
+  getAlbumListApi,
+  getAlbumSoundListApi,
+  getStoryListApi,
+  pushAppNotifyApi,
+} from '#/api';
 
 const data = ref<any>({});
 const fetching = ref(false);
 const album_id = ref<string>('');
+const novel_id = ref<string>('');
 const loadingTest = ref(false);
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
@@ -113,12 +121,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             value: 'work_detail',
           },
           {
-            label: '开通会员页',
-            value: 'become_vip',
+            label: '播放页',
+            value: 'album_player',
           },
           {
-            label: '活动页面',
-            value: 'activity',
+            label: '小说详情页',
+            value: 'novel_details',
           },
         ],
       },
@@ -149,15 +157,129 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           showSearch: true,
         };
       },
-
       dependencies: {
         show(values) {
           return values.path === 'work_detail';
         },
         triggerFields: ['path'],
       },
+      fieldName: 'work_detail_id',
+      label: '剧集',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: item?.info?.name,
+              value: item?.info?.album_id,
+            }));
+          },
+          api: getAlbumListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            album_id.value = value;
+          }, 500),
+          params: {
+            keyword: album_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.path === 'album_player';
+        },
+        triggerFields: ['path'],
+      },
       fieldName: 'album_id',
       label: '剧集',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        if (!formModel.album_id) {
+          return {
+            afterFetch: () => {
+              return [];
+            },
+          };
+        }
+        return {
+          afterFetch: (data: AlbumSound[]) => {
+            return data.map((item: AlbumSound) => ({
+              label: item.info?.name,
+              value: item.info?.album_sound_id,
+            }));
+          },
+          api: getAlbumSoundListApi,
+          filterOption: false,
+          immediate: false,
+          notFoundContent: fetching.value ? undefined : null,
+          params: { album_id: formModel.album_id },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.path === 'album_player' && values.album_id;
+        },
+        triggerFields: ['path', 'album_id'],
+      },
+      fieldName: 'album_sound_id',
+      label: '章节',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: StoryInfo[] }) => {
+            return data.items?.map((item: StoryInfo) => ({
+              label: item?.title,
+              value: item?.user_story_id,
+            }));
+          },
+          api: getStoryListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            novel_id.value = value;
+          }, 500),
+          params: {
+            search_key: novel_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.path === 'novel_details';
+        },
+        triggerFields: ['path'],
+      },
+      fieldName: 'novel_id',
+      label: '小说',
       renderComponentContent: () => {
         return {
           notFoundContent: fetching.value ? h(Spin) : undefined,
