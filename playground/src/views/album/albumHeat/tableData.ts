@@ -14,6 +14,7 @@ export const columns = [
   },
   {
     field: 'heat_value',
+    slots: { default: 'heatValue' },
     title: '热度值(w)',
   },
   {

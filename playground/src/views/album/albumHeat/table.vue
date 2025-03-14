@@ -6,7 +6,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Button } from 'ant-design-vue';
+import { Button, Popover } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getAlbumHeatListApi } from '#/api/album/albumHeat';
@@ -63,6 +63,16 @@ const openModal = (isUpdate?: boolean, row?: AlbumHeatInfo) => {
 <template>
   <div>
     <Grid>
+      <template #heatValue="{ row = {} }">
+        <Popover trigger="hover">
+          <template #content>
+            <p>初始值：{{ row.initial_value ?? '--' }}</p>
+            <p>最低值：{{ row.minimum_value ?? '--' }}</p>
+            <p>衰减系数：{{ row.decay_coefficient?.toFixed?.(4) ?? '--' }}</p>
+          </template>
+          <a class="font-medium">{{ row.heat_value?.toFixed?.(2) }}w</a>
+        </Popover>
+      </template>
       <template #action="{ row }">
         <Button
           key="list-story-update"
