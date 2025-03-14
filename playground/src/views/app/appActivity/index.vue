@@ -60,7 +60,13 @@ const deleteActivity = async (item: AppActivityInfo) => {
   <div class="p-2">
     <Card title="活动位列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建活动位 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['featured:activity:save']"
+        >
+          创建活动位
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -69,6 +75,7 @@ const deleteActivity = async (item: AppActivityInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['featured:activity:update']"
           >
             编辑
           </Button>
@@ -84,6 +91,7 @@ const deleteActivity = async (item: AppActivityInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['featured:activity:delete']"
             >
               删除
             </Button>

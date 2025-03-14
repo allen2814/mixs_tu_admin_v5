@@ -3,6 +3,8 @@ import type { AppSensitiveFormData } from './typings';
 
 import { nextTick, onMounted, reactive, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
+
 import { Button, Card, Input, message, Space, Tag } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
@@ -105,6 +107,7 @@ async function handleReset() {
   setValues({ name: '' });
   fetch();
 }
+const { hasAccessByCodes } = useAccess();
 </script>
 
 <template>
@@ -113,7 +116,7 @@ async function handleReset() {
       <div class="w-1/3">
         <QueryForm />
       </div>
-      <div style="margin-bottom: 10px" v-auth="['album:role:save']">
+      <div style="margin-bottom: 10px" v-access:code="['app:sensitive:save']">
         <Input
           v-if="state.inputVisible"
           ref="inputRef"
@@ -135,7 +138,11 @@ async function handleReset() {
       </div>
       <Space :size="[8, 16]" wrap>
         <template v-for="item in state.tags" :key="item.sensitive_words_id">
-          <Tag closable class="tagStyle" @close.prevent="handleClose(item)">
+          <Tag
+            :closable="hasAccessByCodes(['AC_100030'])"
+            class="tagStyle"
+            @close.prevent="handleClose(item)"
+          >
             {{ item.name }}
           </Tag>
         </template>

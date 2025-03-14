@@ -81,7 +81,13 @@ const downloadFile = async (row: AppVersionInfo) => {
   <div class="p-2">
     <Card title="版本列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建版本 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['setting:app:save']"
+        >
+          创建版本
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -98,6 +104,7 @@ const downloadFile = async (row: AppVersionInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['setting:app:update']"
           >
             编辑
           </Button>
@@ -113,6 +120,7 @@ const downloadFile = async (row: AppVersionInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['setting:app:delete']"
             >
               删除
             </Button>

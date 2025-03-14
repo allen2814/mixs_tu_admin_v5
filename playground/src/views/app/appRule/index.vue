@@ -95,7 +95,13 @@ const deleteRule = async (item: AppRuleInfo) => {
       @tab-change="handleTabChange"
     >
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建规则 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['recharge:rule:create']"
+        >
+          创建规则
+        </Button>
       </template>
       <Grid :key="activeKey">
         <template #edit_num="{ row }">
@@ -168,6 +174,7 @@ const deleteRule = async (item: AppRuleInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['recharge:rule:update']"
           >
             编辑
           </Button>
@@ -183,6 +190,7 @@ const deleteRule = async (item: AppRuleInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['recharge:rule:delete']"
             >
               删除
             </Button>

@@ -81,7 +81,13 @@ const deleteNotify = async (item: AppNotifyInfo) => {
   <div class="p-2">
     <Card title="系统通知">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建通知 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['app:notify:save']"
+        >
+          创建通知
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -93,6 +99,7 @@ const deleteNotify = async (item: AppNotifyInfo) => {
             :disabled="
               !(dayjs().diff(row.updated_at, 'day') <= 5 && row.status === 1)
             "
+            v-access:code="['app:notify:update']"
           >
             更新数据
           </Button>
@@ -108,6 +115,7 @@ const deleteNotify = async (item: AppNotifyInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['app:notify:delete']"
             >
               删除
             </Button>

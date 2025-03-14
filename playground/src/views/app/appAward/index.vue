@@ -69,7 +69,13 @@ const deleteAward = async (item: AppAwardInfo) => {
   <div class="p-2">
     <Card title="奖品管理列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建奖品 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['activity:award:save']"
+        >
+          创建奖品
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -78,6 +84,7 @@ const deleteAward = async (item: AppAwardInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['activity:award:update']"
           >
             编辑
           </Button>
@@ -93,6 +100,7 @@ const deleteAward = async (item: AppAwardInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['activity:award:delete']"
             >
               删除
             </Button>
