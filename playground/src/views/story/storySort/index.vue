@@ -39,7 +39,7 @@ const gridOptions: VxeGridProps<StorySortInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -48,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -63,7 +63,7 @@ const deleteSort = async (item: StorySortInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 

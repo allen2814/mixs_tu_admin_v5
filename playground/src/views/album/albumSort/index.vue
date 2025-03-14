@@ -27,7 +27,7 @@ const gridOptions: VxeGridProps<AlbumSortInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -36,7 +36,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: AlbumSortInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -51,7 +51,7 @@ const deleteSort = async (item: AlbumSortInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 

@@ -39,7 +39,7 @@ const gridOptions: VxeGridProps<AlbumRoleInfo> = {
   },
 };
 
-const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
 
 const [Drawer, drawerApi] = useVbenDrawer({
   onCancel() {
@@ -65,7 +65,7 @@ const deleteRole = async (row: AlbumRoleInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,

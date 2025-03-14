@@ -40,7 +40,7 @@ const gridOptions: VxeGridProps<AppVersionInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -49,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: AppVersionInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -64,7 +64,7 @@ const deleteVersion = async (item: AppVersionInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 
 const downloadFile = async (row: AppVersionInfo) => {

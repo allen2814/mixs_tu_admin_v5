@@ -46,7 +46,7 @@ const gridOptions: VxeGridProps<CopyrightInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -58,7 +58,7 @@ const [ReviewModal, reviewModalApi] = useVbenModal({
 
 const openReviewModal = (row: CopyrightInfo) => {
   reviewModalApi.setData({
-    reload,
+    reload: query,
     row,
   });
   reviewModalApi.open();
@@ -66,7 +66,7 @@ const openReviewModal = (row: CopyrightInfo) => {
 
 const openModal = (row: CopyrightInfo) => {
   modalApi.setData({
-    reload,
+    reload: query,
     row,
     type,
     updateUrl,

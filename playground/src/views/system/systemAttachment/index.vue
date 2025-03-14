@@ -36,7 +36,7 @@ const gridOptions: VxeGridProps<SystemAttachmentInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const deleteAttachment = async (item: SystemAttachmentInfo) => {
   const dele = await deleteSystemAttachmentApi({ ids: item?.id });
@@ -47,7 +47,7 @@ const deleteAttachment = async (item: SystemAttachmentInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 
 const downloadAttachment = (item: SystemAttachmentInfo) => {

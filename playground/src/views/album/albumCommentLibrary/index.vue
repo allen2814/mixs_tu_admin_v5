@@ -31,7 +31,7 @@ const gridOptions: VxeGridProps<AlbumCommentLibraryInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -40,7 +40,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: AlbumCommentLibraryInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -57,7 +57,7 @@ const deleteCommentLibrary = async (item: AlbumCommentLibraryInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 

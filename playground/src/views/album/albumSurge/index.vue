@@ -49,7 +49,7 @@ const gridOptions: VxeGridProps<AlbumSurgeInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -58,7 +58,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: AlbumSurgeInfo) => {
   modalApi.setData({
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -73,7 +73,7 @@ const deleteSurge = async (item: AlbumSurgeInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 

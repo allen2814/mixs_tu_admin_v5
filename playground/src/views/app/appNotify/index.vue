@@ -44,7 +44,7 @@ const gridOptions: VxeGridProps<AppNotifyInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -52,7 +52,7 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = () => {
   modalApi.setData({
-    reload,
+    reload: query,
   });
   modalApi.open();
 };
@@ -62,7 +62,7 @@ const refreshNotify = async (item: AppNotifyInfo) => {
   if (res) {
     message.success('操作成功');
   }
-  reload();
+  query();
 };
 const deleteNotify = async (item: AppNotifyInfo) => {
   const dele = await deleteAppNotifyApi({ ids: item?.system_messages_id });
@@ -73,7 +73,7 @@ const deleteNotify = async (item: AppNotifyInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 

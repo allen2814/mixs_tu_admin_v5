@@ -37,13 +37,13 @@ const gridOptions: VxeGridProps<CommunityTopicComent> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const handleRestore = async (row: CommunityTopicComent) => {
   const res = await restoreCommunityTopicComentApi(row.id);
   if (res) {
     message.success('恢复成功');
-    reload();
+    query();
   }
 };
 
@@ -56,7 +56,7 @@ const deleteTopicComment = async (item: CommunityTopicComent) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 

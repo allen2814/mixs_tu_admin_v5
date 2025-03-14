@@ -68,7 +68,7 @@ const gridOptions: VxeGridProps<MusicRecInfo> = {
     },
   },
 };
-const [Grid, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -79,7 +79,7 @@ const openModal = (isUpdate?: boolean, row?: MusicRecInfo) => {
     activeKey,
     categoryList: categoryList.value,
     isUpdate,
-    reload,
+    reload: query,
     row,
   });
   modalApi.open();
@@ -94,7 +94,7 @@ const deleteRec = async (item: MusicRecInfo) => {
       content: '删除失败',
     });
   }
-  reload();
+  query();
 };
 </script>
 
