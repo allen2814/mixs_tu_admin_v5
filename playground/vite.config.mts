@@ -10,7 +10,7 @@ export default defineConfig(async () => {
           '/basic-api': {
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/basic-api/, ''),
-            target: 'http://dev.manage.xiread.cn/basic-api',
+            target: 'http://dev.test.mixs.cn//basic-api',
             ws: true,
           },
         },

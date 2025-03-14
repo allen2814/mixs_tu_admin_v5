@@ -2,10 +2,6 @@ import type { AlbumCvInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h } from 'vue';
-
-import { Avatar } from 'ant-design-vue';
-
 export const columns = (init: () => void) =>
   [
     {
@@ -17,18 +13,8 @@ export const columns = (init: () => void) =>
       title: '昵称',
     },
     {
+      cellRender: { name: 'CellAvatar' },
       field: 'avatar',
-      slots: {
-        default: ({ row: { info } }: { row: AlbumCvInfo }) => {
-          if (!info) return '';
-          return h(Avatar, {
-            size: 'large',
-            src:
-              info.avatar ??
-              'http://backend.xiread.cn/uploadfile/20240519/650691531979632640.png',
-          });
-        },
-      },
       title: '头像',
     },
     {

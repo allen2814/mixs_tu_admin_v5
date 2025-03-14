@@ -168,6 +168,19 @@ setupVbenVxeTable({
       },
     });
 
+    vxeUI.renderer.add('CellAvatar', {
+      renderTableDefault(_renderOpts, params) {
+        const { column, row } = params;
+        const src = row.info ? row.info[column.field] : row[column.field];
+        return h(Avatar, {
+          size: 'large',
+          src:
+            src ??
+            'http://backend.xiread.cn/uploadfile/20240519/650691531979632640.png',
+        });
+      },
+    });
+
     vxeUI.renderer.add('CellIp', {
       renderTableDefault(_renderOpts, params) {
         const { row } = params;

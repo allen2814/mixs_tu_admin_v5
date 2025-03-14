@@ -54,7 +54,7 @@ const props = reactive({
   splitLine: false,
 });
 
-const selectedKeys = ref<string[]>(['1']);
+const selectedKeys = ref<string[]>(['']);
 const inputValue = ref<string>('');
 const loadingPermissions = ref<boolean>(false);
 const permissions = ref<DataNode[]>([]);
@@ -138,7 +138,7 @@ async function loadPermissions() {
       {},
     )) as unknown as DataNode[];
     permissions.value = res;
-    permissions.value.unshift({ id: 'all', key: 'all', label: '所有部门' });
+    permissions.value.unshift({ id: '', key: '', label: '所有部门' });
   } finally {
     loadingPermissions.value = false;
   }
@@ -186,9 +186,7 @@ onMounted(() => {
           <Spin :spinning="loadingPermissions">
             <VbenTree
               :tree-data="permissions"
-              multiple
               bordered
-              :default-expanded-level="2"
               value-field="id"
               label-field="label"
             >
@@ -200,9 +198,15 @@ onMounted(() => {
           </Spin>
         </Card>
       </template>
-      <Card title="分类列表">
+      <Card title="账号列表">
         <template #extra>
-          <Button type="primary" @click="openModal()"> 创建分类 </Button>
+          <Button
+            type="primary"
+            @click="openModal()"
+            v-access:code="['system:user:save']"
+          >
+            创建账号
+          </Button>
         </template>
         <Grid>
           <template #action="{ row }">

@@ -2,20 +2,25 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 export const columns: VxeGridProps['columns'] = [
   {
-    field: 'id',
-    title: 'ID',
+    cellRender: { name: 'CellAvatar' },
+    field: 'avatar',
+    title: '头像',
   },
   {
-    field: 'name',
-    title: '分类名称',
+    field: 'username',
+    title: '用户名',
   },
   {
-    field: 'sort_order',
-    title: '排序',
+    field: 'nickname',
+    title: '昵称',
   },
   {
-    field: 'intro',
-    title: '备注',
+    field: 'phone',
+    title: '手机',
+  },
+  {
+    field: 'email',
+    title: '邮箱',
   },
   {
     field: 'action',

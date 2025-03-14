@@ -4,8 +4,6 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
 
-import { Avatar } from 'ant-design-vue';
-
 export const columns = [
   {
     field: 'nickname',
@@ -24,17 +22,8 @@ export const columns = [
     title: '用户',
   },
   {
+    cellRender: { name: 'CellAvatar' },
     field: 'avatar',
-    slots: {
-      default: ({ row: { avatar } }: { row: AlbumTeamInfo }) => {
-        return h(Avatar, {
-          size: 'large',
-          src:
-            avatar ??
-            'http://backend.xiread.cn/uploadfile/20240519/650691531979632640.png',
-        });
-      },
-    },
     title: '头像',
   },
   {
