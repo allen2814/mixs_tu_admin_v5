@@ -75,6 +75,7 @@ const deleteTopic = async (item: CommunityTopic) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['social:topic:delete']"
             >
               删除
             </Button>

@@ -4,7 +4,7 @@ import type { CommunityTopicComent } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, Card, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -71,6 +71,7 @@ const deleteTopicComment = async (item: CommunityTopicComent) => {
             type="link"
             @click="handleRestore(row)"
             :disabled="row.is_recover !== 1"
+            v-access:code="['social:topic:reply:update']"
           >
             恢复
           </Button>
@@ -86,6 +87,7 @@ const deleteTopicComment = async (item: CommunityTopicComent) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['social:topic:reply:delete']"
             >
               删除
             </Button>
