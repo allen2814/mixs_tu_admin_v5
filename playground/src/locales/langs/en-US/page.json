@@ -8,9 +8,74 @@
     "sendingCode": "SMS Code is sending...",
     "codeSentTo": "Code has been sent to {0}"
   },
-  "dashboard": {
-    "title": "Dashboard",
-    "analytics": "Analytics",
-    "workspace": "Workspace"
+  "album": {
+    "album": "Album",
+    "albumAlbum": "Album",
+    "albumSort": "Sort",
+    "albumComment": "Comment",
+    "albumCommentLibrary": "Comment Library",
+    "albumBarrage": "Barrage",
+    "albumGroup": "Group",
+    "albumCv": "CV",
+    "albumTeam": "Team",
+    "albumConsume": "Consume",
+    "albumRank": "Rank",
+    "albumSurge": "Surge",
+    "albumCvtheater": "CV Theater",
+    "albumFeatured": "Featured",
+    "albumHeat": "Heat"
+  },
+  "story": {
+    "story": "Story",
+    "storyStory": "Story",
+    "storyComment": "Comment",
+    "storySort": "Sort"
+  },
+  "music": {
+    "music": "Music",
+    "musicMusic": "Music",
+    "musicAlbum": "Album",
+    "musicRec": "Rec"
+  },
+  "user": {
+    "user": "User",
+    "userUser": "User List",
+    "userFeedback": "User Feedback"
+  },
+  "app": {
+    "app": "App",
+    "appVersion": "Version",
+    "appNotify": "Notify",
+    "appSensitive": "Sensitive",
+    "appActivity": "Activity",
+    "appRule": "Rule",
+    "appAward": "Award"
+  },
+  "permission": {
+    "permission": "Permission",
+    "permissionUser": "User",
+    "permissionRole": "Role",
+    "permissionDept": "Dept",
+    "permissionMenu": "Menu",
+    "permissionPost": "Post"
+  },
+  "community": {
+    "community": "Community",
+    "communityTopic": "Topic",
+    "communityTopicComment": "Topic Comment"
+  },
+  "copyright": {
+    "copyright": "Copyright",
+    "copyrightAlbum": "Copyright Album",
+    "copyrightStory": "Copyright Story",
+    "copyrightMusic": "Copyright Music"
+  },
+  "system": {
+    "system": "System",
+    "systemAttachment": "Attachment",
+    "systemNotify": "Notify",
+    "systemCrontab": "Crontab",
+    "systemCode": "Code",
+    "systemRedeem": "Redeem"
   }
 }

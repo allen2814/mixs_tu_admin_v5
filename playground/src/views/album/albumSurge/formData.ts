@@ -1,0 +1,43 @@
+import type { AlbumInfo } from '../albumAlbum/typings';
+
+import { h, ref } from 'vue';
+
+import { useDebounceFn } from '@vueuse/core';
+import { Spin } from 'ant-design-vue';
+
+import { getAlbumListApi } from '#/api';
+
+const fetching = ref(false);
+const album_id = ref<string>('');
+export const filterSchema = [
+  {
+    component: 'ApiSelect',
+    componentProps: () => {
+      return {
+        afterFetch: (data: { items: AlbumInfo[] }) => {
+          return data.items?.map((item: AlbumInfo) => ({
+            label: item?.info?.name,
+            value: item?.info?.album_id,
+          }));
+        },
+        api: getAlbumListApi,
+        filterOption: false,
+        notFoundContent: fetching.value ? undefined : null,
+        onSearch: useDebounceFn((value: string) => {
+          album_id.value = value;
+        }, 500),
+        params: {
+          keyword: album_id.value,
+        },
+        showSearch: true,
+      };
+    },
+    fieldName: 'album_id',
+    label: '剧集',
+    renderComponentContent: () => {
+      return {
+        notFoundContent: fetching.value ? h(Spin) : undefined,
+      };
+    },
+  },
+];

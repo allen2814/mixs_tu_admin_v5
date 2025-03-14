@@ -1,0 +1,238 @@
+<script lang="ts" setup>
+import type { Dayjs } from 'dayjs';
+
+import type { AlbumInfo, AlbumSound } from '../../albumAlbum/typings';
+import type { AlbumFeaturedItem, AlbumFeaturedTreeRootInfo } from '../typings';
+
+import { computed, h, markRaw, ref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { useDebounceFn } from '@vueuse/core';
+import { message, Spin } from 'ant-design-vue';
+import dayjs from 'dayjs';
+
+import { useVbenForm } from '#/adapter/form';
+import {
+  createAlbumFeaturedItemApi,
+  getAlbumListApi,
+  getAlbumSoundListApi,
+  updateAlbumFeaturedItemApi,
+} from '#/api';
+import UploadImage from '#/views/common/upload/uploadImage.vue';
+
+const data = ref<any>({});
+const fetching = ref(false);
+const album_id = ref<string>('');
+const fileList = computed(() => {
+  const { row } = data.value;
+  return row?.thumb_url ? [{ url: row?.thumb_url }] : [];
+});
+
+const schemas = ref<any[]>([]);
+
+const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
+  const sign = init?.sign;
+  const map = {
+    'home/across': {
+      height: 507,
+      title: '首页横幅，长方形，尺寸为：1053 * 507',
+      width: 1053,
+    },
+    'home/week': {
+      height: 336,
+      title: '精品周更，长方形，尺寸为：516 * 336',
+      width: 516,
+    },
+  };
+  const value = Object.keys(map).includes(sign)
+    ? map[sign as keyof typeof map]
+    : {};
+  schemas.value = [
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: item?.info?.name,
+              value: item?.info?.album_id,
+            }));
+          },
+          api: getAlbumListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            album_id.value = value;
+          }, 500),
+          params: {
+            keyword: album_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      fieldName: 'album_id',
+      label: '关联剧集',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        return {
+          afterFetch: (data: AlbumSound[]) => {
+            return data.map((item: AlbumSound) => ({
+              label: item.info?.name,
+              value: item.info?.album_sound_id,
+            }));
+          },
+          api: getAlbumSoundListApi,
+          filterOption: false,
+          immediate: false,
+          notFoundContent: fetching.value ? undefined : null,
+          params: { album_id: formModel.album_id },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show(values: Record<string, any>) {
+          return !!values.album_id;
+        },
+        triggerFields: ['album_id'],
+      },
+      fieldName: 'sound_id',
+      label: '关联章节',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+    },
+    {
+      component: markRaw(UploadImage),
+      componentProps: {
+        filed: 'thumb_url',
+        fileList,
+        ...value,
+        path: 'manage/album/featured/cover',
+        size: 5,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'thumb_url',
+      label: '封面',
+      rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      defaultValue: 1,
+      fieldName: 'sort_order',
+      label: '排序',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '启用', value: 1 },
+          { label: '禁用', value: 0 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'status',
+      label: '状态',
+      rules: 'required',
+    },
+    {
+      component: 'RangePicker',
+      componentProps: {
+        disabledDate: (current: Dayjs) => {
+          return current && current < dayjs();
+        },
+        format: 'YYYY-MM-DD HH:mm',
+        showTime: true,
+      },
+      fieldName: 'between_time',
+      label: '有效时间',
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        autoSize: { maxRows: 15, minRows: 3 },
+        showCount: true,
+      },
+      fieldName: 'description',
+      label: '描述',
+    },
+  ];
+};
+
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-4/5',
+    },
+  },
+  fieldMappingTime: [
+    ['between_time', ['start_time', 'end_time'], 'YYYY-MM-DD HH:mm:ss'],
+  ],
+  layout: 'horizontal',
+  schema: schemas,
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-1',
+});
+
+const [Modal, modalApi] = useVbenModal({
+  draggable: true,
+  onCancel() {
+    data.value.reload?.();
+    modalApi.close();
+  },
+  onConfirm: async () => {
+    const isValid = await validate();
+    if (isValid.valid) {
+      const formData = (await getValues()) as AlbumFeaturedItem;
+      formData.type = 1;
+      formData.category_id = data.value?.category_id;
+      try {
+        await (data.value.isUpdate
+          ? updateAlbumFeaturedItemApi(formData, data.value.row?.id)
+          : createAlbumFeaturedItemApi(formData));
+        message.success('操作成功');
+        modalApi.close();
+      } catch (error) {
+        console.error(error);
+      } finally {
+        data.value.reload?.();
+      }
+    }
+  },
+  onOpenChange: async (isOpen: boolean) => {
+    if (isOpen) {
+      const init = modalApi.getData<Record<string, any>>();
+      data.value = init;
+      updateSchemas(init as AlbumFeaturedTreeRootInfo);
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+          between_time: init.row.start_time
+            ? [dayjs(init.row.start_time), dayjs(init.row.end_time)]
+            : undefined,
+        });
+      }
+    }
+  },
+});
+const titleMap = computed(() => {
+  const { isUpdate } = data.value;
+  return isUpdate ? '编辑推荐位' : '创建推荐位';
+});
+</script>
+<template>
+  <Modal destroy-on-close :title="titleMap">
+    <BaseForm class="mt-2" />
+  </Modal>
+</template>

@@ -1,0 +1,385 @@
+<script lang="ts" setup>
+import type { Dayjs } from 'dayjs';
+
+import type { AlbumFormData } from '../typings';
+
+import type { BaseSelectMap } from '#/views/common/typings';
+
+import { computed, markRaw, ref } from 'vue';
+
+import { useVbenModal, z } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+import dayjs from 'dayjs';
+
+import { useVbenForm } from '#/adapter/form';
+import { createAlbumApi, getAlbumSortListApi, updateAlbumApi } from '#/api';
+import TagsFields from '#/views/common/tag/modules/tagsFields.vue';
+import UploadImage from '#/views/common/upload/uploadImage.vue';
+
+import CronTwoFields from '../modules/cronTwoFields.vue';
+import SeriesTwoFields from '../modules/seriesTwoFields.vue';
+
+const data = ref<any>({});
+const fileList = computed(() => {
+  const { row } = data.value;
+  return row?.info?.cover ? [{ url: row?.info?.cover }] : [];
+});
+const tags = computed(() => {
+  const { isUpdate, row } = data.value;
+  if (!isUpdate) return [];
+  return row?.info?.tags ? row?.info?.tags.split(',') : [];
+});
+
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-4/5',
+    },
+  },
+  fieldMappingTime: [
+    ['series', ['series_parent', 'series_alias'], ['0', '1']],
+    ['cron', ['cron_rule_date', 'cron_rule_time'], ['0', '1']],
+  ],
+  layout: 'horizontal',
+  schema: [
+    {
+      component: 'Input',
+      componentProps: {
+        allowClear: true,
+      },
+      fieldName: 'name',
+      label: '剧集名',
+      rules: 'required',
+    },
+    {
+      component: markRaw(UploadImage),
+      componentProps: {
+        filed: 'cover',
+        fileList,
+        height: 336,
+        path: 'manage/album/cover',
+        size: 5,
+        title: '标准图，正方形，尺寸为：336*336',
+        width: 336,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'cover',
+      formItemClass: 'col-span-1',
+      label: '封面',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      componentProps: {
+        allowClear: true,
+      },
+      fieldName: 'alias',
+      label: '别名',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '连载中', value: 2 },
+          { label: '已完结', value: 1 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'status',
+      label: '剧集状态',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '全一季', value: 1 },
+          { label: '全一期', value: 2 },
+          { label: '多季', value: 3 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'series_type',
+      label: '系列类型',
+      rules: 'required',
+    },
+    {
+      component: markRaw(SeriesTwoFields),
+      defaultValue: [undefined, ''],
+      dependencies: {
+        show: (e: Partial<AlbumFormData>) => {
+          return e.series_type === 3;
+        },
+        triggerFields: ['series_type'],
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'series',
+      label: '关联剧集',
+      rules: z.tuple([
+        z.number({
+          required_error: '请选择剧集',
+        }),
+        z
+          .string({
+            required_error: '请输入季数',
+          })
+          .min(1, '请输入季数'),
+      ]),
+    },
+    {
+      component: markRaw(CronTwoFields),
+      defaultValue: [undefined, undefined],
+      dependencies: {
+        show: (e: Partial<AlbumFormData>) => {
+          return e.status === 2 && e.series_type !== 2;
+        },
+        triggerFields: ['status', 'series_type'],
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'cron',
+      label: '更新时间',
+      rules: z.tuple([
+        z.string({
+          required_error: '请选择更新周期',
+        }),
+        z.string({
+          required_error: '请选择更新时间',
+        }),
+      ]),
+    },
+    {
+      component: 'DatePicker',
+      componentProps: () => {
+        const currentValue = dayjs().add(1, 'hour').format('HH:mm');
+        return {
+          class: 'w-[180px]',
+          disabledDate: (current: Dayjs | null) => {
+            if (!current) return false;
+            return current.isBefore(dayjs());
+          },
+          showNow: false,
+          showTime: {
+            defaultValue: dayjs(currentValue, 'HH:mm'),
+            format: 'HH:mm',
+          },
+          valueFormat: 'YYYY-MM-DD HH:mm',
+        };
+      },
+      defaultValue: undefined,
+      dependencies: {
+        show: (e: Partial<AlbumFormData>) => {
+          return e.status === 2 && e.series_type === 2;
+        },
+        triggerFields: ['status', 'series_type'],
+      },
+      fieldName: 'cron_date',
+      help: '不可选择当下之前时间',
+      label: '更新日期',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '原创', value: 1 },
+          { label: '转载', value: 2 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'origin',
+      label: '创作类型',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '否', value: 0 },
+          { label: '是', value: 1 },
+        ],
+      },
+      defaultValue: 0,
+      fieldName: 'is_vip',
+      label: 'VIP专享',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '否', value: 0 },
+          { label: '是', value: 1 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'is_new',
+      label: '是否新品',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '否', value: 0 },
+          { label: '是', value: 1 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'is_exclusive',
+      label: '是否独播',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '清水', value: 1 },
+          { label: '擦边', value: 2 },
+          { label: '严重', value: 3 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'sensitivity',
+      label: '敏感度',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '否', value: 0 },
+          { label: '是', value: 1 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'is_commercial',
+      label: '是否商用',
+      rules: 'required',
+    },
+    {
+      component: 'DatePicker',
+      componentProps: {
+        class: 'w-[180px]',
+        showTime: true,
+        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      },
+      fieldName: 'publish_at',
+      label: '发布时间',
+    },
+    {
+      component: markRaw(TagsFields),
+      componentProps: {
+        defaultValue: tags,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'tags',
+      label: '标签',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: {
+        afterFetch: (data: BaseSelectMap[] | undefined) => {
+          if (!Array.isArray(data)) {
+            return [];
+          }
+          return data.map((item: BaseSelectMap) => ({
+            label: item.name,
+            value: item.id,
+          }));
+        },
+        api: getAlbumSortListApi,
+      },
+      fieldName: 'album_sort_id',
+      label: '剧集分类',
+    },
+    {
+      component: 'Input',
+      componentProps: {
+        allowClear: true,
+      },
+      fieldName: 'author',
+      label: '原著作者',
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        allowClear: true,
+        autoSize: { maxRows: 7, minRows: 4 },
+        showCount: true,
+      },
+      fieldName: 'intro',
+      label: '简介',
+    },
+  ],
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-1',
+});
+
+const [Modal, modalApi] = useVbenModal({
+  draggable: true,
+  onCancel() {
+    data.value.reload?.();
+    modalApi.close();
+  },
+  onConfirm: async () => {
+    const isValid = await validate();
+    if (isValid.valid) {
+      const formData = await getValues();
+      formData.tags = Array.isArray(formData.tags)
+        ? formData.tags.join(',')
+        : formData.tags;
+      try {
+        const params = {
+          album: { status: 0 },
+          info: formData,
+          ...formData,
+        } as unknown as AlbumFormData;
+        await (data.value.isUpdate
+          ? updateAlbumApi(params, data.value.row?.album_id)
+          : createAlbumApi(params));
+        message.success('操作成功');
+        modalApi.close();
+      } catch (error) {
+        console.error(error);
+      } finally {
+        data.value.reload?.();
+      }
+    }
+  },
+  onOpenChange: async (isOpen: boolean) => {
+    if (isOpen) {
+      const init = modalApi.getData<Record<string, any>>();
+      data.value = init;
+      const {
+        cron_rule_date,
+        cron_rule_time,
+        info = {},
+        series = [],
+      } = init.row ?? {};
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+          ...info,
+          cron: cron_rule_date
+            ? [cron_rule_date, cron_rule_time]
+            : [undefined, undefined],
+          series: series
+            ? [series.parent_album_id, series.alias]
+            : [undefined, ''],
+        });
+      }
+    }
+  },
+});
+
+const titleMap = computed(() => {
+  const { isUpdate } = data.value;
+  return isUpdate ? '编辑广播剧' : '创建广播剧';
+});
+</script>
+<template>
+  <Modal destroy-on-close :title="titleMap" class="w-[35%]">
+    <BaseForm class="mt-2" />
+  </Modal>
+</template>

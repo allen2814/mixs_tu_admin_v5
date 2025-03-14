@@ -52,8 +52,7 @@ withDefaults(defineProps<Props>(), {
         v-if="src"
         :alt="text"
         :src="src"
-        :size="logoSize"
-        class="relative rounded-none bg-transparent"
+        class="relative w-28 rounded-none bg-transparent"
       />
       <span
         v-if="!collapsed"

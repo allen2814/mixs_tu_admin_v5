@@ -1,0 +1,196 @@
+import type { SelectOption } from '@vben/types';
+
+import type { BaseListApiParams } from '../typings';
+
+import type {
+  AlbumAlbumCvFormData,
+  AlbumFormData,
+  AlbumInfo,
+  AlbumRoleInfo,
+  AlbumSoundFormData,
+  AlbumTeamBind,
+} from '#/views/album/albumAlbum/typings';
+
+import { requestClient } from '../request';
+
+interface AlbumSoundListParams extends BaseListApiParams {
+  album_id?: number;
+}
+
+interface AlbumRoleListParams extends BaseListApiParams {
+  album_id?: number;
+  search_key?: string;
+}
+
+interface AlbumCvListParams extends BaseListApiParams {
+  album_id?: number;
+  type_id?: number;
+}
+
+interface AlbumListParams extends BaseListApiParams {
+  platformType?: string;
+}
+
+interface AlbumSeriesListParams extends BaseListApiParams {
+  keyword?: string;
+}
+
+interface DeleteAlbumParams {
+  ids: number;
+}
+
+/**
+ * 获取剧集列表
+ */
+export async function getAlbumListApi(params: AlbumListParams) {
+  return requestClient.get<AlbumInfo[]>('/album/album/index', { params });
+}
+
+/**
+ * 获取关联剧集列表
+ */
+export async function getAlbumSelectListApi(params: { keyword: string }) {
+  return requestClient.get<AlbumInfo[]>('/album/album/select', { params });
+}
+
+/**
+ * 获取关联剧集列表
+ */
+export async function getAlbumSeriesListApi(params: AlbumSeriesListParams) {
+  return requestClient.get<SelectOption[]>('/album/album/series', { params });
+}
+
+/**
+ * 创建剧集
+ */
+export async function createAlbumApi(params: AlbumFormData) {
+  return requestClient.post<[]>('/album/album/save', params);
+}
+
+/**
+ * 编辑剧集
+ */
+export async function updateAlbumApi(params: AlbumFormData, ids: number) {
+  return requestClient.put<any>(`/album/album/update/${ids}`, params);
+}
+
+/**
+ * 剧集,音频审核
+ */
+export async function updateAlbumReviewApi(
+  params: AlbumFormData,
+  ids: number,
+  path: string,
+) {
+  return requestClient.put<any>(`${path}/${ids}`, params);
+}
+
+/**
+ * 删除剧集
+ */
+export async function deleteAlbumApi(data: DeleteAlbumParams) {
+  return requestClient.delete<string[]>(`/album/album/delete`, {
+    data,
+  });
+}
+
+export async function albumTeamBindApi(params: AlbumTeamBind) {
+  return requestClient.post<string[]>(`/album/team/bind`, params);
+}
+
+/**
+ * 获取音频
+ */
+export async function getAlbumSoundListApi(params: AlbumSoundListParams) {
+  return requestClient.get('/album/audio/index', { params });
+}
+
+/**
+ * 创建音频
+ */
+export async function createAlbumSoundApi(params: AlbumSoundFormData) {
+  return requestClient.post<[]>('/album/audio/save', params);
+}
+
+/**
+ * 编辑音频
+ */
+export async function updateAlbumSoundApi(
+  params: AlbumSoundFormData,
+  ids: number,
+) {
+  return requestClient.put<any>(`/album/audio/update/${ids}`, params);
+}
+
+/**
+ * 删除音频
+ */
+export async function deleteAlbumSoundApi(params: { ids: number }) {
+  return requestClient.delete('/album/audio/delete', { params });
+}
+
+/**
+ * 获取角色组列表
+ */
+export async function getAlbumRoleListApi(params: AlbumRoleListParams) {
+  return requestClient.get<AlbumRoleInfo[]>('/album/role/index', { params });
+}
+
+/**
+ * 获取角色下拉
+ */
+export async function getAlbumRoleSelectListApi(params: AlbumRoleListParams) {
+  return requestClient.get<AlbumRoleInfo[]>('/album/role/list', { params });
+}
+
+/**
+ * 删除角色组
+ */
+export async function deleteAlbumRoleApi(params: { ids: number }) {
+  return requestClient.delete('/album/role/album/delete', { params });
+}
+
+/**
+ * 获取CV绑定列表
+ */
+export function getAlbumAlbumCvListApi(params: AlbumCvListParams) {
+  return requestClient.get('/album/album/cv/index', { params });
+}
+
+/**
+ * 创建CV绑定
+ */
+export function createAlbumAlbumCvApi(params: AlbumAlbumCvFormData) {
+  return requestClient.post('/album/album/cv/save', params);
+}
+
+/**
+ * 更新CV绑定
+ */
+export function updateAlbumAlbumCvApi(
+  params: AlbumAlbumCvFormData,
+  ids: number,
+) {
+  return requestClient.put<any>(`/album/album/cv/update/${ids}`, params);
+}
+
+/**
+ * 删除V绑定
+ */
+export function deleteAlbumAlbumCvApi(params: { ids: number }) {
+  return requestClient.delete('/album/album/cv/delete', { params });
+}
+
+/**
+ * 获取CV下拉列表
+ */
+export function getAlbumCvInfoListApi(params: BaseListApiParams) {
+  return requestClient.get('/album/cv/info', { params });
+}
+
+/**
+ * 获取角色下拉列表
+ */
+export function getAlbumRoleInfoListApi(params: BaseListApiParams) {
+  return requestClient.get('/album/role/index', { params });
+}

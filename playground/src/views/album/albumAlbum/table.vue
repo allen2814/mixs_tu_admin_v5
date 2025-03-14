@@ -1,0 +1,270 @@
+<script setup lang="ts">
+import type { AlbumInfo } from './typings';
+
+import type { VbenFormProps } from '#/adapter/form';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { computed } from 'vue';
+
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
+
+import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { deleteAlbumApi, getAlbumListApi } from '#/api';
+
+import CvExtraDrawer from './component/cvDrawer.vue';
+import ExtraDrawer from './component/drawer.vue';
+import ReviewExtraModal from './component/reviewModal.vue';
+import RoleExtraDrawer from './component/roleDrawer.vue';
+import TeamExtraModal from './component/teamModal.vue';
+import { filterSchema } from './formData';
+import { columns } from './tableData';
+
+const { platformType } = defineProps<{
+  platformType: string;
+}>();
+
+const emit = defineEmits<{
+  (e: 'openModal', isUpdate: boolean, row?: AlbumInfo): void;
+}>();
+const gridColumns = computed(() => {
+  const col = columns(init)?.filter((it) => {
+    if (platformType === '1' && it.field === 'preview') {
+      return false;
+    }
+    return true;
+  });
+  return col;
+});
+
+const formOptions: VbenFormProps = {
+  collapsed: false,
+  schema: filterSchema,
+  showCollapseButton: true,
+  submitOnEnter: true,
+};
+
+const gridOptions: VxeGridProps<AlbumInfo> = {
+  columns: gridColumns.value,
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }, formValues) => {
+        return await getAlbumListApi({
+          orderBy: 'album_id',
+          orderType: 'desc',
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          platformType,
+          ...formValues,
+        });
+      },
+    },
+  },
+};
+
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+
+const [SoundDrawer, soundDrawerApi] = useVbenDrawer({
+  connectedComponent: ExtraDrawer,
+});
+const openSoundDrawer = (id?: number) => {
+  soundDrawerApi.setData({
+    album_id: id,
+    platformType,
+    reload: query,
+  });
+  soundDrawerApi.open();
+};
+
+const [RoleDrawer, roleDrawerApi] = useVbenDrawer({
+  connectedComponent: RoleExtraDrawer,
+});
+const openRoleDrawer = (id?: number) => {
+  roleDrawerApi.setData({
+    album_id: id,
+    reload: query,
+  });
+  roleDrawerApi.open();
+};
+
+const [CvDrawer, cvDrawerApi] = useVbenDrawer({
+  connectedComponent: CvExtraDrawer,
+});
+const openCvDrawer = (row: AlbumInfo) => {
+  cvDrawerApi.setData({
+    reload: query,
+    row,
+  });
+  cvDrawerApi.open();
+};
+
+const [ReviewModal, reviewModalApi] = useVbenModal({
+  connectedComponent: ReviewExtraModal,
+});
+const openReviewModal = (row: AlbumInfo) => {
+  reviewModalApi.setData({
+    id: row.album_id,
+    path: '/album/album/review',
+    reload: query,
+    row,
+  });
+  reviewModalApi.open();
+};
+
+const [TeamModal, teamModalApi] = useVbenModal({
+  connectedComponent: TeamExtraModal,
+});
+const openTeamModal = (id?: number) => {
+  teamModalApi.setData({
+    album_id: id,
+    reload: query,
+  });
+  teamModalApi.open();
+};
+async function init() {
+  query();
+}
+
+const deleteAlbum = async (item: AlbumInfo) => {
+  const dele = await deleteAlbumApi({ ids: item?.album_id });
+  if (dele) {
+    message.success('删除成功');
+  } else {
+    message.warning({
+      content: '删除失败',
+    });
+  }
+  init();
+};
+
+defineExpose({
+  reload: query,
+});
+</script>
+
+<template>
+  <div>
+    <Grid>
+      <template #cv_info="{ row }">
+        <div v-if="Array.isArray(row.cv_info)" class="whitespace-pre-wrap">
+          <Tag
+            v-for="(name, index) in row.cv_info"
+            :key="index"
+            color="#3eb370"
+            class="!mr-2 mt-1"
+          >
+            {{ name }}
+          </Tag>
+        </div>
+      </template>
+      <template #tags="{ row }">
+        <div v-if="row.info?.tags" class="whitespace-pre-wrap">
+          <Tag
+            v-for="(name, index) in row.info?.tags?.split(',')"
+            :key="index"
+            color="#f9778e"
+            class="!mr-2 mt-1"
+          >
+            {{ name }}
+          </Tag>
+        </div>
+      </template>
+      <template #action="{ row }">
+        <div class="flex justify-between">
+          <div>
+            <Button
+              v-access:code="['album:audio:index']"
+              key="list-album-sound"
+              class="anticon"
+              type="text"
+              @click="openSoundDrawer(row.album_id)"
+            >
+              音频管理
+            </Button>
+            <Button
+              key="list-album-update"
+              class="anticon"
+              type="text"
+              v-access:code="['album:album:update']"
+              @click="emit('openModal', true, row)"
+            >
+              编辑
+            </Button>
+          </div>
+          <div>
+            <Button
+              v-if="platformType === '2'"
+              key="list-album-review"
+              class="anticon"
+              type="text"
+              @click="openReviewModal(row)"
+              v-access:code="['album:album:review', 'album:album:update']"
+              :disabled="row.review !== 3"
+            >
+              {{ row.review === 3 ? '审核' : '已审核' }}
+            </Button>
+            <Button
+              key="list-album-cv"
+              class="anticon"
+              type="text"
+              @click="openCvDrawer(row)"
+              v-access:code="['album:cv:index']"
+            >
+              CV
+            </Button>
+            <Button
+              key="list-album-team"
+              class="anticon"
+              type="text"
+              @click="openTeamModal(row.album_id)"
+              v-access:code="['album:team:index', 'album:team:bind']"
+            >
+              制作组
+            </Button>
+          </div>
+          <div>
+            <Button
+              key="list-album-role"
+              class="anticon"
+              type="text"
+              @click="openRoleDrawer(row.album_id)"
+              v-access:code="['album:role:index']"
+            >
+              角色组
+            </Button>
+            <Popconfirm
+              cancel-text="否"
+              ok-text="是"
+              title="确认删除吗？"
+              @cancel="() => {}"
+              @confirm="deleteAlbum(row)"
+            >
+              <Button
+                key="list-album-delete"
+                class="anticon"
+                type="text"
+                danger
+                v-access:code="['album:album:delete']"
+              >
+                删除
+              </Button>
+            </Popconfirm>
+          </div>
+        </div>
+      </template>
+    </Grid>
+    <SoundDrawer />
+    <RoleDrawer />
+    <CvDrawer />
+    <TeamModal />
+    <ReviewModal />
+  </div>
+</template>
+
+<style scoped lang="less">
+.anticon {
+  font-weight: 550;
+  font-size: 15px;
+}
+</style>

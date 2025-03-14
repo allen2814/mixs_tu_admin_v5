@@ -5,12 +5,12 @@ export default defineConfig(async () => {
     application: {},
     vite: {
       server: {
+        open: true, // 项目启动后，自动打开
         proxy: {
-          '/api': {
+          '/basic-api': {
             changeOrigin: true,
-            rewrite: (path) => path.replace(/^\/api/, ''),
-            // mock代理目标地址
-            target: 'http://localhost:5320/api',
+            rewrite: (path) => path.replace(/^\/basic-api/, ''),
+            target: 'http://dev.manage.xiread.cn/basic-api',
             ws: true,
           },
         },

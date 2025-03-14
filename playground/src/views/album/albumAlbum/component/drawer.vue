@@ -1,0 +1,185 @@
+<script lang="ts" setup>
+import type { AlbumSound } from '../typings';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { computed, ref } from 'vue';
+
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
+
+import { Button, message, Popconfirm } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { deleteAlbumSoundApi, getAlbumSoundListApi } from '#/api';
+import EditableSort from '#/views/components/editableSort.vue';
+
+import { soundColumns } from '../tableData';
+import ReviewExtraModal from './reviewModal.vue';
+import ExtraModal from './soundModal.vue';
+
+const data = ref<any>();
+const gridOptions: VxeGridProps<AlbumSound> = {
+  columns: soundColumns,
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }) => {
+        return await getAlbumSoundListApi({
+          album_id: data.value.album_id,
+          page: page.currentPage,
+          pageSize: page.pageSize,
+        });
+      },
+    },
+  },
+  showHeader: true,
+};
+
+const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
+
+const [Drawer, drawerApi] = useVbenDrawer({
+  onCancel() {
+    data.value.reload?.();
+    drawerApi.close();
+  },
+  onConfirm() {
+    data.value.reload?.();
+    drawerApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      data.value = drawerApi.getData<Record<string, any>>();
+    }
+  },
+});
+const deleteSound = async (row: AlbumSound) => {
+  const res = await deleteAlbumSoundApi({ ids: row.album_sound_id });
+  if (res) {
+    message.success('删除成功');
+  } else {
+    message.warning({
+      content: '删除失败',
+    });
+  }
+  query();
+};
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: ExtraModal,
+});
+
+const [ReviewModal, reviewModalApi] = useVbenModal({
+  connectedComponent: ReviewExtraModal,
+});
+const openReviewModal = (row: AlbumSound) => {
+  reviewModalApi.setData({
+    id: row.album_sound_id,
+    path: '/album/audio/review',
+    reload: query,
+    row,
+  });
+  reviewModalApi.open();
+};
+
+const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
+  modalApi.setData({
+    album_id: data.value.album_id,
+    isUpdate,
+    reload: query,
+    row,
+  });
+  modalApi.open();
+};
+
+const platformComputed = computed(() => {
+  return data.value.platformType === '2';
+});
+</script>
+<template>
+  <Drawer title="音频管理" class="w-[75%]" destroy-on-close>
+    <template #extra>
+      <Button
+        style="margin-right: 40px"
+        type="primary"
+        @click="openModal()"
+        v-access:code="['album:audio:save']"
+      >
+        上传音频
+      </Button>
+    </template>
+    <div>
+      <Grid>
+        <template #audio="{ row }">
+          <div class="py-5">
+            <audio
+              v-if="row.sound_type === 1"
+              :src="row?.info?.url"
+              class="w-full"
+              controls="true"
+            ></audio>
+            <video
+              v-else
+              :src="row?.info?.url"
+              class="h-32 w-full"
+              controls="true"
+            ></video>
+          </div>
+        </template>
+        <template #edit_num="{ row }">
+          <EditableSort
+            :id="row.album_sound_id"
+            path="/album/audio/change/order"
+            field="sort_order"
+            :query="query"
+            :row="row"
+          />
+        </template>
+        <template #action="{ row }">
+          <Button
+            v-if="platformComputed"
+            key="list-album-review"
+            class="anticon"
+            type="text"
+            @click="openReviewModal(row)"
+            :disabled="row.review !== 3"
+            v-access:code="['album:album:review', 'album:album:update']"
+          >
+            {{ row.review === 3 ? '审核' : '已审核' }}
+          </Button>
+          <Button
+            key="list-album-sound-update"
+            class="anticon"
+            type="link"
+            @click="openModal(true, row)"
+            v-access:code="['album:audio:update']"
+          >
+            编辑
+          </Button>
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="确认删除吗？"
+            @cancel="() => {}"
+            @confirm="deleteSound(row)"
+          >
+            <Button
+              key="list-album-sound-delete"
+              class="anticon"
+              type="link"
+              danger
+              v-access:code="['album:audio:delete']"
+            >
+              删除
+            </Button>
+          </Popconfirm>
+        </template>
+      </Grid>
+    </div>
+  </Drawer>
+  <ReviewModal />
+  <Modal />
+</template>
+<style scoped lang="less">
+.anticon {
+  font-weight: 550;
+  font-size: 15px;
+}
+</style>

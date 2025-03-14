@@ -2,7 +2,7 @@ import type { Preferences } from './types';
 
 const defaultPreferences: Preferences = {
   app: {
-    accessMode: 'frontend',
+    accessMode: 'backend',
     authPageLayout: 'panel-right',
     checkUpdatesInterval: 1,
     colorGrayMode: false,
@@ -10,16 +10,16 @@ const defaultPreferences: Preferences = {
     compact: false,
     contentCompact: 'wide',
     defaultAvatar:
-      'https://unpkg.com/@vbenjs/static-source@0.1.7/source/avatar-v1.webp',
+      'https://img.js.design/assets/img/66cd9b3b8afcb6064df7baac.png#9ddc44fa08c099a8938ed7d564d73241',
     dynamicTitle: true,
     enableCheckUpdates: true,
     enablePreferences: true,
     enableRefreshToken: false,
     isMobile: false,
-    layout: 'sidebar-nav',
+    layout: 'mixed-nav',
     locale: 'zh-CN',
     loginExpiredMode: 'page',
-    name: 'Vben Admin',
+    name: '兔 U',
     preferencesButtonPosition: 'auto',
     watermark: false,
   },
@@ -31,9 +31,9 @@ const defaultPreferences: Preferences = {
     styleType: 'normal',
   },
   copyright: {
-    companyName: 'Vben',
-    companySiteLink: 'https://www.vben.pro',
-    date: '2024',
+    companyName: '蜜阅',
+    companySiteLink: 'https://www.zuidie.net/',
+    date: '2025',
     enable: true,
     icp: '',
     icpLink: '',
@@ -51,7 +51,8 @@ const defaultPreferences: Preferences = {
   },
   logo: {
     enable: true,
-    source: 'https://unpkg.com/@vbenjs/static-source@0.1.7/source/logo-v1.webp',
+    source:
+      'https://img.js.design/assets/img/66cd9b3b8afcb6064df7baac.png#9ddc44fa08c099a8938ed7d564d73241',
   },
   navigation: {
     accordion: true,
@@ -95,7 +96,7 @@ const defaultPreferences: Preferences = {
     colorPrimary: 'hsl(212 100% 45%)',
     colorSuccess: 'hsl(144 57% 58%)',
     colorWarning: 'hsl(42 84% 61%)',
-    mode: 'dark',
+    mode: 'auto',
     radius: '0.5',
     semiDarkHeader: false,
     semiDarkSidebar: false,

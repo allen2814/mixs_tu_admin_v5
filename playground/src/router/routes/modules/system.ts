@@ -5,39 +5,57 @@ import { $t } from '#/locales';
 const routes: RouteRecordRaw[] = [
   {
     meta: {
-      icon: 'ion:settings-outline',
-      order: 9997,
-      title: $t('system.title'),
+      icon: 'lucide:layout-dashboard',
+      order: -1,
+      title: $t('page.system.system'),
     },
     name: 'System',
     path: '/system',
     children: [
       {
-        path: '/system/role',
-        name: 'SystemRole',
+        name: 'SystemAttachment',
+        path: 'attachment',
+        component: () => import('#/views/system/systemAttachment/index.vue'),
         meta: {
-          icon: 'mdi:account-group',
-          title: $t('system.role.title'),
+          icon: 'lucide:area-chart',
+          title: $t('page.system.systemAttachment'),
         },
-        component: () => import('#/views/system/role/list.vue'),
       },
       {
-        path: '/system/menu',
-        name: 'SystemMenu',
+        name: 'SystemNotify',
+        path: 'notify',
+        component: () => import('#/views/system/systemNotify/index.vue'),
         meta: {
-          icon: 'mdi:menu',
-          title: $t('system.menu.title'),
+          icon: 'lucide:area-chart',
+          title: $t('page.system.systemNotify'),
         },
-        component: () => import('#/views/system/menu/list.vue'),
       },
       {
-        path: '/system/dept',
-        name: 'SystemDept',
+        name: 'SystemCrontab',
+        path: 'crontab',
+        component: () => import('#/views/system/systemCrontab/index.vue'),
         meta: {
-          icon: 'charm:organisation',
-          title: $t('system.dept.title'),
+          icon: 'lucide:area-chart',
+          title: $t('page.system.systemCrontab'),
         },
-        component: () => import('#/views/system/dept/list.vue'),
+      },
+      {
+        name: 'SystemCode',
+        path: 'code',
+        component: () => import('#/views/system/systemCode/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.system.systemCode'),
+        },
+      },
+      {
+        name: 'SystemRedeem',
+        path: 'redeem',
+        component: () => import('#/views/system/systemRedeem/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.system.systemRedeem'),
+        },
       },
     ],
   },
