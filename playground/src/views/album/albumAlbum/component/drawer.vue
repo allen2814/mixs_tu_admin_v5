@@ -96,7 +96,12 @@ const platformComputed = computed(() => {
 <template>
   <Drawer title="音频管理" class="w-[75%]" destroy-on-close>
     <template #extra>
-      <Button style="margin-right: 40px" type="primary" @click="openModal()">
+      <Button
+        style="margin-right: 40px"
+        type="primary"
+        @click="openModal()"
+        v-access:code="['album:audio:save']"
+      >
         上传音频
       </Button>
     </template>
@@ -135,6 +140,7 @@ const platformComputed = computed(() => {
             type="text"
             @click="openReviewModal(row)"
             :disabled="row.review !== 3"
+            v-access:code="['album:album:review', 'album:album:update']"
           >
             {{ row.review === 3 ? '审核' : '已审核' }}
           </Button>
@@ -143,6 +149,7 @@ const platformComputed = computed(() => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['album:audio:update']"
           >
             编辑
           </Button>
@@ -158,6 +165,7 @@ const platformComputed = computed(() => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['album:audio:delete']"
             >
               删除
             </Button>

@@ -81,7 +81,13 @@ const deleteCv = async (item: AlbumCvInfo) => {
   <div class="p-2">
     <Card title="CV列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 新增CV </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['album:cv:save']"
+        >
+          新增CV
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -90,6 +96,7 @@ const deleteCv = async (item: AlbumCvInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['album:cv:update']"
           >
             编辑
           </Button>
@@ -105,6 +112,7 @@ const deleteCv = async (item: AlbumCvInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['album:cv:delete']"
             >
               删除
             </Button>

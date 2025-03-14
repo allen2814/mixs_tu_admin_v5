@@ -59,7 +59,13 @@ const openModal = (isUpdate?: boolean, row?: AlbumConsumeInfo) => {
   <div class="p-2">
     <Card title="音频投喂列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 批量新增 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['order:consume:save']"
+        >
+          批量新增
+        </Button>
       </template>
       <Grid />
     </Card>

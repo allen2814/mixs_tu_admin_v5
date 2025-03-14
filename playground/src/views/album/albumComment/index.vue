@@ -95,8 +95,20 @@ const deleteComment = async (item: AlbumCommentInfo) => {
   <div class="p-2">
     <Card title="评论列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 新增评论 </Button>
-        <Button class="ml-2" @click="openBatchModal()"> 批量新增 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['album:comment:save']"
+        >
+          新增评论
+        </Button>
+        <Button
+          class="ml-2"
+          @click="openBatchModal()"
+          v-access:code="['album:comment:save']"
+        >
+          批量新增
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -112,6 +124,7 @@ const deleteComment = async (item: AlbumCommentInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['album:comment:delete']"
             >
               删除
             </Button>

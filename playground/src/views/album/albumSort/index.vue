@@ -59,7 +59,13 @@ const deleteSort = async (item: AlbumSortInfo) => {
   <div class="p-2">
     <Card title="分类列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['album:sort:save']"
+        >
+          创建分类
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -68,6 +74,7 @@ const deleteSort = async (item: AlbumSortInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['album:sort:update']"
           >
             编辑
           </Button>
@@ -79,6 +86,7 @@ const deleteSort = async (item: AlbumSortInfo) => {
             @confirm="deleteSort(row)"
           >
             <Button
+              v-access:code="['album:sort:delete']"
               key="list-album-sort-delete"
               class="anticon"
               type="link"

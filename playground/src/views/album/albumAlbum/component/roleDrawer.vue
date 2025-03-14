@@ -82,7 +82,12 @@ const openModal = (isUpdate?: boolean, row?: AlbumRoleInfo) => {
 <template>
   <Drawer title="剧集角色" class="w-[50%]" destroy-on-close>
     <template #extra>
-      <Button style="margin-right: 40px" type="primary" @click="openModal()">
+      <Button
+        style="margin-right: 40px"
+        type="primary"
+        @click="openModal()"
+        v-access:code="['album:role:save']"
+      >
         创建角色
       </Button>
     </template>
@@ -94,6 +99,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumRoleInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['album:role:update']"
           >
             编辑
           </Button>
@@ -109,6 +115,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumRoleInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['album:role:delete']"
             >
               删除
             </Button>

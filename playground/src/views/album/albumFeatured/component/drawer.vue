@@ -82,7 +82,12 @@ const openModal = (isUpdate?: boolean, row?: AlbumFeaturedTreeRootInfo) => {
 <template>
   <Drawer title="推荐位" class="w-[75%]" destroy-on-close>
     <template #extra>
-      <Button style="margin-right: 40px" type="primary" @click="openModal()">
+      <Button
+        style="margin-right: 40px"
+        type="primary"
+        @click="openModal()"
+        v-access:code="['featured:rec:save']"
+      >
         创建
       </Button>
     </template>
@@ -103,6 +108,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumFeaturedTreeRootInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['featured:rec:update']"
           >
             编辑
           </Button>
@@ -118,6 +124,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumFeaturedTreeRootInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['featured:rec:delete']"
             >
               删除
             </Button>

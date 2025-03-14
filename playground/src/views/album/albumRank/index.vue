@@ -46,7 +46,13 @@ const openModal = (isUpdate?: boolean) => {
       @tab-change="handleTabChange"
     >
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['album:rank:save']"
+        >
+          创建
+        </Button>
       </template>
       <component :is="Table" :key="activeKey" ref="tableRef" :item="find" />
     </Card>

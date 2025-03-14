@@ -79,7 +79,13 @@ const deleteFeatured = async (item: AlbumFeaturedTreeRootInfo) => {
   <div class="p-2">
     <Card title="推荐位列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 新增推荐位 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['featured:category:save']"
+        >
+          新增推荐位
+        </Button>
       </template>
       <Grid>
         <template #edit_num="{ row }">
@@ -98,6 +104,7 @@ const deleteFeatured = async (item: AlbumFeaturedTreeRootInfo) => {
             type="text"
             :disabled="row.children"
             @click="openDrawer(row)"
+            v-access:code="['featured:rec:index']"
           >
             推荐位
           </Button>
@@ -106,6 +113,7 @@ const deleteFeatured = async (item: AlbumFeaturedTreeRootInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['featured:category:update']"
           >
             编辑
           </Button>
@@ -121,6 +129,7 @@ const deleteFeatured = async (item: AlbumFeaturedTreeRootInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['featured:category:delete']"
             >
               删除
             </Button>

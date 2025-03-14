@@ -69,6 +69,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumHeatInfo) => {
           class="anticon"
           type="link"
           @click="openModal(true, row)"
+          v-access:code="['rank:album:update']"
         >
           编辑热度值
         </Button>

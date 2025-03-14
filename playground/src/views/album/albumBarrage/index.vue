@@ -80,7 +80,13 @@ const deleteBarrage = async (item: AlbumBarrageInfo) => {
   <div class="p-2">
     <Card title="弹幕列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 批量新增 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['album:barrage:batch:save']"
+        >
+          批量新增
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -96,6 +102,7 @@ const deleteBarrage = async (item: AlbumBarrageInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['album:barrage:delete']"
             >
               删除
             </Button>

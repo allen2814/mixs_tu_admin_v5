@@ -92,6 +92,7 @@ defineExpose({
         class="anticon"
         type="link"
         @click="openModal(true, row)"
+        v-access:code="['album:rank:update']"
       >
         编辑
       </Button>
@@ -102,7 +103,13 @@ defineExpose({
         @cancel="() => {}"
         @confirm="deleteAlbumRank(row)"
       >
-        <Button key="list-album-rank-delete" class="anticon" type="link" danger>
+        <Button
+          key="list-album-rank-delete"
+          class="anticon"
+          type="link"
+          danger
+          v-access:code="['album:rank:delete']"
+        >
           删除
         </Button>
       </Popconfirm>

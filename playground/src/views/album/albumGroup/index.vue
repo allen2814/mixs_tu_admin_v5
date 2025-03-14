@@ -70,7 +70,13 @@ const deleteGroup = async (item: AlbumGroupInfo) => {
   <div class="p-2">
     <Card title="团体列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 新增团体 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['album:group:save']"
+        >
+          新增团体
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -79,6 +85,7 @@ const deleteGroup = async (item: AlbumGroupInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['album:group:update']"
           >
             编辑
           </Button>
@@ -94,6 +101,7 @@ const deleteGroup = async (item: AlbumGroupInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['album:group:delete']"
             >
               删除
             </Button>

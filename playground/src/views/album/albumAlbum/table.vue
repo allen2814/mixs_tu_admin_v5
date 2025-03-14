@@ -174,6 +174,7 @@ defineExpose({
         <div class="flex justify-between">
           <div>
             <Button
+              v-access:code="['album:audio:index']"
               key="list-album-sound"
               class="anticon"
               type="text"
@@ -185,6 +186,7 @@ defineExpose({
               key="list-album-update"
               class="anticon"
               type="text"
+              v-access:code="['album:album:update']"
               @click="emit('openModal', true, row)"
             >
               编辑
@@ -197,6 +199,7 @@ defineExpose({
               class="anticon"
               type="text"
               @click="openReviewModal(row)"
+              v-access:code="['album:album:review', 'album:album:update']"
               :disabled="row.review !== 3"
             >
               {{ row.review === 3 ? '审核' : '已审核' }}
@@ -206,6 +209,7 @@ defineExpose({
               class="anticon"
               type="text"
               @click="openCvDrawer(row)"
+              v-access:code="['album:cv:index']"
             >
               CV
             </Button>
@@ -214,6 +218,7 @@ defineExpose({
               class="anticon"
               type="text"
               @click="openTeamModal(row.album_id)"
+              v-access:code="['album:team:index', 'album:team:bind']"
             >
               制作组
             </Button>
@@ -224,6 +229,7 @@ defineExpose({
               class="anticon"
               type="text"
               @click="openRoleDrawer(row.album_id)"
+              v-access:code="['album:role:index']"
             >
               角色组
             </Button>
@@ -239,6 +245,7 @@ defineExpose({
                 class="anticon"
                 type="text"
                 danger
+                v-access:code="['album:album:delete']"
               >
                 删除
               </Button>

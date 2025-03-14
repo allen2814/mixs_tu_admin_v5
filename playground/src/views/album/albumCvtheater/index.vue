@@ -62,7 +62,13 @@ const deleteCvtheater = async (item: AlbumCvtheaterInfo) => {
   <div class="p-2">
     <Card title="CV剧场列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 新增CV剧场 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['featured:cv:save']"
+        >
+          新增CV剧场
+        </Button>
       </template>
       <Grid>
         <template #edit_num="{ row }">
@@ -75,7 +81,12 @@ const deleteCvtheater = async (item: AlbumCvtheaterInfo) => {
           />
         </template>
         <template #action="{ row }">
-          <Button key="list-album-cvtheater-update" class="anticon" type="link">
+          <Button
+            key="list-album-cvtheater-update"
+            class="anticon"
+            type="link"
+            v-access:code="['featured:cv:update']"
+          >
             编辑
           </Button>
           <Popconfirm
@@ -90,6 +101,7 @@ const deleteCvtheater = async (item: AlbumCvtheaterInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['featured:cv:delete']"
             >
               删除
             </Button>
