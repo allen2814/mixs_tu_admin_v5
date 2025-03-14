@@ -53,6 +53,7 @@ function handleTabChange(e: string) {
         :type="3"
         get-url="/copyright/music/index"
         update-url="/copyright/music/update"
+        :auth="['copyright:music:update']"
       />
     </Card>
     <Modal />

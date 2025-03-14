@@ -53,6 +53,7 @@ function handleTabChange(e: string) {
         :type="2"
         get-url="/copyright/story/index"
         update-url="/copyright/story/update"
+        :auth="['copyright:story:update']"
       />
     </Card>
     <Modal />

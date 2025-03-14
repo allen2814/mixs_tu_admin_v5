@@ -15,7 +15,7 @@ import { getCopyrightListApi } from '#/api';
 import ExtraModal from './modal.vue';
 import ReExtraModal from './reviewModal.vue';
 
-const { activeKey, column, getUrl, type, updateUrl } = defineProps<{
+const { activeKey, auth, column, getUrl, type, updateUrl } = defineProps<{
   activeKey: string;
   auth?: string[];
   column?: VxeGridProps['columns'];
@@ -84,6 +84,7 @@ const openModal = (row: CopyrightInfo) => {
         type="link"
         :disabled="!row.copyright_file"
         @click="openReviewModal(row)"
+        v-access:code="auth"
       >
         查看附件
       </Button>
@@ -92,6 +93,7 @@ const openModal = (row: CopyrightInfo) => {
         class="anticon"
         type="link"
         @click="openModal(row)"
+        v-access:code="auth"
       >
         编辑
       </Button>
