@@ -80,6 +80,7 @@ const deleteComment = async (item: StoryCommentInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['social:story:comment:delete']"
             >
               删除
             </Button>

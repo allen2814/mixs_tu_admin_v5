@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { VbenFormProps } from '@vben/common-ui';
+
 import type { StorySortInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
@@ -69,7 +71,13 @@ const deleteSort = async (item: StorySortInfo) => {
   <div class="p-2">
     <Card title="分类列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['social:story:sort:save']"
+        >
+          创建分类
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -78,6 +86,7 @@ const deleteSort = async (item: StorySortInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['social:story:sort:update']"
           >
             编辑
           </Button>
@@ -93,6 +102,7 @@ const deleteSort = async (item: StorySortInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['social:story:sort:delete']"
             >
               删除
             </Button>

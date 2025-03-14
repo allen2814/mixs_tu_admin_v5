@@ -54,7 +54,13 @@ const openModal = (isUpdate?: boolean, row?: StoryInfo) => {
       @tab-change="handleTabChange"
     >
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建文章 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['social:story:save']"
+        >
+          创建小说
+        </Button>
       </template>
       <component
         :is="Table"

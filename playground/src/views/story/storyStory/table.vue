@@ -139,6 +139,7 @@ defineExpose({
           type="text"
           @click="openReviewModal(row)"
           :disabled="row.review !== 3"
+          v-access:code="['social:story:review', 'social:story:update']"
         >
           {{ row.review === 3 ? '审核' : '已审核' }}
         </Button>
@@ -155,6 +156,7 @@ defineExpose({
           class="anticon"
           type="text"
           @click="emit('openModal', true, row)"
+          v-access:code="['social:story:update']"
         >
           编辑
         </Button>
@@ -165,7 +167,13 @@ defineExpose({
           @cancel="() => {}"
           @confirm="deleteStory(row)"
         >
-          <Button key="list-story-delete" class="anticon" type="text" danger>
+          <Button
+            key="list-story-delete"
+            class="anticon"
+            type="text"
+            danger
+            v-access:code="['social:story:delete']"
+          >
             删除
           </Button>
         </Popconfirm>
