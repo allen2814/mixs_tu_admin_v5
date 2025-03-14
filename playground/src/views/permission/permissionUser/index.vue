@@ -1,14 +1,35 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { ItemType, MenuProps } from 'ant-design-vue';
+import type { DataNode } from 'ant-design-vue/es/tree';
+
+import type { VbenFormProps } from '@vben/common-ui';
+
+import type { PermissionUserDept } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { onMounted, reactive, ref, VueElement } from 'vue';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { ColPage, useVbenModal } from '@vben/common-ui';
+import { Ellipsis, IconifyIcon } from '@vben/icons';
+
+import {
+  Button,
+  Card,
+  Input,
+  Menu,
+  message,
+  Popconfirm,
+  Popover,
+  Spin,
+} from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import {
+  deleteStorySortApi,
+  getPermissionUserDeptListApi,
+  getStorySortListApi,
+} from '#/api';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -21,7 +42,44 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const props = reactive({
+  leftCollapsedWidth: 5,
+  leftCollapsible: true,
+  leftMaxWidth: 50,
+  leftMinWidth: 20,
+  leftWidth: 30,
+  resizable: true,
+  rightWidth: 70,
+  splitHandle: false,
+  splitLine: false,
+});
+
+const selectedKeys = ref<string[]>(['1']);
+const inputValue = ref<string>('');
+const loadingPermissions = ref<boolean>(false);
+const permissions = ref<DataNode[]>([]);
+function getItem(
+  label: string | VueElement,
+  key: string,
+  icon?: any,
+  children?: ItemType[],
+  type?: 'group',
+): ItemType {
+  return {
+    icon,
+    key,
+    label,
+    type,
+    children,
+  } as ItemType;
+}
+
+const items: ItemType[] = reactive([
+  getItem('展开全部', 'expandAll'),
+  getItem('折叠全部', 'collapseAll'),
+]);
+
+const gridOptions: VxeGridProps<PermissionUserDept> = {
   columns,
   proxyConfig: {
     ajax: {
@@ -63,43 +121,119 @@ const deleteSort = async (item: StorySortInfo) => {
   }
   query();
 };
+
+const handleClick: MenuProps['onClick'] = (e: ItemType) => {
+  // eslint-disable-next-line no-console
+  console.log('click', e);
+};
+
+const handleChange = (e: Event) => {
+  inputValue.value = (e.target as HTMLInputElement).value;
+};
+
+async function loadPermissions() {
+  loadingPermissions.value = true;
+  try {
+    const res = (await getPermissionUserDeptListApi(
+      {},
+    )) as unknown as DataNode[];
+    permissions.value = res;
+    permissions.value.unshift({ id: 'all', key: 'all', label: '所有部门' });
+  } finally {
+    loadingPermissions.value = false;
+  }
+}
+
+onMounted(() => {
+  loadPermissions();
+});
 </script>
 
 <template>
   <div class="p-2">
-    <Card title="分类列表">
-      <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+    <ColPage auto-content-height v-bind="props">
+      <template #left="{ isCollapsed, expand }">
+        <div v-if="isCollapsed" @click="expand">
+          <Tooltip title="点击展开左侧">
+            <Button shape="circle" type="primary">
+              <template #icon>
+                <IconifyIcon class="text-2xl" icon="bi:arrow-right" />
+              </template>
+            </Button>
+          </Tooltip>
+        </div>
+        <Card title="部门列表" v-else>
+          <template #extra>
+            <div class="flex items-center gap-2">
+              <Input
+                placeholder="请输入部门名称"
+                @change="handleChange"
+                v-model:value="inputValue"
+              />
+              <Popover placement="bottom">
+                <template #content>
+                  <Menu
+                    id="menu"
+                    v-model:selected-keys="selectedKeys"
+                    :items="items"
+                    @click="handleClick"
+                  />
+                </template>
+                <Ellipsis class="cursor-pointer" />
+              </Popover>
+            </div>
+          </template>
+          <Spin :spinning="loadingPermissions">
+            <VbenTree
+              :tree-data="permissions"
+              multiple
+              bordered
+              :default-expanded-level="2"
+              value-field="id"
+              label-field="label"
+            >
+              <template #node="{ value }">
+                <IconifyIcon v-if="value.icon" :icon="value.icon" />
+                {{ value.label }}
+              </template>
+            </VbenTree>
+          </Spin>
+        </Card>
       </template>
-      <Grid>
-        <template #action="{ row }">
-          <Button
-            key="list-permission-user-update"
-            class="anticon"
-            type="link"
-            @click="openModal(true, row)"
-          >
-            编辑
-          </Button>
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteSort(row)"
-          >
+      <Card title="分类列表">
+        <template #extra>
+          <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        </template>
+        <Grid>
+          <template #action="{ row }">
             <Button
-              key="list-permission-user-delete"
+              key="list-permission-user-update"
               class="anticon"
               type="link"
-              danger
+              @click="openModal(true, row)"
             >
-              删除
+              编辑
             </Button>
-          </Popconfirm>
-        </template>
-      </Grid>
-    </Card>
+            <Popconfirm
+              cancel-text="否"
+              ok-text="是"
+              title="确认删除吗？"
+              @cancel="() => {}"
+              @confirm="deleteSort(row)"
+            >
+              <Button
+                key="list-permission-user-delete"
+                class="anticon"
+                type="link"
+                danger
+              >
+                删除
+              </Button>
+            </Popconfirm>
+          </template>
+        </Grid>
+      </Card>
+    </ColPage>
     <Modal />
   </div>
 </template>
@@ -108,5 +242,8 @@ const deleteSort = async (item: StorySortInfo) => {
 .anticon {
   font-weight: 550;
   font-size: 15px;
+}
+#menu {
+  border-inline-end: 0;
 }
 </style>

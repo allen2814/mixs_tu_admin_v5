@@ -1,16 +1,10 @@
-interface StorySortInfo {
+interface PermissionUserDept {
   [x: string]: any;
-  intro: null | string;
-  name: string;
+  children?: PermissionUserDept[];
+  id: number;
+  label: string;
   parent_id: number;
-  sort_order: number;
+  value: number;
 }
 
-interface StorySortModalData {
-  [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
-}
-
-export type { StorySortInfo, StorySortModalData };
+export type { PermissionUserDept };

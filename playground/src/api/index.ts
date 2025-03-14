@@ -5,6 +5,7 @@ export * from './community';
 export * from './copyright';
 export * from './core';
 export * from './music';
+export * from './permission';
 export * from './story';
 export * from './system';
 export * from './user';
