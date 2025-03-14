@@ -71,7 +71,13 @@ const deleteAlbum = async (item: MusicAlbumInfo) => {
   <div class="p-2">
     <Card title="专辑列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建专辑 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['music:album:save']"
+        >
+          创建专辑
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -80,6 +86,7 @@ const deleteAlbum = async (item: MusicAlbumInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['music:album:update']"
           >
             编辑
           </Button>
@@ -95,6 +102,7 @@ const deleteAlbum = async (item: MusicAlbumInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['music:album:delete']"
             >
               删除
             </Button>

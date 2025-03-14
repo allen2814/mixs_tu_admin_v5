@@ -106,7 +106,13 @@ const deleteRec = async (item: MusicRecInfo) => {
       @tab-change="handleTabChange"
     >
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建推荐位 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['music:rec:save']"
+        >
+          创建推荐位
+        </Button>
       </template>
       <Grid :key="activeKey">
         <template #action="{ row }">
@@ -115,6 +121,7 @@ const deleteRec = async (item: MusicRecInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['music:rec:update']"
           >
             编辑
           </Button>
@@ -130,6 +137,7 @@ const deleteRec = async (item: MusicRecInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['music:rec:delete']"
             >
               删除
             </Button>
