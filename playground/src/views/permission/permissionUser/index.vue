@@ -10,7 +10,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { onMounted, reactive, ref, VueElement } from 'vue';
 
-import { ColPage, useVbenModal } from '@vben/common-ui';
+import { ColPage, useVbenModal, VbenTree } from '@vben/common-ui';
 import { Ellipsis, IconifyIcon } from '@vben/icons';
 
 import {
@@ -101,7 +101,7 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
+const openModal = (isUpdate?: boolean, row?: PermissionUserDept) => {
   modalApi.setData({
     isUpdate,
     reload: query,
@@ -110,7 +110,7 @@ const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
   modalApi.open();
 };
 
-const deleteSort = async (item: StorySortInfo) => {
+const deleteSort = async (item: PermissionUserDept) => {
   const dele = await deleteStorySortApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
