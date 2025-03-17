@@ -60,3 +60,49 @@ export async function updateStoryReviewApi(
 ) {
   return requestClient.put<any>(`${path}/${ids}`, params);
 }
+
+/**
+ * 获取章节详情
+ */
+export function storyMenuDetailApi(id: number | string) {
+  return requestClient.get(`/novel/novel/detail/${id}`);
+}
+
+/**
+ * 获取章节列表
+ */
+export function storyMenuListApi(id: number | string) {
+  return requestClient.get(`/novel/chapter/list/${id}`);
+}
+
+/**
+ * 小说章节审核
+ */
+export function storyMenuUpdateApi(params: any) {
+  return requestClient.put('/novel/chapter/update', params);
+}
+
+/**
+ * 小说章节创建
+ */
+export function storyMenuCreateApi(params: any) {
+  return requestClient.post('/novel/chapter/publish', params);
+}
+
+/**
+ * 小说章节删除
+ */
+export function storyMenuDeleteApi(ids: number) {
+  return requestClient.delete('/novel/chapter/delete', { data: { ids } });
+}
+
+/**
+ * 获取章节排序
+ */
+export function storyMenuSortApi(id: number | string) {
+  return requestClient.get('/novel/chapter/sort', {
+    params: {
+      story_id: Number(id),
+    },
+  });
+}

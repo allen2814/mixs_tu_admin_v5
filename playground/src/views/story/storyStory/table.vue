@@ -5,6 +5,7 @@ import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -12,9 +13,9 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, getStoryListApi } from '#/api';
-import EditableSort from '#/views/components/editableSort.vue';
+import EditableSort from '#/component/EditableSort/index.vue';
 
-import ExtraContentModal from './component/contentModal.vue';
+// import ExtraContentModal from './component/contentModal.vue';
 import ReviewExtraModal from './component/reviewModal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
@@ -26,6 +27,9 @@ const { platformType } = defineProps<{
 const emit = defineEmits<{
   (e: 'openModal', isUpdate: boolean, row?: StoryInfo): void;
 }>();
+
+const router = useRouter();
+
 const gridColumns = computed(() => {
   const col = columns(init)?.filter((it) => {
     if (platformType === '1' && it.field === 'preview') {
@@ -66,16 +70,16 @@ async function init() {
   query();
 }
 
-const [ContentModal, modalApi] = useVbenModal({
-  connectedComponent: ExtraContentModal,
-});
-const openModal = (row?: StoryInfo) => {
-  modalApi.setData({
-    reload: query,
-    row,
-  });
-  modalApi.open();
-};
+// const [ContentModal, modalApi] = useVbenModal({
+//   connectedComponent: ExtraContentModal,
+// });
+// const openModal = (row?: StoryInfo) => {
+//   modalApi.setData({
+//     reload: query,
+//     row,
+//   });
+//   modalApi.open();
+// };
 
 const deleteStory = async (item: StoryInfo) => {
   const dele = await deleteStoryApi({ ids: item?.user_story_id });
@@ -105,6 +109,15 @@ const openReviewModal = (row: StoryInfo) => {
 defineExpose({
   init,
 });
+
+const handleMenu = (row: any) => {
+  router.push({
+    path: '/story/menu',
+    query: {
+      user_story_id: row.user_story_id,
+    },
+  });
+};
 </script>
 
 <template>
@@ -144,12 +157,12 @@ defineExpose({
           {{ row.review === 3 ? '审核' : '已审核' }}
         </Button>
         <Button
-          key="list-story-content"
+          key="list-menu-edit"
           class="anticon"
           type="text"
-          @click="openModal(row)"
+          @click="handleMenu(row)"
         >
-          内容
+          目录
         </Button>
         <Button
           key="list-story-update"
@@ -179,7 +192,6 @@ defineExpose({
         </Popconfirm>
       </template>
     </Grid>
-    <ContentModal />
     <ReviewModal />
   </div>
 </template>

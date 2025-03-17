@@ -11,7 +11,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumSoundApi, getAlbumSoundListApi } from '#/api';
-import EditableSort from '#/views/components/editableSort.vue';
+import EditableSort from '#/component/EditableSort/index.vue';
 
 import { soundColumns } from '../tableData';
 import ReviewExtraModal from './reviewModal.vue';
