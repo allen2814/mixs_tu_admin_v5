@@ -12,3 +12,12 @@ export async function getPermissionUserDeptListApi(params: BaseListApiParams) {
     params,
   });
 }
+
+/**
+ * 获取部门账号列表
+ */
+export async function getPermissionUserListApi(params: BaseListApiParams) {
+  return requestClient.get<PermissionUserDept[]>('/system/user/index', {
+    params,
+  });
+}

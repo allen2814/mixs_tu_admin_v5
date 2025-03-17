@@ -2,7 +2,8 @@
 import type { ItemType, MenuProps } from 'ant-design-vue';
 import type { DataNode } from 'ant-design-vue/es/tree';
 
-import type { VbenFormProps } from '@vben/common-ui';
+import type { FlattenedItem, VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
 
 import type { PermissionUserDept } from './typings';
 
@@ -28,7 +29,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteStorySortApi,
   getPermissionUserDeptListApi,
-  getStorySortListApi,
+  getPermissionUserListApi,
 } from '#/api';
 
 import ExtraModal from './component/modal.vue';
@@ -45,16 +46,17 @@ const formOptions: VbenFormProps = {
 const props = reactive({
   leftCollapsedWidth: 5,
   leftCollapsible: true,
-  leftMaxWidth: 50,
-  leftMinWidth: 20,
-  leftWidth: 30,
+  leftMaxWidth: 30,
+  leftMinWidth: 25,
+  leftWidth: 25,
   resizable: true,
-  rightWidth: 70,
+  rightWidth: 75,
   splitHandle: false,
   splitLine: false,
 });
 
-const selectedKeys = ref<string[]>(['']);
+const selectedKeys = ref<string[]>(['']); // 展开折叠
+const selectedDept = ref<string>(''); // 选中部门
 const inputValue = ref<string>('');
 const loadingPermissions = ref<boolean>(false);
 const permissions = ref<DataNode[]>([]);
@@ -80,13 +82,14 @@ const items: ItemType[] = reactive([
 ]);
 
 const gridOptions: VxeGridProps<PermissionUserDept> = {
-  columns,
+  columns: columns(() => {
+    query();
+  }),
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
-          orderType: 'desc',
+        return await getPermissionUserListApi({
+          dept_id: selectedDept.value,
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
@@ -125,6 +128,11 @@ const deleteSort = async (item: PermissionUserDept) => {
 const handleClick: MenuProps['onClick'] = (e: ItemType) => {
   // eslint-disable-next-line no-console
   console.log('click', e);
+};
+
+const handleSelect = (e: FlattenedItem<Recordable<any>>) => {
+  selectedDept.value = e?.value?.id;
+  query();
 };
 
 const handleChange = (e: Event) => {
@@ -189,6 +197,8 @@ onMounted(() => {
               bordered
               value-field="id"
               label-field="label"
+              @select="handleSelect"
+              default-value="''"
             >
               <template #node="{ value }">
                 <IconifyIcon v-if="value.icon" :icon="value.icon" />
