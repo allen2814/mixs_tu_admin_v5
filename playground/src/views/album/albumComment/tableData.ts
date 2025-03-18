@@ -92,7 +92,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
-        authCode: ['album:comment:user'],
+        authCode: ['user:user:lock'],
         checkedChildren: '是',
         checkedValue: -3,
         fieldValue: 'status',
