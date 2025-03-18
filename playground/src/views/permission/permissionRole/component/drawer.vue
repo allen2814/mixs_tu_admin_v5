@@ -2,6 +2,8 @@
 import type { Arrayable } from '@vueuse/core';
 import type { DataNode } from 'ant-design-vue/es/tree';
 
+import type { Recordable } from '@vben/types';
+
 import type { PermissionRoleInfo } from '../typings';
 
 import { ref } from 'vue';
@@ -19,7 +21,7 @@ import {
 
 const data = ref<any>();
 const permissionsRole = ref<DataNode[]>([]);
-const selectKeys = ref<Arrayable<number | string>>([]);
+const selectKeys = ref<Arrayable<Recordable<any>>>([]);
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -96,6 +98,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
   },
 });
+
+const handleSelectKeys = (value: Arrayable<Recordable<any>>) => {
+  selectKeys.value = value;
+};
 </script>
 <template>
   <Drawer title="菜单权限" class="w-[40%]" destroy-on-close>
@@ -109,6 +115,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
           :default-expanded-level="1"
           v-bind="slotProps"
           :model-value="selectKeys"
+          @update:model-value="handleSelectKeys"
         >
           <template #node="{ value }">
             <IconifyIcon v-if="value.icon" :icon="value.icon" />
