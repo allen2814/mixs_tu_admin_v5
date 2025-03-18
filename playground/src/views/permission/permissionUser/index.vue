@@ -199,6 +199,7 @@ onMounted(() => {
               value-field="id"
               label-field="label"
               :default-expanded-level="1"
+              :model-value="selectedDept"
               @update:model-value="handleSelect"
             >
               <template #node="{ value }">

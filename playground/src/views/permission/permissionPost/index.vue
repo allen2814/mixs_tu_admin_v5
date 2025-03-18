@@ -69,7 +69,13 @@ const deleteSort = async (item: StorySortInfo) => {
   <div class="p-2">
     <Card title="分类列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['system:post:create']"
+        >
+          创建分类
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -78,6 +84,7 @@ const deleteSort = async (item: StorySortInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['system:post:update']"
           >
             编辑
           </Button>
@@ -93,6 +100,7 @@ const deleteSort = async (item: StorySortInfo) => {
               class="anticon"
               type="link"
               danger
+              v-access:code="['system:post:delete']"
             >
               删除
             </Button>

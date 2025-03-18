@@ -73,7 +73,11 @@ const openModal = (
   <div class="p-2">
     <Card title="角色列表">
       <template #extra>
-        <Button type="primary" @click="openModal(false, undefined, formSchema)">
+        <Button
+          type="primary"
+          @click="openModal(false, undefined, formSchema)"
+          v-access:code="['system:role:create']"
+        >
           创建角色
         </Button>
       </template>
@@ -85,6 +89,7 @@ const openModal = (
               class="anticon"
               type="text"
               @click="openModal(true, row, formSchema)"
+              v-access:code="['system:role:update']"
             >
               编辑
             </Button>
@@ -93,6 +98,7 @@ const openModal = (
               class="anticon"
               type="text"
               @click="openDrawer(row)"
+              v-access:code="['system:role:menuPermission']"
             >
               菜单权限
             </Button>
@@ -101,6 +107,7 @@ const openModal = (
               class="anticon"
               type="text"
               @click="openModal(true, row, permissionSchema)"
+              v-access:code="['system:role:dataPermission']"
             >
               数据权限
             </Button>
