@@ -28,7 +28,7 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  deleteStorySortApi,
+  deletePermissionUserApi,
   getPermissionUserDeptListApi,
   getPermissionUserListApi,
 } from '#/api';
@@ -114,8 +114,8 @@ const openModal = (isUpdate?: boolean, row?: PermissionUserDept) => {
   modalApi.open();
 };
 
-const deleteSort = async (item: PermissionUserDept) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
+const deleteUser = async (item: PermissionUserDept) => {
+  const dele = await deletePermissionUserApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -227,6 +227,7 @@ onMounted(() => {
               class="anticon"
               type="link"
               @click="openModal(true, row)"
+              v-access:code="['system:user:update']"
             >
               编辑
             </Button>
@@ -235,13 +236,14 @@ onMounted(() => {
               ok-text="是"
               title="确认删除吗？"
               @cancel="() => {}"
-              @confirm="deleteSort(row)"
+              @confirm="deleteUser(row)"
             >
               <Button
                 key="list-permission-user-delete"
                 class="anticon"
                 type="link"
                 danger
+                v-access:code="['system:user:delete']"
               >
                 删除
               </Button>
