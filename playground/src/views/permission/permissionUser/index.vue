@@ -132,7 +132,7 @@ const handleClick: MenuProps['onClick'] = (e: ItemType) => {
 };
 
 const handleSelect = (e: Arrayable<Recordable<any>>) => {
-  selectedDept.value = e;
+  selectedDept.value = Array.isArray(e) ? e[0] : e;
   query();
 };
 
@@ -198,6 +198,7 @@ onMounted(() => {
               bordered
               value-field="id"
               label-field="label"
+              :default-expanded-level="1"
               @update:model-value="handleSelect"
             >
               <template #node="{ value }">
