@@ -1,15 +1,16 @@
 <script setup lang="ts">
+import type { Arrayable } from '@vueuse/core';
 import type { ItemType, MenuProps } from 'ant-design-vue';
 import type { DataNode } from 'ant-design-vue/es/tree';
 
-import type { FlattenedItem, VbenFormProps } from '@vben/common-ui';
+import type { VbenFormProps } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 
 import type { PermissionUserDept } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { nextTick, onMounted, reactive, ref, VueElement } from 'vue';
+import { onMounted, reactive, ref, VueElement } from 'vue';
 
 import { ColPage, useVbenModal, VbenTree } from '@vben/common-ui';
 import { Ellipsis, IconifyIcon } from '@vben/icons';
@@ -130,11 +131,9 @@ const handleClick: MenuProps['onClick'] = (e: ItemType) => {
   console.log('click', e);
 };
 
-const handleSelect = (e: FlattenedItem<Recordable<any>>) => {
-  selectedDept.value = e?.value?.id;
-  nextTick(() => {
-    query();
-  });
+const handleSelect = (e: Arrayable<Recordable<any>>) => {
+  selectedDept.value = e;
+  query();
 };
 
 const handleChange = (e: Event) => {
@@ -199,7 +198,7 @@ onMounted(() => {
               bordered
               value-field="id"
               label-field="label"
-              @select="handleSelect"
+              @update:model-value="handleSelect"
             >
               <template #node="{ value }">
                 <IconifyIcon v-if="value.icon" :icon="value.icon" />
