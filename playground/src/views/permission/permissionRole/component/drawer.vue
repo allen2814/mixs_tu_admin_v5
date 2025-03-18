@@ -51,6 +51,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: 'Input',
       fieldName: 'menu_ids',
       label: '菜单列表',
+      modelPropName: 'modelValue',
     },
   ],
   showDefaultActions: false,
@@ -105,7 +106,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
           value-field="id"
           label-field="label"
           multiple
-          :transition="true"
+          :default-expanded-level="1"
           v-bind="slotProps"
           :model-value="selectKeys"
         >
