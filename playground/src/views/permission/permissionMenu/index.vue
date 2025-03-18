@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenDrawer } from '@vben/common-ui';
 
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import { deleteStorySortApi, getPermissionMenuListApi } from '#/api';
 
-import ExtraModal from './component/modal.vue';
+import ExtraDrawer from './component/drawer.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -21,38 +21,43 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const gridOptions: VxeGridProps<any> = {
   columns,
   proxyConfig: {
     ajax: {
-      query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
-          orderType: 'desc',
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          ...formValues,
-        });
+      query: async () => {
+        const res = await getPermissionMenuListApi();
+        return {
+          pageInfo: {
+            total: res.length,
+          },
+          items: res,
+        };
       },
     },
+  },
+  treeConfig: {
+    rowField: 'id',
+    showLine: true,
+    childrenField: 'children',
   },
 };
 const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
-const [Modal, modalApi] = useVbenModal({
-  connectedComponent: ExtraModal,
+const [Drawer, drawerApi] = useVbenDrawer({
+  connectedComponent: ExtraDrawer,
 });
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
-  modalApi.setData({
+const openDrawer = (isUpdate?: boolean, row?: any) => {
+  drawerApi.setData({
     isUpdate,
     reload: query,
     row,
   });
-  modalApi.open();
+  drawerApi.open();
 };
 
-const deleteSort = async (item: StorySortInfo) => {
+const deleteMenu = async (item: any) => {
   const dele = await deleteStorySortApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
@@ -67,9 +72,15 @@ const deleteSort = async (item: StorySortInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="分类列表">
+    <Card title="菜单列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button
+          type="primary"
+          @click="openDrawer()"
+          v-access:code="['system:menu:save']"
+        >
+          创建菜单
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
@@ -77,7 +88,8 @@ const deleteSort = async (item: StorySortInfo) => {
             key="list-permission-menu-update"
             class="anticon"
             type="link"
-            @click="openModal(true, row)"
+            @click="openDrawer(true, row)"
+            v-access:code="['system:menu:update']"
           >
             编辑
           </Button>
@@ -86,13 +98,14 @@ const deleteSort = async (item: StorySortInfo) => {
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteSort(row)"
+            @confirm="deleteMenu(row)"
           >
             <Button
               key="list-permission-menu-delete"
               class="anticon"
               type="link"
               danger
+              v-access:code="['system:menu:delete']"
             >
               删除
             </Button>
@@ -100,7 +113,7 @@ const deleteSort = async (item: StorySortInfo) => {
         </template>
       </Grid>
     </Card>
-    <Modal />
+    <Drawer />
   </div>
 </template>
 

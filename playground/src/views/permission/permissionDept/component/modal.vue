@@ -1,22 +1,19 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
-
-import type { BaseSelectMap } from '#/views/common/typings';
-
-import { computed, ref } from 'vue';
+import { computed, h, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
+  createPermissionDeptApi,
+  getPermissionDeptListApi,
+  updatePermissionDeptApi,
 } from '#/api';
 
 const data = ref<any>({});
+const fetching = ref(false);
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -27,46 +24,70 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   layout: 'horizontal',
   schema: [
     {
-      component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
+      component: 'ApiTreeSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: any) => {
+            return data.map((item: any) => ({
+              label: item.name,
+              value: item.id,
+              children: Array.isArray(item.children)
+                ? item.children.map((child: any) => ({
+                    label: child.name,
+                    value: child.id,
+                  }))
+                : [],
+            }));
+          },
+          api: getPermissionDeptListApi,
+          notFoundContent: fetching.value ? undefined : null,
+        };
       },
       fieldName: 'parent_id',
-      label: '剧集分类',
+      label: '上级部门',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
     },
     {
       component: 'Input',
-      componentProps: {
-        allowClear: true,
-      },
       fieldName: 'name',
-      label: '名称',
+      label: '部门名称',
       rules: 'required',
     },
     {
+      component: 'Input',
+      fieldName: 'leader',
+      label: '负责人',
+    },
+    {
+      component: 'Input',
+      fieldName: 'phone',
+      label: '手机号',
+    },
+    {
       component: 'InputNumber',
-      componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
-      },
       defaultValue: 1,
-      fieldName: 'sort_order',
+      fieldName: 'sort',
       label: '排序',
       rules: 'required',
     },
     {
-      component: 'Textarea',
+      component: 'RadioGroup',
       componentProps: {
-        allowClear: true,
-        showCount: true,
+        options: [
+          { label: '启用', value: 1 },
+          { label: '停用', value: 2 },
+        ],
       },
+      defaultValue: 1,
+      fieldName: 'status',
+      label: '状态',
+    },
+    {
+      component: 'Textarea',
       fieldName: 'remark',
       label: '备注',
     },
@@ -84,17 +105,11 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
+      const formData = (await getValues()) as any;
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
         await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+          ? updatePermissionDeptApi(formData, data.value.row?.id)
+          : createPermissionDeptApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -108,16 +123,18 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+          parent_id: init.row?.parent_id || undefined,
+        });
+      }
     }
   },
 });
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  return isUpdate ? '编辑部门' : '创建部门';
 });
 </script>
 <template>

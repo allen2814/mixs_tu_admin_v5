@@ -1,21 +1,67 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { h } from 'vue';
+
+import Icon from '@ant-design/icons-vue';
+import { Tag } from 'ant-design-vue';
+
 export const columns: VxeGridProps['columns'] = [
   {
-    field: 'id',
-    title: 'ID',
-  },
-  {
     field: 'name',
-    title: '分类名称',
+    title: '菜单名称',
+    treeNode: true,
   },
   {
-    field: 'sort_order',
+    field: 'icon',
+    slots: {
+      default: ({ row }) => {
+        return h(Icon, { icon: row.icon });
+      },
+    },
+    title: '图标',
+  },
+  {
+    field: 'code',
+    title: '权限标识',
+  },
+  { field: 'route', title: '路由地址' },
+  {
+    field: 'component',
+    title: '组件',
+  },
+  {
+    field: 'sort',
     title: '排序',
   },
   {
-    field: 'intro',
-    title: '备注',
+    field: 'is_hidden',
+    slots: {
+      default: ({ row }) => {
+        const status = row.is_hidden;
+        const enable = status === 2;
+        const color = enable ? 'green' : 'red';
+        const text = enable ? '是' : '否';
+        return h(Tag, { color }, () => text);
+      },
+    },
+    title: '是否菜单',
+  },
+  {
+    field: 'status',
+    slots: {
+      default: ({ row }) => {
+        const status = row.status;
+        const enable = Math.trunc(status) === 1;
+        const color = enable ? 'green' : 'red';
+        const text = enable ? '启用' : '停用';
+        return h(Tag, { color }, () => text);
+      },
+    },
+    title: '状态',
+  },
+  {
+    field: 'created_at',
+    title: '创建时间',
   },
   {
     field: 'action',

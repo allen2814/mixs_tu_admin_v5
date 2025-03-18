@@ -1,23 +1,21 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
-
-import type { BaseSelectMap } from '#/views/common/typings';
-
-import { computed, ref } from 'vue';
+import { computed, h, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
+  createPermissionUserApi,
+  getPermissionDeptListApi,
+  getPermissionPostListApi,
+  getPermissionRoleListApi,
+  updatePermissionUserApi,
 } from '#/api';
 
 const data = ref<any>({});
-
+const fetching = ref(false);
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
@@ -27,46 +25,104 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   layout: 'horizontal',
   schema: [
     {
+      component: 'Input',
+      fieldName: 'username',
+      label: '用户名',
+      rules: 'required',
+    },
+    {
+      component: 'InputPassword',
+      fieldName: 'password',
+      label: '密码',
+      rules: 'required',
+    },
+    {
       component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: { id: number; name: string }[] }) => {
+            return data.items?.map((item: { id: number; name: string }) => ({
+              label: item?.name,
+              value: item?.id,
+            }));
+          },
+          api: getPermissionRoleListApi,
+          immediate: true,
+          mode: 'multiple',
+        };
       },
-      fieldName: 'parent_id',
-      label: '剧集分类',
+      fieldName: 'role_ids',
+      label: '角色',
+      rules: 'required',
+    },
+    {
+      component: 'ApiTreeSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: any) => {
+            return data.map((item: any) => ({
+              label: item.name,
+              value: item.id,
+              children: Array.isArray(item.children)
+                ? item.children.map((child: any) => ({
+                    label: child.name,
+                    value: child.id,
+                  }))
+                : [],
+            }));
+          },
+          api: getPermissionDeptListApi,
+          multiple: true,
+          notFoundContent: fetching.value ? undefined : null,
+        };
+      },
+      fieldName: 'dept_ids',
+      label: '所属部门',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
     },
     {
       component: 'Input',
-      componentProps: {
-        allowClear: true,
-      },
-      fieldName: 'name',
-      label: '名称',
+      fieldName: 'nickname',
+      label: '昵称',
       rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { id: number; name: string }[]) => {
+            return data?.map((item: { id: number; name: string }) => ({
+              label: item?.name,
+              value: item?.id,
+            }));
+          },
+          api: getPermissionPostListApi,
+          immediate: true,
+          mode: 'multiple',
+        };
+      },
+      fieldName: 'post_ids',
+      label: '所属岗位',
     },
     {
       component: 'InputNumber',
-      componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
-      },
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
-      rules: 'required',
+      fieldName: 'phone',
+      label: '手机',
     },
+
+    {
+      component: 'Input',
+      fieldName: 'email',
+      label: '邮箱',
+    },
+
     {
       component: 'Textarea',
-      componentProps: {
-        allowClear: true,
-        showCount: true,
-      },
       fieldName: 'remark',
       label: '备注',
     },
@@ -84,17 +140,11 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
+      const formData = (await getValues()) as any;
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
         await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+          ? updatePermissionUserApi(formData, data.value.row?.id)
+          : createPermissionUserApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -108,16 +158,17 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+        });
+      }
     }
   },
 });
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  return isUpdate ? '编辑账号' : '创建账号';
 });
 </script>
 <template>

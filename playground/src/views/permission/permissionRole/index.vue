@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import type { VbenFormProps } from '@vben/common-ui';
+
+import type { PermissionRoleInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, Card } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
+import { getPermissionRoleListApi } from '#/api';
 
+import MenuExtraDrawer from './component/drawer.vue';
 import ExtraModal from './component/modal.vue';
-import { filterSchema } from './formData';
+import { filterSchema, formSchema, permissionSchema } from './formData';
 import { columns } from './tableData';
 
 const formOptions: VbenFormProps = {
@@ -21,14 +24,12 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<StorySortInfo> = {
+const gridOptions: VxeGridProps<PermissionRoleInfo> = {
   columns,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
-          orderType: 'desc',
+        return await getPermissionRoleListApi({
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
@@ -42,65 +43,73 @@ const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
+const [Drawer, drawerApi] = useVbenDrawer({
+  connectedComponent: MenuExtraDrawer,
+});
+const openDrawer = (row: PermissionRoleInfo) => {
+  drawerApi.setData({
+    reload: query,
+    row,
+  });
+  drawerApi.open();
+};
 
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
+const openModal = (
+  isUpdate?: boolean,
+  row?: PermissionRoleInfo,
+  schema?: any,
+) => {
   modalApi.setData({
     isUpdate,
     reload: query,
     row,
+    schema,
   });
   modalApi.open();
-};
-
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
-  if (dele) {
-    message.success('删除成功');
-  } else {
-    message.warning({
-      content: '删除失败',
-    });
-  }
-  query();
 };
 </script>
 
 <template>
   <div class="p-2">
-    <Card title="分类列表">
+    <Card title="角色列表">
       <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
+        <Button type="primary" @click="openModal(false, undefined, formSchema)">
+          创建角色
+        </Button>
       </template>
       <Grid>
         <template #action="{ row }">
-          <Button
-            key="list-permission-role-update"
-            class="anticon"
-            type="link"
-            @click="openModal(true, row)"
-          >
-            编辑
-          </Button>
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteSort(row)"
-          >
+          <template v-if="row.code !== 'superAdmin'">
             <Button
-              key="list-permission-role-delete"
+              key="list-permission-role-update"
               class="anticon"
-              type="link"
-              danger
+              type="text"
+              @click="openModal(true, row, formSchema)"
             >
-              删除
+              编辑
             </Button>
-          </Popconfirm>
+            <Button
+              key="list-permission-role-menu"
+              class="anticon"
+              type="text"
+              @click="openDrawer(row)"
+            >
+              菜单权限
+            </Button>
+            <Button
+              key="list-permission-role-data"
+              class="anticon"
+              type="text"
+              @click="openModal(true, row, permissionSchema)"
+            >
+              数据权限
+            </Button>
+          </template>
         </template>
       </Grid>
     </Card>
     <Modal />
+    <Drawer />
   </div>
 </template>
 

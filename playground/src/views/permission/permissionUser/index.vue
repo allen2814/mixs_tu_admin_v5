@@ -198,7 +198,6 @@ onMounted(() => {
               value-field="id"
               label-field="label"
               @select="handleSelect"
-              default-value="''"
             >
               <template #node="{ value }">
                 <IconifyIcon v-if="value.icon" :icon="value.icon" />

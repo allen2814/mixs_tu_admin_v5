@@ -160,6 +160,7 @@ const handleMenu = (row: any) => {
           key="list-menu-edit"
           class="anticon"
           type="text"
+          v-access:code="['social:story:update']"
           @click="handleMenu(row)"
         >
           目录
