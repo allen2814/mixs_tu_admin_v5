@@ -18,7 +18,7 @@ export async function createPermissionMenuApi(data: any) {
  * 更新菜单
  */
 export async function updatePermissionMenuApi(data: any, id: number) {
-  return requestClient.post(`/system/menu/update/${id}`, data);
+  return requestClient.put(`/system/menu/update/${id}`, data);
 }
 
 /**

@@ -18,7 +18,7 @@ export async function createPermissionDeptApi(data: any) {
  * 更新部门
  */
 export async function updatePermissionDeptApi(data: any, id: number) {
-  return requestClient.post(`/system/dept/update/${id}`, data);
+  return requestClient.put(`/system/dept/update/${id}`, data);
 }
 
 /**

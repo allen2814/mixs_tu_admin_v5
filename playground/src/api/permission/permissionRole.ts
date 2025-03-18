@@ -26,7 +26,7 @@ export async function createPermissionRoleApi(params: PermissionRoleInfo) {
  * 更新权限角色
  */
 export async function updatePermissionRoleApi(params: PermissionRoleInfo) {
-  return requestClient.post<PermissionRoleInfo[]>('/system/role/update', {
+  return requestClient.put<PermissionRoleInfo[]>('/system/role/update', {
     params,
   });
 }

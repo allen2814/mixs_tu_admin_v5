@@ -9,7 +9,7 @@ import type { PermissionUserDept } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { onMounted, reactive, ref, VueElement } from 'vue';
+import { nextTick, onMounted, reactive, ref, VueElement } from 'vue';
 
 import { ColPage, useVbenModal, VbenTree } from '@vben/common-ui';
 import { Ellipsis, IconifyIcon } from '@vben/icons';
@@ -132,7 +132,9 @@ const handleClick: MenuProps['onClick'] = (e: ItemType) => {
 
 const handleSelect = (e: FlattenedItem<Recordable<any>>) => {
   selectedDept.value = e?.value?.id;
-  query();
+  nextTick(() => {
+    query();
+  });
 };
 
 const handleChange = (e: Event) => {

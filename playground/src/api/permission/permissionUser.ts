@@ -33,7 +33,7 @@ export async function createPermissionUserApi(data: any) {
  * 更新账号
  */
 export async function updatePermissionUserApi(data: any, id: number) {
-  return requestClient.post(`/system/user/update/${id}`, data);
+  return requestClient.put(`/system/user/update/${id}`, data);
 }
 
 /**
