@@ -15,6 +15,10 @@ import ExtraDrawer from './component/drawer.vue';
 import ExtraModal from './component/modal.vue';
 import { columns } from './tableData';
 
+const { typeProps } = defineProps<{
+  typeProps: number;
+}>();
+
 const gridOptions: VxeGridProps<AlbumFeaturedTreeRootInfo> = {
   columns,
   proxyConfig: {
@@ -23,7 +27,7 @@ const gridOptions: VxeGridProps<AlbumFeaturedTreeRootInfo> = {
         const res = await getAlbumFeaturedListApi({
           page: page.currentPage,
           pageSize: page.pageSize,
-          type: 1,
+          type: typeProps ?? 1,
         });
         return { pageInfo: { total: res.length }, items: res };
       },
@@ -58,6 +62,7 @@ const openDrawer = (row: AlbumFeaturedTreeRootInfo) => {
   drawerApi.setData({
     reload: query,
     row,
+    type: typeProps ?? 1,
   });
   drawerApi.open();
 };
@@ -99,7 +104,7 @@ const deleteFeatured = async (item: AlbumFeaturedTreeRootInfo) => {
         </template>
         <template #action="{ row }">
           <Button
-            key="list-album-cv-update"
+            key="list-album-featured"
             class="anticon"
             type="text"
             :disabled="row.children"

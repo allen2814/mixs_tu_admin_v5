@@ -3,7 +3,7 @@ import type { AlbumFeaturedTreeRootInfo } from '../typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
@@ -17,8 +17,37 @@ import { featuredColumns } from '../tableData';
 import FeatureExtraModal from './featuredModal.vue';
 
 const data = ref<any>();
+
+const featuredColumn = computed(() => {
+  const typeProps = (data.value?.type ?? 1) as number;
+  const fieldMap = {
+    1: [
+      {
+        field: 'album_name',
+        title: '关联剧集',
+      },
+      {
+        field: 'sound_name',
+        title: '关联音频',
+      },
+    ],
+    2: [
+      {
+        field: 'album_name',
+        title: '关联小说',
+      },
+    ],
+    3: [
+      {
+        field: 'album_name',
+        title: '音乐',
+      },
+    ],
+  }[typeProps];
+  return featuredColumns(fieldMap);
+}) as any;
 const gridOptions: VxeGridProps<AlbumFeaturedTreeRootInfo> = {
-  columns: featuredColumns,
+  columns: featuredColumn.value,
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
@@ -28,7 +57,7 @@ const gridOptions: VxeGridProps<AlbumFeaturedTreeRootInfo> = {
           orderType: 'asc',
           page: page.currentPage,
           pageSize: page.pageSize,
-          type: 1,
+          type: data.value.type,
         });
       },
     },

@@ -71,7 +71,7 @@ const deleteAlbumRank = async (row: UnifiedSearchHotInfo) => {
 };
 
 defineExpose({
-  query,
+  reload: query,
 });
 </script>
 
