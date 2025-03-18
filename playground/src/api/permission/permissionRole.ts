@@ -17,18 +17,20 @@ export async function getPermissionRoleListApi(params: BaseListApiParams) {
  * 创建权限角色
  */
 export async function createPermissionRoleApi(params: PermissionRoleInfo) {
-  return requestClient.post<PermissionRoleInfo[]>('/system/role/create', {
-    params,
-  });
+  return requestClient.post<PermissionRoleInfo[]>('/system/role/save', params);
 }
 
 /**
  * 更新权限角色
  */
-export async function updatePermissionRoleApi(params: PermissionRoleInfo) {
-  return requestClient.put<PermissionRoleInfo[]>('/system/role/update', {
+export async function updatePermissionRoleApi(
+  params: PermissionRoleInfo,
+  id: string,
+) {
+  return requestClient.put<PermissionRoleInfo[]>(
+    `/system/role/update/${id}`,
     params,
-  });
+  );
 }
 
 /**
