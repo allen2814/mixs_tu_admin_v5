@@ -10,6 +10,7 @@ import { Button, Card } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getFeedbackListApi } from '#/api';
+import TableImg from '#/views/components/TableImg.vue';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -58,6 +59,9 @@ const openModal = (isUpdate?: boolean, row?: UserFeedbackInfo) => {
   <div class="p-2">
     <Card title="用户反馈列表">
       <Grid>
+        <template #images="{ row }">
+          <TableImg :img-list="row.img_url" />
+        </template>
         <template #action="{ row }">
           <Button
             key="list-user-feedback-reply"
