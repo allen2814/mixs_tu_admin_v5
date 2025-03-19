@@ -10,7 +10,7 @@ import { Button, Card } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getFeedbackListApi } from '#/api';
-import TableImg from '#/views/components/TableImg.vue';
+import TableImg from '#/views/components/tableImg.vue';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
