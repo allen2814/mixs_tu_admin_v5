@@ -38,10 +38,10 @@ export const columns = [
     title: '回复内容',
   },
   {
-    cellRender: {
-      name: 'CellImage',
-    },
     field: 'img_url',
+    slots: {
+      default: 'images',
+    },
     title: '图片',
   },
   {
