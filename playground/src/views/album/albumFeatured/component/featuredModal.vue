@@ -17,6 +17,8 @@ import {
   createAlbumFeaturedItemApi,
   getAlbumListApi,
   getAlbumSoundListApi,
+  getMusicMusicListApi,
+  getStoryListApi,
   updateAlbumFeaturedItemApi,
 } from '#/api';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
@@ -24,6 +26,8 @@ import UploadImage from '#/views/common/upload/uploadImage.vue';
 const data = ref<any>({});
 const fetching = ref(false);
 const album_id = ref<string>('');
+const story_id = ref<string>('');
+const music_id = ref<string>('');
 const fileList = computed(() => {
   const { row } = data.value;
   return row?.thumb_url ? [{ url: row?.thumb_url }] : [];
@@ -79,6 +83,71 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
         };
       },
       rules: 'required',
+      show: init.type === 1,
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: item?.title,
+              value: item?.user_story_id,
+            }));
+          },
+          api: getStoryListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            story_id.value = value;
+          }, 500),
+          params: {
+            keyword: story_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      fieldName: 'story_id',
+      label: '关联小说',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+      show: init.type === 2,
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: item?.audio_name,
+              value: item?.id,
+            }));
+          },
+          api: getMusicMusicListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onSearch: useDebounceFn((value: string) => {
+            music_id.value = value;
+          }, 500),
+          params: {
+            keyword: music_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      fieldName: 'music_id',
+      label: '关联音乐',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+      show: init.type === 3,
     },
     {
       component: 'ApiSelect',
@@ -100,7 +169,7 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
       },
       dependencies: {
         show(values: Record<string, any>) {
-          return !!values.album_id;
+          return !!values.album_id && init.type === 1;
         },
         triggerFields: ['album_id'],
       },
@@ -111,6 +180,7 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
           notFoundContent: fetching.value ? h(Spin) : undefined,
         };
       },
+      show: init.type === 1,
     },
     {
       component: markRaw(UploadImage),
@@ -125,6 +195,7 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
       fieldName: 'thumb_url',
       label: '封面',
       rules: 'required',
+      show: true,
     },
     {
       component: 'InputNumber',
@@ -132,6 +203,7 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
       fieldName: 'sort_order',
       label: '排序',
       rules: 'required',
+      show: true,
     },
     {
       component: 'RadioGroup',
@@ -145,6 +217,7 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
       fieldName: 'status',
       label: '状态',
       rules: 'required',
+      show: true,
     },
     {
       component: 'RangePicker',
@@ -157,6 +230,7 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
       },
       fieldName: 'between_time',
       label: '有效时间',
+      show: true,
     },
     {
       component: 'Textarea',
@@ -166,8 +240,9 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
       },
       fieldName: 'description',
       label: '描述',
+      show: true,
     },
-  ];
+  ].filter((item) => item.show);
 };
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
@@ -195,8 +270,14 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as AlbumFeaturedItem;
-      formData.type = 1;
+      formData.type = data.value.type;
       formData.category_id = data.value?.category_id;
+      if (data.value.type === 2) {
+        formData.story_id = formData.album_id;
+      }
+      if (data.value.type === 3) {
+        formData.music_id = formData.album_id;
+      }
       try {
         await (data.value.isUpdate
           ? updateAlbumFeaturedItemApi(formData, data.value.row?.id)
@@ -221,6 +302,8 @@ const [Modal, modalApi] = useVbenModal({
           between_time: init.row.start_time
             ? [dayjs(init.row.start_time), dayjs(init.row.end_time)]
             : undefined,
+          music_id: init.row.album_id,
+          story_id: init.row.album_id,
         });
       }
     }

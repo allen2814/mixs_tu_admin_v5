@@ -36,11 +36,13 @@ interface AlbumFeaturedItem {
   end_time: string;
   height: number;
   id: number;
+  music_id?: number;
   sort_order: number;
   sound_id: number;
   sound_name: string;
   start_time: string;
   status: number;
+  story_id?: number;
   thumb_url: string;
   type: number;
   updated_at: string;
