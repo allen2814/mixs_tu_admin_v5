@@ -11,7 +11,13 @@ import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { useVbenForm, z } from '#/adapter/form';
-import { createAlbumSoundApi, updateAlbumSoundApi } from '#/api';
+import {
+  createAlbumSoundApi,
+  getCoverColorApi,
+  updateAlbumSoundApi,
+} from '#/api';
+import ColorPicker from '#/views/common/colorpicker/index.vue';
+import { formatRgbString } from '#/views/common/colorpicker/utils';
 import { urlHash } from '#/views/common/regx';
 import { formatDuration } from '#/views/common/upload/upload-utils';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
@@ -72,14 +78,33 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         filed: 'cover',
         fileList: fileImageList,
         height: 1440,
+        onChange: async (res: string) => {
+          try {
+            const color = await getCoverColorApi(res);
+            const rgbColor = formatRgbString(color.rgb);
+            setValues({
+              cover_color: rgbColor,
+            });
+          } catch {
+            message.error('获取封面颜色失败');
+          }
+        },
         path: 'manage/album/sound/cover',
         size: 5,
         title: '标准图，正方形，尺寸为：1440*1440',
         width: 1440,
       },
-      disabledOnChangeListener: false,
       fieldName: 'cover',
       label: '封面',
+      rules: 'required',
+    },
+    {
+      component: markRaw(ColorPicker),
+      componentProps: (value: any) => ({
+        coverColor: value.cover_color,
+      }),
+      fieldName: 'cover_color',
+      label: '颜色',
       rules: 'required',
     },
     {
@@ -432,6 +457,7 @@ const [Modal, modalApi] = useVbenModal({
       const values = {
         ...init.row?.info,
         ...init.row,
+        cover_color: formatRgbString(init.row?.info?.cover_color),
       };
       if (init.isUpdate) {
         setValues({
