@@ -121,6 +121,55 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '否', value: 2 },
+          { label: '是', value: 1 },
+        ],
+      },
+      defaultValue: 2,
+      fieldName: 'is_contract',
+      label: '是否签约',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '买断', value: 1 },
+          { label: '分成', value: 2 },
+        ],
+      },
+      defaultValue: 1,
+      dependencies: {
+        show: (e: Partial<StoryInfo>) => {
+          return e.is_contract === 1;
+        },
+        triggerFields: ['is_contract'],
+      },
+      fieldName: 'type',
+      label: '签约类型',
+      rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      componentProps: {
+        addonAfter: '%',
+        max: 100,
+        min: 0,
+      },
+      dependencies: {
+        show: (e: Partial<StoryInfo>) => {
+          return e.type === 2;
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'proportion',
+      label: '分成比例',
+      rules: 'required',
+    },
+    {
       component: markRaw(UploadImage),
       componentProps: {
         filed: 'cover_image',
