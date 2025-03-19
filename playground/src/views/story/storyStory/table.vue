@@ -15,6 +15,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, getStoryListApi } from '#/api';
 import EditableSort from '#/component/EditableSort/index.vue';
 
+import NoticeExtraModal from './component/noticeModal.vue';
 // import ExtraContentModal from './component/contentModal.vue';
 import ReviewExtraModal from './component/reviewModal.vue';
 import { filterSchema } from './formData';
@@ -118,11 +119,35 @@ const handleMenu = (row: any) => {
     },
   });
 };
+
+const [NoticeModal, noticeModalApi] = useVbenModal({
+  connectedComponent: NoticeExtraModal,
+});
+const openNotice = (isUpdate: boolean, row?: null | StoryInfo) => {
+  noticeModalApi.setData({
+    id: row?.user_story_id,
+    isUpdate,
+    path: '/social/story/notice',
+    reload: query,
+    row,
+  });
+  noticeModalApi.open();
+};
 </script>
 
 <template>
   <div>
     <Grid>
+      <template #toolbar-tools>
+        <Button
+          type="primary"
+          @click="openNotice(false, null)"
+          v-access:code="['social:story:update']"
+          v-if="platformType === '2'"
+        >
+          多用户发送消息
+        </Button>
+      </template>
       <template #edit_num="{ row }">
         <EditableSort
           :id="row.user_story_id"
@@ -166,6 +191,16 @@ const handleMenu = (row: any) => {
           目录
         </Button>
         <Button
+          v-if="platformType === '2'"
+          key="list-story-notice"
+          class="anticon"
+          type="text"
+          v-access:code="['social:story:update']"
+          @click="openNotice(true, row)"
+        >
+          发送消息
+        </Button>
+        <Button
           key="list-story-update"
           class="anticon"
           type="text"
@@ -194,6 +229,7 @@ const handleMenu = (row: any) => {
       </template>
     </Grid>
     <ReviewModal />
+    <NoticeModal />
   </div>
 </template>
 

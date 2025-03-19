@@ -1,53 +1,104 @@
 <script lang="ts" setup>
-import type { AlbumFeaturedTreeRootInfo } from '../typings';
+import type { AlbumFeaturedItem, AlbumFeaturedTreeRootInfo } from '../typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed, ref } from 'vue';
+import { h, ref } from 'vue';
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
-import { Button, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumFeaturedItemApi, getAlbumFeaturedItemListApi } from '#/api';
 import EditableSort from '#/component/EditableSort/index.vue';
 
-import { featuredColumns } from '../tableData';
 import FeatureExtraModal from './featuredModal.vue';
 
 const data = ref<any>();
-
-const featuredColumn = computed(() => {
-  const typeProps = (data.value?.type ?? 1) as number;
-  const fieldMap = {
-    1: [
-      {
-        field: 'album_name',
-        title: '关联剧集',
+const fieldComputed = (type: number) => {
+  const text = {
+    1: '关联剧集',
+    2: '关联小说',
+    3: '关联音乐',
+  }[type as number];
+  const field = [
+    {
+      field: 'album_name',
+      ifShow: true,
+      title: text,
+    },
+    {
+      field: 'sound_name',
+      ifShow: data.value?.type === 1,
+      title: '关联音频',
+    },
+  ].filter((item) => item.ifShow);
+  return [
+    {
+      field: 'category_name',
+      title: '所属分类',
+    },
+    ...field,
+    {
+      cellRender: {
+        name: 'CellImage',
       },
-      {
-        field: 'sound_name',
-        title: '关联音频',
+      field: 'thumb_url',
+      title: '图片',
+      width: '10%',
+    },
+    {
+      field: 'status',
+      slots: {
+        default: ({ row }: { row: AlbumFeaturedItem }) => {
+          const text = row.status === 1 ? '正常' : '关闭';
+          const color = row.status === 1 ? 'green' : 'red';
+          return h(Tag, { color }, () => text);
+        },
       },
-    ],
-    2: [
-      {
-        field: 'album_name',
-        title: '关联小说',
+      title: '状态',
+    },
+    {
+      field: 'description',
+      title: '备注',
+      width: '20%',
+    },
+    {
+      field: 'date',
+      slots: {
+        default: ({ row }: { row: AlbumFeaturedItem }) => {
+          return h('div', { class: 'text-center' }, [
+            h('div', {}, [
+              h('span', { class: 'text-gray-400' }, '生效时间: '),
+              h('span', { class: 'whitespace-pre-wrap' }, row.start_time),
+            ]),
+            h('div', {}, [
+              h('span', { class: 'text-gray-400' }, '失效时间: '),
+              h('span', { class: 'whitespace-pre-wrap' }, row.end_time),
+            ]),
+          ]);
+        },
       },
-    ],
-    3: [
-      {
-        field: 'album_name',
-        title: '音乐',
-      },
-    ],
-  }[typeProps];
-  return featuredColumns(fieldMap);
-}) as any;
-const gridOptions: VxeGridProps<AlbumFeaturedTreeRootInfo> = {
-  columns: featuredColumn.value,
+      title: '有效时间',
+      width: '16%',
+    },
+    {
+      field: 'sort_order',
+      slots: { default: 'edit_num' },
+      title: '排序',
+      width: '12%',
+    },
+    {
+      field: 'action',
+      slots: { default: 'action' },
+      title: '操作',
+      width: '15%',
+    },
+  ];
+};
+const gridOptions = ref<VxeGridProps<AlbumFeaturedTreeRootInfo>>({
+  columns: [],
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
@@ -63,9 +114,11 @@ const gridOptions: VxeGridProps<AlbumFeaturedTreeRootInfo> = {
     },
   },
   showHeader: true,
-};
+});
 
-const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({
+  gridOptions: gridOptions as VxeGridProps<AlbumFeaturedTreeRootInfo>,
+});
 
 const [Drawer, drawerApi] = useVbenDrawer({
   onCancel() {
@@ -78,7 +131,11 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
   onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      data.value = drawerApi.getData<Record<string, any>>();
+      const init = drawerApi.getData<Record<string, any>>();
+      data.value = init;
+      gridOptions.value.columns = fieldComputed(
+        data.value.type,
+      ) as VxeGridProps<AlbumFeaturedTreeRootInfo>['columns'];
     }
   },
 });
@@ -104,6 +161,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumFeaturedTreeRootInfo) => {
     reload: query,
     row,
     sign: data.value.row.sign,
+    type: data.value.type,
   });
   modalApi.open();
 };

@@ -106,3 +106,17 @@ export function storyMenuSortApi(id: number | string) {
     },
   });
 }
+
+/**
+ * 获取平台用户列表
+ */
+export function getPlatformUserListApi(params: { keyword: string }) {
+  return requestClient.get('/system/notice/platform/user', { params });
+}
+
+/**
+ * 发送消息
+ */
+export function storyNoticeApi(params: any) {
+  return requestClient.post('/platform/notice/save', params);
+}

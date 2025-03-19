@@ -51,7 +51,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           }, 500),
           params: {
             search_key: parent_id.value,
-            type: 1,
+            type: data.value.type,
           },
           showSearch: true,
         };
