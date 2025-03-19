@@ -31,6 +31,7 @@
   "dependencies": {
     "@ant-design/icons-vue": "^7.0.1",
     "@tanstack/vue-query": "catalog:",
+    "@tinymce/tinymce-vue": "^6.1.0",
     "@vben-core/menu-ui": "workspace:*",
     "@vben/access": "workspace:*",
     "@vben/common-ui": "workspace:*",
@@ -53,6 +54,7 @@
     "lodash-es": "^4.17.21",
     "pinia": "catalog:",
     "spark-md5": "^3.0.2",
+    "tinymce": "^7.7.2",
     "vue": "catalog:",
     "vue-router": "catalog:",
     "vue3-colorpicker": "^2.3.0"
