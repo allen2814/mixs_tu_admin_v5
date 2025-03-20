@@ -31,6 +31,7 @@ import {
   deletePermissionUserApi,
   getPermissionUserDeptListApi,
   getPermissionUserListApi,
+  resetPasswordApi,
 } from '#/api';
 
 import ExtraModal from './component/modal.vue';
@@ -47,9 +48,9 @@ const formOptions: VbenFormProps = {
 const props = reactive({
   leftCollapsedWidth: 5,
   leftCollapsible: true,
-  leftMaxWidth: 30,
-  leftMinWidth: 25,
-  leftWidth: 25,
+  leftMaxWidth: 25,
+  leftMinWidth: 20,
+  leftWidth: 20,
   resizable: true,
   rightWidth: 75,
   splitHandle: false,
@@ -156,6 +157,13 @@ async function loadPermissions() {
 onMounted(() => {
   loadPermissions();
 });
+
+const resetPassword = async (row: PermissionUserDept) => {
+  const res = await resetPasswordApi({ id: row.id });
+  if (res) {
+    message.success(`重置密码成功, 密码改为: ${res.password}`);
+  }
+};
 </script>
 
 <template>
@@ -222,6 +230,22 @@ onMounted(() => {
         </template>
         <Grid>
           <template #action="{ row }">
+            <Popconfirm
+              cancel-text="否"
+              ok-text="是"
+              title="确认重置密码吗？"
+              @cancel="() => {}"
+              @confirm="resetPassword(row)"
+            >
+              <Button
+                key="list-permission-user-reset-password"
+                class="anticon"
+                type="link"
+                v-access:code="['system:user:initUserPassword']"
+              >
+                重置密码
+              </Button>
+            </Popconfirm>
             <Button
               key="list-permission-user-update"
               class="anticon"
