@@ -1,16 +1,24 @@
-interface StorySortInfo {
+interface PermissionMenuInfo {
   [x: string]: any;
-  intro: null | string;
+  children: PermissionMenuInfo[];
+  code: string;
+  component: string;
+  created_at: string;
+  created_by: null | number;
+  icon: string;
+  id: number;
+  is_hidden: number;
+  level: string;
   name: string;
   parent_id: number;
-  sort_order: number;
+  redirect: null | string;
+  remark: null | string;
+  route: string;
+  sort: number;
+  status: number;
+  type: string;
+  updated_at: string;
+  updated_by: null | number;
 }
 
-interface StorySortModalData {
-  [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
-}
-
-export type { StorySortInfo, StorySortModalData };
+export type { PermissionMenuInfo };

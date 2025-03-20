@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
 
+import type { PermissionMenuInfo } from './typings';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { useVbenDrawer } from '@vben/common-ui';
@@ -8,7 +10,7 @@ import { useVbenDrawer } from '@vben/common-ui';
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getPermissionMenuListApi } from '#/api';
+import { deletePermissionMenuApi, getPermissionMenuListApi } from '#/api';
 
 import ExtraDrawer from './component/drawer.vue';
 import { filterSchema } from './formData';
@@ -21,7 +23,7 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<any> = {
+const gridOptions: VxeGridProps<PermissionMenuInfo> = {
   columns,
   proxyConfig: {
     ajax: {
@@ -48,7 +50,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
   connectedComponent: ExtraDrawer,
 });
 
-const openDrawer = (isUpdate?: boolean, row?: any) => {
+const openDrawer = (isUpdate?: boolean, row?: PermissionMenuInfo) => {
   drawerApi.setData({
     isUpdate,
     reload: query,
@@ -57,8 +59,8 @@ const openDrawer = (isUpdate?: boolean, row?: any) => {
   drawerApi.open();
 };
 
-const deleteMenu = async (item: any) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
+const deleteMenu = async (item: PermissionMenuInfo) => {
+  const dele = await deletePermissionMenuApi({ ids: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {

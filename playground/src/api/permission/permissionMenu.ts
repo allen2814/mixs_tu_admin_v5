@@ -1,3 +1,5 @@
+import type { PermissionMenuInfo } from '#/views/permission/permissionMenu/typings';
+
 import { requestClient } from '../request';
 
 /**
@@ -10,21 +12,24 @@ export async function getPermissionMenuListApi() {
 /**
  * 创建菜单
  */
-export async function createPermissionMenuApi(data: any) {
+export async function createPermissionMenuApi(data: PermissionMenuInfo) {
   return requestClient.post('/system/menu/save', data);
 }
 
 /**
  * 更新菜单
  */
-export async function updatePermissionMenuApi(data: any, id: number) {
+export async function updatePermissionMenuApi(
+  data: PermissionMenuInfo,
+  id: number,
+) {
   return requestClient.put(`/system/menu/update/${id}`, data);
 }
 
 /**
  * 删除权限角色
  */
-export async function deletePermissionMenuApi(params: any) {
+export async function deletePermissionMenuApi(params: { ids: number }) {
   return requestClient.delete<any[]>('/system/menu/delete', {
     params,
   });
