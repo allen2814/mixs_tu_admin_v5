@@ -11,30 +11,28 @@ import {
   getPermissionDeptListApi,
   getPermissionPostListApi,
   getPermissionRoleListApi,
+  getPermissionUserDetailApi,
   updatePermissionUserApi,
 } from '#/api';
 
 const data = ref<any>({});
 const fetching = ref(false);
-const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
-  commonConfig: {
-    componentProps: {
-      class: 'w-4/5',
-    },
-  },
-  layout: 'horizontal',
-  schema: [
+const isUpdate = ref(false);
+const schemaComputed = computed(() => {
+  return [
     {
       component: 'Input',
       fieldName: 'username',
       label: '用户名',
       rules: 'required',
+      show: true,
     },
     {
       component: 'InputPassword',
       fieldName: 'password',
       label: '密码',
       rules: 'required',
+      show: !isUpdate.value,
     },
     {
       component: 'ApiSelect',
@@ -54,6 +52,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       fieldName: 'role_ids',
       label: '角色',
       rules: 'required',
+      show: true,
     },
     {
       component: 'ApiTreeSelect',
@@ -84,6 +83,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         };
       },
       rules: 'required',
+      show: true,
     },
     {
       component: 'Input',
@@ -108,25 +108,38 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'post_ids',
       label: '所属岗位',
+      show: true,
     },
     {
       component: 'InputNumber',
       fieldName: 'phone',
       label: '手机',
+      show: true,
     },
 
     {
       component: 'Input',
       fieldName: 'email',
       label: '邮箱',
+      show: true,
     },
 
     {
       component: 'Textarea',
       fieldName: 'remark',
       label: '备注',
+      show: true,
     },
-  ],
+  ].filter((item) => item.show !== false);
+});
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-4/5',
+    },
+  },
+  layout: 'horizontal',
+  schema: schemaComputed,
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
@@ -157,10 +170,19 @@ const [Modal, modalApi] = useVbenModal({
   onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
+      isUpdate.value = init.isUpdate;
       data.value = init;
       if (init.isUpdate) {
+        const detail = await getPermissionUserDetailApi(data.value.row.id);
+        const { deptList, postList, roleList } = detail;
+        const dept_ids = deptList.map((item: { id: number }) => item.id);
+        const role_ids = roleList.map((item: { id: number }) => item.id);
+        const post_ids = postList.map((item: { id: number }) => item.id);
         setValues({
           ...init.row,
+          dept_ids,
+          post_ids,
+          role_ids,
         });
       }
     }
