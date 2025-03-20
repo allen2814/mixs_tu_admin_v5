@@ -41,10 +41,12 @@ export const columns = (init: () => void) =>
     {
       field: 'created_at',
       title: '创建时间',
+      width: '15%',
     },
     {
       field: 'action',
       slots: { default: 'action' },
       title: '操作',
+      width: '20%',
     },
   ] as VxeGridProps['columns'];

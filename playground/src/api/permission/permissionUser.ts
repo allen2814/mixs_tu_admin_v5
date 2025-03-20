@@ -51,3 +51,10 @@ export async function deletePermissionUserApi(params: any) {
 export async function getPermissionUserDetailApi(id: number) {
   return requestClient.get<PermissionUserDept>(`/system/user/read/${id}`);
 }
+
+/**
+ * 重置密码
+ */
+export async function resetPasswordApi(params: { id: number }) {
+  return requestClient.put('/system/user/initUserPassword', params);
+}
