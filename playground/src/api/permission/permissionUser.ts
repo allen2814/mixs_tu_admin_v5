@@ -44,3 +44,10 @@ export async function deletePermissionUserApi(params: any) {
     params,
   });
 }
+
+/**
+ * 获取账号详情
+ */
+export async function getPermissionUserDetailApi(id: number) {
+  return requestClient.get<PermissionUserDept>(`/system/user/read/${id}`);
+}
