@@ -76,17 +76,17 @@ export function storyMenuListApi(id: number | string) {
 }
 
 /**
- * 小说章节审核
+ * 小说章节更新
  */
-export function storyMenuUpdateApi(params: any) {
-  return requestClient.put('/novel/chapter/update', params);
+export function storyMenuUpdateApi(params: any, id: number) {
+  return requestClient.put(`/novel/chapter/update/${id}`, params);
 }
 
 /**
  * 小说章节创建
  */
 export function storyMenuCreateApi(params: any) {
-  return requestClient.post('/novel/chapter/publish', params);
+  return requestClient.post('/novel/chapter/save', params);
 }
 
 /**

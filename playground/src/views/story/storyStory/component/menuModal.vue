@@ -82,7 +82,7 @@ const [Modal, modalApi] = useVbenModal({
       };
       try {
         await (data.value.isUpdate
-          ? storyMenuUpdateApi(params)
+          ? storyMenuUpdateApi(params, data.value.id)
           : storyMenuCreateApi(params));
         message.success('操作成功');
         modalApi.close();
