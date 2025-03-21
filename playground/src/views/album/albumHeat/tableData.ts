@@ -15,7 +15,11 @@ export const columns = [
   {
     field: 'heat_value',
     slots: { default: 'heatValue' },
-    title: '热度值(w)',
+    title: '当前热度值(w)',
+  },
+  {
+    field: 'initial_value',
+    title: '基础值',
   },
   {
     field: 'day_click_sum',
