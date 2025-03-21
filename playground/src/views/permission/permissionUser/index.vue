@@ -228,52 +228,54 @@ const resetPassword = async (row: PermissionUserDept) => {
             创建账号
           </Button>
         </template>
-        <Grid>
-          <template #action="{ row }">
-            <Popconfirm
-              cancel-text="否"
-              ok-text="是"
-              title="确认重置密码吗？"
-              @cancel="() => {}"
-              @confirm="resetPassword(row)"
-            >
+        <div class="h-[calc(100vh-280px)] overflow-auto">
+          <Grid>
+            <template #action="{ row }">
+              <Popconfirm
+                cancel-text="否"
+                ok-text="是"
+                title="确认重置密码吗？"
+                @cancel="() => {}"
+                @confirm="resetPassword(row)"
+              >
+                <Button
+                  key="list-permission-user-reset-password"
+                  class="anticon"
+                  type="link"
+                  v-access:code="['system:user:initUserPassword']"
+                >
+                  重置密码
+                </Button>
+              </Popconfirm>
               <Button
-                key="list-permission-user-reset-password"
+                key="list-permission-user-update"
                 class="anticon"
                 type="link"
-                v-access:code="['system:user:initUserPassword']"
+                @click="openModal(true, row)"
+                v-access:code="['system:user:update']"
               >
-                重置密码
+                编辑
               </Button>
-            </Popconfirm>
-            <Button
-              key="list-permission-user-update"
-              class="anticon"
-              type="link"
-              @click="openModal(true, row)"
-              v-access:code="['system:user:update']"
-            >
-              编辑
-            </Button>
-            <Popconfirm
-              cancel-text="否"
-              ok-text="是"
-              title="确认删除吗？"
-              @cancel="() => {}"
-              @confirm="deleteUser(row)"
-            >
-              <Button
-                key="list-permission-user-delete"
-                class="anticon"
-                type="link"
-                danger
-                v-access:code="['system:user:delete']"
+              <Popconfirm
+                cancel-text="否"
+                ok-text="是"
+                title="确认删除吗？"
+                @cancel="() => {}"
+                @confirm="deleteUser(row)"
               >
-                删除
-              </Button>
-            </Popconfirm>
-          </template>
-        </Grid>
+                <Button
+                  key="list-permission-user-delete"
+                  class="anticon"
+                  type="link"
+                  danger
+                  v-access:code="['system:user:delete']"
+                >
+                  删除
+                </Button>
+              </Popconfirm>
+            </template>
+          </Grid>
+        </div>
       </Card>
     </ColPage>
     <Modal />
@@ -287,5 +289,9 @@ const resetPassword = async (row: PermissionUserDept) => {
 }
 #menu {
   border-inline-end: 0;
+}
+
+:deep(.vxe-table--main-wrapper) {
+  max-height: none !important;
 }
 </style>
