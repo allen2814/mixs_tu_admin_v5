@@ -258,7 +258,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         afterFetch: (data: { items: StorySortInfo[] }) => {
           return data.items?.map((item: StorySortInfo) => ({
             label: item?.name,
-            value: item?.parent_id,
+            value: item?.id,
           }));
         },
         api: getStorySortListApi,
