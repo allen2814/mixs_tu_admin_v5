@@ -311,7 +311,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         autoSize: { maxRows: 4, minRows: 3 },
         showCount: true,
       },
-      fieldName: 'intro',
+      fieldName: 'summary',
       label: '简介',
     },
   ],
