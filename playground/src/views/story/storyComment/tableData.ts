@@ -7,7 +7,7 @@ export const columns = (init: () => void) =>
         name: 'CellBasicStoryInfo',
       },
       field: 'name',
-      title: '文章',
+      title: '小说',
     },
     {
       cellRender: {

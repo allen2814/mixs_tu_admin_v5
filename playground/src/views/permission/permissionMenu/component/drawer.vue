@@ -178,6 +178,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as PermissionMenuInfo;
+      if (formData.type === 'M') {
+        formData.restful = 2;
+      }
       try {
         await (data.value.isUpdate
           ? updatePermissionMenuApi(formData, data.value.row?.id)

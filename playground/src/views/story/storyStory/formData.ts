@@ -5,7 +5,7 @@ export const filterSchema = [
       allowClear: true,
     },
     fieldName: 'search_key',
-    label: '文章名',
+    label: '小说名',
   },
   {
     component: 'Input',

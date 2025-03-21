@@ -94,32 +94,32 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '免费比',
       rules: 'required',
     },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          { label: '否', value: 0 },
-          { label: '是', value: 1 },
-        ],
-      },
-      defaultValue: 0,
-      fieldName: 'is_hot',
-      label: '热门',
-      rules: 'required',
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          { label: '否', value: 0 },
-          { label: '是', value: 1 },
-        ],
-      },
-      defaultValue: 0,
-      fieldName: 'ahead',
-      label: '抢先',
-      rules: 'required',
-    },
+    // {
+    //   component: 'RadioGroup',
+    //   componentProps: {
+    //     options: [
+    //       { label: '否', value: 0 },
+    //       { label: '是', value: 1 },
+    //     ],
+    //   },
+    //   defaultValue: 0,
+    //   fieldName: 'is_hot',
+    //   label: '热门',
+    //   rules: 'required',
+    // },
+    // {
+    //   component: 'RadioGroup',
+    //   componentProps: {
+    //     options: [
+    //       { label: '否', value: 0 },
+    //       { label: '是', value: 1 },
+    //     ],
+    //   },
+    //   defaultValue: 0,
+    //   fieldName: 'ahead',
+    //   label: '抢先',
+    //   rules: 'required',
+    // },
     {
       component: 'RadioGroup',
       componentProps: {
@@ -366,7 +366,7 @@ const [Modal, modalApi] = useVbenModal({
 
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑文章' : '创建文章';
+  return isUpdate ? '编辑小说' : '创建小说';
 });
 </script>
 <template>
