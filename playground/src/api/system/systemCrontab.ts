@@ -44,7 +44,7 @@ export async function createSystemCrontabApi(params: SystemCrontabInfo) {
 /**
  * 执行任务
  */
-export async function runSystemCrontabApi(params: SystemCrontabInfo) {
+export async function runSystemCrontabApi(params: { id: number }) {
   return requestClient.post('/setting/crontab/run', params);
 }
 
@@ -63,4 +63,11 @@ export async function updateSystemCrontabApi(
  */
 export async function deleteSystemCrontabApi(data: { ids: number }) {
   return requestClient.delete('/setting/crontab/delete', { data });
+}
+
+/**
+ * 删除任务日志
+ */
+export async function deleteSystemCrontabLogApi(data: { ids: number }) {
+  return requestClient.delete('/setting/crontab/deleteCrontabLog', { data });
 }

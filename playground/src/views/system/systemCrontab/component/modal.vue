@@ -1,7 +1,5 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
-
-import type { BaseSelectMap } from '#/views/common/typings';
+import type { SystemCrontabInfo } from '../typings';
 
 import { computed, ref } from 'vue';
 
@@ -10,13 +8,15 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
-} from '#/api';
+import { createSystemCrontabApi, updateSystemCrontabApi } from '#/api';
+
+import { customSchemas, schemas } from '../formData';
 
 const data = ref<any>({});
+
+const schemaComputed = computed(() => {
+  return data.value?.crontab_type === 'custom' ? customSchemas : schemas;
+});
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -25,52 +25,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
   },
   layout: 'horizontal',
-  schema: [
-    {
-      component: 'ApiSelect',
-      componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: getAlbumSortListApi,
-      },
-      fieldName: 'parent_id',
-      label: '剧集分类',
-    },
-    {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-      },
-      fieldName: 'name',
-      label: '名称',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        allowClear: true,
-        max: 100,
-        min: 0,
-      },
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
-      rules: 'required',
-    },
-    {
-      component: 'Textarea',
-      componentProps: {
-        allowClear: true,
-        showCount: true,
-      },
-      fieldName: 'remark',
-      label: '备注',
-    },
-  ],
+  schema: schemaComputed as any,
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
@@ -84,17 +39,12 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
+      const formData = (await getValues()) as SystemCrontabInfo;
+      formData.crontab_type = data.value.crontab_type;
       try {
-        const sortInfo: AlbumSortInfo = {
-          intro: formData.intro,
-          name: formData.name,
-          parent_id: formData.parent_id,
-          sort_order: formData.sort_order,
-        };
         await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+          ? updateSystemCrontabApi(formData, data.value.row?.id)
+          : createSystemCrontabApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -108,16 +58,16 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
+      if (init?.isUpdate) {
+        const json = JSON.parse(init.row.parameter ?? '{}');
+        setValues({ ...init.row, max: json['-m'], min: json['-i'] });
+      }
     }
   },
 });
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  return isUpdate ? '编辑任务' : '创建任务';
 });
 </script>
 <template>
