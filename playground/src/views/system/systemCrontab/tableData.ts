@@ -2,7 +2,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { renderTag } from '#/views/common/tag';
 
-export const columns: VxeGridProps['columns'] = [
+export const columns = [
   {
     field: 'name',
     title: '任务名称',
@@ -45,6 +45,16 @@ export const columns: VxeGridProps['columns'] = [
     title: '单次执行',
   },
   {
+    cellRender: {
+      authCode: ['social:story:change_status'],
+      checkedChildren: '启用',
+      checkedValue: '1',
+      id: 'id',
+      name: 'CellStatusSwitch',
+      path: '/setting/crontab/changeStatus',
+      unCheckedChildren: '停用',
+      unCheckedValue: '2',
+    },
     field: 'status',
     title: '状态',
   },
@@ -53,7 +63,7 @@ export const columns: VxeGridProps['columns'] = [
     slots: { default: 'action' },
     title: '操作',
   },
-];
+] as VxeGridProps['columns'];
 
 export const customColumns: VxeGridProps['columns'] = [
   {
@@ -63,4 +73,36 @@ export const customColumns: VxeGridProps['columns'] = [
   ...(Array.isArray(columns) ? columns : []).filter(
     (it) => !['name', 'rule', 'target', 'type'].includes(it.field as string),
   ),
+];
+
+export const logColumns: VxeGridProps['columns'] = [
+  {
+    field: 'created_at',
+    title: '执行时间',
+  },
+  {
+    field: 'target',
+    title: '执行目标',
+  },
+  {
+    field: 'status',
+    slots: {
+      default: ({ row }) => {
+        const value = row.status;
+        const textMap = { 1: '成功', 2: '失败' };
+        const colorMap = { 1: '#38b48b', 2: '#e83929' };
+        return renderTag(value, textMap, colorMap);
+      },
+    },
+    title: '执行结果',
+  },
+  {
+    field: 'exception_info',
+    title: '异常信息',
+  },
+  {
+    field: 'action',
+    slots: { default: 'action' },
+    title: '操作',
+  },
 ];
