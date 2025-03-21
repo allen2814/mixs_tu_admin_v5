@@ -12,14 +12,14 @@ interface DeleteStoryParams {
 }
 
 /**
- * 获取文章列表
+ * 获取小说列表
  */
 export async function getStoryListApi(params: BaseListApiParams) {
   return requestClient.get<StoryInfo[]>('/social/story/index', { params });
 }
 
 /**
- * 获取来源文章列表
+ * 获取来源小说列表
  */
 export async function getStorySourceListApi(params: { keyword: string }) {
   return requestClient.get<getStorySourceListParams[]>(
@@ -28,21 +28,21 @@ export async function getStorySourceListApi(params: { keyword: string }) {
   );
 }
 /**
- * 创建文章
+ * 创建小说
  */
 export async function createStoryApi(params: StoryInfo) {
   return requestClient.post('/social/story/save', params);
 }
 
 /**
- * 编辑文章
+ * 编辑小说
  */
 export async function updateStoryApi(params: StoryInfo, id: number) {
   return requestClient.put(`/social/story/update/${id}`, params);
 }
 
 /**
- * 删除文章
+ * 删除小说
  */
 export async function deleteStoryApi(data: DeleteStoryParams) {
   return requestClient.delete<string[]>(`/social/story/delete`, {

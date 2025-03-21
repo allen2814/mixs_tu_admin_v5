@@ -54,7 +54,7 @@ export const filterSchema = [
           value: 2,
         },
         {
-          label: '多季',
+          label: '连续季',
           value: 3,
         },
       ],

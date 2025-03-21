@@ -9,7 +9,7 @@ export const columns = (init: () => void) =>
     {
       cellRender: { name: 'CellStoryInfo' },
       field: 'info',
-      title: '文章详情',
+      title: '小说详情',
       width: '20%',
     },
     {
@@ -27,7 +27,6 @@ export const columns = (init: () => void) =>
         default: 'keywords',
       },
       title: '关键词',
-      width: '8%',
     },
     {
       field: 'source',
@@ -36,7 +35,6 @@ export const columns = (init: () => void) =>
         return source?.name;
       },
       title: '来源',
-      width: '5%',
     },
     {
       field: 'preview',
@@ -56,35 +54,46 @@ export const columns = (init: () => void) =>
         },
       },
       title: '审核状态',
-      width: '8%',
     },
     {
-      cellRender: {
-        failText: '否',
-        name: 'CellBadge',
-        propsValue: 0,
-        successText: '是',
-      },
       field: 'is_hot',
-      title: '是否热门',
-      width: '5%',
+      title: '签约状态',
     },
     {
-      cellRender: {
-        failText: '否',
-        name: 'CellBadge',
-        propsValue: 0,
-        successText: '是',
-      },
-      field: 'ahead',
-      title: '是否抢先',
-      width: '5%',
+      field: 'is_hot',
+      title: '签约形式',
     },
+    {
+      field: 'is_hot',
+      title: '分成比例',
+    },
+    // {
+    //   cellRender: {
+    //     failText: '否',
+    //     name: 'CellBadge',
+    //     propsValue: 0,
+    //     successText: '是',
+    //   },
+    //   field: 'is_hot',
+    //   title: '是否热门',
+    //   width: '5%',
+    // },
+    // {
+    //   cellRender: {
+    //     failText: '否',
+    //     name: 'CellBadge',
+    //     propsValue: 0,
+    //     successText: '是',
+    //   },
+    //   field: 'ahead',
+    //   title: '是否抢先',
+    //   width: '5%',
+    // },
     {
       field: 'sort_order',
       slots: { default: 'edit_num' },
       title: '排序',
-      width: '9%',
+      width: '10%',
     },
     {
       cellRender: {
@@ -101,7 +110,6 @@ export const columns = (init: () => void) =>
       },
       field: 'status',
       title: '是否上架',
-      width: '5%',
     },
     {
       cellRender: {
@@ -118,7 +126,6 @@ export const columns = (init: () => void) =>
       },
       field: 'spread_status',
       title: '是否推广',
-      width: '5%',
     },
     {
       field: 'action',

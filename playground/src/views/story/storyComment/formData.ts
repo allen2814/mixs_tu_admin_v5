@@ -53,7 +53,7 @@ export const filterSchema = [
       };
     },
     fieldName: 'user_story_id',
-    label: '文章',
+    label: '小说',
     renderComponentContent: () => {
       return {
         notFoundContent: fetching.value ? h(Spin) : undefined,

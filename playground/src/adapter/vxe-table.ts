@@ -551,7 +551,7 @@ setupVbenVxeTable({
                   },
                   type: 'link',
                 },
-                `文章ID：${row?.user_story_id ?? ''}`,
+                `小说ID：${row?.user_story_id ?? ''}`,
               ),
               h(
                 'div',

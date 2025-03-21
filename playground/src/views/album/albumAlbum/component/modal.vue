@@ -96,7 +96,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         options: [
           { label: '全一季', value: 1 },
           { label: '全一期', value: 2 },
-          { label: '多季', value: 3 },
+          { label: '连续季', value: 3 },
         ],
       },
       defaultValue: 1,
