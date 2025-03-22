@@ -55,18 +55,18 @@ export const columns = (init: () => void) =>
       },
       title: '审核状态',
     },
-    {
-      field: 'is_hot',
-      title: '签约状态',
-    },
-    {
-      field: 'is_hot',
-      title: '签约形式',
-    },
-    {
-      field: 'is_hot',
-      title: '分成比例',
-    },
+    // {
+    //   field: 'is_hot',
+    //   title: '签约状态',
+    // },
+    // {
+    //   field: 'is_hot',
+    //   title: '签约形式',
+    // },
+    // {
+    //   field: 'is_hot',
+    //   title: '分成比例',
+    // },
     // {
     //   cellRender: {
     //     failText: '否',
