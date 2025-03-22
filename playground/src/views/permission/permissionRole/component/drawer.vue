@@ -112,7 +112,6 @@ const handleSelectKeys = (value: Arrayable<Recordable<any>>) => {
           value-field="id"
           label-field="label"
           multiple
-          :default-expanded-level="1"
           v-bind="slotProps"
           :model-value="selectKeys"
           @update:model-value="handleSelectKeys"
