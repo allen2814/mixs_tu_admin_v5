@@ -108,10 +108,12 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+          parent_id: init.row?.parent_id || undefined,
+        });
+      }
     }
   },
 });
