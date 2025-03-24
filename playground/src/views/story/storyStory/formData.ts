@@ -1,3 +1,13 @@
+import { h, ref } from 'vue';
+
+import { useDebounceFn } from '@vueuse/core';
+import { Spin } from 'ant-design-vue';
+
+import { getStorySourceListApi } from '#/api';
+
+const source_id = ref('');
+const fetching = ref(false);
+
 export const filterSchema = [
   {
     component: 'Input',
@@ -77,5 +87,35 @@ export const filterSchema = [
     },
     fieldName: 'ahead',
     label: '抢先',
+  },
+  {
+    component: 'ApiSelect',
+    componentProps: () => {
+      return {
+        afterFetch: (data: { items: { id: number; name: string }[] }) => {
+          return data.items?.map((item: { id: number; name: string }) => ({
+            label: item.name,
+            value: item.id,
+          }));
+        },
+        api: getStorySourceListApi,
+        filterOption: false,
+        notFoundContent: fetching.value ? undefined : null,
+        onSearch: useDebounceFn((value: string) => {
+          source_id.value = value;
+        }, 500),
+        params: {
+          keyword: source_id.value,
+        },
+        showSearch: true,
+      };
+    },
+    fieldName: 'source_id',
+    label: '来源',
+    renderComponentContent: () => {
+      return {
+        notFoundContent: fetching.value ? h(Spin) : undefined,
+      };
+    },
   },
 ];
