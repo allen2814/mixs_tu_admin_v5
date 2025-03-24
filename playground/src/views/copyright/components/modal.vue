@@ -93,7 +93,7 @@ const schemas = computed(() => {
       componentProps: {
         valueFormat: 'YYYY-MM-DD',
       },
-      fieldName: 'copyright_date',
+      fieldName: 'start_time',
       label: '开始时间',
       rules: 'required',
     },
@@ -177,8 +177,8 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       setValues({
         ...init.row,
-        copyright_date: init.row?.copyright_date
-          ? dayjs(init.row.copyright_date).format('YYYY-MM-DD')
+        start_time: init.row?.start_time
+          ? dayjs(init.row.start_time).format('YYYY-MM-DD')
           : '',
       });
     }
