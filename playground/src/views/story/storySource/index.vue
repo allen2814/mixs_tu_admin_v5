@@ -72,7 +72,7 @@ const deleteSource = async (item: StorySourceInfo) => {
         <Button
           type="primary"
           @click="openModal()"
-          v-access:code="['social:story:source:save']"
+          v-access:code="['story:source:save']"
         >
           创建来源
         </Button>
@@ -84,7 +84,7 @@ const deleteSource = async (item: StorySourceInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
-            v-access:code="['social:story:source:update']"
+            v-access:code="['story:source:update']"
           >
             编辑
           </Button>
@@ -100,7 +100,7 @@ const deleteSource = async (item: StorySourceInfo) => {
               class="anticon"
               type="link"
               danger
-              v-access:code="['social:story:source:delete']"
+              v-access:code="['story:source:delete']"
             >
               删除
             </Button>
