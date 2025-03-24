@@ -4,6 +4,7 @@ import type { AlbumConsumeInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 
 import { Button, Card } from 'ant-design-vue';
@@ -15,9 +16,16 @@ import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
+const { hasAccessByCodes } = useAccess();
+
 const formOptions: VbenFormProps = {
   collapsed: false,
-  schema: filterSchema,
+  schema: filterSchema.filter((item) => {
+    if (item.fieldName === 'user_id') {
+      return hasAccessByCodes(['user:user:index']);
+    }
+    return true;
+  }),
   showCollapseButton: true,
   submitOnEnter: true,
 };

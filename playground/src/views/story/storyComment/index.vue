@@ -6,6 +6,8 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed } from 'vue';
 
+import { useAccess } from '@vben/access';
+
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -14,9 +16,16 @@ import { deleteStoryCommentApi, getStoryCommentListApi } from '#/api';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
+const { hasAccessByCodes } = useAccess();
+
 const formOptions: VbenFormProps = {
   collapsed: false,
-  schema: filterSchema,
+  schema: filterSchema.filter((item) => {
+    if (item.fieldName === 'user_id') {
+      return hasAccessByCodes(['user:user:index']);
+    }
+    return true;
+  }),
   showCollapseButton: true,
   submitOnEnter: true,
 };
