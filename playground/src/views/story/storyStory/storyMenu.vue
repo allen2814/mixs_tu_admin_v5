@@ -146,13 +146,18 @@ const saveContent = async () => {
       message.error('内容不能少于2000字');
       return;
     }
-    await storyMenuUpdateApi({
-      ...findItem,
-      content: editState.editContent,
-      id: findItem?.id || 0,
-      story_id: Number(route.query.user_story_id),
-    });
-    runInit();
+    await storyMenuUpdateApi(
+      {
+        ...findItem,
+        content: editState.editContent,
+        id: findItem?.id || 0,
+        story_id: Number(route.query.user_story_id),
+      },
+      findItem?.id,
+    );
+    await runInit();
+    // 更新当前显示的内容
+    menuState.content = editState.editContent;
     // 退出编辑模式
     editState.isEditing = false;
     message.success('操作成功');
