@@ -89,14 +89,25 @@ const schemas = computed(() => {
       rules: 'required',
     },
     {
-      component: 'RangePicker',
+      component: 'DatePicker',
       componentProps: {
-        format: 'YYYY-MM-DD',
         valueFormat: 'YYYY-MM-DD',
       },
       fieldName: 'copyright_date',
+      label: '开始时间',
+      rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      componentProps: {
+        max: 50,
+        min: 1,
+        placeholder: '请输入版权周期',
+      },
+      fieldName: 'period',
       label: '版权周期',
       rules: 'required',
+      suffix: () => '年',
     },
     {
       component: markRaw(UploadFile),
@@ -132,9 +143,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       class: 'w-4/5',
     },
   },
-  fieldMappingTime: [
-    ['copyright_date', ['start_time', 'end_time'], 'YYYY-MM-DD'],
-  ],
   layout: 'horizontal',
   schema: schemas as any,
   showDefaultActions: false,
@@ -169,12 +177,9 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       setValues({
         ...init.row,
-        copyright_date: init.row?.start_time
-          ? [
-              dayjs(init.row.start_time).format('YYYY-MM-DD'),
-              dayjs(init.row.end_time).format('YYYY-MM-DD'),
-            ]
-          : [],
+        copyright_date: init.row?.copyright_date
+          ? dayjs(init.row.copyright_date).format('YYYY-MM-DD')
+          : '',
       });
     }
   },
