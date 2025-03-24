@@ -10,7 +10,7 @@ export const columns: VxeGridProps['columns'] = [
     title: '来源名称',
   },
   {
-    field: 'create_time',
+    field: 'created_at',
     title: '创建时间',
   },
   {
