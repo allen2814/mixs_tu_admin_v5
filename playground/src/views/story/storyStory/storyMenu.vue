@@ -142,8 +142,8 @@ const saveContent = async () => {
     (item) => item.id === Number(menuState.selectedKeys[0]),
   );
   try {
-    if (editState.editContent.length < 2000) {
-      message.error('内容不能少于2000字');
+    if (editState.editContent.length < 1000) {
+      message.error('内容不能少于1000字');
       return;
     }
     await storyMenuUpdateApi(
@@ -376,7 +376,7 @@ const menuDelete = async (ids: number) => {
           <div v-else class="content-area flex w-full justify-center">
             <Input.TextArea
               v-model:value="editState.editContent"
-              :auto-size="{ minRows: 10, maxRows: 30, minLength: 2000 }"
+              :auto-size="{ minRows: 10, maxRows: 30, minLength: 1000 }"
               class="w-full"
               show-count
             />
