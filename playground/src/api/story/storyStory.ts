@@ -1,9 +1,6 @@
 import type { BaseListApiParams } from '../typings';
 
-import type {
-  getStorySourceListParams,
-  StoryInfo,
-} from '#/views/story/storyStory/typings';
+import type { StoryInfo } from '#/views/story/storyStory/typings';
 
 import { requestClient } from '../request';
 
@@ -18,15 +15,6 @@ export async function getStoryListApi(params: BaseListApiParams) {
   return requestClient.get<StoryInfo[]>('/social/story/index', { params });
 }
 
-/**
- * 获取来源小说列表
- */
-export async function getStorySourceListApi(params: { keyword: string }) {
-  return requestClient.get<getStorySourceListParams[]>(
-    '/copyright/story/source',
-    { params },
-  );
-}
 /**
  * 创建小说
  */
