@@ -23,8 +23,12 @@ export async function getCopyrightListApi(
 /**
  * 编辑版权
  */
-export async function updateCopyrightApi(params: CopyrightInfo, path: string) {
-  return requestClient.put(path, params);
+export async function updateCopyrightApi(
+  params: CopyrightInfo,
+  path: string,
+  id: number,
+) {
+  return requestClient.put(`${path}/${id}`, params);
 }
 
 /**
