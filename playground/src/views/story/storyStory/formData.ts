@@ -67,28 +67,6 @@ export const filterSchema = [
     label: '是否推广',
   },
   {
-    component: 'Select',
-    componentProps: {
-      options: [
-        { label: '是', value: 1 },
-        { label: '否', value: 0 },
-      ],
-    },
-    fieldName: 'is_hot',
-    label: '热门',
-  },
-  {
-    component: 'Select',
-    componentProps: {
-      options: [
-        { label: '是', value: 1 },
-        { label: '否', value: 0 },
-      ],
-    },
-    fieldName: 'ahead',
-    label: '抢先',
-  },
-  {
     component: 'ApiSelect',
     componentProps: () => {
       return {
