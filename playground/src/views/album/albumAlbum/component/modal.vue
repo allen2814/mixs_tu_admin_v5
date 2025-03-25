@@ -38,8 +38,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
   },
   fieldMappingTime: [
-    ['series', ['series_parent', 'series_alias'], ['0', '1']],
-    ['cron', ['cron_rule_date', 'cron_rule_time'], ['0', '1']],
+    ['series', ['series_parent', 'series_alias'], null],
+    ['cron', ['cron_rule_date', 'cron_rule_time'], null],
   ],
   layout: 'horizontal',
   schema: [

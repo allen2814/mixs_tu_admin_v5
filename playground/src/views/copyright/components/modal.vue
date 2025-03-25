@@ -3,7 +3,7 @@ import type { CopyrightInfo, CopyrightSource } from './typings';
 
 import { computed, markRaw, ref } from 'vue';
 
-import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { useVbenForm, useVbenModal, z } from '@vben/common-ui';
 
 import { useDebounceFn } from '@vueuse/core';
 import { message } from 'ant-design-vue';
@@ -12,6 +12,8 @@ import dayjs from 'dayjs';
 import { copyrightAlbumSource, updateCopyrightApi } from '#/api';
 import { urlHash } from '#/views/common/regx';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
+
+import CopyrightTwoFields from '../modules/copyrightTwoFields.vue';
 
 const data = ref<any>();
 const sign_type = ref<string>('');
@@ -98,16 +100,18 @@ const schemas = computed(() => {
       rules: 'required',
     },
     {
-      component: 'InputNumber',
-      componentProps: {
-        max: 50,
-        min: 1,
-        placeholder: '请输入版权周期',
-      },
+      component: markRaw(CopyrightTwoFields),
+      disabledOnChangeListener: false,
       fieldName: 'period',
       label: '版权周期',
-      rules: 'required',
-      suffix: () => '月',
+      rules: z.tuple([
+        z.number({
+          required_error: '请输入年',
+        }),
+        z.number({
+          required_error: '请输入月',
+        }),
+      ]),
     },
     {
       component: markRaw(UploadFile),
@@ -143,6 +147,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       class: 'w-4/5',
     },
   },
+  fieldMappingTime: [['period', ['period_year', 'period_month'], null]],
   layout: 'horizontal',
   schema: schemas as any,
   showDefaultActions: false,
@@ -176,6 +181,9 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       setValues({
         ...init.row,
+        period: init.row?.period_year
+          ? [init.row.period_year, init.row.period_month]
+          : [undefined, undefined],
         start_time: init.row?.start_time
           ? dayjs(init.row.start_time).format('YYYY-MM-DD')
           : '',
