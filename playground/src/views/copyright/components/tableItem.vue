@@ -11,9 +11,9 @@ import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getCopyrightListApi } from '#/api';
+import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import ExtraModal from './modal.vue';
-import ReExtraModal from './reviewModal.vue';
 
 const { activeKey, auth, column, getUrl, type, updateUrl } = defineProps<{
   activeKey: string;
@@ -52,17 +52,17 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const [ReviewModal, reviewModalApi] = useVbenModal({
-  connectedComponent: ReExtraModal,
+const [PreviewModal, previewModalApi] = useVbenModal({
+  connectedComponent: PreviewExtraModal,
 });
 
-const openReviewModal = (row: CopyrightInfo) => {
-  reviewModalApi.setData({
+const openPreviewModal = (row: CopyrightInfo) => {
+  previewModalApi.setData({
     frameSrc: row.copyright_file,
     reload: query,
     row,
   });
-  reviewModalApi.open();
+  previewModalApi.open();
 };
 
 const openModal = (row: CopyrightInfo) => {
@@ -84,7 +84,7 @@ const openModal = (row: CopyrightInfo) => {
         class="anticon"
         type="link"
         :disabled="!row.copyright_file"
-        @click="openReviewModal(row)"
+        @click="openPreviewModal(row)"
         v-access:code="auth"
       >
         查看附件
@@ -101,5 +101,5 @@ const openModal = (row: CopyrightInfo) => {
     </template>
   </Grid>
   <Modal />
-  <ReviewModal />
+  <PreviewModal />
 </template>

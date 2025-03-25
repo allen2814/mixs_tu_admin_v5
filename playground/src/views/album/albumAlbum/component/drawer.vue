@@ -12,6 +12,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumSoundApi, getAlbumSoundListApi } from '#/api';
 import EditableSort from '#/component/EditableSort/index.vue';
+import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import { soundColumns } from '../tableData';
 import ReviewExtraModal from './reviewModal.vue';
@@ -69,6 +70,18 @@ const [Modal, modalApi] = useVbenModal({
 const [ReviewModal, reviewModalApi] = useVbenModal({
   connectedComponent: ReviewExtraModal,
 });
+
+const [PreviewModal, previewModalApi] = useVbenModal({
+  connectedComponent: PreviewExtraModal,
+});
+
+const openPreviewModal = (row: AlbumSound) => {
+  previewModalApi.setData({
+    field: 'lrc_url',
+    frameSrc: row.info.lrc_url,
+  });
+  previewModalApi.open();
+};
 const openReviewModal = (row: AlbumSound) => {
   reviewModalApi.setData({
     id: row.album_sound_id,
@@ -123,6 +136,15 @@ const platformComputed = computed(() => {
             ></video>
           </div>
         </template>
+        <template #preview="{ row }">
+          <Button
+            type="link"
+            @click="openPreviewModal(row)"
+            v-if="row.info?.lrc_url"
+          >
+            预览
+          </Button>
+        </template>
         <template #edit_num="{ row }">
           <EditableSort
             :id="row.album_sound_id"
@@ -175,6 +197,7 @@ const platformComputed = computed(() => {
     </div>
   </Drawer>
   <ReviewModal />
+  <PreviewModal />
   <Modal />
 </template>
 <style scoped lang="less">
