@@ -359,6 +359,7 @@ const [Modal, modalApi] = useVbenModal({
       setValues({
         ...init.row,
         ...init.row?.info,
+        ...init.row?.contract,
       });
     }
   },

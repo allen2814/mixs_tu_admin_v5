@@ -728,6 +728,34 @@ setupVbenVxeTable({
         });
       },
     });
+
+    vxeUI.renderer.add('CellBasicParagraphs', {
+      renderTableDefault(_, params) {
+        const { row } = params;
+        if (!row?.contract) {
+          return h('div', { class: 'text-center' }, '暂未签约');
+        }
+        return h('div', { class: 'text-center' }, [
+          h('div', {}, [
+            h('span', { class: 'text-gray-400' }, '类型: '),
+            h(
+              'span',
+              { class: 'whitespace-pre-wrap' },
+              row?.contract?.type === 1 ? '买断' : '分成',
+            ),
+          ]),
+          row?.contract?.type === 2 &&
+            h('div', {}, [
+              h('span', { class: 'text-gray-400' }, '比例: '),
+              h(
+                'span',
+                { class: 'whitespace-pre-wrap' },
+                `${row?.contract?.proportion}%`,
+              ),
+            ]),
+        ]);
+      },
+    });
   },
   useVbenForm,
 });
