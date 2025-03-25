@@ -6,16 +6,24 @@ export const columns = (init: () => void) =>
   [
     {
       cellRender: {
+        name: 'CellUserInfo',
+      },
+      field: 'user_info',
+      title: '作者',
+      width: '15%',
+    },
+    {
+      cellRender: {
         name: 'CellTopicInfo',
       },
       field: 'info',
       title: '详情',
-      width: '25%',
+      width: '20%',
     },
     {
       field: 'content',
       title: '内容',
-      width: '40%',
+      width: '35%',
     },
     {
       field: 'type_id',
