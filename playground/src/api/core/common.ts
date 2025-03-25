@@ -1,14 +1,15 @@
 import { requestClient } from '../request';
 
 interface Params {
+  id: number | string;
   params: {
     [x: number]: boolean | number | string;
   };
   url: string;
 }
 export function changeSwitch(par: Params) {
-  const { params, url } = par;
-  return requestClient.put<any>(url, params);
+  const { id, params, url } = par;
+  return requestClient.put<any>(url, { ...params, id });
 }
 
 export function getFileInfoByHash(hash: string) {

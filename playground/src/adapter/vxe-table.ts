@@ -20,6 +20,7 @@ async function onChange(
 ) {
   const { fieldValue, id, isDeep, path, reload } = props;
   const par = {
+    id: row?.[id],
     params: {
       [fieldValue ?? 'status']: check,
     },

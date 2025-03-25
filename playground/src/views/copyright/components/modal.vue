@@ -107,7 +107,7 @@ const schemas = computed(() => {
       fieldName: 'period',
       label: '版权周期',
       rules: 'required',
-      suffix: () => '年',
+      suffix: () => '月',
     },
     {
       component: markRaw(UploadFile),
@@ -157,11 +157,10 @@ const [Modal, modalApi] = useVbenModal({
       try {
         const params = {
           type: data.value.type,
-          type_id: data.value.row?.type_id,
           ...formData,
         } as CopyrightInfo;
         const path = data.value.updateUrl;
-        await updateCopyrightApi(params, path);
+        await updateCopyrightApi(params, path, data.value.row?.type_id);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {

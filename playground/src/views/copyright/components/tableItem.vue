@@ -58,6 +58,7 @@ const [ReviewModal, reviewModalApi] = useVbenModal({
 
 const openReviewModal = (row: CopyrightInfo) => {
   reviewModalApi.setData({
+    frameSrc: row.copyright_file,
     reload: query,
     row,
   });

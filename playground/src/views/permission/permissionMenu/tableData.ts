@@ -2,7 +2,8 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
 
-import Icon from '@ant-design/icons-vue';
+import { createIconifyIcon } from '@vben/icons';
+
 import { Tag } from 'ant-design-vue';
 
 export const columns: VxeGridProps['columns'] = [
@@ -15,7 +16,9 @@ export const columns: VxeGridProps['columns'] = [
     field: 'icon',
     slots: {
       default: ({ row }) => {
-        return h(Icon, { icon: row.icon });
+        return h(createIconifyIcon(row.icon), {
+          class: 'size-5',
+        });
       },
     },
     title: '图标',

@@ -55,18 +55,11 @@ export const columns = (init: () => void) =>
       },
       title: '审核状态',
     },
-    // {
-    //   field: 'is_hot',
-    //   title: '签约状态',
-    // },
-    // {
-    //   field: 'is_hot',
-    //   title: '签约形式',
-    // },
-    // {
-    //   field: 'is_hot',
-    //   title: '分成比例',
-    // },
+    {
+      cellRender: { name: 'CellBasicParagraphs' },
+      field: 'contract',
+      title: '签约类型',
+    },
     // {
     //   cellRender: {
     //     failText: '否',
@@ -126,6 +119,22 @@ export const columns = (init: () => void) =>
       },
       field: 'spread_status',
       title: '是否推广',
+    },
+    {
+      cellRender: {
+        authCode: ['social:story:update', 'social:story:fav'],
+        checkedChildren: '开启',
+        checkedValue: 1,
+        fieldValue: 'value',
+        id: 'user_story_id',
+        name: 'CellStatusSwitch',
+        path: '/novel/novel/fav',
+        reload: init,
+        unCheckedChildren: '关闭',
+        unCheckedValue: 2,
+      },
+      field: 'value',
+      title: '仅书架',
     },
     {
       field: 'action',

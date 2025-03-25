@@ -9,7 +9,7 @@ const [Modal, modalApi] = useVbenModal({
   onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
-      frameSrc.value = init?.row?.copyright_file;
+      frameSrc.value = init?.frameSrc;
     }
   },
 });
