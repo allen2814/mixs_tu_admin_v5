@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { VbenFormProps } from '@vben/common-ui';
+
 import type { CopyrightInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
@@ -13,6 +15,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getCopyrightListApi } from '#/api';
 import PreviewExtraModal from '#/views/components/previewModal.vue';
 
+import { filterSchema } from '../formData';
 import ExtraModal from './modal.vue';
 
 const { activeKey, auth, column, getUrl, type, updateUrl } = defineProps<{
@@ -24,6 +27,13 @@ const { activeKey, auth, column, getUrl, type, updateUrl } = defineProps<{
   updateUrl?: string;
 }>();
 
+const formOptions: VbenFormProps = {
+  collapsed: false,
+  schema: filterSchema,
+  showCollapseButton: true,
+  submitOnEnter: true,
+};
+
 const columnComputed = computed(() => {
   // 后续加故事时使用
   return column;
@@ -32,12 +42,13 @@ const gridOptions: VxeGridProps<CopyrightInfo> = {
   columns: columnComputed.value,
   proxyConfig: {
     ajax: {
-      query: async ({ page }) => {
+      query: async ({ page }, formValues) => {
         const res = await getCopyrightListApi(
           {
             page: page.currentPage,
             pageSize: page.pageSize,
             show_type: activeKey,
+            ...formValues,
           },
           getUrl,
         );
@@ -46,7 +57,7 @@ const gridOptions: VxeGridProps<CopyrightInfo> = {
     },
   },
 };
-const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,

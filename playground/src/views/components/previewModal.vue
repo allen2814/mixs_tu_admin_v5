@@ -18,7 +18,7 @@ const [Modal, modalApi] = useVbenModal({
           lrcContent.value = await response.text();
         } catch (error) {
           console.error('Failed to load LRC file:', error);
-          lrcContent.value = '加载歌词文件失败';
+          lrcContent.value = '加载字幕文件失败';
         }
       }
     }
