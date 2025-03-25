@@ -26,7 +26,7 @@ export const columns = [
   },
   {
     field: 'days',
-    title: '剩余时间',
+    title: '剩余时间(天)',
   },
   {
     field: 'start_date',
