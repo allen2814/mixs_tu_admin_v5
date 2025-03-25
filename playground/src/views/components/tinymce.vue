@@ -7,7 +7,7 @@ import tinymce from 'tinymce/tinymce'; // tinymce核心文件
 import 'tinymce/themes/silver'; // 默认主题
 import 'tinymce/icons/default'; // 引入编辑器图标icon，不引入则不显示对应图标
 import 'tinymce/models/dom'; // 引入dom模块。从 Tinymce6，开始必须有此模块导入
-import 'tinymce/langs/zh_CN'; // 引入编辑器语言包
+// import 'tinymce/langs/zh_CN'; // 引入编辑器语言包
 import 'tinymce/plugins/advlist'; // 高级列表
 import 'tinymce/plugins/anchor'; // 锚点
 import 'tinymce/plugins/autolink'; // 自动链接
