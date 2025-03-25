@@ -1,84 +1,47 @@
-<script lang="ts" setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 
-import Editor from '@tinymce/tinymce-vue';
-import tinymce from 'tinymce/tinymce'; // tinymce核心文件
+import Editor from '@tinymce/tinymce-vue'; // 引入组件
+import tinymce from 'tinymce/tinymce';
 
-import 'tinymce/themes/silver'; // 默认主题
-import 'tinymce/icons/default'; // 引入编辑器图标icon，不引入则不显示对应图标
-import 'tinymce/models/dom'; // 引入dom模块。从 Tinymce6，开始必须有此模块导入
-// import '/tinymce/langs/zh_CN'; // 引入编辑器语言包
-import 'tinymce/plugins/advlist'; // 高级列表
-import 'tinymce/plugins/anchor'; // 锚点
-import 'tinymce/plugins/autolink'; // 自动链接
-import 'tinymce/plugins/autoresize'; // 编辑器高度自适应,注：plugins里引入此插件时，Init里设置的height将失效
-import 'tinymce/plugins/autosave'; // 自动存稿
-import 'tinymce/plugins/charmap'; // 特殊字符
-import 'tinymce/plugins/code'; // 编辑源码
-import 'tinymce/plugins/codesample'; // 代码示例
-import 'tinymce/plugins/directionality'; // 文字方向
-import 'tinymce/plugins/emoticons'; // 表情
-import 'tinymce/plugins/fullscreen'; // 全屏
-import 'tinymce/plugins/help'; // 帮助
-import 'tinymce/plugins/image'; // 插入编辑图片
-import 'tinymce/plugins/importcss'; // 引入css
-import 'tinymce/plugins/insertdatetime'; // 插入日期时间
-import 'tinymce/plugins/link'; // 超链接
-import 'tinymce/plugins/lists'; // 列表插件
-import 'tinymce/plugins/media'; // 插入编辑媒体
-import 'tinymce/plugins/nonbreaking'; // 插入不间断空格
-import 'tinymce/plugins/pagebreak'; // 插入分页符
-import 'tinymce/plugins/preview'; // 预览
-import 'tinymce/plugins/quickbars'; // 快速工具栏
-import 'tinymce/plugins/save'; // 保存
-import 'tinymce/plugins/searchreplace'; // 查找替换
-import 'tinymce/plugins/table'; // 表格
-// import 'tinymce/plugins/template'; // 内容模板
-import 'tinymce/plugins/visualblocks'; // 显示元素范围
-import 'tinymce/plugins/visualchars'; // 显示不可见字符
-import 'tinymce/plugins/wordcount';
-
-import 'tinymce/skins/ui/oxide/skin.css'; // 样式
-// 字数统计
+const emits = defineEmits<{
+  (event: 'update:bindHtml', val: string): void; // 富文本内容
+}>();
+const tinymceHtml = ref<string>('');
 const init = {
-  branding: false, // tiny技术支持信息是否显示
+  branding: false, // //是否禁用“Powered by TinyMCE”
   font_family_formats:
-    '微软雅黑=Microsoft YaHei,Helvetica Neue,PingFang SC,sans-serif;苹果苹方=PingFang SC,Microsoft YaHei,sans-serif;宋体=simsun,serif;仿宋体=FangSong,serif;黑体=SimHei,sans-serif;Arial=arial,helvetica,sans-serif;Arial Black=arial black,avant garde;Book Antiqua=book antiqua,palatino;',
-  font_size_formats:
-    '12px 14px 16px 18px 20px 22px 24px 28px 32px 36px 48px 56px 72px', // 字体大小
-  language: 'zh_CN',
-  language_url: '/tinymce/langs/zh_CN.js',
-  line_height_formats: '1 1.2 1.4 1.6 2', // 行高
-  plugins: `codesample preview searchreplace autolink directionality
-   visualblocks visualchars image link media template table
-   charmap pagebreak nonbreaking anchor insertdatetime advlist
-   lists wordcount autosave`, // 引入工具插件
-  promotion: false, // Upgrade是否开启
-  selector: '#tinydemo',
-  toolbar: `preview codesample code forecolor backcolor styles directionality fontfamily fontsize searchreplace image  media link alignleft aligncenter alignright template table charmap pagebreak nonbreaking anchor
-   insertdatetime advlist lists wordcount autosave `, // 工具栏显示
+    '微软雅黑=Microsoft YaHei,Helvetica Neue,PingFang SC,sans-serif;苹果苹方=PingFang SC,Microsoft YaHei,sans-serif;宋体=simsun,serif', // 字体选择配置
+  font_size_formats: '8px 10px 12px 14px 16px 18px 24px 36px 48px 128px', // 字体大小文本
+  height: 300, // 限制高度
+  image_dimensions: false, // 禁止操作图片
+  language: 'zh-Hans', // 这里名称根据 zh-Hans.js 里面写的名称而定
+  menubar: false, // 顶部菜单栏显示
+  paste_data_images: false, // 禁止粘贴图片
+  plugins: 'link lists image code table wordcount', // 富文本插件
+  // 初始化数据
+  selector: 'textarea',
+  statusbar: false, // 显示下方操作栏
+  toolbar:
+    'undo redo fontfamily fontsize fontname bold italic underline strikethrough | fontsizeselect | forecolor | alignleft aligncenter alignright', // 菜单栏配置
 };
-tinymce.init({});
 
-const fileStr = ref('');
+// 双向绑定
+watch(
+  () => tinymceHtml.value,
+  () => {
+    emits('update:bindHtml', tinymce.activeEditor!.getContent());
+  },
+);
 </script>
-
 <template>
-  <div style="margin: 10px">
-    <Editor id="tinydemo" v-model="fileStr" :init="init" />
+  <div class="app-container">
+    <Editor
+      id="tinymce"
+      v-model="tinymceHtml"
+      :init="init"
+      @paste="customPaste($event)"
+    />
+    <!-- <div v-html="tinymceHtml"></div> -->
   </div>
 </template>
-
-<style>
-.tox-dialog-wrap {
-  z-index: 9999 !important;
-}
-
-.tox-dialog {
-  z-index: 9999 !important;
-}
-
-.tox.tox-tinymce-aux {
-  z-index: 9999 !important;
-}
-</style>
