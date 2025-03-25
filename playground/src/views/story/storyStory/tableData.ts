@@ -128,6 +128,22 @@ export const columns = (init: () => void) =>
       title: '是否推广',
     },
     {
+      cellRender: {
+        authCode: ['social:story:update', 'social:story:fav'],
+        checkedChildren: '开启',
+        checkedValue: 1,
+        fieldValue: 'value',
+        id: 'user_story_id',
+        name: 'CellStatusSwitch',
+        path: '/novel/novel/fav',
+        reload: init,
+        unCheckedChildren: '关闭',
+        unCheckedValue: 2,
+      },
+      field: 'value',
+      title: '仅书架',
+    },
+    {
       field: 'action',
       slots: { default: 'action' },
       title: '操作',
