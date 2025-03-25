@@ -734,7 +734,7 @@ setupVbenVxeTable({
       renderTableDefault(_, params) {
         const { row } = params;
         if (!row?.contract) {
-          return h('div', { class: 'text-center' }, '');
+          return h('div', { class: 'text-center' }, '暂未签约');
         }
         return h('div', { class: 'text-center' }, [
           h('div', {}, [
