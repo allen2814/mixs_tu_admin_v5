@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 
 import Editor from '@tinymce/tinymce-vue';
+import tinymce from 'tinymce/tinymce'; // tinymce核心文件
 
 import '/tinymce/themes/silver'; // 默认主题
 import '/tinymce/icons/default'; // 引入编辑器图标icon，不引入则不显示对应图标
@@ -38,8 +39,6 @@ import '/tinymce/plugins/visualchars'; // 显示不可见字符
 import '/tinymce/plugins/wordcount';
 
 import '/tinymce/skins/ui/oxide/skin.css'; // 样式
-
-import tinymce from '/tinymce/tinymce'; // tinymce核心文件
 // 字数统计
 const init = {
   branding: false, // tiny技术支持信息是否显示
