@@ -7,6 +7,7 @@ import type { UserUserInfo } from '#/views/user/userUser/typings';
 
 import { computed, h, markRaw, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 
 import { useDebounceFn } from '@vueuse/core';
@@ -39,6 +40,8 @@ const keywordArr = computed(() => {
   const { row } = data.value;
   return row?.keywords?.split(',') || [];
 });
+
+const { hasAccessByCodes } = useAccess();
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -314,7 +317,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       fieldName: 'summary',
       label: '简介',
     },
-  ],
+  ].filter((item) => {
+    if (item.fieldName === 'user_id') {
+      return hasAccessByCodes(['user:user:index']);
+    }
+    return true;
+  }),
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
