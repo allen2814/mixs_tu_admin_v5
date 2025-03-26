@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, shallowRef } from 'vue';
 
+import { useAppConfig } from '@vben/hooks';
+
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue';
+import { message } from 'ant-design-vue';
+
+import { uploadApiByItem } from '#/views/common/upload/uploadStorage';
 
 import '@wangeditor/editor/dist/css/style.css';
 
 const emit = defineEmits(['blur', 'change']);
+
+const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
+
 // 编辑器实例，必须用 shallowRef
 const editorRef = shallowRef();
 const valueHtml = ref('');
@@ -32,8 +40,18 @@ const toolbarConfig = {
 const editorConfig = {
   MENU_CONF: {
     uploadImage: {
-      fieldName: 'file',
-      server: '/api/upload',
+      async customUpload(file: File, insertFn: any) {
+        try {
+          const res = await uploadApiByItem({ file }, 'story/notice/image');
+          const url = `${oss}${res?.item?.response?.url}`;
+          if (res.success) {
+            message.success('上传成功');
+            insertFn(url, '富文本图片');
+          }
+        } catch {
+          message.error('上传失败');
+        }
+      },
     },
   },
   placeholder: '请输入内容...',
