@@ -23,7 +23,7 @@ import {
   storyMenuListApi,
   storyMenuUpdateApi,
 } from '#/api';
-import Banner from '#/component/Banner/index.vue';
+import Banner from '#/views/components/banner.vue';
 
 import ExtraModal from './component/menuModal.vue';
 import DetailHeader from './detailHeader.vue';

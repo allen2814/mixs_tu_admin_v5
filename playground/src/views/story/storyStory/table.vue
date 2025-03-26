@@ -13,7 +13,7 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, getStoryListApi } from '#/api';
-import EditableSort from '#/component/EditableSort/index.vue';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import NoticeExtraModal from './component/noticeModal.vue';
 // import ExtraContentModal from './component/contentModal.vue';
