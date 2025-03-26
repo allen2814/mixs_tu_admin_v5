@@ -5,8 +5,9 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
-import { ChevronLeft, RotateCw } from '@vben/icons';
+import { ChevronLeft, Copy, RotateCw } from '@vben/icons';
 
+import { useClipboard } from '@vueuse/core';
 import {
   Button,
   Card,
@@ -43,6 +44,8 @@ type CustomItemType = ItemType & {
   key: string;
   title?: string;
 };
+
+const { copy } = useClipboard({ legacy: true });
 
 const router = useRouter();
 const route = useRoute();
@@ -153,7 +156,7 @@ const saveContent = async () => {
         id: findItem?.id || 0,
         story_id: Number(route.query.user_story_id),
       },
-      findItem?.id,
+      findItem?.id || 0,
     );
     await runInit();
     // 更新当前显示的内容
@@ -240,6 +243,11 @@ const menuDelete = async (ids: number) => {
   await storyMenuDeleteApi(ids);
   runInit();
   message.success('删除成功');
+};
+
+const handleCopy = async () => {
+  await copy(menuState.content);
+  message.success('复制成功');
 };
 </script>
 
@@ -355,9 +363,15 @@ const menuDelete = async (ids: number) => {
           <template #extra>
             <div>
               <template v-if="!editState.isEditing">
-                <Button type="primary" @click="startEdit">
-                  {{ !menuState.content ? '编辑内容' : '修改内容' }}
-                </Button>
+                <div class="flex items-center gap-2">
+                  <Button class="mx-4 w-full" size="sm" @click="handleCopy">
+                    <Copy class="mr-2 size-3" />
+                    一键复制
+                  </Button>
+                  <Button type="primary" @click="startEdit">
+                    {{ !menuState.content ? '编辑内容' : '修改内容' }}
+                  </Button>
+                </div>
               </template>
               <template v-else>
                 <Button class="mr-2" type="primary" @click="saveContent">
