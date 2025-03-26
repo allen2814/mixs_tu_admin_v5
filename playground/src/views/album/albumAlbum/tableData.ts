@@ -46,8 +46,8 @@ export const columns = (init: () => void) =>
       slots: {
         default: ({ row: { review } }: { row: AlbumInfo }) => {
           const textMap = {
-            1: '审核通过',
-            2: '审核未通过',
+            1: '通过',
+            2: '未通过',
             3: '审核中',
           };
           const colorMap = {

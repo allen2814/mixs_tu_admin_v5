@@ -2,6 +2,10 @@ import type { StoryInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { h } from 'vue';
+
+import { EllipsisText } from '@vben/common-ui';
+
 import { renderTag } from '#/views/common/tag';
 
 export const columns = (init: () => void) =>
@@ -14,12 +18,23 @@ export const columns = (init: () => void) =>
     },
     {
       field: 'recommend_title',
+      slots: {
+        default: ({ row: { recommend_title } }: { row: StoryInfo }) => {
+          return h(EllipsisText, { line: 3 }, recommend_title);
+        },
+      },
       title: '推荐标语',
+      width: '10%',
     },
     {
       field: 'summary',
+      slots: {
+        default: ({ row: { summary } }: { row: StoryInfo }) => {
+          return h(EllipsisText, { line: 3 }, summary);
+        },
+      },
       title: '简介',
-      width: '10%',
+      width: '13%',
     },
     {
       field: 'keywords',
@@ -41,8 +56,8 @@ export const columns = (init: () => void) =>
       slots: {
         default: ({ row: { review } }: { row: StoryInfo }) => {
           const textMap = {
-            1: '审核通过',
-            2: '审核未通过',
+            1: '通过',
+            2: '未通过',
             3: '审核中',
           };
           const colorMap = {
