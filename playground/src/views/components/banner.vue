@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Banner } from '../../component/Banner/typing';
+import type { Banner } from './typing';
 
 import { QuestionCircleOutlined } from '@ant-design/icons-vue';
 import { Tooltip } from 'ant-design-vue';
