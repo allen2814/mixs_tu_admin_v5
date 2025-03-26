@@ -24,9 +24,9 @@ export const columns: VxeGridProps['columns'] = [
     slots: {
       default: ({ row }) => {
         const typeMap: { [key: string]: string } = {
-          '-1': '审核未通过',
+          '-1': '未通过',
           '0': '待审核',
-          '1': '审核通过',
+          '1': '通过',
         };
         const type = typeMap[row?.status as keyof typeof typeMap] || '';
         return h('span', {}, type);
