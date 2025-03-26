@@ -53,8 +53,8 @@ const gridOptions: VxeGridProps<StoryInfo> = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getStoryListApi({
-          orderBy: 'sort_order',
-          orderType: 'asc',
+          orderBy: ['sort_order', 'user_story_id'],
+          orderType: ['asc', 'desc'],
           page: page.currentPage,
           pageSize: page.pageSize,
           platformType,
