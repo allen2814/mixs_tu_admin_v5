@@ -75,8 +75,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       fieldName: 'content',
       label: '内容',
       rules: z.string().refine((val: string) => {
-        const strippedContent = val.replaceAll(/<[^>]*>/g, '').trim();
-        return strippedContent.length > 0;
+        return val.length > 0;
       }, '内容不能为空'),
     },
   ],
