@@ -12,7 +12,7 @@ import {
   deleteAlbumCvtheaterApi,
   getAlbumCvtheaterListApi,
 } from '#/api/album/albumCvtheater';
-import EditableSort from '#/component/EditableSort/index.vue';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraModal from './component/modal.vue';
 import { columns } from './tableData';

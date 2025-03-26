@@ -1,16 +1,17 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { computed, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
-import { useVbenForm } from '#/adapter/form';
+import { useVbenForm, z } from '#/adapter/form';
 import { getPlatformUserListApi, storyNoticeApi } from '#/api';
-import Tinymce from '#/views/components/tinymce.vue';
+import WangEditor from '#/views/components/wangEditor.vue';
 
 const data = ref<any>({});
 const confirmLoading = ref(false);
+const isUpdate = computed(() => data.value.isUpdate);
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -54,6 +55,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           }));
         },
         api: getPlatformUserListApi,
+        disabled: isUpdate,
         immediate: true,
         mode: 'multiple',
         params: { platform_type: 2 },
@@ -64,14 +66,18 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'Textarea',
-      fieldName: 'content',
-      label: '内容',
-      rules: 'required',
-    },
-    {
-      component: 'Textarea',
       fieldName: 'remark',
       label: '备注',
+    },
+    {
+      component: markRaw(WangEditor),
+      disabledOnChangeListener: false,
+      fieldName: 'content',
+      label: '内容',
+      rules: z.string().refine((val: string) => {
+        const strippedContent = val.replaceAll(/<[^>]*>/g, '').trim();
+        return strippedContent.length > 0;
+      }, '内容不能为空'),
     },
   ],
   showDefaultActions: false,
@@ -88,11 +94,9 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = await getValues();
-      const { isUpdate, user_id } = data.value;
       const params = {
         ...formData,
         platform_type: 2,
-        users: isUpdate ? [user_id] : formData.users,
       };
       try {
         await storyNoticeApi(params);
@@ -122,16 +126,10 @@ const [Modal, modalApi] = useVbenModal({
 <template>
   <Modal
     :confirm-loading="confirmLoading"
-    class="w-[40%]"
+    class="w-[55%]"
     destroy-on-close
     title="发送消息"
   >
-    <BaseForm>
-      <template #content>
-        <div>
-          <Tinymce />
-        </div>
-      </template>
-    </BaseForm>
+    <BaseForm />
   </Modal>
 </template>

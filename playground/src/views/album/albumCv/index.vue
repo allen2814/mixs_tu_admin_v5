@@ -12,7 +12,7 @@ import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumCvApi, getAlbumCvListApi } from '#/api';
-import EditableSort from '#/component/EditableSort/index.vue';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';

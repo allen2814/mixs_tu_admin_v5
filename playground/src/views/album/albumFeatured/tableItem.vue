@@ -9,7 +9,7 @@ import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumFeaturedApi, getAlbumFeaturedListApi } from '#/api';
-import EditableSort from '#/component/EditableSort/index.vue';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraDrawer from './component/drawer.vue';
 import ExtraModal from './component/modal.vue';

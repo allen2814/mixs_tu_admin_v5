@@ -11,7 +11,7 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumFeaturedItemApi, getAlbumFeaturedItemListApi } from '#/api';
-import EditableSort from '#/component/EditableSort/index.vue';
+import EditableSort from '#/views/components/editableSort.vue';
 
 import FeatureExtraModal from './featuredModal.vue';
 

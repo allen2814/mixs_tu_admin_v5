@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Image, Tag } from 'ant-design-vue';
 
-import Banner from '#/component/Banner/index.vue';
+import Banner from '#/views/components/banner.vue';
 
 const { item, menuList } = defineProps<{
   item?: any;
