@@ -500,7 +500,9 @@ setupVbenVxeTable({
         const { row } = params;
         return h('div', { class: 'flex py-3' }, [
           h(Image, {
-            src: row?.cover_image,
+            src:
+              row?.cover_image ||
+              'https://backend.xiread.cn/uploadfile/20240519/650691531979632640.png',
             style: {
               borderRadius: '10px',
             },
@@ -734,7 +736,7 @@ setupVbenVxeTable({
       renderTableDefault(_, params) {
         const { row } = params;
         if (!row?.contract) {
-          return h('div', { class: 'text-center' }, '暂未签约');
+          return h('div', { class: 'text-center text-gray-400' }, '暂未签约');
         }
         return h('div', { class: 'text-center' }, [
           h('div', {}, [
