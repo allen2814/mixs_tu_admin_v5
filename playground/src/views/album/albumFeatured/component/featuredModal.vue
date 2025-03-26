@@ -102,7 +102,7 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
             story_id.value = value;
           }, 500),
           params: {
-            keyword: story_id.value,
+            search_key: story_id.value,
           },
           showSearch: true,
         };
