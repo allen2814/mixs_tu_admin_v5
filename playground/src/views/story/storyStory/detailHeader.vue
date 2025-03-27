@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { EllipsisText } from '@vben/common-ui';
+
 import { Image, Tag } from 'ant-design-vue';
 
 import Banner from '#/views/components/banner.vue';
@@ -46,9 +48,7 @@ const { item, menuList } = defineProps<{
     </Tag>
   </div>
   <div class="p-2.5 pt-0 text-gray-400">
-    <div class="max-w-96">
-      {{ item?.summary }}
-    </div>
+    <EllipsisText :line="2" class="max-w-96">{{ item?.summary }}</EllipsisText>
   </div>
 </template>
 
