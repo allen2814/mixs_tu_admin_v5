@@ -135,7 +135,9 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
         disabledDate: (current: Dayjs) => {
           return current && current > dayjs();
         },
+        format: 'YYYY-MM-DD HH:mm:ss',
         showTime: true,
+        valueFormat: 'YYYY-MM-DD HH:mm:ss',
       },
       fieldName: 'date_range',
       label: '评论时间',
