@@ -59,7 +59,7 @@ async function customRequest(info: any) {
       return;
     }
     const res = await uploadApiByItem(info, path, uploadProgress);
-    const url = `${oss}${res?.item?.response?.url}`;
+    const url = `${oss}/${res?.item?.response?.url}`;
     if (res.success) {
       message.success('上传成功');
       info.onSuccess!(res.success);

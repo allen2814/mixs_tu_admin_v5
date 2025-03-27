@@ -44,7 +44,7 @@ const beforeUpload = async (file: Blob) => {
 async function customRequest(info: any) {
   try {
     const res = await uploadApiByItem(info, path);
-    const url = `${oss}${res?.item?.response?.url}`;
+    const url = `${oss}/${res?.item?.response?.url}`;
     if (res.success) {
       message.success('上传成功');
       info.onSuccess!(res.success);
