@@ -271,12 +271,12 @@ const [Modal, modalApi] = useVbenModal({
     if (isValid.valid) {
       const formData = (await getValues()) as AlbumFeaturedItem;
       formData.type = data.value.type;
-      formData.category_id = data.value?.category_id;
+      formData.category_id = data.value.category_id || 0;
       if (data.value.type === 2) {
-        formData.story_id = formData.album_id;
+        formData.album_id = formData.story_id || 0;
       }
       if (data.value.type === 3) {
-        formData.music_id = formData.album_id;
+        formData.album_id = formData.music_id || 0;
       }
       try {
         await (data.value.isUpdate

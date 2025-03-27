@@ -5,9 +5,11 @@ import { useAppConfig } from '@vben/hooks';
 
 import { Button, message, Progress, Upload } from 'ant-design-vue';
 
+import { uploadFileApi } from '#/api';
 import { UploadContentFile } from '#/views/common/upload';
 
 import { urlHash } from '../regx';
+import { UploadResultStatus } from './typing';
 import { getMediaDuration } from './upload-utils';
 import { uploadApiByItem } from './uploadStorage';
 
@@ -23,9 +25,10 @@ interface Props {
   formApi?: any;
   isUpdate?: boolean;
   path: string;
+  service: boolean;
   size?: number;
 }
-const { fileList, isUpdate, path } = defineProps<Props>();
+const { fileList, isUpdate, path, service } = defineProps<Props>();
 
 const emit = defineEmits(['change']);
 
@@ -44,6 +47,17 @@ const uploadProgress = ref<number>(0);
 async function customRequest(info: any) {
   isUpdateFile.value = true;
   try {
+    if (service) {
+      const res = await uploadFileApi(info, path);
+      uploadProgress.value = 100;
+      info.status = UploadResultStatus.SUCCESS;
+      info.response = res;
+      const content = `${oss}${res?.url}`;
+      emit('change', content);
+      message.success('上传成功');
+      info.onSuccess!(res.success);
+      return;
+    }
     const res = await uploadApiByItem(info, path, uploadProgress);
     const url = `${oss}${res?.item?.response?.url}`;
     if (res.success) {
