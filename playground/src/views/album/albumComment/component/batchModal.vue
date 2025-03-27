@@ -8,7 +8,7 @@ import type {
 
 import type { AlbumInfo, AlbumSound } from '#/views/album/albumAlbum/typings';
 
-import { h, ref } from 'vue';
+import { h, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -22,6 +22,7 @@ import {
   getAlbumListApi,
   getAlbumSoundListApi,
 } from '#/api';
+import UploadFile from '#/views/common/upload/uploadFile.vue';
 
 const data = ref<any>({});
 const fetching = ref(false);
@@ -141,12 +142,14 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: 'Textarea',
+      component: markRaw(UploadFile),
       componentProps: {
-        autoSize: { maxRows: 8, minRows: 3 },
-        maxlength: 200,
-        showCount: true,
+        accept: ['.xlsx'],
+        filed: 'content',
+        path: '/system/uploadFile',
+        service: true,
       },
+      disabledOnChangeListener: false,
       fieldName: 'content',
       label: '评论内容',
       rules: 'required',

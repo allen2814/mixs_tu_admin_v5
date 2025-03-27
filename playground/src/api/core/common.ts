@@ -25,3 +25,29 @@ export function storageConfig() {
 export function addNetworkFile(params = {}) {
   return requestClient.post('/system/addNetworkFile', params);
 }
+
+/**
+ * 排序
+ */
+export async function updateSortApi(data: {
+  id: number;
+  params: Record<string, any>;
+  path: string;
+}) {
+  const { id, params, path } = data;
+  return requestClient.put(`${path}/${id}`, params);
+}
+
+/**
+ * 取色
+ */
+export async function getCoverColorApi(url: string) {
+  return requestClient.get('/album/audio/color', { params: { url } });
+}
+
+/**
+ * 上传文件
+ */
+export async function uploadFileApi(params: any, path: string) {
+  return requestClient.upload(path, params);
+}
