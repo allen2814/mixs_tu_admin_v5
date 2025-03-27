@@ -7,14 +7,11 @@ import dayjs from 'dayjs';
 export const columns = [
   {
     cellRender: {
-      name: 'CellBasicAlbumInfo',
+      name: 'CellVipAlbumInfo',
     },
     field: 'info',
-    title: '剧集名称',
-  },
-  {
-    field: 'type_id',
-    title: '剧集ID',
+    title: '剧集详情',
+    width: '30%',
   },
   {
     field: 'sign_type',
@@ -40,6 +37,7 @@ export const columns = [
       },
     },
     title: '起止时间',
+    width: '15%',
   },
   {
     field: 'action',
