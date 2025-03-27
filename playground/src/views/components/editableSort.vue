@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { Check, X } from '@vben/icons';
 
 import { Button, InputNumber, message, Tooltip } from 'ant-design-vue';
 
 import { updateSortApi } from '#/api';
 
-const { field, id, path, query, row } = defineProps<{
+const { accessCode, field, id, path, query, row } = defineProps<{
+  accessCode: string[];
   field: string;
   id: number;
   path: string;
@@ -18,6 +20,8 @@ const { field, id, path, query, row } = defineProps<{
 const emit = defineEmits<{
   (e: 'update:sortOrder', value: number): void;
 }>();
+
+const { hasAccessByCodes } = useAccess();
 
 const isEditing = ref(false);
 const tempSortValue = ref<number>();
@@ -62,7 +66,7 @@ const value = computed(() => {
 </script>
 
 <template>
-  <div>
+  <div v-if="hasAccessByCodes(accessCode)">
     <div class="flex items-center" v-if="isEditing">
       <InputNumber
         :value="tempSortValue"
@@ -87,6 +91,9 @@ const value = computed(() => {
         </span>
       </Tooltip>
     </template>
+  </div>
+  <div v-else>
+    {{ value }}
   </div>
 </template>
 

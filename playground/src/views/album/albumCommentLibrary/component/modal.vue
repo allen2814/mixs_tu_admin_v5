@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { AlbumCommentLibraryFormData } from '../typings';
 
-import { computed, ref } from 'vue';
+import { computed, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -9,6 +9,7 @@ import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createAlbumCommentLibraryApi } from '#/api';
+import UploadFile from '#/views/common/upload/uploadFile.vue';
 
 const data = ref<any>({});
 
@@ -52,8 +53,27 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
         show: (e: Partial<AlbumCommentLibraryFormData>) => {
           return e.type === 1;
         },
-        triggerFields: ['date_type'],
+        triggerFields: ['type'],
       },
+      fieldName: 'content',
+      label: '评论内容',
+      rules: 'required',
+    },
+    {
+      component: markRaw(UploadFile),
+      componentProps: {
+        accept: ['.xlsx'],
+        filed: 'content',
+        path: '/system/uploadFile',
+        service: true,
+      },
+      dependencies: {
+        show: (e: Partial<AlbumCommentLibraryFormData>) => {
+          return e.type === 2;
+        },
+        triggerFields: ['type'],
+      },
+      disabledOnChangeListener: false,
       fieldName: 'content',
       label: '评论内容',
       rules: 'required',
@@ -95,7 +115,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
-  return isUpdate ? '编辑分类' : '创建分类';
+  return isUpdate ? '编辑评论库' : '创建评论库';
 });
 </script>
 <template>

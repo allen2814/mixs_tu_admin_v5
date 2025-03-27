@@ -106,6 +106,7 @@ const deleteRule = async (item: AppRuleInfo) => {
       <Grid :key="activeKey">
         <template #edit_num="{ row }">
           <EditableSort
+            :access-code="['recharge:rule:update']"
             :id="row.id"
             path="/order/recharge/rule/update"
             field="sort_order"

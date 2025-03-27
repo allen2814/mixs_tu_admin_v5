@@ -75,9 +75,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadImage),
       componentProps: {
+        aspectRatio: '1/1',
         filed: 'cover',
         fileList: fileImageList,
-        height: 1440,
         onChange: async (res: string) => {
           try {
             const color = await getCoverColorApi(res);
@@ -91,8 +91,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         path: 'manage/album/sound/cover',
         size: 5,
-        title: '标准图，正方形，尺寸为：1440*1440',
-        width: 1440,
+        title: '标准图，正方形，尺寸为：1：1',
       },
       fieldName: 'cover',
       label: '封面',

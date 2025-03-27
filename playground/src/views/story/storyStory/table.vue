@@ -150,6 +150,7 @@ const openNotice = (isUpdate: boolean, row?: null | StoryInfo) => {
       </template>
       <template #edit_num="{ row }">
         <EditableSort
+          :access-code="['social:story:update']"
           :id="row.user_story_id"
           path="/social/story/update"
           field="sort_order"
