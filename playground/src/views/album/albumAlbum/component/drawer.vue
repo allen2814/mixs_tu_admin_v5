@@ -147,6 +147,7 @@ const platformComputed = computed(() => {
         </template>
         <template #edit_num="{ row }">
           <EditableSort
+            :access-code="['album:audio:update']"
             :id="row.album_sound_id"
             path="/album/audio/change/order"
             field="sort_order"

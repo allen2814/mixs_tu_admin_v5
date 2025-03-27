@@ -79,6 +79,7 @@ defineExpose({
   <Grid>
     <template #edit_num="{ row }">
       <EditableSort
+        :access-code="['album:rank:update']"
         :id="row[item?.rowKey]"
         :path="item?.editUrl"
         field="sort_order"

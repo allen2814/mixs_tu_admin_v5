@@ -73,6 +73,7 @@ const deleteCvtheater = async (item: AlbumCvtheaterInfo) => {
       <Grid>
         <template #edit_num="{ row }">
           <EditableSort
+            :access-code="['featured:cv:update']"
             :id="row.id"
             path="/featured/cv/updateCv"
             field="sort"

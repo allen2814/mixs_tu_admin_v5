@@ -120,6 +120,7 @@ const deleteCv = async (item: AlbumCvInfo) => {
         </template>
         <template #edit_num="{ row }">
           <EditableSort
+            :access-code="['album:cv:update']"
             :id="row.cv_id"
             path="/featured/cv/updateCv"
             field="sort_order"

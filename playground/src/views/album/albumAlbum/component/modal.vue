@@ -55,13 +55,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadImage),
       componentProps: {
+        aspectRatio: '1/1',
         filed: 'cover',
         fileList,
-        height: 336,
         path: 'manage/album/cover',
         size: 5,
-        title: '标准图，正方形，尺寸为：336*336',
-        width: 336,
+        title: '标准图，正方形，尺寸为：1：1',
       },
       disabledOnChangeListener: false,
       fieldName: 'cover',

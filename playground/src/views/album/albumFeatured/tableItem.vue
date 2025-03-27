@@ -96,6 +96,7 @@ const deleteFeatured = async (item: AlbumFeaturedTreeRootInfo) => {
       <Grid>
         <template #edit_num="{ row }">
           <EditableSort
+            :access-code="['featured:category:sort']"
             :id="row.id"
             path="/featured/category/update"
             field="sort_order"

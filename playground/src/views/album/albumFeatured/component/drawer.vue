@@ -182,6 +182,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumFeaturedTreeRootInfo) => {
       <Grid>
         <template #edit_num="{ row }">
           <EditableSort
+            :access-code="['featured:category:sort']"
             :id="row.id"
             path="/featured/category/update"
             field="sort_order"
