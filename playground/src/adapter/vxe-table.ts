@@ -332,7 +332,7 @@ setupVbenVxeTable({
                   type: 'link',
                 },
                 [
-                  `${row?.info?.name} | ${row?.info?.series_name}`,
+                  `${row?.info?.name} | ${row?.info?.series_name ?? ''}`,
                   h(
                     'span',
                     {
@@ -366,7 +366,7 @@ setupVbenVxeTable({
                   },
                   type: 'link',
                 },
-                `创建时间：${row?.info?.created_at}`,
+                `创建时间：${row?.info?.created_at ?? ''}`,
               ),
               h(
                 'div',
@@ -380,6 +380,64 @@ setupVbenVxeTable({
                   type: 'link',
                 },
                 `发布时间：${row?.publish_at ?? '暂无'}`,
+              ),
+            ],
+          ),
+        ]);
+      },
+    });
+
+    vxeUI.renderer.add('CellVipAlbumInfo', {
+      renderTableDefault(_, params) {
+        const { row } = params;
+        return h('div', { class: 'flex py-3' }, [
+          h(Image, {
+            src: row?.cover,
+            style: {
+              borderRadius: '10px',
+            },
+            width: 120,
+          }),
+          h(
+            'div',
+            { class: 'flex flex-col items-baseline justify-around pl-5' },
+            [
+              h(
+                'div',
+                {
+                  style: { fontSize: '18px', fontWeight: '700' },
+                  type: 'link',
+                },
+                [
+                  row?.name,
+                  h(
+                    'span',
+                    {
+                      style: vipTagStyle,
+                    },
+                    `${row?.is_vip ? 'VIP' : ''}`,
+                  ),
+                  h(
+                    'span',
+                    {
+                      style: vipTagStyle,
+                    },
+                    row?.is_commercial ? '商剧' : '',
+                  ),
+                ],
+              ),
+              h(
+                'div',
+                {
+                  style: {
+                    color: '#7f8083',
+                    fontSize: '15px',
+                    fontWeight: '600',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
+                `剧集ID：${row?.type_id ?? ''}`,
               ),
             ],
           ),
