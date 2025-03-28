@@ -5,7 +5,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
-import { ChevronLeft, Copy, RotateCw } from '@vben/icons';
+import { ChevronLeft, RotateCw } from '@vben/icons';
 
 import { useClipboard } from '@vueuse/core';
 import {
@@ -16,6 +16,7 @@ import {
   message,
   Modal,
   Popconfirm,
+  Tour,
 } from 'ant-design-vue';
 
 import {
@@ -75,6 +76,7 @@ const editState = reactive({
   isEditing: false,
 });
 
+const tourOpen = ref(false);
 // 添加一个标记来跟踪是否已经初始化过
 const isInitialized = ref(false);
 
@@ -97,7 +99,17 @@ const runInit = async () => {
     const res = await storyMenuListApi(
       route.query.user_story_id as number | string,
     );
-    if (!res || res.length === 0) return;
+    if (!res || res.length === 0) {
+      tourOpen.value = true;
+      // 如果没有目录，清空选择和内容
+      menuState.menuList = [];
+      menuState.selectedKeys = [];
+      menuState.content = '';
+      menuState.title = '';
+      menuState.words = 0;
+      menuState.is_free = 0;
+      return;
+    }
     menuState.menuList = res;
 
     // 只在首次加载时自动选择第一项
@@ -135,8 +147,8 @@ const runRefresh = async () => {
   await Promise.all([runInit(), runDetail()]);
 };
 
-onMounted(() => {
-  runRefresh();
+onMounted(async () => {
+  await runRefresh();
 });
 
 // 保存内容的方法
@@ -158,7 +170,7 @@ const saveContent = async () => {
       },
       findItem?.id || 0,
     );
-    await runInit();
+    runInit();
     // 更新当前显示的内容
     menuState.content = editState.editContent;
     // 退出编辑模式
@@ -240,14 +252,78 @@ const openModal = (isUpdate: boolean, row: any) => {
 };
 
 const menuDelete = async (ids: number) => {
+  // 在删除前先确定当前选中的项目和它的索引位置
+  const currentKey = menuState.selectedKeys[0];
+  const currentIndex = menuItems.value.findIndex(
+    (item) => item.key === currentKey,
+  );
+
+  // 保存当前目录列表的长度，用于后续判断
+  const originalLength = menuItems.value.length;
+
+  // 执行删除操作
   await storyMenuDeleteApi(ids);
-  runInit();
+  runRefresh();
+
+  // 删除后根据条件选择新的目录
+  if (originalLength <= 1) {
+    // 如果原来只有一项，删除后清空选择和内容
+    menuState.selectedKeys = [];
+    menuState.content = '';
+    menuState.title = '';
+    menuState.words = 0;
+    menuState.is_free = 0;
+  } else if (ids === Number(currentKey)) {
+    // 如果删除的是当前选中的项
+    // 等待目录刷新完成
+    setTimeout(() => {
+      // 如果有上一个目录，选择上一个
+      if (
+        currentIndex > 0 &&
+        menuItems.value.length > 0 &&
+        menuItems.value[currentIndex - 1]
+      ) {
+        const prevItem = menuItems.value[currentIndex - 1];
+        if (prevItem && prevItem.key) {
+          updateMenuContent(prevItem.key);
+        }
+      }
+      // 否则如果有其它目录，选择第一个
+      else if (menuItems.value.length > 0 && menuItems.value[0]) {
+        const firstItem = menuItems.value[0];
+        if (firstItem && firstItem.key) {
+          updateMenuContent(firstItem.key);
+        }
+      }
+      // 如果都没有，清空内容
+      else {
+        menuState.selectedKeys = [];
+        menuState.content = '';
+        menuState.title = '';
+        menuState.words = 0;
+        menuState.is_free = 0;
+      }
+    }, 0);
+  }
+
   message.success('删除成功');
 };
 
 const handleCopy = async () => {
   await copy(menuState.content);
   message.success('复制成功');
+};
+
+const stepRef = ref<any[]>([]);
+const steps = [
+  {
+    description: '点击添加按钮，创建新的目录',
+    target: stepRef.value && stepRef.value[0]?.el,
+    title: '创建目录',
+  },
+];
+const handleOpen = (val: boolean): void => {
+  tourOpen.value = val;
 };
 </script>
 
@@ -364,11 +440,18 @@ const handleCopy = async () => {
             <div>
               <template v-if="!editState.isEditing">
                 <div class="flex items-center gap-2">
-                  <Button class="mx-4 w-full" size="sm" @click="handleCopy">
-                    <Copy class="mr-2 size-3" />
+                  <Button
+                    v-if="menuState.selectedKeys.length > 0"
+                    class="mx-4 w-full"
+                    @click="handleCopy"
+                  >
                     一键复制
                   </Button>
-                  <Button type="primary" @click="startEdit">
+                  <Button
+                    v-if="menuState.selectedKeys.length > 0"
+                    type="primary"
+                    @click="startEdit"
+                  >
                     {{ !menuState.content ? '编辑内容' : '修改内容' }}
                   </Button>
                 </div>
@@ -397,6 +480,15 @@ const handleCopy = async () => {
           </div>
         </Card>
       </div>
+      <Tour
+        v-model:open="tourOpen"
+        :mask="{ color: 'rgba(0,0,0,0.7)' }"
+        :steps="steps"
+        :z-index="1001"
+        placement="bottom"
+        @close="handleOpen(false)"
+        @finish="handleOpen(false)"
+      />
     </Card>
   </div>
 </template>
