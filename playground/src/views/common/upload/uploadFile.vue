@@ -104,7 +104,7 @@ const handleRemove = () => {
     <template #itemRender="{ file }">
       <div class="pt-1">
         <span style="color: #fc5531">{{ file.name ?? '文件' }}</span>
-        <div class="flex items-center justify-between" v-if="isUpdateFile">
+        <div class="flex items-center justify-between">
           <Progress
             :stroke-color="{
               '0%': '#108ee9',
@@ -112,12 +112,13 @@ const handleRemove = () => {
             }"
             :percent="uploadProgress"
             status="active"
+            v-if="isUpdateFile"
           />
           <div>
             <Button
               type="link"
               @click="handleRemove()"
-              v-if="uploadProgress === 100"
+              v-if="uploadProgress === 100 || newFileList.length > 0"
             >
               删除
             </Button>
