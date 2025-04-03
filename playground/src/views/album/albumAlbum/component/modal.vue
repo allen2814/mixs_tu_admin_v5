@@ -47,6 +47,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: 'Input',
       componentProps: {
         allowClear: true,
+        disabled: true,
       },
       fieldName: 'name',
       label: '剧集名',

@@ -409,7 +409,7 @@ setupVbenVxeTable({
                   type: 'link',
                 },
                 [
-                  row?.name,
+                  `${row?.name ?? ''}${row?.series_name ?? ''}`,
                   h(
                     'span',
                     {

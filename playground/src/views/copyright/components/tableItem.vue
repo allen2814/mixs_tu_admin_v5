@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
 
-import type { CopyrightInfo } from './typings';
+import type { CopyrightInfo, CopyrightProps } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -17,15 +17,18 @@ import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import { filterSchema } from '../formData';
 import ExtraModal from './modal.vue';
+import NameExtraModal from './nameModal.vue';
 
-const { activeKey, auth, column, getUrl, type, updateUrl } = defineProps<{
-  activeKey: string;
-  auth?: string[];
-  column?: VxeGridProps['columns'];
-  getUrl: string;
-  type: number;
-  updateUrl?: string;
-}>();
+const {
+  activeKey,
+  auth,
+  column,
+  createUrl,
+  getUrl,
+  platformType,
+  type,
+  updateUrl,
+} = defineProps<CopyrightProps>();
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -36,7 +39,7 @@ const formOptions: VbenFormProps = {
 
 const columnComputed = computed(() => {
   // 后续加故事时使用
-  return column;
+  return column(init);
 });
 const gridOptions: VxeGridProps<CopyrightInfo> = {
   columns: columnComputed.value,
@@ -47,6 +50,7 @@ const gridOptions: VxeGridProps<CopyrightInfo> = {
           {
             page: page.currentPage,
             pageSize: page.pageSize,
+            platform_type: platformType,
             show_type: activeKey,
             ...formValues,
           },
@@ -59,12 +63,20 @@ const gridOptions: VxeGridProps<CopyrightInfo> = {
 };
 const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
+function init() {
+  query();
+}
+
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
 const [PreviewModal, previewModalApi] = useVbenModal({
   connectedComponent: PreviewExtraModal,
+});
+
+const [NameModal, nameModalApi] = useVbenModal({
+  connectedComponent: NameExtraModal,
 });
 
 const openPreviewModal = (row: CopyrightInfo) => {
@@ -76,8 +88,10 @@ const openPreviewModal = (row: CopyrightInfo) => {
   previewModalApi.open();
 };
 
-const openModal = (row: CopyrightInfo) => {
+const openModal = (isUpdate: boolean, row: CopyrightInfo) => {
   modalApi.setData({
+    createUrl,
+    isUpdate,
     reload: query,
     row,
     type,
@@ -85,32 +99,69 @@ const openModal = (row: CopyrightInfo) => {
   });
   modalApi.open();
 };
+const openNameModal = (row: CopyrightInfo) => {
+  nameModalApi.setData({
+    reload: query,
+    row,
+  });
+  nameModalApi.open();
+};
 </script>
 
 <template>
   <Grid>
+    <template #toolbar-tools>
+      <Button
+        class="mr-2"
+        type="primary"
+        @click="openModal(false, {} as CopyrightInfo)"
+        size="large"
+        v-access:code="auth?.[1]"
+      >
+        创建广播剧
+      </Button>
+    </template>
     <template #action="{ row }">
+      <Button
+        key="list-copyright-update"
+        class="anticon"
+        type="link"
+        @click="openModal(true, row)"
+        v-access:code="auth?.[0]"
+        style="color: #cf1322"
+      >
+        编辑版权
+      </Button>
       <Button
         key="list-copyright-review"
         class="anticon"
         type="link"
         :disabled="!row.copyright_file"
         @click="openPreviewModal(row)"
-        v-access:code="auth"
+        v-access:code="auth?.[0]"
       >
         查看附件
       </Button>
       <Button
-        key="list-copyright-update"
+        key="list-copyright-review"
         class="anticon"
         type="link"
-        @click="openModal(row)"
-        v-access:code="auth"
+        @click="openNameModal(row)"
+        v-access:code="auth?.[0]"
+        style="color: #7546c9"
       >
-        编辑
+        修改剧集名
       </Button>
     </template>
   </Grid>
   <Modal />
   <PreviewModal />
+  <NameModal />
 </template>
+
+<style scoped lang="less">
+.anticon {
+  font-size: 15px;
+  font-weight: 550;
+}
+</style>
