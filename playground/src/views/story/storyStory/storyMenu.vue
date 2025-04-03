@@ -22,6 +22,7 @@ import {
 import {
   storyMenuDeleteApi,
   storyMenuDetailApi,
+  storyMenuFormatApi,
   storyMenuListApi,
   storyMenuUpdateApi,
 } from '#/api';
@@ -29,7 +30,7 @@ import Banner from '#/views/components/banner.vue';
 
 import ExtraModal from './component/menuModal.vue';
 import DetailHeader from './detailHeader.vue';
-// 改进类型定义
+
 interface StoryMenuItem {
   content: string;
   id: number;
@@ -314,6 +315,19 @@ const handleCopy = async () => {
   message.success('复制成功');
 };
 
+const handleFormat = async () => {
+  const res = await storyMenuFormatApi({
+    content: menuState.content,
+  });
+  if (!res) return;
+  if (editState.isEditing) {
+    editState.editContent = res.content;
+  } else {
+    menuState.content = res.content;
+  }
+  message.success('格式化成功');
+};
+
 const stepRef = ref<any[]>([]);
 const steps = [
   {
@@ -457,10 +471,17 @@ const handleOpen = (val: boolean): void => {
                 </div>
               </template>
               <template v-else>
-                <Button class="mr-2" type="primary" @click="saveContent">
-                  确认
-                </Button>
-                <Button @click="cancelEdit">取消</Button>
+                <div class="flex items-center gap-2">
+                  <Tooltip title="点击可将内容自动调整为标准化格式">
+                    <Button v-if="editState.isEditing" @click="handleFormat">
+                      内容格式化
+                    </Button>
+                  </Tooltip>
+                  <Button class="ml-8 mr-2" type="primary" @click="saveContent">
+                    确认
+                  </Button>
+                  <Button @click="cancelEdit">取消</Button>
+                </div>
               </template>
             </div>
           </template>

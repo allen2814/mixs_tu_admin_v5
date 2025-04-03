@@ -71,6 +71,13 @@ export function storyMenuUpdateApi(params: any, id: number) {
 }
 
 /**
+ * 小说章节格式化
+ */
+export function storyMenuFormatApi(params: { content: string }) {
+  return requestClient.post(`/novel/chapter/format`, params);
+}
+
+/**
  * 小说章节创建
  */
 export function storyMenuCreateApi(params: any) {
