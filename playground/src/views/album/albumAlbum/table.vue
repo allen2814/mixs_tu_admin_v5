@@ -17,6 +17,7 @@ import CvExtraDrawer from './component/cvDrawer.vue';
 import ExtraDrawer from './component/drawer.vue';
 import ReviewExtraModal from './component/reviewModal.vue';
 import RoleExtraDrawer from './component/roleDrawer.vue';
+import SpreadExtraDrawer from './component/spreadDrawer.vue';
 import TeamExtraModal from './component/teamModal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
@@ -99,6 +100,17 @@ const openCvDrawer = (row: AlbumInfo) => {
   cvDrawerApi.open();
 };
 
+const [SpreadDrawer, spreadDrawerApi] = useVbenDrawer({
+  connectedComponent: SpreadExtraDrawer,
+});
+const openSpreadDrawer = (row: AlbumInfo) => {
+  spreadDrawerApi.setData({
+    album_id: row.album_id,
+    reload: query,
+  });
+  spreadDrawerApi.open();
+};
+
 const [ReviewModal, reviewModalApi] = useVbenModal({
   connectedComponent: ReviewExtraModal,
 });
@@ -171,94 +183,103 @@ defineExpose({
         </div>
       </template>
       <template #action="{ row }">
-        <div class="flex justify-between">
-          <div>
+        <div>
+          <Button
+            v-access:code="['album:audio:index']"
+            key="list-album-sound"
+            class="anticon"
+            type="text"
+            @click="openSoundDrawer(row.album_id)"
+          >
+            音频管理
+          </Button>
+          <Button
+            key="list-album-update"
+            class="anticon"
+            type="text"
+            v-access:code="['album:album:update']"
+            @click="emit('openModal', true, row)"
+          >
+            编辑
+          </Button>
+          <Button
+            v-access:code="['album:audio:spread']"
+            key="list-album-spread-sound"
+            class="anticon"
+            type="text"
+            @click="openSpreadDrawer(row)"
+          >
+            素材推广
+          </Button>
+        </div>
+        <div>
+          <Button
+            key="list-album-cv"
+            class="anticon"
+            type="text"
+            @click="openCvDrawer(row)"
+            v-access:code="['album:cv:index']"
+          >
+            CV
+          </Button>
+          <Button
+            key="list-album-team"
+            class="anticon"
+            type="text"
+            @click="openTeamModal(row.album_id)"
+            v-access:code="['album:team:index', 'album:team:bind']"
+          >
+            制作组
+          </Button>
+          <Button
+            key="list-album-role"
+            class="anticon"
+            type="text"
+            @click="openRoleDrawer(row.album_id)"
+            v-access:code="['album:role:index']"
+          >
+            角色组
+          </Button>
+        </div>
+        <div>
+          <Button
+            v-if="platformType === '2'"
+            key="list-album-review"
+            class="anticon"
+            type="text"
+            @click="openReviewModal(row)"
+            v-access:code="['album:album:review', 'album:album:update']"
+            :disabled="row.review !== 3"
+          >
+            {{ row.review === 3 ? '审核' : '已审核' }}
+          </Button>
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="确认删除吗？"
+            @cancel="() => {}"
+            @confirm="deleteAlbum(row)"
+          >
             <Button
-              v-access:code="['album:audio:index']"
-              key="list-album-sound"
+              key="list-album-delete"
               class="anticon"
               type="text"
-              @click="openSoundDrawer(row.album_id)"
+              danger
+              v-access:code="['album:album:delete']"
             >
-              音频管理
+              删除
             </Button>
-            <Button
-              key="list-album-update"
-              class="anticon"
-              type="text"
-              v-access:code="['album:album:update']"
-              @click="emit('openModal', true, row)"
-            >
-              编辑
-            </Button>
-          </div>
-          <div>
-            <Button
-              v-if="platformType === '2'"
-              key="list-album-review"
-              class="anticon"
-              type="text"
-              @click="openReviewModal(row)"
-              v-access:code="['album:album:review', 'album:album:update']"
-              :disabled="row.review !== 3"
-            >
-              {{ row.review === 3 ? '审核' : '已审核' }}
-            </Button>
-            <Button
-              key="list-album-cv"
-              class="anticon"
-              type="text"
-              @click="openCvDrawer(row)"
-              v-access:code="['album:cv:index']"
-            >
-              CV
-            </Button>
-            <Button
-              key="list-album-team"
-              class="anticon"
-              type="text"
-              @click="openTeamModal(row.album_id)"
-              v-access:code="['album:team:index', 'album:team:bind']"
-            >
-              制作组
-            </Button>
-          </div>
-          <div>
-            <Button
-              key="list-album-role"
-              class="anticon"
-              type="text"
-              @click="openRoleDrawer(row.album_id)"
-              v-access:code="['album:role:index']"
-            >
-              角色组
-            </Button>
-            <Popconfirm
-              cancel-text="否"
-              ok-text="是"
-              title="确认删除吗？"
-              @cancel="() => {}"
-              @confirm="deleteAlbum(row)"
-            >
-              <Button
-                key="list-album-delete"
-                class="anticon"
-                type="text"
-                danger
-                v-access:code="['album:album:delete']"
-              >
-                删除
-              </Button>
-            </Popconfirm>
-          </div>
+          </Popconfirm>
         </div>
       </template>
     </Grid>
     <SoundDrawer />
     <RoleDrawer />
     <CvDrawer />
+    <SpreadDrawer />
     <TeamModal />
     <ReviewModal />
+    <SpreadModal />
   </div>
 </template>
 

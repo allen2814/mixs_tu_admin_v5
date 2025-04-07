@@ -164,6 +164,13 @@ interface AlbumCvBatchFormData {
   file: File;
 }
 
+interface AlbumSpreadSoundInfo {
+  album_id: number;
+  name: string;
+  type: number;
+  url: string;
+}
+
 export type {
   AlbumAlbumCvFormData,
   AlbumCvBatchFormData,
@@ -174,5 +181,6 @@ export type {
   AlbumSound,
   AlbumSoundFormData,
   AlbumSoundInfo,
+  AlbumSpreadSoundInfo,
   AlbumTeamBind,
 };

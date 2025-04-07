@@ -1,4 +1,4 @@
-import type { AlbumInfo, AlbumSound } from './typings';
+import type { AlbumInfo, AlbumSound, AlbumSpreadSoundInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -6,6 +6,7 @@ import { h } from 'vue';
 
 import { Avatar, Tag } from 'ant-design-vue';
 
+import { spreadOptions } from '#/views/common/const';
 import { renderTag } from '#/views/common/tag';
 
 export const columns = (init: () => void) =>
@@ -239,5 +240,27 @@ export const roleColumns: VxeGridProps['columns'] = [
     slots: { default: 'action' },
     title: '操作',
     width: '20%',
+  },
+];
+
+export const spreadColumns: VxeGridProps['columns'] = [
+  {
+    field: 'title',
+    title: '素材名称',
+  },
+  {
+    field: 'type',
+    formatter: ({ row }: { row: AlbumSpreadSoundInfo }) => {
+      const type = row.type;
+      const option = spreadOptions.find((item) => item.value === type);
+      return option?.label ?? '未知类型'; // 提供默认值，避免 undefined
+    },
+    title: '类型',
+  },
+  { field: 'url', slots: { default: 'audio' }, title: '素材' },
+  {
+    field: 'action',
+    slots: { default: 'action' },
+    title: '操作',
   },
 ];
