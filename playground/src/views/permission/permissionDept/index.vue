@@ -16,7 +16,7 @@ const gridOptions: VxeGridProps<any> = {
   proxyConfig: {
     ajax: {
       query: async () => {
-        const res = await getPermissionDeptListApi();
+        const res = await getPermissionDeptListApi({});
         return {
           pageInfo: {
             total: res.length,
