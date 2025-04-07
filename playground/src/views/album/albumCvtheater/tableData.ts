@@ -19,12 +19,18 @@ export const columns = [
     title: '关联CV',
   },
   {
-    field: 'album_ids',
-    formatter: ({ row }) => {
-      if (Array.isArray(row.album_name) && row.album_name.length > 0) {
-        return row.album_name.join('，');
-      }
-      return '';
+    field: 'album_name',
+    slots: {
+      default: ({ row }: { row: AlbumCvtheaterInfo }) => {
+        if (!Array.isArray(row.album_name)) {
+          return '';
+        }
+        return h(
+          'div',
+          { class: 'flex flex-wrap' },
+          row.album_name.map((item: string) => h(Tag, { class: 'mr-2' }, item)),
+        );
+      },
     },
     title: '关联剧集',
   },
