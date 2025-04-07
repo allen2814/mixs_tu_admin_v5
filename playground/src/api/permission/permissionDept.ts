@@ -3,8 +3,10 @@ import { requestClient } from '../request';
 /**
  * 获取部门列表
  */
-export async function getPermissionDeptListApi() {
-  return requestClient.get('/system/dept/index');
+export async function getPermissionDeptListApi(params: { id?: number }) {
+  return requestClient.get('/system/dept/index', {
+    params,
+  });
 }
 
 /**
