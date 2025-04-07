@@ -128,9 +128,13 @@ export const customSchemas = [
             value: item?.info?.album_id,
           }));
         },
+        allowClear: true,
         api: getAlbumListApi,
         filterOption: false,
         notFoundContent: fetching.value ? undefined : null,
+        onClear: useDebounceFn(() => {
+          custom_id.value = '';
+        }, 500),
         onSearch: useDebounceFn((value: string) => {
           custom_id.value = value;
         }, 500),

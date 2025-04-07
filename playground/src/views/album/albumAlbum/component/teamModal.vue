@@ -34,9 +34,13 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
               value: item?.user_product_team_id,
             }));
           },
+          allowClear: true,
           api: getAlbumTeamListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            user_product_team_id.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             user_product_team_id.value = value;
           }, 500),

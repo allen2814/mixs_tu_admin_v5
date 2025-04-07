@@ -65,9 +65,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
               value: item?.cv_id,
             }));
           },
+          allowClear: true,
           api: getAlbumCvListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            cv_id.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             cv_id.value = value;
           }, 500),
@@ -101,10 +105,14 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
               value: item?.info?.album_id,
             }));
           },
+          allowClear: true,
           api: getAlbumListApi,
           filterOption: false,
           mode: 'multiple',
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            album_id.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             album_id.value = value;
           }, 500),

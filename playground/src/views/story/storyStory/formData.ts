@@ -76,9 +76,13 @@ export const filterSchema = [
             value: item.id,
           }));
         },
+        allowClear: true,
         api: getStorySourceListApi,
         filterOption: false,
         notFoundContent: fetching.value ? undefined : null,
+        onClear: useDebounceFn(() => {
+          source_id.value = '';
+        }, 500),
         onSearch: useDebounceFn((value: string) => {
           source_id.value = value;
         }, 500),

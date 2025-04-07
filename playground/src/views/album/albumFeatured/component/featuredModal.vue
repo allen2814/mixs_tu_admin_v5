@@ -63,9 +63,13 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
               value: item?.info?.album_id,
             }));
           },
+          allowClear: true,
           api: getAlbumListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            album_id.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             album_id.value = value;
           }, 500),
@@ -95,9 +99,13 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
               value: item?.user_story_id,
             }));
           },
+          allowClear: true,
           api: getStoryListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            story_id.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             story_id.value = value;
           }, 500),
@@ -127,9 +135,13 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
               value: item?.id,
             }));
           },
+          allowClear: true,
           api: getMusicMusicListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            music_id.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             music_id.value = value;
           }, 500),
