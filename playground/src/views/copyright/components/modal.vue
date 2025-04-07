@@ -44,6 +44,7 @@ const schemas = computed(() => {
       },
       fieldName: 'name',
       label: '剧集名称',
+      rules: 'required',
     },
     {
       component: 'ApiSelect',
