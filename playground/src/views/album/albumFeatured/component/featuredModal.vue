@@ -59,7 +59,7 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
         return {
           afterFetch: (data: { items: AlbumInfo[] }) => {
             return data.items?.map((item: AlbumInfo) => ({
-              label: item?.info?.name,
+              label: `${item?.info?.name}${item?.info?.series_name}`,
               value: item?.info?.album_id,
             }));
           },

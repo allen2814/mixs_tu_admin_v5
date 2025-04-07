@@ -86,6 +86,7 @@ const deleteCvtheater = async (item: AlbumCvtheaterInfo) => {
             key="list-album-cvtheater-update"
             class="anticon"
             type="link"
+            @click="openModal(true, row)"
             v-access:code="['featured:cv:update']"
           >
             编辑
