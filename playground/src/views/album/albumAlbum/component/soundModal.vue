@@ -83,6 +83,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             const color = await getCoverColorApi(res);
             const rgbColor = formatRgbString(color.rgb);
             setValues({
+              cover: res,
               cover_color: rgbColor,
             });
           } catch {
@@ -93,6 +94,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         size: 5,
         title: '标准图，正方形，尺寸为：1：1',
       },
+      disabledOnChangeListener: false,
       fieldName: 'cover',
       label: '封面',
       rules: 'required',
@@ -102,6 +104,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: (value: any) => ({
         coverColor: value.cover_color,
       }),
+      disabledOnChangeListener: false,
       fieldName: 'cover_color',
       label: '颜色',
       rules: 'required',

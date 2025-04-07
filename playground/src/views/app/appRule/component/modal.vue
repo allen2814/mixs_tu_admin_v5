@@ -157,6 +157,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         triggerFields: ['type_id'],
       },
+      disabledOnChangeListener: false,
       fieldName: 'day',
       label: '时长',
       rules: 'required',
