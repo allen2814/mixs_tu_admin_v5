@@ -4,14 +4,16 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
 
-import { Tag } from 'ant-design-vue';
+import { Image, Tag } from 'ant-design-vue';
 
 export const columns = [
   {
-    cellRender: {
-      name: 'CellImage',
-    },
     field: 'image_url',
+    slots: {
+      default: ({ row: { image_url } }: { row: AlbumCvtheaterInfo }) => {
+        return h(Image, { class: 'max-h-20', src: image_url });
+      },
+    },
     title: 'CV图',
   },
   {
@@ -28,7 +30,9 @@ export const columns = [
         return h(
           'div',
           { class: 'flex flex-wrap' },
-          row.album_name.map((item: string) => h(Tag, { class: 'mr-2' }, item)),
+          row.album_name.map((item: string) =>
+            h(Tag, { class: 'mr-2', color: 'blue' }, item),
+          ),
         );
       },
     },

@@ -43,9 +43,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
               value: item.user_id,
             }));
           },
+          allowClear: true,
           api: getUserUserListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            user_id.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             user_id.value = value;
           }, 500),

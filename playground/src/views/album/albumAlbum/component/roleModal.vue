@@ -58,9 +58,13 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
               value: item.role_id,
             }));
           },
+          allowClear: true,
           api: getAlbumRoleSelectListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            role_id.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             role_id.value = value;
           }, 500),

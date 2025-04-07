@@ -110,9 +110,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
               value: item?.id,
             }));
           },
+          allowClear: true,
           api: getMusicAlbumListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            search_key.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             search_key.value = value;
           }, 500),

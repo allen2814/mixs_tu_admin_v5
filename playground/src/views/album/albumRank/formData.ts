@@ -23,9 +23,13 @@ export const albumSchemas = [
             value: item?.info?.album_id,
           }));
         },
+        allowClear: true,
         api: getAlbumListApi,
         filterOption: false,
         notFoundContent: fetching.value ? undefined : null,
+        onClear: useDebounceFn(() => {
+          album_id.value = '';
+        }, 500),
         onSearch: useDebounceFn((value: string) => {
           album_id.value = value;
         }, 500),
@@ -57,9 +61,13 @@ export const cvSchemas = [
             value: item?.cv_id,
           }));
         },
+        allowClear: true,
         api: getAlbumCvListApi,
         filterOption: false,
         notFoundContent: fetching.value ? undefined : null,
+        onClear: useDebounceFn(() => {
+          cv_id.value = '';
+        }, 500),
         onSearch: useDebounceFn((value: string) => {
           cv_id.value = value;
         }, 500),

@@ -40,9 +40,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
               value: item.user_id,
             }));
           },
+          allowClear: true,
           api: getUserUserListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            user_id.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             user_id.value = value;
           }, 500),
@@ -80,9 +84,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
               value: item?.org_id,
             }));
           },
+          allowClear: true,
           api: getAlbumGroupListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            org_id.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             org_id.value = value;
           }, 500),
