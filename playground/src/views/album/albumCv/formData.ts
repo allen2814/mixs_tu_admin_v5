@@ -28,9 +28,13 @@ export const filterSchema = [
             value: item?.org_id,
           }));
         },
+        allowClear: true,
         api: getAlbumGroupListApi,
         filterOption: false,
         notFoundContent: fetching.value ? undefined : null,
+        onClear: useDebounceFn(() => {
+          org_id.value = '';
+        }, 500),
         onSearch: useDebounceFn((value: string) => {
           org_id.value = value;
         }, 500),

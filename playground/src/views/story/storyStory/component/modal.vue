@@ -204,9 +204,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
               value: item?.user_id,
             }));
           },
+          allowClear: true,
           api: getUserUserListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            user_id.value = 0;
+          }, 500),
           onSearch: useDebounceFn((e: number) => {
             user_id.value = e;
           }, 500),
@@ -234,9 +238,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
               value: item?.album_id,
             }));
           },
+          allowClear: true,
           api: getAlbumSelectListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            album_id.value = 0;
+          }, 500),
           onSearch: useDebounceFn((e: number) => {
             album_id.value = e;
           }, 500),
@@ -278,8 +286,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
               value: item?.id,
             }));
           },
+          allowClear: true,
           api: getStorySourceListApi,
           filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            keyword.value = '';
+          }, 500),
           onSearch: useDebounceFn((e: string) => {
             keyword.value = e;
           }, 500),

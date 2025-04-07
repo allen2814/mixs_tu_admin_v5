@@ -41,11 +41,15 @@ const schemas = computed(() => {
             const newData = data.map((item) => ({ label: item, value: item }));
             return newData;
           },
+          allowClear: true,
           api: copyrightAlbumSource,
           defaultActiveFirstOption: false,
           filterOption: false,
           immediate: true,
           mode: 'SECRET_COMBOBOX_MODE_DO_NOT_USE',
+          onClear: useDebounceFn(() => {
+            copyright_source.value = '';
+          }, 500),
           onSearch: useDebounceFn((e: string) => {
             copyright_source.value = e;
           }, 500),
@@ -70,10 +74,14 @@ const schemas = computed(() => {
             const newData = data.map((item) => ({ label: item, value: item }));
             return newData;
           },
+          allowClear: true,
           api: copyrightAlbumSource,
           filterOption: false,
           immediate: true,
           mode: 'SECRET_COMBOBOX_MODE_DO_NOT_USE',
+          onClear: useDebounceFn(() => {
+            sign_type.value = '';
+          }, 500),
           onSearch: useDebounceFn((value: string) => {
             sign_type.value = value;
           }, 500),
