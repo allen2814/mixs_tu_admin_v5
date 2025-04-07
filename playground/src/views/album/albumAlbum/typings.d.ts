@@ -166,6 +166,7 @@ interface AlbumCvBatchFormData {
 
 interface AlbumSpreadSoundInfo {
   album_id: number;
+  id: number;
   name: string;
   type: number;
   url: string;

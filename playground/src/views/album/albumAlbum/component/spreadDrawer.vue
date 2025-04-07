@@ -11,6 +11,7 @@ import { Button, Image, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumSpreadSoundApi, getAlbumSpreadSoundListApi } from '#/api';
+import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import { spreadColumns } from '../tableData';
 import ExtraModal from './spreadModal.vue';
@@ -73,6 +74,18 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
   });
   modalApi.open();
 };
+
+const [PreviewModal, previewModalApi] = useVbenModal({
+  connectedComponent: PreviewExtraModal,
+});
+
+const openPreviewModal = (row: AlbumSpreadSoundInfo) => {
+  previewModalApi.setData({
+    field: 'url',
+    frameSrc: row.url,
+  });
+  previewModalApi.open();
+};
 </script>
 <template>
   <Drawer title="素材推广" class="w-[60%]" destroy-on-close>
@@ -103,6 +116,13 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
               class="h-32 w-full"
               controls="true"
             ></video>
+            <Button
+              v-else-if="row.type === 4 && row.url"
+              type="link"
+              @click="openPreviewModal(row)"
+            >
+              预览
+            </Button>
           </div>
         </template>
         <template #action="{ row }">
@@ -137,6 +157,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
     </div>
   </Drawer>
   <Modal />
+  <PreviewModal />
 </template>
 <style scoped lang="less">
 .anticon {
