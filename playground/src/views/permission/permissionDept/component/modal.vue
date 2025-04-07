@@ -41,6 +41,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           },
           api: getPermissionDeptListApi,
           notFoundContent: fetching.value ? undefined : null,
+          params: { id: data.value.row?.id },
         };
       },
       fieldName: 'parent_id',
