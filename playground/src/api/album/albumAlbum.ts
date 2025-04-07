@@ -8,6 +8,7 @@ import type {
   AlbumInfo,
   AlbumRoleInfo,
   AlbumSoundFormData,
+  AlbumSpreadSoundInfo,
   AlbumTeamBind,
 } from '#/views/album/albumAlbum/typings';
 
@@ -193,4 +194,35 @@ export function getAlbumCvInfoListApi(params: BaseListApiParams) {
  */
 export function getAlbumRoleInfoListApi(params: BaseListApiParams) {
   return requestClient.get('/album/role/index', { params });
+}
+
+/**
+ * 获取素材推广列表
+ */
+export function getAlbumSpreadSoundListApi(params: BaseListApiParams) {
+  return requestClient.get('/album/material/index', { params });
+}
+
+/**
+ * 删除素材推广
+ */
+export function deleteAlbumSpreadSoundApi(params: { ids: number }) {
+  return requestClient.delete('/album/material/delete', { params });
+}
+
+/**
+ * 创建素材推广
+ */
+export function createAlbumSpreadSoundApi(params: AlbumSpreadSoundInfo) {
+  return requestClient.post('/album/material/save', params);
+}
+
+/**
+ * 编辑素材推广
+ */
+export function updateAlbumSpreadSoundApi(
+  params: AlbumSpreadSoundInfo,
+  ids: number,
+) {
+  return requestClient.put<any>(`/album/material/update/${ids}`, params);
 }

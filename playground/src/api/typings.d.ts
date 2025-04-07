@@ -1,4 +1,5 @@
 export interface BaseListApiParams {
+  album_id?: number;
   orderBy?: string;
   orderType?: string;
   page?: number;

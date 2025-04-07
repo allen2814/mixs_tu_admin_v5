@@ -157,6 +157,13 @@ interface AlbumAlbumCvFormData {
   type_id: number;
 }
 
+interface AlbumSpreadSoundInfo {
+  album_id: number;
+  name: string;
+  type: number;
+  url: string;
+}
+
 export type {
   AlbumAlbumCvFormData,
   AlbumFormData,
@@ -166,5 +173,6 @@ export type {
   AlbumSound,
   AlbumSoundFormData,
   AlbumSoundInfo,
+  AlbumSpreadSoundInfo,
   AlbumTeamBind,
 };
