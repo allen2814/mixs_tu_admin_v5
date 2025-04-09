@@ -334,6 +334,7 @@ const [Modal, modalApi] = useVbenModal({
           album: { status: 0 },
           info: formData,
           ...formData,
+          status: undefined,
         } as unknown as AlbumFormData;
         await (data.value.isUpdate
           ? updateAlbumApi(params, data.value.row?.album_id)
