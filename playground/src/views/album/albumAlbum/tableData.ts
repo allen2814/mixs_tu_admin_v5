@@ -25,8 +25,8 @@ export const columns = (init: () => void) =>
     {
       field: 'statusTag',
       slots: {
-        default: ({ row: { status } }: { row: AlbumInfo }) => {
-          const origin = status === 1;
+        default: ({ row: { info } }: { row: AlbumInfo }) => {
+          const origin = info.status === 1;
           const title = origin ? '已完结' : '连载中';
           const color = origin ? '#c3d825' : '#00a497';
           return h(Tag, { color }, () => title);
