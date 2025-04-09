@@ -40,13 +40,14 @@ function showInput() {
 }
 
 function handleClose(removeTag: string) {
-  state.tags = state.tags.filter((tag) => tag !== removeTag);
-  emit('change', state.tags);
+  const tags = state.tags.filter((tag) => tag !== removeTag);
+  state.tags = tags;
+  emit('change', tags);
 }
 </script>
 <template>
   <div class="flex w-full gap-1">
-    <template v-for="(tag, index) in state.tags" :key="index">
+    <template v-for="tag in state.tags" :key="tag">
       <Tooltip v-if="tag.length > 20" :title="tag">
         <Tag
           color="#2db7f5"
