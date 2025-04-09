@@ -41,6 +41,7 @@ function showInput() {
 
 function handleClose(removeTag: string) {
   state.tags = state.tags.filter((tag) => tag !== removeTag);
+  emit('change', state.tags);
 }
 </script>
 <template>
