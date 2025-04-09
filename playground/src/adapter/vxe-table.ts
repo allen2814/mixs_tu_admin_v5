@@ -202,13 +202,12 @@ setupVbenVxeTable({
         const minutes = Math.floor((value % 3600) / 60);
         const secs = value % 60;
         let text = '';
-        // 根据条件返回不同的格式
         if (hours === 0 && minutes === 0) {
-          text = `${secs}秒`; // 只显示秒数
+          text = `${secs}秒`;
         } else if (hours === 0) {
-          text = `${minutes}分${secs}秒`; // 显示分钟和秒数
+          text = `${minutes}分${secs}秒`;
         } else {
-          text = `${hours}时${minutes}分${secs}秒`; // 显示小时、分钟和秒数
+          text = `${hours}时${minutes}分${secs}秒`;
         }
         return h('span', {}, text);
       },
