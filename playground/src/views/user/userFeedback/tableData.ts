@@ -45,6 +45,10 @@ export const columns = [
     title: '图片',
   },
   {
+    field: 'created_at',
+    title: '反馈时间',
+  },
+  {
     field: 'action',
     slots: { default: 'action' },
     title: '操作',
