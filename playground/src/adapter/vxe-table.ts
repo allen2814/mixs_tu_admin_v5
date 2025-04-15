@@ -792,7 +792,7 @@ setupVbenVxeTable({
     vxeUI.renderer.add('CellBasicParagraphs', {
       renderTableDefault(_, params) {
         const { row } = params;
-        if (!row?.contract) {
+        if (row?.is_contract === 2 || !row?.contract) {
           return h('div', { class: 'text-center text-gray-400' }, '暂未签约');
         }
         return h('div', { class: 'text-center' }, [
