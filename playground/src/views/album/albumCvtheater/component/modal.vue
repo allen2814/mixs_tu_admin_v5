@@ -69,6 +69,11 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           api: getAlbumCvListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          onChange: () => {
+            setValues({
+              album_ids: [],
+            });
+          },
           onClear: useDebounceFn(() => {
             cv_id.value = '';
           }, 500),

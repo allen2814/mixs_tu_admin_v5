@@ -3,7 +3,7 @@ import type { BaseListApiParams } from '../typings';
 import type {
   AlbumCvtheaterFormData,
   AlbumCvtheaterInfo,
-} from '#/views/album/albumCvtheater/typings';
+} from '#/views/album/albumCvShow/typings';
 
 import { requestClient } from '../request';
 
