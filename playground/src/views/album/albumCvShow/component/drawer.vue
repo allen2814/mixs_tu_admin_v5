@@ -7,6 +7,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed, h, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenDrawer } from '@vben/common-ui';
 
 import { useDebounceFn } from '@vueuse/core';
@@ -22,7 +23,10 @@ import {
   updateAlbumCvH5Api,
 } from '#/api';
 
+import { filterSchema } from '../formData';
 import { commentColumns } from '../tableData';
+
+const { hasAccessByCodes } = useAccess();
 
 const data = ref<any>({});
 const fetching = ref(false);
@@ -232,6 +236,18 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   wrapperClass: 'grid-cols-1',
 });
 
+const formOptions: VbenFormProps = {
+  collapsed: false,
+  schema: filterSchema.filter((item) => {
+    if (item.fieldName === 'user_id') {
+      return hasAccessByCodes(['user:user:index']);
+    }
+    return true;
+  }),
+  showCollapseButton: true,
+  submitOnEnter: true,
+};
+
 const gridOptions: VxeGridProps<AlbumCvH5Info> = {
   checkboxConfig: {
     highlight: true,
@@ -241,7 +257,7 @@ const gridOptions: VxeGridProps<AlbumCvH5Info> = {
   columns: commentColumns,
   proxyConfig: {
     ajax: {
-      query: async ({ page }) => {
+      query: async ({ page }, formValues) => {
         const { cv_id } = await getValues();
         if (!cv_id) {
           return {
@@ -254,6 +270,7 @@ const gridOptions: VxeGridProps<AlbumCvH5Info> = {
           page: page.currentPage,
           pageSize: page.pageSize,
           show_user: true,
+          ...formValues,
         });
       },
     },
@@ -268,7 +285,7 @@ const gridOptions: VxeGridProps<AlbumCvH5Info> = {
     zoom: false,
   },
 };
-const [Grid, formApi] = useVbenVxeGrid({ gridOptions });
+const [Grid, formApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function init() {
   formApi.query();
