@@ -66,7 +66,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             cv_id.value = value;
           }, 500),
           params: {
-            search_key: cv_id.value,
+            nickname: cv_id.value,
           },
           showSearch: true,
         };
