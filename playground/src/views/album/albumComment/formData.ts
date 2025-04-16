@@ -16,6 +16,11 @@ const album_id = ref<string>('');
 const user_id = ref<string>('');
 export const filterSchema = [
   {
+    component: 'Input',
+    fieldName: 'search_key',
+    label: '关键词',
+  },
+  {
     component: 'Select',
     componentProps: () => {
       return {
