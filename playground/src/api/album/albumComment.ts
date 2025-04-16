@@ -9,6 +9,7 @@ import type {
 import { requestClient } from '../request';
 
 interface AlbumCommentListParams extends BaseListApiParams {
+  cv_id?: number;
   show_user: boolean;
 }
 
