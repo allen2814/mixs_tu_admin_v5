@@ -85,6 +85,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         addonAfter: '%',
         max: 100,
         min: 0,
+        precision: 0,
+        step: 1,
       },
       defaultValue: 20,
       dependencies: {
