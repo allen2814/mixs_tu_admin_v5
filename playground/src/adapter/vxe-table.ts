@@ -169,6 +169,31 @@ setupVbenVxeTable({
       },
     });
 
+    vxeUI.renderer.add('CellReward', {
+      renderTableDefault(_renderOpts, params) {
+        const { index } = _renderOpts as { index: number };
+        const { row } = params;
+        const record = row.detail?.[index];
+        if (!record) {
+          return '';
+        }
+        return h('div', { class: 'text-center' }, [
+          h('div', [
+            h('span', { class: 'text-gray-400' }, '扣费数: '),
+            h('span', { class: 'whitespace-pre-wrap' }, record?.count),
+          ]),
+          h('div', [
+            h('span', { class: 'text-gray-400' }, '比率: '),
+            h(
+              'span',
+              { class: 'whitespace-pre-wrap' },
+              record?.rate ? `${(record?.rate * 100).toFixed(2)}%` : '',
+            ),
+          ]),
+        ]);
+      },
+    });
+
     vxeUI.renderer.add('CellAvatar', {
       renderTableDefault(_renderOpts, params) {
         const { column, row } = params;
