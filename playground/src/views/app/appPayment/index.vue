@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
 
-import type { PromotionRewardChild } from './typings';
+import type { AppPaymentDetail } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -16,9 +16,7 @@ import Chart from './component/chart.vue';
 import { filterSchema } from './formData';
 import { baseColumns } from './tableData';
 
-// 添加对 Chart 组件的引用
 const chartRef = ref();
-
 const currentColumns = ref<VxeGridProps['columns']>(baseColumns);
 
 const formOptions: VbenFormProps = {
@@ -43,9 +41,9 @@ const gridOptions: VxeGridProps = {
         const children = lastItem?.detail || [];
         const newColumns = [
           ...(baseColumns || []),
-          ...children.map((_: PromotionRewardChild, index: number) => ({
+          ...children.map((_: AppPaymentDetail, index: number) => ({
             cellRender: { index, name: 'CellReward' },
-            field: `children[${index}].date`,
+            field: `detail[${index}].date`,
             headerClassName: 'bold-header',
             title: `${index + 1}`,
             width: 150,
