@@ -25,8 +25,8 @@ const fetchData = async () => {
     { length: response?.length },
     (_, i) => i + 1,
   );
-  chartData.xAxisData = response.map(
-    (item: { rate: number }) => item.rate * 100,
+  chartData.xAxisData = response.map((item: { rate: number }) =>
+    Number(item.rate * 100).toFixed(0),
   );
   chartData.countData = response.map((item: { count: number }) => item.count);
 };
