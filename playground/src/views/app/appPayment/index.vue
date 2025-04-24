@@ -16,6 +16,9 @@ import Chart from './component/chart.vue';
 import { filterSchema } from './formData';
 import { baseColumns } from './tableData';
 
+// 添加对 Chart 组件的引用
+const chartRef = ref();
+
 const currentColumns = ref<VxeGridProps['columns']>(baseColumns);
 
 const formOptions: VbenFormProps = {
@@ -49,6 +52,8 @@ const gridOptions: VxeGridProps = {
           })),
         ];
         currentColumns.value = newColumns;
+        // 在获取数据后刷新图表
+        chartRef.value?.refreshChart();
         return response;
       },
     },
@@ -73,7 +78,7 @@ watch(currentColumns, (newData: VxeGridProps['columns']) => {
     </div>
     <div class="w-full p-5 lg:w-2/5">
       <Page auto-content-height>
-        <Chart />
+        <Chart ref="chartRef" />
       </Page>
     </div>
   </div>
