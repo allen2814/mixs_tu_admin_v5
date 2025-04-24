@@ -9,21 +9,26 @@ import { getAppPaymentChartApi } from '#/api';
 
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
-const yAxisData = reactive<{
+const chartData = reactive<{
+  countData: number[];
   xAxisData: number[];
   yAxisData: number[];
 }>({
+  countData: [],
   xAxisData: [],
   yAxisData: [],
 });
 
 const fetchData = async () => {
   const response = await getAppPaymentChartApi();
-  yAxisData.yAxisData = Array.from(
+  chartData.yAxisData = Array.from(
     { length: response?.length },
     (_, i) => i + 1,
   );
-  yAxisData.xAxisData = response;
+  chartData.xAxisData = response.map(
+    (item: { rate: number }) => item.rate * 100,
+  );
+  chartData.countData = response.map((item: { count: number }) => item.count);
 };
 
 onMounted(async () => {
@@ -51,7 +56,7 @@ const renderChart = () => {
     },
     series: [
       {
-        data: yAxisData.xAxisData,
+        data: chartData.xAxisData,
         label: {
           formatter: '{c}%',
           position: 'right',
@@ -68,7 +73,7 @@ const renderChart = () => {
         dataView: { readOnly: false, show: true },
         magicType: { show: true, type: ['line', 'bar'] },
         myTool: {
-          icon: 'path://M3.8,33.4 M47,18.9h9.8V8.7 M56.3,20.1 C52.1,9,40.5,0.6,26.8,2.1C12.6,3.7,1.6,16.2,2.1,30.6 M13,41.1H3.1v10.2 M3.7,39.9c4.2,11.1,15.8,19.5,29.5,18 c14.2-1.6,25.2-14.1,24.7-28.5', // 使用刷新图标
+          icon: 'path://M3.8,33.4 M47,18.9h9.8V8.7 M56.3,20.1 C52.1,9,40.5,0.6,26.8,2.1C12.6,3.7,1.6,16.2,2.1,30.6 M13,41.1H3.1v10.2 M3.7,39.9c4.2,11.1,15.8,19.5,29.5,18 c14.2-1.6,25.2-14.1,24.7-28.5',
           onclick() {
             refreshChart();
           },
@@ -82,6 +87,10 @@ const renderChart = () => {
     tooltip: {
       axisPointer: {
         type: 'shadow',
+      },
+      formatter(params) {
+        const index = params[0].dataIndex;
+        return `数量: ${chartData.countData[index]}<br/>比率: ${chartData.xAxisData[index]}%`;
       },
       trigger: 'axis',
     },
@@ -99,7 +108,7 @@ const renderChart = () => {
       axisLabel: {
         interval: 0,
       },
-      data: yAxisData.yAxisData,
+      data: chartData.yAxisData,
       inverse: true,
       type: 'category',
     },
