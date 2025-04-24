@@ -105,6 +105,9 @@ const renderChart = () => {
     },
   });
 };
+defineExpose({
+  refreshChart,
+});
 </script>
 
 <template>
