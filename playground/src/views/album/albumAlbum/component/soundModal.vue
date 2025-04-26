@@ -275,6 +275,25 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['is_svip'],
       },
       fieldName: 'is_free',
+      label: '是否收费',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          {
+            label: '否',
+            value: 0,
+          },
+          {
+            label: '是',
+            value: 1,
+          },
+        ],
+      },
+      defaultValue: 0,
+      fieldName: 'is_vip',
       label: '是否VIP',
       rules: 'required',
     },
