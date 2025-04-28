@@ -8,7 +8,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed, ref, watch } from 'vue';
 
-import { useVbenDrawer } from '@vben/common-ui';
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button, Card, message, Popconfirm, Select } from 'ant-design-vue';
 
@@ -21,6 +21,8 @@ import {
   getAlbumRoleInfoListApi,
   updateAlbumAlbumCvApi,
 } from '#/api';
+
+import CvBatchModal from './cvBatchModal.vue';
 
 const tabList = [
   { key: '1', tab: '主役' },
@@ -288,6 +290,27 @@ const clearRole = async (row: AlbumAlbumCvInfo) => {
   row.role_name = '';
   await fetchRoleList();
 };
+
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: CvBatchModal,
+});
+
+const batchAddEvent = async () => {
+  const { row } = data?.value || {};
+  modalApi.setData({
+    album_id: row?.album_id,
+    album_name: `${row?.info?.name}${row?.info?.series_name}`,
+    reload: () => {
+      gridApi.query();
+    },
+  });
+  modalApi.open();
+};
+
+const downloadTemplate = async () => {
+  const url = `https://rabbit-u.oss-cn-hangzhou.aliyuncs.com/common/cv.xlsx`;
+  window.open(url, '_self');
+};
 </script>
 
 <template>
@@ -298,7 +321,13 @@ const clearRole = async (row: AlbumAlbumCvInfo) => {
       @tab-change="handleTabChange"
     >
       <template #extra>
-        <Button style="margin-right: 40px" type="primary" @click="addEvent">
+        <Button type="link" @click="downloadTemplate">下载上传模板</Button>
+        <Button @click="batchAddEvent"> 批量添加 </Button>
+        <Button
+          style="margin-right: 40px; margin-left: 20px"
+          type="primary"
+          @click="addEvent"
+        >
           添加
         </Button>
       </template>
@@ -385,6 +414,7 @@ const clearRole = async (row: AlbumAlbumCvInfo) => {
         </template>
       </Grid>
     </Card>
+    <Modal />
   </Drawer>
 </template>
 

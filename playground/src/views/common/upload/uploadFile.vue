@@ -24,11 +24,12 @@ interface Props {
   ];
   formApi?: any;
   isUpdate?: boolean;
+  params?: any;
   path: string;
   service: boolean;
   size?: number;
 }
-const { fileList, isUpdate, path, service } = defineProps<Props>();
+const { fileList, isUpdate, params = {}, path, service } = defineProps<Props>();
 
 const emit = defineEmits(['change']);
 
@@ -48,7 +49,7 @@ async function customRequest(info: any) {
   isUpdateFile.value = true;
   try {
     if (service) {
-      const res = await uploadFileApi(info, path);
+      const res = await uploadFileApi({ file: info.file, ...params }, path);
       uploadProgress.value = 100;
       info.status = UploadResultStatus.SUCCESS;
       info.response = res;

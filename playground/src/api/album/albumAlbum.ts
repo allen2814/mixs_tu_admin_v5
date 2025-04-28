@@ -4,6 +4,7 @@ import type { BaseListApiParams } from '../typings';
 
 import type {
   AlbumAlbumCvFormData,
+  AlbumCvBatchFormData,
   AlbumFormData,
   AlbumInfo,
   AlbumRoleInfo,
@@ -225,4 +226,11 @@ export function updateAlbumSpreadSoundApi(
   ids: number,
 ) {
   return requestClient.put<any>(`/album/material/update/${ids}`, params);
+}
+
+/**
+ * 批量上传CV
+ */
+export function uploadAlbumCvBatchApi(params: AlbumCvBatchFormData) {
+  return requestClient.post('/album/cv/batch', params);
 }
