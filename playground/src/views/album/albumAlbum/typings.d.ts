@@ -157,8 +157,14 @@ interface AlbumAlbumCvFormData {
   type_id: number;
 }
 
+interface AlbumCvBatchFormData {
+  album_id: number;
+  file: File;
+}
+
 export type {
   AlbumAlbumCvFormData,
+  AlbumCvBatchFormData,
   AlbumFormData,
   AlbumInfo,
   AlbumRoleFormData,

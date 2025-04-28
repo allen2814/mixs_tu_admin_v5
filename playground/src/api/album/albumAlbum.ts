@@ -4,6 +4,7 @@ import type { BaseListApiParams } from '../typings';
 
 import type {
   AlbumAlbumCvFormData,
+  AlbumCvBatchFormData,
   AlbumFormData,
   AlbumInfo,
   AlbumRoleInfo,
@@ -193,4 +194,11 @@ export function getAlbumCvInfoListApi(params: BaseListApiParams) {
  */
 export function getAlbumRoleInfoListApi(params: BaseListApiParams) {
   return requestClient.get('/album/role/index', { params });
+}
+
+/**
+ * 批量上传CV
+ */
+export function uploadAlbumCvBatchApi(params: AlbumCvBatchFormData) {
+  return requestClient.post('/album/cv/batch', params);
 }
