@@ -177,8 +177,8 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       setValues({
         ...init.row,
-        max_value: init.row.series_type === 2 ? 6 : 5.5,
-        min_value: init.row.series_type === 2 ? 3 : 2.5,
+        max_value: init.row.series_type === 2 ? 2.5 : 2,
+        min_value: init.row.series_type === 2 ? 1.5 : 1,
       });
     }
   },
