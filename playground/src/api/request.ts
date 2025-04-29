@@ -63,9 +63,11 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   // 请求头处理
   client.addRequestInterceptor({
     fulfilled: async (config) => {
-      const accessStore = useAccessStore();
-
-      config.headers.Authorization = formatToken(accessStore.accessToken);
+      const accessToken = localStorage.getItem('mixs-web-play-core-access');
+      const parsedToken = accessToken
+        ? JSON.parse(accessToken)
+        : { accessToken: null };
+      config.headers.Authorization = formatToken(parsedToken.accessToken);
       config.headers['Accept-Language'] = preferences.app.locale;
       return config;
     },

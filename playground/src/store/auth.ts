@@ -34,10 +34,16 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       loginLoading.value = true;
       const { token: accessToken } = await loginApi(params);
+      const ACCESS = localStorage.getItem('mixs-web-play-core-access');
+      const accessTokenLocal = ACCESS ? JSON.parse(ACCESS).accessToken : null;
+      localStorage.setItem(
+        'mixs-web-play-core-access',
+        JSON.stringify({ accessToken: accessTokenLocal }),
+      );
 
       // 如果成功获取到 accessToken
-      if (accessToken) {
-        accessStore.setAccessToken(accessToken);
+      if (accessToken || accessTokenLocal) {
+        accessStore.setAccessToken(accessToken || accessTokenLocal);
 
         // 获取用户信息并存储到 accessStore 中
         const [fetchUserInfoResult, accessCodes] = await Promise.all([
