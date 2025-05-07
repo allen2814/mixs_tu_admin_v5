@@ -205,14 +205,38 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: 'RadioGroup',
       componentProps: {
         options: [
-          { label: '否', value: 0 },
-          { label: '是', value: 1 },
+          {
+            label: '否',
+            value: 0,
+          },
+          {
+            label: '是',
+            value: 1,
+          },
         ],
       },
       defaultValue: 0,
-      fieldName: 'is_svip',
-      help: '设置SVIP用户可听的截止时间,时间之后关闭svip可听',
-      label: '是否SVIP',
+      fieldName: 'is_free',
+      label: '是否收费',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: 'VIP', value: 1 },
+          { label: 'SVIP', value: 2 },
+        ],
+      },
+      defaultValue: 1,
+      dependencies: {
+        show: (e: Partial<AlbumSound>) => {
+          return e.is_free === 1;
+        },
+        triggerFields: ['is_free'],
+      },
+      fieldName: 'vip_type',
+      label: '会员类型',
       rules: 'required',
     },
     {
@@ -233,11 +257,11 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show: (e: Partial<AlbumSound>) => {
-          return e.is_svip === 1;
+          return e.vip_type === 2;
         },
-        triggerFields: ['is_svip'],
+        triggerFields: ['vip_type'],
       },
-      fieldName: 'svip_expiration',
+      fieldName: 'vip_expiration',
       label: 'SVIP截止时间',
       rules: z.string({ required_error: '请选择SVIP截止时间' }).refine(
         (value) => {
@@ -247,55 +271,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           message: '时间必须大于当前时间',
         },
       ),
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '否',
-            value: 0,
-          },
-          {
-            label: '是',
-            value: 1,
-          },
-        ],
-      },
-      defaultValue: 0,
-      dependencies: {
-        disabled: (e: Partial<AlbumSound>) => {
-          return e.is_svip === 1;
-        },
-        trigger(e: Partial<AlbumSound>, form) {
-          if (e.is_svip === 1) {
-            form.setFieldValue('is_free', 1);
-          }
-        },
-        triggerFields: ['is_svip'],
-      },
-      fieldName: 'is_free',
-      label: '是否收费',
-      rules: 'required',
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '否',
-            value: 0,
-          },
-          {
-            label: '是',
-            value: 1,
-          },
-        ],
-      },
-      defaultValue: 0,
-      fieldName: 'is_vip',
-      label: '是否VIP',
-      rules: 'required',
     },
     {
       component: 'InputNumber',
