@@ -261,7 +261,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         triggerFields: ['vip_type'],
       },
-      fieldName: 'vip_expiration',
+      fieldName: 'svip_expiration',
       label: 'SVIP截止时间',
       rules: z.string({ required_error: '请选择SVIP截止时间' }).refine(
         (value) => {
