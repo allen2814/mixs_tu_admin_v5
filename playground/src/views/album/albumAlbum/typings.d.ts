@@ -64,6 +64,7 @@ interface AlbumFormInfoData {
   sensitivity: 1 | 2 | 3; // 1: 清水, 2: 擦边, 3: 严重
   series_type: 1 | 2 | 3; // 1: 全一季, 2: 全一期, 3: 连续季
   status: 1 | 2; // 1: 已完结, 2: 连载中
+  vip_type: 1 | 2; // 1: VIP, 2: SVIP
 }
 
 interface AlbumFormData extends AlbumFormInfoData {
@@ -99,13 +100,14 @@ interface AlbumSound {
   is_demand: number;
   is_download: number;
   is_free: number;
-  is_svip: number;
   publish_at: null | string;
   review: number;
   sort_order: number;
   sound_type: number;
   status: number;
   updated_at: string;
+  vip_expiration: null | string;
+  vip_type: 1 | 2; // 1: VIP, 2: SVIP;
 }
 
 interface AlbumSoundFormData extends AlbumSound {
