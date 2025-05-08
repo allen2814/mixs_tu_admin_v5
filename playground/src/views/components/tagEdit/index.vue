@@ -26,7 +26,7 @@ const props = defineProps({
   },
   // 添加属性用于指定对象数组中的唯一标识符
   idKey: {
-    default: 'sensitive_words_id',
+    default: 'id',
     type: String,
   },
   initialTags: {
@@ -75,7 +75,12 @@ const fetchTags = async (params?: { name?: string }) => {
         // 直接使用数据或从对象中提取指定字段
         tags.value = isStringArray
           ? data.items
-          : data.items.map((item: any) => item[props.displayKey] || '');
+          : data.items.map((item: any) => {
+              return {
+                id: item?.id,
+                value: item[props.displayKey],
+              };
+            });
       }
       emit('change', tags.value);
     }
@@ -104,22 +109,7 @@ const handleAddTag = async (value: string) => {
     });
 
     if (addTag) {
-      // 检查当前tags是否为字符串数组
-      const isStringArray =
-        tags.value.length > 0 && typeof tags.value[0] === 'string';
-
-      if (isStringArray) {
-        // 如果是字符串数组，直接添加字符串
-        tags.value = [value, ...tags.value];
-      } else {
-        // 如果是对象数组，添加返回的对象或构造新对象
-        const newTag =
-          typeof addTag === 'object'
-            ? addTag
-            : { [props.displayKey]: value, [props.idKey]: addTag };
-        tags.value = [newTag[props.displayKey], ...tags.value];
-      }
-
+      tags.value = [addTag, ...tags.value];
       emit('change', tags.value);
       message.success('新增成功');
     } else {
@@ -138,11 +128,11 @@ const handleDeleteTag = async (removedTag: string) => {
 
   try {
     const deleteResult = await props.apis.deleteApi({
-      ids: removedTag, // 使用字符串作为ID
+      ids: removedTag,
     });
 
     if (deleteResult) {
-      tags.value = tags.value.filter((tag) => tag !== removedTag);
+      fetchTags();
       emit('change', tags.value);
       message.success('删除成功');
     } else {

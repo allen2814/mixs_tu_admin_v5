@@ -71,8 +71,8 @@ const handleInputConfirm = () => {
   state.inputVisible = false;
 };
 
-const handleClose = (tag: string) => {
-  emit('delete', tag);
+const handleClose = (tag: any) => {
+  emit('delete', typeof tag === 'object' ? tag.id : tag);
 };
 
 const [QueryForm, { getValues, setValues }] = useVbenForm({
@@ -148,13 +148,13 @@ const { hasAccessByCodes } = useAccess();
         </Button>
       </div>
       <Space :size="[8, 16]" wrap>
-        <template v-for="tag in tags" :key="tag">
+        <template v-for="tag in tags as any" :key="tag">
           <Tag
             :closable="hasAccessByCodes([deleteAccessCode])"
             class="tagStyle"
             @close.prevent="handleClose(tag)"
           >
-            {{ tag }}
+            {{ typeof tag === 'object' ? tag.value : tag }}
           </Tag>
         </template>
       </Space>
