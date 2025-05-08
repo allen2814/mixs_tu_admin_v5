@@ -5,13 +5,14 @@ import type { StorySortInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStorySortApi, getStorySortListApi } from '#/api';
 
+import ExtraDrawer from './component/drawer.vue';
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
@@ -65,6 +66,18 @@ const deleteSort = async (item: StorySortInfo) => {
   }
   query();
 };
+
+const [Drawer, drawerApi] = useVbenDrawer({
+  connectedComponent: ExtraDrawer,
+});
+
+const openDrawer = (row?: StorySortInfo) => {
+  drawerApi.setData({
+    reload: query,
+    row,
+  });
+  drawerApi.open();
+};
 </script>
 
 <template>
@@ -81,6 +94,14 @@ const deleteSort = async (item: StorySortInfo) => {
       </template>
       <Grid>
         <template #action="{ row }">
+          <Button
+            key="list-story-sort-view"
+            class="anticon"
+            type="link"
+            @click="openDrawer(row)"
+          >
+            编辑标签
+          </Button>
           <Button
             key="list-story-sort-update"
             class="anticon"
@@ -111,6 +132,7 @@ const deleteSort = async (item: StorySortInfo) => {
       </Grid>
     </Card>
     <Modal />
+    <Drawer />
   </div>
 </template>
 

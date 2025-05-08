@@ -31,3 +31,24 @@ export async function deleteStorySortApi(data: { ids: number }) {
 export async function updateStorySortApi(params: StorySortInfo, id: number) {
   return requestClient.put(`/album/sort/update/${id}`, params);
 }
+
+/**
+ * 获取标签管理列表
+ */
+export async function getStorySortTagListApi(id: number) {
+  return requestClient.get(`/social/story/tag/index/${id}`);
+}
+
+/**
+ * 创建标签
+ */
+export async function createStorySortTagApi(params: StorySortInfo) {
+  return requestClient.post(`/social/story/tag/save`, params);
+}
+
+/**
+ * 删除标签
+ */
+export async function deleteStorySortTagApi(data: { ids: number }) {
+  return requestClient.delete('/social/story/tag/delete', { data });
+}
