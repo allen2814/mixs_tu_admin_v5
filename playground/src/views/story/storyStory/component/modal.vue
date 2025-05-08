@@ -99,32 +99,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '免费比',
       rules: 'required',
     },
-    // {
-    //   component: 'RadioGroup',
-    //   componentProps: {
-    //     options: [
-    //       { label: '否', value: 0 },
-    //       { label: '是', value: 1 },
-    //     ],
-    //   },
-    //   defaultValue: 0,
-    //   fieldName: 'is_hot',
-    //   label: '热门',
-    //   rules: 'required',
-    // },
-    // {
-    //   component: 'RadioGroup',
-    //   componentProps: {
-    //     options: [
-    //       { label: '否', value: 0 },
-    //       { label: '是', value: 1 },
-    //     ],
-    //   },
-    //   defaultValue: 0,
-    //   fieldName: 'ahead',
-    //   label: '抢先',
-    //   rules: 'required',
-    // },
     {
       component: 'RadioGroup',
       componentProps: {
@@ -279,6 +253,15 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '上级分类',
     },
     {
+      component: markRaw(TagsFields),
+      componentProps: {
+        defaultValue: keywordArr,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'keywords',
+      label: '关键词',
+    },
+    {
       component: 'ApiSelect',
       componentProps: () => {
         return {
@@ -311,15 +294,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'source_id',
       label: '小说来源',
-    },
-    {
-      component: markRaw(TagsFields),
-      componentProps: {
-        defaultValue: keywordArr,
-      },
-      disabledOnChangeListener: false,
-      fieldName: 'keywords',
-      label: '关键词',
     },
     {
       component: 'Textarea',
