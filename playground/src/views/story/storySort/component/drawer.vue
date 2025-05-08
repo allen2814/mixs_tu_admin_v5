@@ -15,8 +15,7 @@ const data = ref<any>();
 const tagApis = {
   addApi: (params: any) =>
     createStorySortTagApi({ ...params, sort_id: data.value?.row?.id }),
-  deleteApi: (params: any) =>
-    deleteStorySortTagApi({ ...params, ids: data.value?.row?.id }),
+  deleteApi: deleteStorySortTagApi,
   fetchApi: () => getStorySortTagListApi(data.value?.row?.id),
 };
 
