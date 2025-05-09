@@ -10,7 +10,7 @@ import { useVbenForm } from '#/adapter/form';
 // 接收外部传入的数据和事件
 const props = defineProps({
   addAccessCode: {
-    default: '',
+    default: '*',
     type: String,
   },
   addButtonText: {
