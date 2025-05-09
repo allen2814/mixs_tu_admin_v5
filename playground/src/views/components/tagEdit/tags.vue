@@ -94,7 +94,9 @@ const [QueryForm, { getValues, setValues }] = useVbenForm({
       label: props.searchLabel,
     },
   ],
-  wrapperClass: 'grid-cols-1',
+  submitButtonOptions: {
+    content: '搜索',
+  },
 });
 
 async function handleSubmit() {
