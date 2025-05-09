@@ -129,7 +129,7 @@ const { hasAccessByCodes } = useAccess();
       <div class="w-1/3">
         <QueryForm />
       </div>
-      <div style="margin-bottom: 10px" v-access:code="[addAccessCode]">
+      <div style="margin-bottom: 10px">
         <Input
           v-if="state.inputVisible"
           ref="inputRef"
