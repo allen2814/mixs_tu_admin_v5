@@ -109,7 +109,7 @@ const handleAddTag = async (value: string) => {
     });
 
     if (addTag) {
-      tags.value = [addTag, ...tags.value];
+      fetchTags();
       emit('change', tags.value);
       message.success('新增成功');
     } else {
