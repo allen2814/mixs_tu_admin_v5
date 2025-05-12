@@ -163,7 +163,7 @@ if (enableShortcutKey.value) {
 }
 
 function handleOpenDataBackend() {
-  window.open('http://data.mixs.cn/#/home', '_blank');
+  window.open('http://data.mixs.cn/', '_blank');
 }
 </script>
 
