@@ -161,6 +161,10 @@ if (enableShortcutKey.value) {
     }
   });
 }
+
+function handleOpenDataBackend() {
+  window.open('http://data.mixs.cn/#/home', '_blank');
+}
 </script>
 
 <template>
@@ -223,9 +227,10 @@ if (enableShortcutKey.value) {
         </DropdownMenuLabel>
         <DropdownMenuItem
           class="mx-1 flex cursor-pointer items-center rounded-sm py-1 leading-8 text-blue-500"
+          @click="handleOpenDataBackend"
         >
           <Menu class="mr-2 size-4" />
-          <a href="http://data.mixs.cn/#/home">数据后台</a>
+          <span>数据后台</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator v-if="menus?.length" />
         <DropdownMenuItem
