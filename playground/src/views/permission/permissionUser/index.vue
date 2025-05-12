@@ -227,7 +227,6 @@ const resetPassword = async (row: PermissionUserDept) => {
           >
             创建账号
           </Button>
-          <a href="http://data.mixs.cn/#/home">测试跳转</a>
         </template>
         <div class="h-[calc(100vh-280px)] overflow-auto">
           <Grid>

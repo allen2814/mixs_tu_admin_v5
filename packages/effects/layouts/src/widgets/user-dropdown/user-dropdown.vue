@@ -6,7 +6,7 @@ import type { AnyFunction } from '@vben/types';
 import { computed, useTemplateRef, watch } from 'vue';
 
 import { useHoverToggle } from '@vben/hooks';
-import { LockKeyhole, LogOut } from '@vben/icons';
+import { LockKeyhole, LogOut, Menu } from '@vben/icons';
 import { $t } from '@vben/locales';
 import { preferences, usePreferences } from '@vben/preferences';
 import { useLockStore } from '@vben/stores';
@@ -221,6 +221,12 @@ if (enableShortcutKey.value) {
             </slot>
           </div>
         </DropdownMenuLabel>
+        <DropdownMenuItem
+          class="mx-1 flex cursor-pointer items-center rounded-sm py-1 leading-8 text-blue-500"
+        >
+          <Menu class="mr-2 size-4" />
+          <a href="http://data.mixs.cn/#/home">数据后台</a>
+        </DropdownMenuItem>
         <DropdownMenuSeparator v-if="menus?.length" />
         <DropdownMenuItem
           v-for="menu in menus"
