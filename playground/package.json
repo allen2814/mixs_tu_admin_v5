@@ -53,6 +53,7 @@
     "ali-oss": "^6.22.0",
     "ant-design-vue": "catalog:",
     "dayjs": "catalog:",
+    "js-cookie": "^3.0.5",
     "lodash-es": "^4.17.21",
     "pinia": "catalog:",
     "spark-md5": "^3.0.2",
