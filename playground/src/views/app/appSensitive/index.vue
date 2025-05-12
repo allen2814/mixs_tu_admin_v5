@@ -15,6 +15,6 @@ const tagApis = {
 
 <template>
   <div class="p-2">
-    <TagEdit :apis="tagApis" />
+    <TagEdit :apis="tagApis" id-key="sensitive_words_id" display-key="name" />
   </div>
 </template>

@@ -65,20 +65,20 @@ const fetchTags = async (params?: { name?: string }) => {
   try {
     // 确保传递空对象作为参数，而不是undefined
     const data = await props.apis.fetchApi(params || {});
-    if (data?.items) {
+    const res = data?.items || data;
+    if (res) {
       // 处理不同类型的数据
-      if (Array.isArray(data.items)) {
+      if (Array.isArray(res)) {
         // 检查是否是字符串数组
-        const isStringArray =
-          data.items.length > 0 && typeof data.items[0] === 'string';
+        const isStringArray = res.length > 0 && typeof res[0] === 'string';
 
         // 直接使用数据或从对象中提取指定字段
         tags.value = isStringArray
-          ? data.items
-          : data.items.map((item: any) => {
+          ? res
+          : res.map((item: any) => {
               return {
-                id: item?.id,
-                value: item[props.displayKey],
+                id: item?.[props.idKey],
+                value: item?.[props.displayKey],
               };
             });
       }
