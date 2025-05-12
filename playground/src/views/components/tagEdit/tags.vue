@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { defineEmits, defineProps, nextTick, reactive, ref, watch } from 'vue';
 
-import { useAccess } from '@vben/access';
-
 import { Button, Card, Input, Space, Tag } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
@@ -119,8 +117,6 @@ watch(
   },
   { immediate: true },
 );
-
-const { hasAccessByCodes } = useAccess();
 </script>
 
 <template>
@@ -152,7 +148,7 @@ const { hasAccessByCodes } = useAccess();
       <Space :size="[8, 16]" wrap>
         <template v-for="tag in tags as any" :key="tag">
           <Tag
-            :closable="hasAccessByCodes([deleteAccessCode])"
+            :closable="true"
             class="tagStyle"
             @close.prevent="handleClose(tag)"
           >
