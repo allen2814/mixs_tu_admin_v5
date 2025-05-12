@@ -74,9 +74,9 @@ export const useAccessStore = defineStore('core-access', {
     },
     setAccessToken(token: AccessToken) {
       if (token) {
-        Cookies.set('accessToken', token);
+        Cookies.set('accessToken', token, { domain: 'mixs.cn' });
       } else {
-        Cookies.remove('accessToken');
+        Cookies.remove('accessToken', { domain: 'mixs.cn' });
       }
       this.accessToken = token;
     },
