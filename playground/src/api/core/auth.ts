@@ -1,3 +1,5 @@
+import Cookies from 'js-cookie';
+
 import { baseRequestClient, requestClient } from '#/api/request';
 
 export namespace AuthApi {
@@ -42,6 +44,7 @@ export async function refreshTokenApi() {
  * 退出登录
  */
 export async function logoutApi() {
+  Cookies.remove('accessToken');
   return baseRequestClient.post('/system/logout', {
     withCredentials: true,
   });
