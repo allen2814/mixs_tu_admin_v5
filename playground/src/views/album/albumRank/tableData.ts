@@ -1,6 +1,12 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { albumSchemas, cvSchemas, hotSchemas, searchSchemas } from './formData';
+import {
+  albumSchemas,
+  cvSchemas,
+  hotSchemas,
+  searchPlaySchemas,
+  searchSchemas,
+} from './formData';
 
 export const cvColumns = [
   {
@@ -89,6 +95,27 @@ export const searchColumns = [
   },
 ] as VxeGridProps['columns'];
 
+export const searchPlayColumns = [
+  {
+    field: 'id',
+    title: 'ID',
+  },
+  {
+    field: 'word',
+    title: '搜索词',
+  },
+  {
+    field: 'sort_order',
+    slots: { default: 'edit_num' },
+    title: '排序',
+  },
+  {
+    field: 'action',
+    slots: { default: 'action' },
+    title: '操作',
+  },
+] as VxeGridProps['columns'];
+
 export const itemLists = [
   {
     columns: albumColumns,
@@ -97,9 +124,6 @@ export const itemLists = [
     editUrl: '/album/rank/album/update',
     id: 'album_id',
     key: 'album',
-    params: {
-      type: 1,
-    },
     rowKey: 'album_search_hot_id',
     schemas: albumSchemas,
     tab: '广播剧热搜',
@@ -144,18 +168,18 @@ export const itemLists = [
     listUrl: '/album/word/index',
   },
   {
-    columns: albumColumns,
-    createUrl: '/album/rank/album/save',
-    deleteUrl: '/album/rank/album/delete',
-    editUrl: '/album/rank/album/update',
-    id: 'album_id',
+    columns: searchPlayColumns,
+    createUrl: '/novel/search/save',
+    deleteUrl: '/novel/search/delete',
+    editUrl: '/novel/search/update',
+    id: 'id',
     key: 'album_play',
     params: {
-      type: 2,
+      type: 1,
     },
-    rowKey: 'album_search_hot_id',
-    schemas: albumSchemas,
-    tab: '广播剧热播',
-    listUrl: '/album/rank/album/index',
+    rowKey: 'id',
+    schemas: searchPlaySchemas,
+    tab: '热播',
+    listUrl: '/novel/search/index',
   },
 ];
