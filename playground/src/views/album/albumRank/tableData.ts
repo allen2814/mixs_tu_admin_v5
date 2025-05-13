@@ -29,13 +29,6 @@ export const cvColumns = [
 
 export const albumColumns = [
   {
-    edit: true,
-    editComponent: 'InputNumber',
-    field: 'sort_order',
-    title: '排序',
-    width: 120,
-  },
-  {
     field: 'album_name',
     formatter: ({ row }) => {
       if (!row.album) return '';
@@ -60,11 +53,6 @@ export const albumColumns = [
 ] as VxeGridProps['columns'];
 
 export const hotColumns = [
-  {
-    field: 'sort_order',
-    title: '排序',
-    width: 120,
-  },
   {
     field: 'name',
     title: '标签',
@@ -109,6 +97,9 @@ export const itemLists = [
     editUrl: '/album/rank/album/update',
     id: 'album_id',
     key: 'album',
+    params: {
+      type: 1,
+    },
     rowKey: 'album_search_hot_id',
     schemas: albumSchemas,
     tab: '广播剧热搜',
@@ -151,5 +142,20 @@ export const itemLists = [
     schemas: searchSchemas,
     tab: '搜索框推荐',
     listUrl: '/album/word/index',
+  },
+  {
+    columns: albumColumns,
+    createUrl: '/album/rank/album/save',
+    deleteUrl: '/album/rank/album/delete',
+    editUrl: '/album/rank/album/update',
+    id: 'album_id',
+    key: 'album_play',
+    params: {
+      type: 2,
+    },
+    rowKey: 'album_search_hot_id',
+    schemas: albumSchemas,
+    tab: '广播剧热播',
+    listUrl: '/album/rank/album/index',
   },
 ];

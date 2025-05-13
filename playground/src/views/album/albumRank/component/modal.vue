@@ -36,11 +36,18 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as UnifiedSearchHotInfo;
+      const params = { ...data.value.item?.params, ...formData };
       try {
-        const path = data.value.item?.createUrl;
+        const path = data.value.isUpdate
+          ? data.value.item?.editUrl
+          : data.value.item?.createUrl;
         await (data.value.isUpdate
-          ? updateAlbumRankApi(formData, data.value.row?.id, path)
-          : createAlbumRankApi(formData, path));
+          ? updateAlbumRankApi(
+              params,
+              data.value.row?.[data.value.item?.rowKey],
+              path,
+            )
+          : createAlbumRankApi(params, path));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -54,9 +61,11 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-      });
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+        });
+      }
     }
   },
 });
