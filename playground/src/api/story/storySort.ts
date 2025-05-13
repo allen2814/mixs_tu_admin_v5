@@ -35,8 +35,11 @@ export async function updateStorySortApi(params: StorySortInfo, id: number) {
 /**
  * 获取标签管理列表
  */
-export async function getStorySortTagListApi(id: number) {
-  return requestClient.get(`/social/story/tag/index/${id}`);
+export async function getStorySortTagListApi(
+  id: number,
+  params?: BaseListApiParams,
+) {
+  return requestClient.get(`/social/story/tag/index/${id}`, { params });
 }
 
 /**
