@@ -1,14 +1,12 @@
 <script lang="ts" setup>
-import type { Arrayable } from '@vueuse/core';
 import type { DataNode } from 'ant-design-vue/es/tree';
-
-import type { Recordable } from '@vben/types';
 
 import type { PermissionRoleInfo } from '../typings';
 
 import { ref } from 'vue';
 
 import { useVbenDrawer, VbenTree } from '@vben/common-ui';
+import { API_VERSION_1, API_VERSION_2 } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -21,7 +19,12 @@ import {
 
 const data = ref<any>();
 const permissionsRole = ref<DataNode[]>([]);
-const selectKeys = ref<Arrayable<Recordable<any>>>([]);
+const selectKeys = ref<any[]>([]);
+const selectKeys_2 = ref<any[]>([]);
+const treeFetch = async (params: { belong: string }) => {
+  const res = await getPermissionRoleMenuListApi(params);
+  permissionsRole.value = res;
+};
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -50,9 +53,43 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
+      component: 'RadioGroup',
+      componentProps: {
+        onChange: (e: any) => {
+          treeFetch({ belong: e?.target?.value });
+        },
+        options: [
+          { label: '管理后台', value: API_VERSION_1 },
+          { label: '数据后台', value: API_VERSION_2 },
+        ],
+      },
+      defaultValue: '1',
+      fieldName: 'belong',
+      label: '归属',
+      rules: 'required',
+    },
+    {
       component: 'Input',
-      fieldName: 'menu_ids',
-      label: '菜单列表',
+      dependencies: {
+        show: (values) => {
+          return values.belong === API_VERSION_1;
+        },
+        triggerFields: ['belong'],
+      },
+      fieldName: 'menu_ids_1',
+      label: '管理后台',
+      modelPropName: 'modelValue',
+    },
+    {
+      component: 'Input',
+      dependencies: {
+        show: (values) => {
+          return values.belong === API_VERSION_2;
+        },
+        triggerFields: ['belong'],
+      },
+      fieldName: 'menu_ids_2',
+      label: '数据后台',
       modelPropName: 'modelValue',
     },
   ],
@@ -69,7 +106,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as PermissionRoleInfo;
-      formData.menu_ids = selectKeys.value;
+      formData.menu_ids = [
+        ...(selectKeys.value || []),
+        ...(selectKeys_2.value || []),
+      ].filter(Boolean);
       try {
         await updateMenuPermissionApi(data.value.row?.id, formData);
         message.success('操作成功');
@@ -85,12 +125,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
     if (isOpen) {
       data.value = drawerApi.getData<Record<string, any>>();
       try {
-        const [res, keys] = await Promise.all([
-          getPermissionRoleMenuListApi({}),
+        // eslint-disable-next-line no-unused-vars
+        const [_, keys] = await Promise.all([
+          treeFetch({ belong: API_VERSION_1 }),
           getPermissionRoleUserApi(data.value.row?.id),
         ]);
-        permissionsRole.value = res;
         selectKeys.value = keys[0].menus.map((item: any) => item.id);
+        selectKeys_2.value = keys[1].menus.map((item: any) => item.id);
       } catch (error) {
         console.error(error);
       }
@@ -99,14 +140,18 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 });
 
-const handleSelectKeys = (value: Arrayable<Recordable<any>>) => {
+const handleSelectKeys = (value: any) => {
   selectKeys.value = value;
+};
+
+const handleSelectKeys_2 = (value: any) => {
+  selectKeys_2.value = value;
 };
 </script>
 <template>
   <Drawer title="菜单权限" class="w-[40%]" destroy-on-close>
     <BaseForm class="mt-2">
-      <template #menu_ids="slotProps">
+      <template #menu_ids_1="slotProps">
         <VbenTree
           :tree-data="permissionsRole"
           value-field="id"
@@ -115,6 +160,22 @@ const handleSelectKeys = (value: Arrayable<Recordable<any>>) => {
           v-bind="slotProps"
           :model-value="selectKeys"
           @update:model-value="handleSelectKeys"
+        >
+          <template #node="{ value }">
+            <IconifyIcon v-if="value.icon" :icon="value.icon" />
+            {{ value.label }}
+          </template>
+        </VbenTree>
+      </template>
+      <template #menu_ids_2="slotProps">
+        <VbenTree
+          :tree-data="permissionsRole"
+          value-field="id"
+          label-field="label"
+          multiple
+          v-bind="slotProps"
+          :model-value="selectKeys_2"
+          @update:model-value="handleSelectKeys_2"
         >
           <template #node="{ value }">
             <IconifyIcon v-if="value.icon" :icon="value.icon" />

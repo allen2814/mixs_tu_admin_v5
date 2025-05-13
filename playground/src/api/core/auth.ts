@@ -1,3 +1,5 @@
+import { API_VERSION_1 } from '@vben/constants';
+
 import { baseRequestClient, requestClient } from '#/api/request';
 
 export namespace AuthApi {
@@ -51,5 +53,5 @@ export async function logoutApi() {
  * 获取用户权限码
  */
 export async function getAccessCodesApi() {
-  return requestClient.get<string[]>('/system/getPermCode');
+  return requestClient.get<string[]>(`/system/getPermCode/${API_VERSION_1}`);
 }

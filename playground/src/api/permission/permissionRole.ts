@@ -4,6 +4,10 @@ import type { PermissionRoleInfo } from '#/views/permission/permissionRole/typin
 
 import { requestClient } from '../request';
 
+export interface PermissionRoleListApiParams extends BaseListApiParams {
+  belong?: string;
+}
+
 /**
  * 获取权限角色列表
  */
@@ -45,7 +49,9 @@ export async function deletePermissionRoleApi(params: PermissionRoleInfo) {
 /**
  * 获取角色菜单树列表
  */
-export async function getPermissionRoleMenuListApi(params: BaseListApiParams) {
+export async function getPermissionRoleMenuListApi(
+  params: PermissionRoleListApiParams,
+) {
   return requestClient.get<any>('/system/menu/tree', {
     params,
   });

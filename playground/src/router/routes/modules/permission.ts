@@ -42,7 +42,8 @@ const routes: RouteRecordRaw[] = [
       {
         name: 'PermissionMenu',
         path: 'menu',
-        component: () => import('#/views/permission/permissionMenu/index.vue'),
+        component: () =>
+          import('#/views/permission/permissionMenu/tableItem.vue'),
         meta: {
           icon: 'lucide:area-chart',
           title: $t('page.permission.permissionMenu'),
