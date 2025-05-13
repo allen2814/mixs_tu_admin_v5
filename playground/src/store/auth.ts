@@ -78,8 +78,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout(redirect: boolean = true) {
     try {
-      await logoutApi();
       Cookies.remove('accessToken');
+      await logoutApi();
     } catch {
       // 不做任何处理
     }
