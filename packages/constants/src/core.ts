@@ -26,3 +26,6 @@ export const SUPPORT_LANGUAGES: LanguageOption[] = [
     value: 'en-US',
   },
 ];
+
+export const API_VERSION_1 = '1';
+export const API_VERSION_2 = '2';

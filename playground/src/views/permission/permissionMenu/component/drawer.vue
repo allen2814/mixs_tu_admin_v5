@@ -44,6 +44,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           api: getPermissionMenuListApi,
           filterOption: false,
           notFoundContent: fetching.value ? undefined : null,
+          params: { belong: data.value.belong },
         };
       },
       fieldName: 'parent_id',
@@ -181,6 +182,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       if (formData.type === 'M') {
         formData.restful = 2;
       }
+      formData.belong = data.value.belong;
       try {
         await (data.value.isUpdate
           ? updatePermissionMenuApi(formData, data.value.row?.id)

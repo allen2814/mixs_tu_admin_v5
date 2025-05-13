@@ -1,127 +1,36 @@
 <script setup lang="ts">
-import type { VbenFormProps } from '@vben/common-ui';
+import { ref } from 'vue';
 
-import type { PermissionMenuInfo } from './typings';
+import { API_VERSION_1, API_VERSION_2 } from '@vben/constants';
 
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import { Card } from 'ant-design-vue';
 
-import { useVbenDrawer } from '@vben/common-ui';
+import Table from './tableItem.vue';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
-
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deletePermissionMenuApi, getPermissionMenuListApi } from '#/api';
-
-import ExtraDrawer from './component/drawer.vue';
-import { filterSchema } from './formData';
-import { columns } from './tableData';
-
-const formOptions: VbenFormProps = {
-  collapsed: false,
-  schema: filterSchema,
-  showCollapseButton: true,
-  submitOnEnter: true,
-};
-
-const gridOptions: VxeGridProps<PermissionMenuInfo> = {
-  columns,
-  proxyConfig: {
-    ajax: {
-      query: async () => {
-        const res = await getPermissionMenuListApi();
-        return {
-          pageInfo: {
-            total: res.length,
-          },
-          items: res,
-        };
-      },
-    },
+const activeKey = ref<string>(API_VERSION_1);
+function handleTabChange(e: string) {
+  activeKey.value = e;
+}
+const tabList = [
+  {
+    key: API_VERSION_1,
+    tab: '管理后台',
   },
-  treeConfig: {
-    rowField: 'id',
-    showLine: true,
-    childrenField: 'children',
+  {
+    key: API_VERSION_2,
+    tab: '数据后台',
   },
-};
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
-
-const [Drawer, drawerApi] = useVbenDrawer({
-  connectedComponent: ExtraDrawer,
-});
-
-const openDrawer = (isUpdate?: boolean, row?: PermissionMenuInfo) => {
-  drawerApi.setData({
-    isUpdate,
-    reload: query,
-    row,
-  });
-  drawerApi.open();
-};
-
-const deleteMenu = async (item: PermissionMenuInfo) => {
-  const dele = await deletePermissionMenuApi({ ids: item?.id });
-  if (dele) {
-    message.success('删除成功');
-  } else {
-    message.warning({
-      content: '删除失败',
-    });
-  }
-  query();
-};
+];
 </script>
 
 <template>
   <div class="p-2">
-    <Card title="菜单列表">
-      <template #extra>
-        <Button
-          type="primary"
-          @click="openDrawer()"
-          v-access:code="['system:menu:save']"
-        >
-          创建菜单
-        </Button>
-      </template>
-      <Grid>
-        <template #action="{ row }">
-          <Button
-            key="list-permission-menu-update"
-            class="anticon"
-            type="link"
-            @click="openDrawer(true, row)"
-            v-access:code="['system:menu:update']"
-          >
-            编辑
-          </Button>
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteMenu(row)"
-          >
-            <Button
-              key="list-permission-menu-delete"
-              class="anticon"
-              type="link"
-              danger
-              v-access:code="['system:menu:delete']"
-            >
-              删除
-            </Button>
-          </Popconfirm>
-        </template>
-      </Grid>
+    <Card
+      :tab-list="tabList"
+      :active-tab-key="activeKey"
+      @tab-change="handleTabChange"
+    >
+      <component :is="Table" :key="activeKey" :belong="activeKey" />
     </Card>
-    <Drawer />
   </div>
 </template>
-
-<style scoped lang="less">
-.anticon {
-  font-weight: 550;
-  font-size: 15px;
-}
-</style>
