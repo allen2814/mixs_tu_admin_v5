@@ -50,7 +50,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    * 刷新token逻辑
    */
   async function doRefreshToken() {
-    Cookies.remove('accessToken');
+    Cookies.remove('accessToken', { domain: 'mixs.cn' });
     const accessStore = useAccessStore();
     const resp = await refreshTokenApi();
     const newToken = resp.data;

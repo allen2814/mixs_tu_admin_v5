@@ -78,7 +78,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout(redirect: boolean = true) {
     try {
-      await Cookies.remove('accessToken');
+      await Cookies.remove('accessToken', { domain: 'mixs.cn' });
       await logoutApi();
     } catch {
       // 不做任何处理

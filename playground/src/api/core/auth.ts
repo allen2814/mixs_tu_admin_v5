@@ -44,7 +44,7 @@ export async function refreshTokenApi() {
  * 退出登录
  */
 export async function logoutApi() {
-  Cookies.remove('accessToken');
+  Cookies.remove('accessToken', { domain: 'mixs.cn' });
   return baseRequestClient.post('/system/logout', {
     withCredentials: true,
   });
