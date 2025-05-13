@@ -25,6 +25,7 @@ const gridOptions: VxeGridProps<UnifiedSearchHotInfo> = {
           {
             page: page.currentPage,
             pageSize: page.pageSize,
+            ...item?.params,
           },
           path,
         );
