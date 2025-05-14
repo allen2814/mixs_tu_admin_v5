@@ -258,12 +258,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: (value: any) => {
         if (value?.user_story_sort_id) {
           return {
-            afterFetch: (data: {
-              items: { id: number; tag_value: string }[];
-            }) => {
+            afterFetch: (data: { id: number; tag_value: string }[]) => {
               return data?.map((item: { id: number; tag_value: string }) => ({
                 label: item?.tag_value,
-                value: item?.id,
+                value: item?.tag_value,
               }));
             },
             api: getStorySortTagListApi,
