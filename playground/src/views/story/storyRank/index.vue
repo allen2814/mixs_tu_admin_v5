@@ -49,7 +49,7 @@ const openModal = (isUpdate?: boolean) => {
         <Button
           type="primary"
           @click="openModal()"
-          v-access:code="['story:rank:save']"
+          v-access:code="['rec:search:save']"
         >
           创建
         </Button>

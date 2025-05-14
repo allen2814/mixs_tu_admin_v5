@@ -26,7 +26,7 @@
     "albumHeat": "热度值"
   },
   "story": {
-    "story": "短篇小说",
+    "story": "小说",
     "storyStory": "小说",
     "storyComment": "评论",
     "storySort": "分类"
@@ -68,7 +68,7 @@
   "copyright": {
     "copyright": "版权",
     "copyrightAlbum": "广播剧",
-    "copyrightStory": "短篇小说",
+    "copyrightStory": "小说",
     "copyrightMusic": "音乐"
   },
   "system": {
