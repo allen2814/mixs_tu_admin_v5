@@ -80,7 +80,7 @@ defineExpose({
   <Grid>
     <template #edit_num="{ row }">
       <EditableSort
-        :access-code="['album:rank:update']"
+        :access-code="['rec:search:update']"
         :id="row[item?.rowKey]"
         :path="item?.editUrl"
         field="sort_order"
@@ -90,11 +90,11 @@ defineExpose({
     </template>
     <template #action="{ row }">
       <Button
-        key="list-album-rank-update"
+        key="list-story-rank-update"
         class="anticon"
         type="link"
         @click="openModal(true, row)"
-        v-access:code="['album:rank:update']"
+        v-access:code="['rec:search:update']"
       >
         编辑
       </Button>
@@ -106,11 +106,11 @@ defineExpose({
         @confirm="deleteStoryRank(row)"
       >
         <Button
-          key="list-album-rank-delete"
+          key="list-story-rank-delete"
           class="anticon"
           type="link"
           danger
-          v-access:code="['album:rank:delete']"
+          v-access:code="['rec:search:delete']"
         >
           删除
         </Button>
