@@ -104,6 +104,7 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as AlbumFeaturedTreeRootInfo;
+      formData.type = data.value.type;
       try {
         await (data.value.isUpdate
           ? updateAlbumFeaturedApi(formData, data.value.row?.id)
