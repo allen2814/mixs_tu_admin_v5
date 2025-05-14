@@ -17,7 +17,7 @@ const tagApis = {
     createStorySortTagApi({ ...params, sort_id: data.value?.row?.id }),
   deleteApi: deleteStorySortTagApi,
   fetchApi: (params: any) =>
-    getStorySortTagListApi(data.value?.row?.id, params),
+    getStorySortTagListApi({ ...params, id: data.value?.row?.id }),
 };
 
 const [Drawer, drawerApi] = useVbenDrawer({

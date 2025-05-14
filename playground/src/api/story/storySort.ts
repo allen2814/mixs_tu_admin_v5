@@ -4,6 +4,10 @@ import type { StorySortInfo } from '#/views/story/storySort/typings';
 
 import { requestClient } from '../request';
 
+interface StorySortTagListApiParams extends BaseListApiParams {
+  id?: number;
+}
+
 /**
  * 获取分类列表
  */
@@ -36,10 +40,10 @@ export async function updateStorySortApi(params: StorySortInfo, id: number) {
  * 获取标签管理列表
  */
 export async function getStorySortTagListApi(
-  id: number,
-  params?: BaseListApiParams,
+  params: StorySortTagListApiParams,
 ) {
-  return requestClient.get(`/social/story/tag/index/${id}`, { params });
+  const { id, ...rest } = params;
+  return requestClient.get(`/social/story/tag/index/${id}`, { params: rest });
 }
 
 /**

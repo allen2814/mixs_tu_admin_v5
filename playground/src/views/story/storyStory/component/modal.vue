@@ -18,6 +18,7 @@ import {
   createStoryApi,
   getAlbumSelectListApi,
   getStorySortListApi,
+  getStorySortTagListApi,
   getStorySourceListApi,
   getUserUserListApi,
   updateStoryApi,
@@ -251,6 +252,37 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'user_story_sort_id',
       label: '上级分类',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: (value: any) => {
+        if (value?.user_story_sort_id) {
+          return {
+            afterFetch: (data: {
+              items: { id: number; tag_value: string }[];
+            }) => {
+              return data?.map((item: { id: number; tag_value: string }) => ({
+                label: item?.tag_value,
+                value: item?.id,
+              }));
+            },
+            api: getStorySortTagListApi,
+            mode: 'multiple',
+            params: {
+              id: value?.user_story_sort_id,
+            },
+          };
+        }
+        return {};
+      },
+      dependencies: {
+        show: (e: Partial<StoryInfo>) => {
+          return e.user_story_sort_id;
+        },
+        triggerFields: ['user_story_sort_id'],
+      },
+      fieldName: 'tags',
+      label: '标签',
     },
     {
       component: markRaw(TagsFields),
