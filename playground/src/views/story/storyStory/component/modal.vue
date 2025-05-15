@@ -357,7 +357,6 @@ const [Modal, modalApi] = useVbenModal({
       const formData = (await getValues()) as StoryInfo;
       const params = {
         ...formData,
-        content: '',
         info: {
           ...formData,
         },
