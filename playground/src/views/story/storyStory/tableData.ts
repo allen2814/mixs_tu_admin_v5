@@ -19,8 +19,16 @@ export const columns = (init: () => void) =>
     {
       field: 'recommend_title',
       slots: {
-        default: ({ row: { recommend_title } }: { row: StoryInfo }) => {
-          return h(EllipsisText, { line: 3 }, recommend_title);
+        default: ({
+          row: { recommend_title, user_story_id },
+        }: {
+          row: StoryInfo;
+        }) => {
+          return h(
+            EllipsisText,
+            { key: `recommend-${user_story_id}`, line: 3 },
+            recommend_title,
+          );
         },
       },
       title: '推荐标语',
@@ -29,8 +37,12 @@ export const columns = (init: () => void) =>
     {
       field: 'summary',
       slots: {
-        default: ({ row: { summary } }: { row: StoryInfo }) => {
-          return h(EllipsisText, { line: 3 }, summary);
+        default: ({ row: { summary, user_story_id } }: { row: StoryInfo }) => {
+          return h(
+            EllipsisText,
+            { key: `summary-${user_story_id}`, line: 3 },
+            summary,
+          );
         },
       },
       title: '简介',
