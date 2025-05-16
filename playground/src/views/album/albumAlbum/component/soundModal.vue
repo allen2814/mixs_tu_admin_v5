@@ -425,11 +425,14 @@ const [Modal, modalApi] = useVbenModal({
       const introData = await getIntroValues();
       try {
         const params = {
+          ...formData,
           album_id: data.value?.album_id,
           album_sound_id: data.value?.row?.album_sound_id,
-          info: { ...formData, intro: introData.intro },
-          ...formData,
-          intro: introData.intro,
+          cron: { rule: formData.cron_rule },
+          info: {
+            ...formData,
+            intro: introData.intro,
+          },
         } as unknown as AlbumSoundFormData;
         if (formData.sound_type === 2) {
           params.info.url = formData.video_url;
@@ -454,6 +457,7 @@ const [Modal, modalApi] = useVbenModal({
         ...init.row?.info,
         ...init.row,
         cover_color: formatRgbString(init.row?.info?.cover_color),
+        cron_rule: init.row?.cron?.rule,
       };
       if (init.isUpdate) {
         setValues({
