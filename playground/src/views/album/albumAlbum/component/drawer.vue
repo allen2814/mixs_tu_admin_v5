@@ -20,7 +20,7 @@ import ExtraModal from './soundModal.vue';
 
 const data = ref<any>();
 const gridOptions: VxeGridProps<AlbumSound> = {
-  columns: soundColumns(init),
+  columns: soundColumns,
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
@@ -36,10 +36,6 @@ const gridOptions: VxeGridProps<AlbumSound> = {
 };
 
 const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
-
-function init() {
-  query();
-}
 
 const [Drawer, drawerApi] = useVbenDrawer({
   onCancel() {
@@ -111,7 +107,7 @@ const platformComputed = computed(() => {
 });
 </script>
 <template>
-  <Drawer title="音频管理" class="w-[80%]" destroy-on-close>
+  <Drawer title="音频管理" class="w-[75%]" destroy-on-close>
     <template #extra>
       <Button
         style="margin-right: 40px"

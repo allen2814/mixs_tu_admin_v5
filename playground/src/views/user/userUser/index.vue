@@ -4,6 +4,8 @@ import type { UserUserInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { computed } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
 
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
@@ -22,8 +24,12 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
+const gridColumns = computed(() => {
+  return columns(init);
+});
+
 const gridOptions: VxeGridProps<UserUserInfo> = {
-  columns: columns(init),
+  columns: gridColumns.value,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {

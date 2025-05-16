@@ -103,111 +103,93 @@ export const columns = (init: () => void) =>
     },
   ] as VxeGridProps['columns'];
 
-export const soundColumns = (init: () => void) =>
-  [
-    {
-      cellRender: { name: 'CellAlbumSoundInfo' },
-      field: 'soundInfo',
-      title: '音频',
-      width: '26%',
-    },
-    { field: 'url', slots: { default: 'audio' }, title: '音频', width: '17%' },
-    {
-      field: 'preview',
-      slots: { default: 'preview' },
-      title: '字幕文件',
-      width: '6%',
-    },
-    {
-      field: 'price',
-      formatter: ({ row }) => row.duration,
-      title: '时长',
-      width: '7%',
-    },
-    {
-      field: 'releaseDate',
-      slots: {
-        default: ({ row }) => {
-          const bool = row.sound_type === 1;
-          const title = bool ? '音频' : '视频';
-          const color = bool ? '#c3d825' : '#00a497';
-          return h(Tag, { color }, () => title);
-        },
+export const soundColumns: VxeGridProps['columns'] = [
+  {
+    cellRender: { name: 'CellAlbumSoundInfo' },
+    field: 'soundInfo',
+    title: '音频',
+    width: '27%',
+  },
+  { field: 'url', slots: { default: 'audio' }, title: '音频', width: '17%' },
+  {
+    field: 'preview',
+    slots: { default: 'preview' },
+    title: '字幕文件',
+    width: '6%',
+  },
+  {
+    field: 'price',
+    formatter: ({ row }) => row.duration,
+    title: '时长',
+    width: '7%',
+  },
+  {
+    field: 'releaseDate',
+    slots: {
+      default: ({ row }) => {
+        const bool = row.sound_type === 1;
+        const title = bool ? '音频' : '视频';
+        const color = bool ? '#c3d825' : '#00a497';
+        return h(Tag, { color }, () => title);
       },
-      title: '类型',
-      width: '5%',
     },
-    {
-      field: 'status',
-      slots: {
-        default: ({ row: { status } }: { row: AlbumSound }) => {
-          const textMap = {
-            0: '待发布',
-            1: '已发布',
-            2: '定时发布',
-          };
-          const colorMap = {
-            0: '#ff4d4f',
-            1: '#88cb7f',
-            2: '#ffc53d',
-          };
-          return renderTag(status, textMap, colorMap);
-        },
+    title: '类型',
+    width: '5%',
+  },
+  {
+    field: 'status',
+    slots: {
+      default: ({ row: { status } }: { row: AlbumSound }) => {
+        const textMap = {
+          0: '待发布',
+          1: '已发布',
+          2: '定时发布',
+        };
+        const colorMap = {
+          0: '#ff4d4f',
+          1: '#88cb7f',
+          2: '#ffc53d',
+        };
+        return renderTag(status, textMap, colorMap);
       },
-      title: '状态',
-      width: '7%',
     },
-    {
-      field: 'created_at',
-      slots: {
-        default: ({ row: { review } }: { row: AlbumSound }) => {
-          const textMap = {
-            1: '审核通过',
-            2: '审核未通过',
-            3: '审核中',
-          };
-          const colorMap = {
-            1: 'success',
-            2: 'error',
-            3: 'processing',
-          };
-          return renderTag(review, textMap, colorMap);
-        },
+    title: '状态',
+    width: '7%',
+  },
+  {
+    field: 'created_at',
+    slots: {
+      default: ({ row: { review } }: { row: AlbumSound }) => {
+        const textMap = {
+          1: '审核通过',
+          2: '审核未通过',
+          3: '审核中',
+        };
+        const colorMap = {
+          1: 'success',
+          2: 'error',
+          3: 'processing',
+        };
+        return renderTag(review, textMap, colorMap);
       },
-      title: '审核状态',
-      width: '6%',
     },
-    {
-      field: 'sort_order',
-      slots: { default: 'edit_num' },
-      title: '排序',
-      width: '10%',
-    },
-    {
-      cellRender: {
-        authCode: ['album:album:review', 'album:album:spread'],
-        checkedChildren: '是',
-        checkedValue: 1,
-        fieldValue: 'spread_status',
-        id: 'album_id',
-        name: 'CellStatusSwitch',
-        path: '/album/album/spread',
-        reload: init,
-        unCheckedChildren: '否',
-        unCheckedValue: 2,
-      },
-      field: 'spread_status',
-      title: '是否推广',
-      width: '6%',
-    },
-    {
-      field: 'action',
-      fixed: 'right',
-      slots: { default: 'action' },
-      title: '操作',
-      width: '10%',
-    },
-  ] as VxeGridProps['columns'];
+    title: '审核状态',
+    width: '7%',
+  },
+  {
+    field: 'sort_order',
+    slots: { default: 'edit_num' },
+    title: '排序',
+    width: '12%',
+  },
+  {
+    field: 'action',
+    fixed: 'right',
+    slots: { default: 'action' },
+    title: '操作',
+    width: '12%',
+  },
+];
 
 export const roleColumns: VxeGridProps['columns'] = [
   {
