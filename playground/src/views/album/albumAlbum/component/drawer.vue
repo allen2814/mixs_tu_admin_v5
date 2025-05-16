@@ -26,6 +26,8 @@ const gridOptions: VxeGridProps<AlbumSound> = {
       query: async ({ page }) => {
         return await getAlbumSoundListApi({
           album_id: data.value.album_id,
+          orderBy: 'sort_order',
+          orderType: 'asc',
           page: page.currentPage,
           pageSize: page.pageSize,
         });
