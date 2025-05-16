@@ -4,8 +4,6 @@ import type { AlbumInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed } from 'vue';
-
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
@@ -29,15 +27,6 @@ const { platformType } = defineProps<{
 const emit = defineEmits<{
   (e: 'openModal', isUpdate: boolean, row?: AlbumInfo): void;
 }>();
-const gridColumns = computed(() => {
-  const col = columns(init)?.filter((it) => {
-    if (platformType === '1' && it.field === 'preview') {
-      return false;
-    }
-    return true;
-  });
-  return col;
-});
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -47,7 +36,12 @@ const formOptions: VbenFormProps = {
 };
 
 const gridOptions: VxeGridProps<AlbumInfo> = {
-  columns: gridColumns.value,
+  columns: columns(init)?.filter((it) => {
+    if (platformType === '1' && it.field === 'preview') {
+      return false;
+    }
+    return true;
+  }),
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {

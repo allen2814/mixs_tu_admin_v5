@@ -4,8 +4,6 @@ import type { CommunityTopic } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed } from 'vue';
-
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -21,12 +19,8 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridColumns = computed(() => {
-  return columns(init);
-});
-
 const gridOptions: VxeGridProps<CommunityTopic> = {
-  columns: gridColumns.value,
+  columns: columns(init),
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
