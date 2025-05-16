@@ -4,6 +4,8 @@ import type { AlbumBarrageInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { computed } from 'vue';
+
 import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 
@@ -30,8 +32,11 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
+const gridColumns = computed(() => {
+  return columns(init);
+});
 const gridOptions: VxeGridProps<AlbumBarrageInfo> = {
-  columns: columns(init),
+  columns: gridColumns.value,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {

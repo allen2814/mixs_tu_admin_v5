@@ -4,6 +4,7 @@ import type { StoryInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -30,6 +31,15 @@ const emit = defineEmits<{
 
 const router = useRouter();
 
+const gridColumns = computed(() => {
+  const col = columns(init)?.filter((it) => {
+    if (platformType === '1' && it.field === 'preview') {
+      return false;
+    }
+    return true;
+  });
+  return col;
+});
 const formOptions: VbenFormProps = {
   collapsed: false,
   schema: filterSchema,
@@ -38,12 +48,7 @@ const formOptions: VbenFormProps = {
 };
 
 const gridOptions: VxeGridProps<StoryInfo> = {
-  columns: columns(init)?.filter((it) => {
-    if (platformType === '1' && it.field === 'preview') {
-      return false;
-    }
-    return true;
-  }),
+  columns: gridColumns.value,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
