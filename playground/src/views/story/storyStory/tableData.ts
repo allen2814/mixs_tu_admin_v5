@@ -119,22 +119,22 @@ export const columns = (init: () => void) =>
       field: 'status',
       title: '是否上架',
     },
-    {
-      cellRender: {
-        authCode: ['social:story:update', 'social:story:spread'],
-        checkedChildren: '是',
-        checkedValue: 1,
-        fieldValue: 'spread_status',
-        id: 'user_story_id',
-        name: 'CellStatusSwitch',
-        path: '/social/story/spread',
-        reload: init,
-        unCheckedChildren: '否',
-        unCheckedValue: 2,
-      },
-      field: 'spread_status',
-      title: '是否推广',
-    },
+    // {
+    //   cellRender: {
+    //     authCode: ['social:story:update', 'social:story:spread'],
+    //     checkedChildren: '是',
+    //     checkedValue: 1,
+    //     fieldValue: 'spread_status',
+    //     id: 'user_story_id',
+    //     name: 'CellStatusSwitch',
+    //     path: '/social/story/spread',
+    //     reload: init,
+    //     unCheckedChildren: '否',
+    //     unCheckedValue: 2,
+    //   },
+    //   field: 'spread_status',
+    //   title: '是否推广',
+    // },
     {
       cellRender: {
         authCode: ['social:story:update', 'social:story:fav'],
