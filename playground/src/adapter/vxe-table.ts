@@ -80,7 +80,7 @@ function getUser(row: any) {
   const rowValue = (row?.user?.info || row?.user || row?.info) ?? row;
   return {
     ...rowValue,
-    avatar: rowValue?.avatar || rowValue?.user_avatar,
+    avatar: rowValue?.avatar || rowValue?.user_avatar || rowValue?.info?.avatar,
     nickname:
       rowValue?.nickname || rowValue?.original_nickname || rowValue?.user_name,
     user_type: row?.user_type,
