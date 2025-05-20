@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watchEffect } from 'vue';
 
-import { WorkbenchProject } from '@vben/common-ui';
+import { AnalysisOverview, WorkbenchProject } from '@vben/common-ui';
 
 import { getHomeContinuousApi } from '#/api';
 import { formatNumber8 } from '#/views/common/format';
@@ -9,7 +9,7 @@ import { formatNumber8 } from '#/views/common/format';
 import Bar from './components/bar.vue';
 import Chart from './components/echart.vue';
 import Table from './components/table/index.vue';
-import { Items } from './data';
+import { Items, overviewItems } from './data';
 
 const data = ref<any>({});
 const displayItems = ref(structuredClone(Items));
@@ -106,6 +106,7 @@ onMounted(async () => {
 
 <template>
   <div class="p-2">
+    <AnalysisOverview :items="overviewItems" class="mb-8" />
     <Card>
       <WorkbenchProject
         :items="displayItems"

@@ -1,4 +1,41 @@
-import type { WorkbenchProjectItem } from '@vben/common-ui';
+import type {
+  AnalysisOverviewItem,
+  WorkbenchProjectItem,
+} from '@vben/common-ui';
+
+import {
+  SvgBellIcon,
+  SvgCakeIcon,
+  SvgCardIcon,
+  SvgDownloadIcon,
+} from '@vben/icons';
+
+export const overviewItems: AnalysisOverviewItem[] = [
+  {
+    icon: SvgBellIcon,
+    title: '日活跃',
+    totalValue: 2025,
+    value: 14_827,
+  },
+  {
+    icon: SvgCardIcon,
+    title: '月活跃',
+    totalValue: 2025,
+    value: 162_831,
+  },
+  {
+    icon: SvgCakeIcon,
+    title: '日新增',
+    totalValue: 2025,
+    value: 3749,
+  },
+  {
+    icon: SvgDownloadIcon,
+    title: '日充值',
+    totalValue: 2025,
+    value: 6385.02,
+  },
+];
 
 export const Items: WorkbenchProjectItem[] = [
   {
@@ -60,7 +97,7 @@ export const Items: WorkbenchProjectItem[] = [
         valueContent: '',
       },
     ],
-    color: '',
+    color: '#f6ad49',
     content: '',
     group: '',
     icon: 'solar:wallet-money-outline',
@@ -150,10 +187,10 @@ export const Items: WorkbenchProjectItem[] = [
         valueContent: '',
       },
     ],
-    color: '#EBD94E',
+    color: '#f6ad49',
     content: '',
     group: '',
-    icon: 'ion:logo-javascript',
+    icon: 'solar:wallet-money-outline',
     title: 'SVIP包月用户数',
   },
   {
@@ -169,10 +206,10 @@ export const Items: WorkbenchProjectItem[] = [
         valueContent: '',
       },
     ],
-    color: '#EBD94E',
+    color: '#3fb27f',
     content: '',
     group: '',
-    icon: 'ion:logo-javascript',
+    icon: 'solar:money-bag-broken',
     title: '昨日新增SVIP包月',
   },
   {
@@ -188,17 +225,17 @@ export const Items: WorkbenchProjectItem[] = [
         valueContent: '',
       },
     ],
-    color: '#EBD94E',
+    color: '#e18525',
     content: '',
     group: '',
-    icon: 'ion:logo-javascript',
+    icon: 'ri:money-cny-circle-line',
     title: '昨日流失SVIP包月',
   },
   {
-    color: '#EBD94E',
+    color: '#bf0c2c',
     content: '',
     group: '',
-    icon: 'ion:logo-javascript',
+    icon: 'icon-park:water-rate',
     key: 'svip_lost_rate',
     title: 'SVIP昨日流失率',
     unit: '%',
@@ -216,10 +253,10 @@ export const Items: WorkbenchProjectItem[] = [
         valueContent: '',
       },
     ],
-    color: '#EBD94E',
+    color: '#00d8ff',
     content: '',
     group: '',
-    icon: 'ion:logo-javascript',
+    icon: 'bx:bxl-react',
     title: 'SVIP较上月新增',
   },
 ];
