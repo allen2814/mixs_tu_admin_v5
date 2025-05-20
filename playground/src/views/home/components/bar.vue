@@ -11,7 +11,7 @@ const { renderEcharts } = useEcharts(chartRef);
 const initChart = async () => {
   await renderEcharts({
     legend: {
-      data: ['充值金额'],
+      data: ['充值金额', '增长趋势'],
       right: '5%',
     },
     series: [
@@ -28,6 +28,19 @@ const initChart = async () => {
         },
         name: '充值金额',
         type: 'bar',
+      },
+      {
+        data: [
+          4.9, 8.7, 11.6, 10, 12.4, 11.2, 13.3, 14.9, 16.4, 15.1, 17.7, 16.2,
+        ],
+        lineStyle: {
+          width: 3,
+        },
+        name: '增长趋势',
+        smooth: true,
+        symbol: 'circle',
+        symbolSize: 6,
+        type: 'line',
       },
     ],
     title: {
