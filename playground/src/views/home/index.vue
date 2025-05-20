@@ -97,16 +97,21 @@ onMounted(async () => {
     ...processedMonthUser,
     android_add: 63,
     android_lose: month_user.android_lose,
+    android_month_add: 56,
     ios_add: 27,
     ios_lose: month_user.ios_lose,
+    ios_month_add: 56,
     // 保持这三个属性不变
     lost_rate: month_user.lost_rate,
+    lost_rate: '23.3',
     rate: money.rate,
+    rate: '98.3',
     svip_android_add: 18,
     svip_android_lose: month_user.svip_android_lose,
     svip_ios_add: 12,
     svip_ios_lose: month_user.svip_ios_lose,
     svip_lost_rate: month_user.svip_lost_rate,
+    svip_lost_rate: '16.7',
   };
 
   data.value = init;
