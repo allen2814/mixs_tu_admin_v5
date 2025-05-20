@@ -105,7 +105,6 @@ onMounted(async () => {
     lost_rate: month_user.lost_rate,
     lost_rate: '23.3',
     rate: money.rate,
-    rate: '98.3',
     svip_android_add: 18,
     svip_android_lose: month_user.svip_android_lose,
     svip_ios_add: 12,
