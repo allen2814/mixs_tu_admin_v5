@@ -7,6 +7,7 @@ import { getHomeContinuousApi } from '#/api';
 import { formatNumber8 } from '#/views/common/format';
 
 import Bar from './components/bar.vue';
+import BarMonth from './components/barMonth.vue';
 import Chart from './components/echart.vue';
 import Table from './components/table/index.vue';
 import { Items, overviewItems } from './data';
@@ -94,9 +95,17 @@ onMounted(async () => {
   const init = {
     ...processedMoney,
     ...processedMonthUser,
+    android_add: 63,
+    android_lose: month_user.android_lose,
+    ios_add: 27,
+    ios_lose: month_user.ios_lose,
     // 保持这三个属性不变
     lost_rate: month_user.lost_rate,
     rate: money.rate,
+    svip_android_add: 18,
+    svip_android_lose: month_user.svip_android_lose,
+    svip_ios_add: 12,
+    svip_ios_lose: month_user.svip_ios_lose,
     svip_lost_rate: month_user.svip_lost_rate,
   };
 
@@ -113,6 +122,7 @@ onMounted(async () => {
         :title="`连续包月数据看板 ${homeContinuousData ? `(${homeContinuousData})` : ''}`"
       />
       <Chart />
+      <BarMonth class="my-8 h-full w-full" />
       <Bar class="my-8 h-full w-full" />
       <Table class="h-full w-full" />
     </Card>

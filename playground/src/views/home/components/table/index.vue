@@ -51,7 +51,7 @@ const gridOptions: VxeGridProps<HomeContinuousInfo> = {
       resizable: true,
     },
   },
-  showFooter: true,
+  showFooter: false,
 };
 const [Grid] = useVbenVxeGrid({ gridOptions });
 </script>
