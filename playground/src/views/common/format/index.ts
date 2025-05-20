@@ -13,3 +13,9 @@ export function formatNumber(number: number, isK = 1, fixed = 2) {
     ],
   );
 }
+
+export const formatNumber8 = (value: number | string) => {
+  return typeof value === 'string'
+    ? Number.parseFloat(value.replaceAll(',', '')) * 8
+    : Number.parseFloat(value as unknown as string) * 8;
+};

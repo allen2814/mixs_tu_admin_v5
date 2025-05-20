@@ -3,6 +3,7 @@ export * from './app';
 export * from './community';
 export * from './copyright';
 export * from './core';
+export * from './home';
 export * from './music';
 export * from './permission';
 export * from './story';

@@ -262,6 +262,38 @@ setupVbenVxeTable({
       },
     });
 
+    vxeUI.renderer.add('CellInfoItems', {
+      renderTableDefault(props, params) {
+        const { items = [] } = props as any;
+        const { row } = params;
+        return h(
+          'div',
+          { class: 'text-center' },
+          items.map(
+            (item: {
+              isRow?: boolean;
+              label: string;
+              utilsFormat?: (value: any) => any;
+              value: string;
+            }) => {
+              const deepValue = getDeepValue(row, item.value);
+              const label = item.label;
+              const value = item.isRow ? row : deepValue.value;
+              const utilsFormat = item.utilsFormat;
+              return h('div', {}, [
+                h('span', { class: 'text-gray-400' }, `${label}: `),
+                h(
+                  'span',
+                  { class: 'whitespace-pre-wrap' },
+                  utilsFormat ? utilsFormat(value) : (value ?? ''),
+                ),
+              ]);
+            },
+          ),
+        );
+      },
+    });
+
     vxeUI.renderer.add('CellUserInfo', {
       renderTableDefault(_, params) {
         const row = getUser(params.row);

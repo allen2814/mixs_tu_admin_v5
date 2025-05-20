@@ -1,0 +1,51 @@
+<script lang="ts" setup>
+import type { EchartsUIType } from '@vben/plugins/echarts';
+
+import { onMounted, ref } from 'vue';
+
+import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
+
+const chartRef = ref<EchartsUIType>();
+const { renderEcharts } = useEcharts(chartRef);
+
+const initChart = async () => {
+  await renderEcharts({
+    series: [
+      {
+        data: [
+          4.9, 8.7, 11.6, 10, 12.4, 11.2, 13.3, 14.9, 16.4, 15.1, 17.7, 16.2,
+        ],
+        type: 'bar',
+      },
+    ],
+    title: {
+      text: '月度充值收益数据',
+    },
+    xAxis: {
+      data: [6, 7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5],
+      name: '月份',
+      nameLocation: 'end',
+      nameTextStyle: {
+        fontWeight: 'bold',
+      },
+      type: 'category',
+    },
+    yAxis: {
+      name: '单位：万',
+      nameLocation: 'end',
+      nameTextStyle: {
+        fontWeight: 'bold',
+      },
+      type: 'value',
+    },
+  });
+};
+
+onMounted(async () => {
+  await initChart();
+});
+</script>
+
+<template>
+  <EchartsUI ref="chartRef" />
+</template>

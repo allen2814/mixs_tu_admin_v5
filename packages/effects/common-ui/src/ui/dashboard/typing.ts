@@ -11,11 +11,14 @@ interface AnalysisOverviewItem {
 interface WorkbenchProjectItem {
   color?: string;
   content: string;
-  date: string;
+  date?: string;
   group: string;
   icon: Component | string;
   title: string;
   url?: string;
+  key?: string;
+  unit?: string;
+  arrayContent?: any;
 }
 
 interface WorkbenchTrendItem {
