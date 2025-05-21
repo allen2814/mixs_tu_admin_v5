@@ -255,6 +255,9 @@ setupVbenVxeTable({
         const { column, row } = params;
         const { field } = column;
         const value = row[field];
+        if (!value) {
+          return '';
+        }
         return h(Image, {
           height: 100,
           src: value,

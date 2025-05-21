@@ -6,8 +6,9 @@ import { Badge } from 'ant-design-vue';
 
 export const columns: VxeGridProps['columns'] = [
   {
-    customRender: ({ value }) => {
-      switch (value) {
+    field: 'position_id',
+    formatter: ({ row }) => {
+      switch (row.position_id) {
         case 1: {
           return '首页活动位';
         }
@@ -16,7 +17,6 @@ export const columns: VxeGridProps['columns'] = [
         }
       }
     },
-    field: 'position_id',
     title: '位置',
   },
   {
