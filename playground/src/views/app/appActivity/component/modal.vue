@@ -38,6 +38,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             label: '首页活动位',
             value: 1,
           },
+          {
+            label: 'Tab活动位',
+            value: 2,
+          },
         ],
       },
       defaultValue: 1,
@@ -122,6 +126,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         path: 'manage/app/activity/image',
         size: 5,
         title: '标准图，正方形，尺寸为：1：1',
+      },
+      dependencies: {
+        show(values) {
+          return values.position_id === 1;
+        },
+        triggerFields: ['position_id'],
       },
       disabledOnChangeListener: false,
       fieldName: 'image',
