@@ -20,7 +20,6 @@ import {
 const data = ref<any>();
 const permissionsRole = ref<DataNode[]>([]);
 const selectKeys = ref<any[]>([]);
-const selectKeys_2 = ref<any[]>([]);
 const treeFetch = async (params: { belong: string }) => {
   const res = await getPermissionRoleMenuListApi(params);
   permissionsRole.value = res;
@@ -106,10 +105,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as PermissionRoleInfo;
-      formData.menu_ids = [
-        ...(selectKeys.value || []),
-        ...(selectKeys_2.value || []),
-      ].filter(Boolean);
+      formData.menu_ids = selectKeys.value.filter(Boolean);
+      formData.menu_ids_1 = undefined;
+      formData.menu_ids_2 = undefined;
       try {
         await updateMenuPermissionApi(data.value.row?.id, formData);
         message.success('操作成功');
@@ -131,7 +129,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
           getPermissionRoleUserApi(data.value.row?.id),
         ]);
         selectKeys.value = keys[0].menus.map((item: any) => item.id);
-        selectKeys_2.value = keys[1].menus.map((item: any) => item.id);
       } catch (error) {
         console.error(error);
       }
@@ -142,10 +139,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 const handleSelectKeys = (value: any) => {
   selectKeys.value = value;
-};
-
-const handleSelectKeys_2 = (value: any) => {
-  selectKeys_2.value = value;
 };
 </script>
 <template>
@@ -174,8 +167,8 @@ const handleSelectKeys_2 = (value: any) => {
           label-field="label"
           multiple
           v-bind="slotProps"
-          :model-value="selectKeys_2"
-          @update:model-value="handleSelectKeys_2"
+          :model-value="selectKeys"
+          @update:model-value="handleSelectKeys"
         >
           <template #node="{ value }">
             <IconifyIcon v-if="value.icon" :icon="value.icon" />
