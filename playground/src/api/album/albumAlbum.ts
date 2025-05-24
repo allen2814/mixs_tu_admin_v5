@@ -234,3 +234,17 @@ export function updateAlbumSpreadSoundApi(
 export function uploadAlbumCvBatchApi(params: AlbumCvBatchFormData) {
   return requestClient.post('/album/cv/batch', params);
 }
+
+/**
+ * 创建买断设置
+ */
+export function createAlbumBuyoutSettingApi(params: any) {
+  return requestClient.post('/album/album/buyout', params);
+}
+
+/**
+ * 获取买断设置详情
+ */
+export function getAlbumBuyoutSettingApi(album_id: number) {
+  return requestClient.get(`/album/album/buyinfo/${album_id}`);
+}
