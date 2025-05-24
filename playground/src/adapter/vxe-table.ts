@@ -340,14 +340,34 @@ setupVbenVxeTable({
     vxeUI.renderer.add('CellAlbumInfo', {
       renderTableDefault(_, params) {
         const { row } = params;
+        const { height, width } = row?.pixel || {};
         return h('div', { class: 'flex py-3' }, [
-          h(Image, {
-            src: row?.info?.cover,
-            style: {
-              borderRadius: '10px',
-            },
-            width: 120,
-          }),
+          h('div', { class: 'relative' }, [
+            h(Image, {
+              src: row?.info?.cover,
+              style: {
+                borderRadius: '10px',
+              },
+              width: 120,
+            }),
+            row?.pixel &&
+              h(
+                'div',
+                {
+                  style: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                    borderTopRightRadius: '10px',
+                    color: 'white',
+                    fontSize: '12px',
+                    padding: '1px 2px',
+                    position: 'absolute',
+                    right: '0',
+                    top: '0',
+                  },
+                },
+                `${width} x ${height}`,
+              ),
+          ]),
           h(
             'div',
             { class: 'flex flex-col items-baseline justify-around pl-5' },
