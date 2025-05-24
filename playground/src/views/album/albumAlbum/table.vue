@@ -13,6 +13,7 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getAlbumListApi } from '#/api';
 
+import BuyoutExtraModal from './component/buyoutModal.vue';
 import CvExtraDrawer from './component/cvDrawer.vue';
 import ExtraDrawer from './component/drawer.vue';
 import ReviewExtraModal from './component/reviewModal.vue';
@@ -134,6 +135,18 @@ const openTeamModal = (id?: number) => {
   });
   teamModalApi.open();
 };
+
+const [BuyoutModal, buyoutModalApi] = useVbenModal({
+  connectedComponent: BuyoutExtraModal,
+});
+const openBuyoutModal = (row: AlbumInfo) => {
+  buyoutModalApi.setData({
+    album_id: row.album_id,
+    reload: query,
+  });
+  buyoutModalApi.open();
+};
+
 async function init() {
   query();
 }
@@ -243,6 +256,15 @@ defineExpose({
         </div>
         <div>
           <Button
+            key="list-album-buyout"
+            class="anticon"
+            type="text"
+            @click="openBuyoutModal(row)"
+            v-access:code="['album:buyout:info']"
+          >
+            买断设置
+          </Button>
+          <Button
             v-if="platformType === '2'"
             key="list-album-review"
             class="anticon"
@@ -280,6 +302,7 @@ defineExpose({
     <TeamModal />
     <ReviewModal />
     <SpreadModal />
+    <BuyoutModal />
   </div>
 </template>
 
