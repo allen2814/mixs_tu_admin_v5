@@ -88,7 +88,10 @@ const openDrawer = (row?: AlbumDistributionInfo, is_use?: number) => {
       </a>
     </template>
     <template #spread_unUse_count="{ row }">
-      <a class="cursor-pointer text-blue-500" @click="openDrawer(row, 2)">
+      <a
+        class="cursor-pointer text-lg text-blue-500"
+        @click="openDrawer(row, 2)"
+      >
         {{ row.spread_unUse_count }}
       </a>
     </template>
