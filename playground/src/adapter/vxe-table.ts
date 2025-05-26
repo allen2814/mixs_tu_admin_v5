@@ -379,7 +379,7 @@ setupVbenVxeTable({
                   type: 'link',
                 },
                 [
-                  `${row?.info?.name} | ${row?.info?.series_name ?? ''}`,
+                  `${row?.info?.name} ${row?.info?.series_name ? `| ${row?.info?.series_name}` : ''}`,
                   h(
                     'span',
                     {
@@ -402,32 +402,34 @@ setupVbenVxeTable({
                 },
                 `剧集ID：${row?.album_id ?? ''}`,
               ),
-              h(
-                'div',
-                {
-                  style: {
-                    color: '#7f8083',
-                    fontSize: '15px',
-                    fontWeight: '600',
-                    marginTop: '10px',
+              row?.info?.created_at &&
+                h(
+                  'div',
+                  {
+                    style: {
+                      color: '#7f8083',
+                      fontSize: '15px',
+                      fontWeight: '600',
+                      marginTop: '10px',
+                    },
+                    type: 'link',
                   },
-                  type: 'link',
-                },
-                `创建时间：${row?.info?.created_at ?? ''}`,
-              ),
-              h(
-                'div',
-                {
-                  style: {
-                    color: '#7f8083',
-                    fontSize: '15px',
-                    fontWeight: '600',
-                    marginTop: '10px',
+                  `创建时间：${row?.info?.created_at ?? ''}`,
+                ),
+              row?.publish_at &&
+                h(
+                  'div',
+                  {
+                    style: {
+                      color: '#7f8083',
+                      fontSize: '15px',
+                      fontWeight: '600',
+                      marginTop: '10px',
+                    },
+                    type: 'link',
                   },
-                  type: 'link',
-                },
-                `发布时间：${row?.publish_at ?? '暂无'}`,
-              ),
+                  `发布时间：${row?.publish_at ?? '暂无'}`,
+                ),
             ],
           ),
         ]);
@@ -634,19 +636,20 @@ setupVbenVxeTable({
                   ),
                 ],
               ),
-              h(
-                'div',
-                {
-                  style: {
-                    color: '#7f8083',
-                    fontSize: '15px',
-                    fontWeight: '600',
-                    marginTop: '10px',
+              row?.author?.nickname &&
+                h(
+                  'div',
+                  {
+                    style: {
+                      color: '#7f8083',
+                      fontSize: '15px',
+                      fontWeight: '600',
+                      marginTop: '10px',
+                    },
+                    type: 'link',
                   },
-                  type: 'link',
-                },
-                `作者：${row?.author?.nickname ?? ''}`,
-              ),
+                  `作者：${row?.author?.nickname ?? ''}`,
+                ),
               h(
                 'div',
                 {
@@ -660,19 +663,20 @@ setupVbenVxeTable({
                 },
                 `小说ID：${row?.user_story_id ?? ''}`,
               ),
-              h(
-                'div',
-                {
-                  style: {
-                    color: '#7f8083',
-                    fontSize: '15px',
-                    fontWeight: '600',
-                    marginTop: '10px',
+              row?.free_length &&
+                h(
+                  'div',
+                  {
+                    style: {
+                      color: '#7f8083',
+                      fontSize: '15px',
+                      fontWeight: '600',
+                      marginTop: '10px',
+                    },
+                    type: 'link',
                   },
-                  type: 'link',
-                },
-                `免费占比：${row?.free_length ? `${Number(row?.free_length).toFixed(0)}%` : ''}`,
-              ),
+                  `免费占比：${row?.free_length ? `${Number(row?.free_length).toFixed(0)}%` : ''}`,
+                ),
             ],
           ),
         ]);
