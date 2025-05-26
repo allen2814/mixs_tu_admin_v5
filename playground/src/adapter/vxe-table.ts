@@ -306,7 +306,7 @@ setupVbenVxeTable({
                 },
                 type: 'link',
               },
-              row?.user_id,
+              row?.user_id || row?.id,
             ),
           ]),
         ]);
