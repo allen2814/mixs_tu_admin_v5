@@ -104,6 +104,7 @@ interface AlbumSound {
   review: number;
   sort_order: number;
   sound_type: number;
+  spread_status: number;
   status: number;
   updated_at: string;
   vip_expiration: null | string;

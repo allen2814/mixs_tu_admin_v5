@@ -248,3 +248,10 @@ export function createAlbumBuyoutSettingApi(params: any) {
 export function getAlbumBuyoutSettingApi(album_id: number) {
   return requestClient.get(`/album/album/buyinfo/${album_id}`);
 }
+
+/**
+ * 同步音频
+ */
+export function postSpreadSoundApi(data: { sound_ids: number[] }) {
+  return requestClient.post('/album/material/album/audio', data);
+}
