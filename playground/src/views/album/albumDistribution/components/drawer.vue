@@ -7,10 +7,10 @@ import { ref } from 'vue';
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
-import { Button, message, Popconfirm } from 'ant-design-vue';
+import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteAlbumDistributionApi, getAlbumDistributionListApi } from '#/api';
+// import { deleteAlbumDistributionApi, getAlbumDistributionListApi } from '#/api';
 
 import { drawerColumns } from '../tableData';
 import ExtraModal from './modal.vue';
@@ -52,17 +52,17 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
   },
 });
-const deleteDistribution = async (row: AlbumDistributionInfo) => {
-  const res = await deleteAlbumDistributionApi({ ids: row.id });
-  if (res) {
-    message.success('删除成功');
-  } else {
-    message.warning({
-      content: '删除失败',
-    });
-  }
-  query();
-};
+// const deleteDistribution = async (row: AlbumDistributionInfo) => {
+//   const res = await deleteAlbumDistributionApi({ ids: row.id });
+//   if (res) {
+//     message.success('删除成功');
+//   } else {
+//     message.warning({
+//       content: '删除失败',
+//     });
+//   }
+//   query();
+// };
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
@@ -98,7 +98,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumDistributionInfo) => {
           >
             编辑
           </Button>
-          <Popconfirm
+          <!-- <Popconfirm
             cancel-text="否"
             ok-text="是"
             title="确认删除吗？"
@@ -114,7 +114,7 @@ const openModal = (isUpdate?: boolean, row?: AlbumDistributionInfo) => {
             >
               删除
             </Button>
-          </Popconfirm>
+          </Popconfirm> -->
         </template>
       </Grid>
     </div>
