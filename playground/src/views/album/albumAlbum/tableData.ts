@@ -4,8 +4,9 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
 
-import { Avatar, Tag } from 'ant-design-vue';
+import { Avatar, Button, message, Tag } from 'ant-design-vue';
 
+import { postSpreadSoundApi } from '#/api';
 import { spreadOptions } from '#/views/common/const';
 import { renderTag } from '#/views/common/tag';
 
@@ -108,9 +109,9 @@ export const soundColumns: VxeGridProps['columns'] = [
     cellRender: { name: 'CellAlbumSoundInfo' },
     field: 'soundInfo',
     title: '音频',
-    width: '27%',
+    width: '25%',
   },
-  { field: 'url', slots: { default: 'audio' }, title: '音频', width: '17%' },
+  { field: 'url', slots: { default: 'audio' }, title: '音频', width: '18%' },
   {
     field: 'preview',
     slots: { default: 'preview' },
@@ -121,7 +122,7 @@ export const soundColumns: VxeGridProps['columns'] = [
     field: 'price',
     formatter: ({ row }) => row.duration,
     title: '时长',
-    width: '7%',
+    width: '6%',
   },
   {
     field: 'releaseDate',
@@ -154,7 +155,7 @@ export const soundColumns: VxeGridProps['columns'] = [
       },
     },
     title: '状态',
-    width: '7%',
+    width: '6%',
   },
   {
     field: 'created_at',
@@ -174,22 +175,50 @@ export const soundColumns: VxeGridProps['columns'] = [
       },
     },
     title: '审核状态',
-    width: '7%',
+    width: '6%',
   },
   {
     field: 'sort_order',
     slots: { default: 'edit_num' },
     title: '排序',
-    width: '12%',
+    width: '10%',
+  },
+  {
+    field: 'spread_status',
+    slots: {
+      default: ({ row }: { row: AlbumSound }) => {
+        return h(
+          Button,
+          {
+            disabled: row.spread_status === 1,
+            onClick: async () => {
+              try {
+                await postSpreadSoundApi({
+                  sound_ids: [row.album_sound_id],
+                });
+                row.spread_status = 1;
+                message.success('同步成功');
+              } catch {
+                message.error('同步失败');
+              }
+            },
+            type: 'primary',
+          },
+          '同步',
+        );
+      },
+    },
+    title: '素材同步',
+    width: '8%',
   },
   {
     field: 'action',
     fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
-    width: '12%',
+    width: '10%',
   },
-];
+] as VxeGridProps['columns'];
 
 export const roleColumns: VxeGridProps['columns'] = [
   {
