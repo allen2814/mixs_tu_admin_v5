@@ -11,6 +11,7 @@ import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 // import { deleteAlbumDistributionApi, getAlbumDistributionListApi } from '#/api';
+import { getAlbumDistributionListApi } from '#/api';
 
 import { drawerColumns } from '../tableData';
 import ExtraModal from './modal.vue';
