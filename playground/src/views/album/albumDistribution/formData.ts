@@ -1,7 +1,7 @@
 export const filterSchema = [
   {
     component: 'Input',
-    fieldName: 'alias_name',
-    label: '别名词',
+    fieldName: 'album_name',
+    label: '剧集名',
   },
 ];
