@@ -59,7 +59,7 @@ const openModal = (row?: DistributionWithdrawInfo) => {
     <Grid>
       <template #action="{ row }">
         <Button type="link" class="anticon" @click="openModal(row)">
-          审核
+          打款
         </Button>
       </template>
     </Grid>

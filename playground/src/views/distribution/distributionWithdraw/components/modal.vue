@@ -4,7 +4,6 @@ import { ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 
 import { useVbenForm } from '#/adapter/form';
-import { getDistributionBankInfoApi, getDistributionUserInfoApi } from '#/api';
 
 const data = ref<any>({});
 
@@ -69,14 +68,7 @@ const [Modal, modalApi] = useVbenModal({
   onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
-      const [res, bankRes] = await Promise.all([
-        getDistributionUserInfoApi(init.row.id),
-        getDistributionBankInfoApi(init.row.id),
-      ]);
-      data.value = {
-        ...res,
-        ...bankRes,
-      };
+      data.value = init;
     }
   },
 });
@@ -86,24 +78,6 @@ const [Modal, modalApi] = useVbenModal({
     <BaseForm class="mt-2">
       <template #real_name>
         <span>{{ data.real_name }}</span>
-      </template>
-      <template #id_card_number>
-        <span>{{ data.id_card_number }}</span>
-      </template>
-      <template #signed_mobile>
-        <span>{{ data.signed_mobile }}</span>
-      </template>
-      <template #bank_account_number>
-        <span>{{ data.bank_account_number }}</span>
-      </template>
-      <template #bank_name>
-        <span>{{ data.bank_name }}</span>
-      </template>
-      <template #sub_bank_name>
-        <span>{{ data.sub_bank_name }}</span>
-      </template>
-      <template #alipay>
-        <span>{{ data.alipay }}</span>
       </template>
     </BaseForm>
   </Modal>
