@@ -19,13 +19,13 @@ import { soundColumns } from '../tableData';
 import ReviewExtraModal from './reviewModal.vue';
 import ExtraModal from './soundModal.vue';
 
-const { hasAccessByRoles } = useAccess();
+const { hasAccessByCodes } = useAccess();
 
 const data = ref<any>();
 const gridOptions: VxeGridProps<AlbumSound> = {
   columns: soundColumns?.filter((it) => {
     if (it.field === 'spread_status') {
-      return hasAccessByRoles(['album:material:selectAudio']);
+      return hasAccessByCodes(['album:material:selectAudio']);
     }
     return true;
   }),
