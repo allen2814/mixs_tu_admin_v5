@@ -11,7 +11,6 @@ import { useVbenDrawer } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 
-import { filterSchema } from '../formData';
 import ExtraDrawer from './drawer.vue';
 
 interface Auth {
@@ -24,12 +23,14 @@ const {
   api,
   auth,
   column = [],
+  filterSchema,
   rowKey,
   spreadType,
 } = defineProps<{
   api: (params: any) => Promise<any>;
   auth: Auth;
   column: VxeGridProps['columns'];
+  filterSchema: VbenFormProps['schema'];
   rowKey: string;
   spreadType: number;
 }>();
