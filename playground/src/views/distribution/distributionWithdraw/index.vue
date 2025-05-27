@@ -55,15 +55,17 @@ const openModal = (row?: DistributionWithdrawInfo) => {
 </script>
 
 <template>
-  <Grid>
-    <template #action="{ row }">
-      <Button type="link" class="anticon" @click="openModal(row)">
-        审核
-      </Button>
-    </template>
-  </Grid>
-  <Modal />
-  <ModalBank />
+  <div class="p-2">
+    <Grid>
+      <template #action="{ row }">
+        <Button type="link" class="anticon" @click="openModal(row)">
+          审核
+        </Button>
+      </template>
+    </Grid>
+    <Modal />
+    <ModalBank />
+  </div>
 </template>
 
 <style scoped lang="less">
