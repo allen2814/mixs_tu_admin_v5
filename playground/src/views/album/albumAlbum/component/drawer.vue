@@ -5,6 +5,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button, message, Popconfirm } from 'ant-design-vue';
@@ -18,9 +19,16 @@ import { soundColumns } from '../tableData';
 import ReviewExtraModal from './reviewModal.vue';
 import ExtraModal from './soundModal.vue';
 
+const { hasAccessByRoles } = useAccess();
+
 const data = ref<any>();
 const gridOptions: VxeGridProps<AlbumSound> = {
-  columns: soundColumns,
+  columns: soundColumns?.filter((it) => {
+    if (it.field === 'spread_status') {
+      return hasAccessByRoles(['album:material:selectAudio']);
+    }
+    return true;
+  }),
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
