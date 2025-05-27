@@ -216,7 +216,7 @@ defineExpose({
             编辑
           </Button>
           <Button
-            v-access:code="['album:audio:spread']"
+            v-access:code="['album:material:index']"
             key="list-album-spread-sound"
             class="anticon"
             type="text"

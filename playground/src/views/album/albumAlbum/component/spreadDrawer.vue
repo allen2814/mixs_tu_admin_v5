@@ -5,6 +5,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button, Image, message, Popconfirm } from 'ant-design-vue';
@@ -16,9 +17,19 @@ import PreviewExtraModal from '#/views/components/previewModal.vue';
 import { spreadColumns } from '../tableData';
 import ExtraModal from './spreadModal.vue';
 
+const { hasAccessByRoles } = useAccess();
+
 const data = ref<any>();
 const gridOptions: VxeGridProps<AlbumSound> = {
-  columns: spreadColumns,
+  columns: spreadColumns?.filter((it) => {
+    if (
+      hasAccessByRoles(['album:material:selectAudio']) &&
+      it.field === 'spread_status'
+    ) {
+      return true;
+    }
+    return false;
+  }),
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
@@ -94,7 +105,7 @@ const openPreviewModal = (row: AlbumSpreadSoundInfo) => {
         style="margin-right: 40px"
         type="primary"
         @click="openModal()"
-        v-access:code="['album:audio:save']"
+        v-access:code="['album:material:save']"
       >
         上传素材
       </Button>
@@ -131,7 +142,7 @@ const openPreviewModal = (row: AlbumSpreadSoundInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
-            v-access:code="['album:audio:update']"
+            v-access:code="['album:material:update']"
           >
             编辑
           </Button>
@@ -147,7 +158,7 @@ const openPreviewModal = (row: AlbumSpreadSoundInfo) => {
               class="anticon"
               type="link"
               danger
-              v-access:code="['album:audio:delete']"
+              v-access:code="['album:material:delete']"
             >
               删除
             </Button>
