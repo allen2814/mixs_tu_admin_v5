@@ -55,11 +55,13 @@ const openModal = (row?: DistributionUserInfo) => {
 </script>
 
 <template>
-  <Grid>
-    <template #info="{ row }">
-      <Button type="link" @click="openModal(row)"> 查看 </Button>
-    </template>
-  </Grid>
-  <Modal />
-  <ModalBank />
+  <div class="p-2">
+    <Grid>
+      <template #info="{ row }">
+        <Button type="link" @click="openModal(row)"> 查看 </Button>
+      </template>
+    </Grid>
+    <Modal />
+    <ModalBank />
+  </div>
 </template>

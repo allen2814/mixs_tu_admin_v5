@@ -38,5 +38,7 @@ const [Grid] = useVbenVxeGrid({ formOptions, gridOptions });
 </script>
 
 <template>
-  <Grid />
+  <div class="p-2">
+    <Grid />
+  </div>
 </template>
