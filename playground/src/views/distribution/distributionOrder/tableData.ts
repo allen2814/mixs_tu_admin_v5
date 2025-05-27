@@ -1,5 +1,9 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { h } from 'vue';
+
+import { Tag } from 'ant-design-vue';
+
 export const columns = [
   {
     cellRender: {
@@ -15,5 +19,67 @@ export const columns = [
   {
     field: 'daily_income',
     title: '金额',
+  },
+  {
+    field: 'action',
+    slots: {
+      default: 'action',
+    },
+    title: '订单',
+  },
+] as VxeGridProps['columns'];
+
+export const orderColumns = [
+  {
+    field: 'spread.nickname',
+    title: '用户',
+  },
+  {
+    field: 'alias_name',
+    title: '别名',
+  },
+  {
+    field: 'charge_type',
+    slots: {
+      default: ({ row }) => {
+        const values = row?.order?.charge_type;
+        const text = {
+          1: '胡萝卜',
+          2: '包月',
+          3: '连续包月',
+          4: '包年',
+          5: '天',
+        };
+        const color = {
+          1: '#c89932',
+          2: '#ffd900',
+          3: '#68be8d',
+          4: '#00a497',
+          5: '#ee827c',
+        };
+        return h(
+          Tag,
+          { color: color[values as keyof typeof color] },
+          () => text[values as keyof typeof text],
+        );
+      },
+    },
+    title: '充值类型',
+  },
+  {
+    field: 'money',
+    formatter: ({ row }) => {
+      return Number((row?.order?.money / 100).toFixed(2));
+    },
+    title: '充值金额',
+  },
+  {
+    field: 'created_at',
+    title: '充值时间',
+  },
+  {
+    field: 'order.sn',
+    title: '订单号',
+    width: '20%',
   },
 ] as VxeGridProps['columns'];
