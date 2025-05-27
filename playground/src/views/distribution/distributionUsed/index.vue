@@ -3,27 +3,24 @@ import type { DistributionUsedInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { useVbenDrawer } from '@vben/common-ui';
+
+import { Button } from 'ant-design-vue';
+
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionUsedListApi } from '#/api';
 
+import ExtraDrawer from './components/drawer.vue';
 import { columns } from './tableData';
 
-// const formOptions: VbenFormProps = {
-//   collapsed: false,
-//   schema: filterSchema,
-//   showCollapseButton: true,
-//   submitOnEnter: true,
-// };
-
 const gridOptions: VxeGridProps<DistributionUsedInfo> = {
-  columns,
+  columns: columns(init),
   proxyConfig: {
     ajax: {
-      query: async ({ page }, formValues) => {
+      query: async ({ page }) => {
         const params = {
           page: page.currentPage,
           pageSize: page.pageSize,
-          ...formValues,
         };
         const res = await getDistributionUsedListApi(params);
         return res;
@@ -31,11 +28,45 @@ const gridOptions: VxeGridProps<DistributionUsedInfo> = {
     },
   },
 };
-const [Grid] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
+
+function init() {
+  query();
+}
+
+const [Drawer, drawerApi] = useVbenDrawer({
+  connectedComponent: ExtraDrawer,
+});
+
+const openDrawer = (row: DistributionUsedInfo) => {
+  drawerApi.setData({
+    row,
+  });
+  drawerApi.open();
+};
 </script>
 
 <template>
   <div class="p-2">
-    <Grid />
+    <Grid>
+      <template #action="{ row }">
+        <Button
+          key="list-distribution-used-drawer"
+          class="anticon"
+          type="link"
+          @click="openDrawer(row)"
+        >
+          查看
+        </Button>
+      </template>
+    </Grid>
+    <Drawer />
   </div>
 </template>
+
+<style scoped lang="less">
+.anticon {
+  font-weight: 550;
+  font-size: 15px;
+}
+</style>
