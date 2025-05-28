@@ -376,7 +376,11 @@ async function handleTest(e: string) {
       const value = (await getValues()) as AppNotifyFormData;
       try {
         loadingTest.value = true;
-        const data = { ...value, uid: uIds } as unknown as AppNotifyFormData;
+        const data = {
+          ...value,
+          receiver_type: undefined,
+          uid: uIds,
+        } as unknown as AppNotifyFormData;
         await pushAppNotifyApi(data, true);
         await pushAppNotifyApi(data, false);
         message.success('推送成功');
