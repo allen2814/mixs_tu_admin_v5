@@ -4,7 +4,7 @@ import type { DistributionUserInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
@@ -24,6 +24,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<DistributionUserInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -55,7 +56,7 @@ const openModal = (row?: DistributionUserInfo) => {
 </script>
 
 <template>
-  <div class="p-2">
+  <Page auto-content-height>
     <Grid>
       <template #info="{ row }">
         <Button type="link" @click="openModal(row)"> 查看 </Button>
@@ -63,5 +64,5 @@ const openModal = (row?: DistributionUserInfo) => {
     </Grid>
     <Modal />
     <ModalBank />
-  </div>
+  </Page>
 </template>
