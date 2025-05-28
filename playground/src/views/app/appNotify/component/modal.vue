@@ -378,6 +378,7 @@ async function handleTest(e: string) {
         loadingTest.value = true;
         const data = {
           ...value,
+          is_test: true,
           receiver_type: undefined,
           uid: uIds,
         } as unknown as AppNotifyFormData;
