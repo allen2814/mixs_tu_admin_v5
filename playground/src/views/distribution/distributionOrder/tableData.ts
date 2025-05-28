@@ -18,6 +18,9 @@ export const columns = [
   },
   {
     field: 'daily_income',
+    formatter: ({ row }) => {
+      return Number((row?.daily_income / 100).toFixed(2));
+    },
     title: '金额',
   },
   {
