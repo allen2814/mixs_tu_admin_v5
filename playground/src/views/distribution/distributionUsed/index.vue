@@ -56,7 +56,7 @@ const openDrawer = (row: DistributionUsedInfo) => {
           type="link"
           @click="openDrawer(row)"
         >
-          查看
+          查看回填
         </Button>
       </template>
     </Grid>
