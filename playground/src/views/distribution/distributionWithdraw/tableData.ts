@@ -6,15 +6,14 @@ export const columns = [
       name: 'CellUserInfo',
     },
     field: 'user_info',
-    fixed: 'left',
-    title: '用户信息',
+    title: '达人信息',
   },
   {
     field: 'transaction_id',
     title: '交易流水号',
   },
   {
-    field: 'mobile',
+    field: 'account_type',
     formatter: ({ row }) => {
       return row.account_type === 1 ? '支付宝' : '银行卡';
     },
@@ -35,18 +34,30 @@ export const columns = [
   },
   {
     field: 'apply_amount',
+    formatter: ({ row }) => {
+      return Number(row.apply_amount / 100).toFixed(2);
+    },
     title: '申请提现金额',
   },
   {
     field: 'actual_amount',
+    formatter: ({ row }) => {
+      return Number(row.actual_amount / 100).toFixed(2);
+    },
     title: '实际到账金额',
   },
   {
     field: 'fee',
+    formatter: ({ row }) => {
+      return Number(row.fee / 100).toFixed(2);
+    },
     title: '手续费',
   },
   {
     field: 'tax',
+    formatter: ({ row }) => {
+      return Number(row.tax / 100).toFixed(2);
+    },
     title: '个人扣税',
   },
   {
@@ -57,10 +68,10 @@ export const columns = [
     field: 'review_remark',
     title: '审核备注',
   },
-  {
-    field: 'complete_time',
-    title: '完成时间',
-  },
+  // {
+  //   field: 'complete_time',
+  //   title: '完成时间',
+  // },
   {
     field: 'reconciliation_status',
     formatter: ({ row }) => {

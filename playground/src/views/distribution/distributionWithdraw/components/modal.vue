@@ -1,59 +1,128 @@
 <script lang="ts" setup>
+import type { DistributionWithdrawInfo } from '../typings';
+
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
+import { message } from 'ant-design-vue';
+
 import { useVbenForm } from '#/adapter/form';
+import { updateDistributionWithdrawApi } from '#/api';
 
 const data = ref<any>({});
 
-const [BaseForm] = useVbenForm({
-  commonConfig: {
-    componentProps: {
-      class: 'w-4/5',
+const actualAmount = ref(0);
+
+const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
+  useVbenForm({
+    commonConfig: {
+      componentProps: {
+        class: 'w-4/5',
+      },
     },
-  },
-  layout: 'horizontal',
-  schema: [
-    {
-      component: 'Input',
-      fieldName: 'real_name',
-      label: '真实姓名',
-    },
-    {
-      component: 'Input',
-      fieldName: 'id_card_number',
-      label: '身份证号',
-    },
-    {
-      component: 'Input',
-      fieldName: 'signed_mobile',
-      label: '认证手机',
-    },
-    {
-      component: 'Input',
-      fieldName: 'bank_account_number',
-      label: '银行卡',
-    },
-    {
-      component: 'Input',
-      fieldName: 'bank_name',
-      label: '银行名称',
-    },
-    {
-      component: 'Input',
-      fieldName: 'sub_bank_name',
-      label: '所属地',
-    },
-    {
-      component: 'Input',
-      fieldName: 'alipay',
-      label: '支付宝',
-    },
-  ],
-  showDefaultActions: false,
-  wrapperClass: 'grid-cols-1',
-});
+    layout: 'horizontal',
+    schema: [
+      {
+        component: 'InputNumber',
+        componentProps: (values: any) => ({
+          disabled: true,
+          min: 0,
+          onChange: (value: number) => {
+            const fee = Number(values.fee) || 0;
+            const tax = Number(values.tax) || 0;
+            actualAmount.value = value - fee - tax;
+            setFieldValue('actual_amount', actualAmount.value);
+          },
+        }),
+        fieldName: 'apply_amount',
+        label: '申请提现金额',
+        rules: 'required',
+      },
+      {
+        component: 'InputNumber',
+        componentProps: (values: any) => ({
+          addonAfter: '元',
+          min: 0,
+          onChange: (value: number) => {
+            const applyAmount = Number(values.apply_amount) || 0;
+            const tax = Number(values.tax) || 0;
+            actualAmount.value = applyAmount - value - tax;
+            setFieldValue('actual_amount', actualAmount.value);
+          },
+          placeholder: '请输入金额',
+          precision: 2,
+        }),
+        fieldName: 'fee',
+        label: '手续费',
+        rules: 'required',
+      },
+      {
+        component: 'InputNumber',
+        componentProps: (values: any) => ({
+          addonAfter: '元',
+          min: 0,
+          onChange: (value: number) => {
+            const applyAmount = Number(values.apply_amount) || 0;
+            const fee = Number(values.fee) || 0;
+            actualAmount.value = applyAmount - fee - value;
+            setFieldValue('actual_amount', actualAmount.value);
+          },
+          placeholder: '请输入金额',
+          precision: 2,
+        }),
+        fieldName: 'tax',
+        label: '个人扣税',
+        rules: 'required',
+      },
+      {
+        component: 'InputNumber',
+        componentProps: {
+          min: 0,
+        },
+        fieldName: 'actual_amount',
+        label: '实际到账金额',
+        rules: 'required',
+      },
+      {
+        component: 'RadioGroup',
+        componentProps: {
+          options: [
+            {
+              label: '确认打款',
+              value: 1,
+            },
+            {
+              label: '拒绝打款',
+              value: 2,
+            },
+          ],
+        },
+        fieldName: 'status',
+        rules: 'required',
+      },
+      {
+        component: 'Textarea',
+        componentProps: {
+          autoSize: { max: 100, maxRows: 7, minRows: 4 },
+          placeholder: '拒绝打款时需记录原因',
+        },
+        dependencies: {
+          rules(values) {
+            if (values.status === 2) {
+              return 'required';
+            }
+            return null;
+          },
+          triggerFields: ['status'],
+        },
+        fieldName: 'review_remark',
+        label: '备注',
+      },
+    ],
+    showDefaultActions: false,
+    wrapperClass: 'grid-cols-1',
+  });
 
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
@@ -62,22 +131,41 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.close();
   },
   onConfirm: async () => {
-    data.value.reload?.();
-    modalApi.close();
+    const isValid = await validate();
+    if (isValid.valid) {
+      const formData = (await getValues()) as DistributionWithdrawInfo;
+      try {
+        await updateDistributionWithdrawApi(
+          formData,
+          data.value?.row?.apply_id,
+        );
+        message.success('操作成功');
+        modalApi.close();
+      } catch (error) {
+        console.error(error);
+      } finally {
+        data.value.reload?.();
+      }
+    }
   },
   onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
+      setValues({
+        apply_amount: Number(init.row.apply_amount) / 100,
+        fee: Number(init.row.fee) / 100,
+        tax: Number(init.row.tax) / 100,
+      });
     }
   },
 });
 </script>
 <template>
-  <Modal destroy-on-close title="实名信息">
+  <Modal destroy-on-close title="打款">
     <BaseForm class="mt-2">
-      <template #real_name>
-        <span>{{ data.real_name }}</span>
+      <template #actual_amount>
+        <span>{{ actualAmount || '' }}</span>
       </template>
     </BaseForm>
   </Modal>

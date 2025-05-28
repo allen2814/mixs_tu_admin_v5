@@ -58,13 +58,17 @@ const openModal = (row?: DistributionWithdrawInfo) => {
   <div class="p-2">
     <Grid>
       <template #action="{ row }">
-        <Button type="link" class="anticon" @click="openModal(row)">
-          打款
+        <Button
+          type="link"
+          class="anticon"
+          :disabled="row.status === 1"
+          @click="openModal(row)"
+        >
+          {{ row.status === 1 ? '已打款' : '打款' }}
         </Button>
       </template>
     </Grid>
     <Modal />
-    <ModalBank />
   </div>
 </template>
 
