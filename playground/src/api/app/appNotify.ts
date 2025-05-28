@@ -8,6 +8,7 @@ import type {
 import { requestClient } from '../request';
 
 interface PushAppNotifyParams extends AppNotifyFormData {
+  is_test?: boolean;
   uid?: string;
 }
 /**

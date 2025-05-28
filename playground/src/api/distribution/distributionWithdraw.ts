@@ -1,5 +1,7 @@
 import type { BaseListApiParams } from '../typings';
 
+import type { DistributionWithdrawInfo } from '#/views/distribution/distributionWithdraw/typings';
+
 import { requestClient } from '../request';
 
 /**
@@ -11,4 +13,14 @@ export async function getDistributionWithdrawListApi(
   return requestClient.get<any>('/distribution/withdrawal/index', {
     params,
   });
+}
+
+/**
+ * 达人推广-达人提现打款
+ */
+export async function updateDistributionWithdrawApi(
+  data: DistributionWithdrawInfo,
+  id: string,
+) {
+  return requestClient.put<any>(`/distribution/withdrawal/update/${id}`, data);
 }
