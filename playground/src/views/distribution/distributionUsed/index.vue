@@ -3,7 +3,7 @@ import type { DistributionUsedInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenDrawer } from '@vben/common-ui';
+import { Page, useVbenDrawer } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
@@ -15,6 +15,7 @@ import { columns } from './tableData';
 
 const gridOptions: VxeGridProps<DistributionUsedInfo> = {
   columns: columns(init),
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
@@ -47,7 +48,7 @@ const openDrawer = (row: DistributionUsedInfo) => {
 </script>
 
 <template>
-  <div class="p-2">
+  <Page auto-content-height>
     <Grid>
       <template #action="{ row }">
         <Button
@@ -61,7 +62,7 @@ const openDrawer = (row: DistributionUsedInfo) => {
       </template>
     </Grid>
     <Drawer />
-  </div>
+  </Page>
 </template>
 
 <style scoped lang="less">

@@ -4,7 +4,7 @@ import type { DistributionOrderInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenDrawer } from '@vben/common-ui';
+import { Page, useVbenDrawer } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
@@ -25,6 +25,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<DistributionOrderInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -56,7 +57,7 @@ const openModal = (row?: DistributionOrderInfo) => {
 </script>
 
 <template>
-  <div class="p-2">
+  <Page auto-content-height>
     <Grid>
       <template #action="{ row }">
         <Button type="link" class="anticon" @click="openModal(row)">
@@ -65,7 +66,7 @@ const openModal = (row?: DistributionOrderInfo) => {
       </template>
     </Grid>
     <Drawer />
-  </div>
+  </Page>
 </template>
 
 <style scoped lang="less">

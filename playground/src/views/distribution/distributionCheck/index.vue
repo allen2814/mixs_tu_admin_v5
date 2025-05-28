@@ -4,7 +4,7 @@ import type { DistributionCheckInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
@@ -24,6 +24,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<DistributionCheckInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -55,7 +56,7 @@ const openModal = (row?: DistributionCheckInfo) => {
 </script>
 
 <template>
-  <div class="p-2">
+  <Page auto-content-height>
     <Grid>
       <template #action="{ row }">
         <Button
@@ -69,7 +70,7 @@ const openModal = (row?: DistributionCheckInfo) => {
       </template>
     </Grid>
     <Modal />
-  </div>
+  </Page>
 </template>
 
 <style scoped lang="less">
