@@ -10,9 +10,27 @@ import { createAlbumBuyoutSettingApi, getAlbumBuyoutSettingApi } from '#/api';
 
 const data = ref<any>({});
 const yearOptions = [
-  { is_sale_0: undefined, label: '永久', price_0: undefined, value: 0 },
-  { is_sale_3: undefined, label: '3年', price_3: undefined, value: 3 },
-  { is_sale_5: undefined, label: '5年', price_5: undefined, value: 5 },
+  {
+    label: '永久',
+    price_0: undefined,
+    svip_price_0: undefined,
+    value: 0,
+    vip_price_0: undefined,
+  },
+  {
+    label: '3年',
+    price_3: undefined,
+    svip_price_3: undefined,
+    value: 3,
+    vip_price_3: undefined,
+  },
+  {
+    label: '5年',
+    price_5: undefined,
+    svip_price_5: undefined,
+    value: 5,
+    vip_price_5: undefined,
+  },
 ];
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
@@ -68,7 +86,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['status', 'years'],
       },
       fieldName: 'buyout_price',
-      help: '买断价格配置，可进行定价额和会员折扣设置',
+      help: '买断价格配置，可进行定价额和会员定价设置',
       label: '买断价格',
       rules: 'required',
     },
@@ -88,12 +106,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: 'RadioGroup',
+      component: 'InputNumber',
       componentProps: {
-        options: [
-          { label: '是', value: 1 },
-          { label: '否', value: 2 },
-        ],
+        min: 0,
       },
       dependencies: {
         show: (values: any) => {
@@ -101,8 +116,23 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         triggerFields: ['status', 'buyout_price'],
       },
-      fieldName: `is_sale_0`,
-      label: '永久会员折扣',
+      fieldName: `vip_price_0`,
+      label: '永久VIP定价',
+      rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      componentProps: {
+        min: 0,
+      },
+      dependencies: {
+        show: (values: any) => {
+          return values.status === 1 && values.buyout_price === 0;
+        },
+        triggerFields: ['status', 'buyout_price'],
+      },
+      fieldName: `svip_price_0`,
+      label: '永久SVIP定价',
       rules: 'required',
     },
     {
@@ -121,12 +151,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: 'RadioGroup',
+      component: 'InputNumber',
       componentProps: {
-        options: [
-          { label: '是', value: 1 },
-          { label: '否', value: 2 },
-        ],
+        min: 0,
       },
       dependencies: {
         show: (values: any) => {
@@ -134,8 +161,23 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         triggerFields: ['status', 'buyout_price'],
       },
-      fieldName: `is_sale_3`,
-      label: '3年会员折扣',
+      fieldName: `vip_price_3`,
+      label: '3年VIP定价',
+      rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      componentProps: {
+        min: 0,
+      },
+      dependencies: {
+        show: (values: any) => {
+          return values.status === 1 && values.buyout_price === 3;
+        },
+        triggerFields: ['status', 'buyout_price'],
+      },
+      fieldName: `svip_price_3`,
+      label: '3年SVIP定价',
       rules: 'required',
     },
     {
@@ -154,12 +196,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: 'RadioGroup',
+      component: 'InputNumber',
       componentProps: {
-        options: [
-          { label: '是', value: 1 },
-          { label: '否', value: 2 },
-        ],
+        min: 0,
       },
       dependencies: {
         show: (values: any) => {
@@ -167,8 +206,23 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         triggerFields: ['status', 'buyout_price'],
       },
-      fieldName: `is_sale_5`,
-      label: '5年会员折扣',
+      fieldName: `vip_price_5`,
+      label: '5年VIP定价',
+      rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      componentProps: {
+        min: 0,
+      },
+      dependencies: {
+        show: (values: any) => {
+          return values.status === 1 && values.buyout_price === 5;
+        },
+        triggerFields: ['status', 'buyout_price'],
+      },
+      fieldName: `svip_price_5`,
+      label: '5年SVIP定价',
       rules: 'required',
     },
   ],
@@ -190,8 +244,9 @@ const [Modal, modalApi] = useVbenModal({
         const params = {
           data: yearOptions
             .map((item) => ({
-              is_sale: formData[`is_sale_${item.value}`],
               price: formData[`price_${item.value}`],
+              svip_price: formData[`svip_price_${item.value}`],
+              vip_price: formData[`vip_price_${item.value}`],
               years: item.value,
             }))
             .filter((item) => item.price),
@@ -226,7 +281,8 @@ const [Modal, modalApi] = useVbenModal({
       // 将data数组中的价格和会员折扣信息映射到对应的字段
       res.data?.forEach((item: any) => {
         formData[`price_${item.years}`] = item.price;
-        formData[`is_sale_${item.years}`] = item.is_sale;
+        formData[`vip_price_${item.years}`] = item.vip_price;
+        formData[`svip_price_${item.years}`] = item.svip_price;
       });
 
       setValues(formData);
