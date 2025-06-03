@@ -99,6 +99,18 @@ const schemas = computed(() => {
       rules: 'required',
     },
     {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '年限制', value: '1' },
+          { label: '无限制', value: '0' },
+        ],
+      },
+      defaultValue: '1',
+      fieldName: 'contract_desc',
+      label: '合约说明',
+    },
+    {
       component: 'DatePicker',
       componentProps: {
         valueFormat: 'YYYY-MM-DD',
@@ -109,6 +121,12 @@ const schemas = computed(() => {
     },
     {
       component: markRaw(CopyrightTwoFields),
+      dependencies: {
+        show(values: any) {
+          return values.contract_desc === '1';
+        },
+        triggerFields: ['contract_desc'],
+      },
       disabledOnChangeListener: false,
       fieldName: 'period',
       label: '版权周期',
@@ -171,6 +189,10 @@ const [Modal, modalApi] = useVbenModal({
         const params = {
           type: data.value.type,
           ...formData,
+          period_month:
+            formData.contract_desc === '1' ? formData.period_month : 11,
+          period_year:
+            formData.contract_desc === '1' ? formData.period_year : 100,
         } as CopyrightInfo;
         const path = data.value.updateUrl;
         await updateCopyrightApi(params, path, data.value.row?.type_id);

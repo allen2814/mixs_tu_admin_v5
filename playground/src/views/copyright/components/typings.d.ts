@@ -15,6 +15,8 @@ interface CopyrightInfo {
   id: number;
   name: string;
   name: string;
+  period_month: number;
+  period_year: number;
   remark?: string; // 使用 ? 表示该字段是可选的
   sign_type: string;
   start_time: string;
