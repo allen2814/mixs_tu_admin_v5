@@ -31,4 +31,15 @@ interface CopyrightSource {
   keyword: string;
 }
 
-export type { CopyrightInfo, CopyrightSource };
+interface CopyrightProps {
+  activeKey: string;
+  auth?: [string][];
+  column?: VxeGridProps['columns'];
+  createUrl?: string;
+  getUrl: string;
+  platformType?: string;
+  type: number;
+  updateUrl?: string;
+}
+
+export type { CopyrightInfo, CopyrightProps, CopyrightSource };

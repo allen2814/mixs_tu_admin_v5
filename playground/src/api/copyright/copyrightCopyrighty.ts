@@ -32,6 +32,23 @@ export async function updateCopyrightApi(
 }
 
 /**
+ * 创建版权
+ */
+export async function createCopyrightApi(params: CopyrightInfo, path: string) {
+  return requestClient.post(path, params);
+}
+
+/**
+ * 编辑剧集名称
+ */
+export async function updateCopyrightAlbumNameApi(
+  params: CopyrightInfo,
+  type_id: number,
+) {
+  return requestClient.put(`/copyright/album/name/${type_id}`, params);
+}
+
+/**
  * 获取版权来源
  */
 export function copyrightAlbumSource(params: CopyrightSource) {

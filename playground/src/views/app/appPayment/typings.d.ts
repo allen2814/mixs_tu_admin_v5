@@ -1,21 +1,15 @@
-export interface PromotionRewardChild {
-  children?: PromotionRewardChild[];
-  cost: number;
-  date: string;
+export interface AppPaymentDetail {
+  count: number;
   rate: number;
-  recharge: number;
 }
 
-export interface PromotionRewardInfoItems {
-  children: PromotionRewardChild[];
-  cost: number;
+export interface AppPaymentInfoItems {
   date: string;
-  rate: string;
-  recharge: number;
+  detail: AppPaymentDetail[];
 }
 
-export interface PromotionRewardInfo {
-  items: PromotionRewardInfoItems[];
+export interface AppPaymentInfo {
+  items: AppPaymentInfoItems[];
 }
 
-export type { PromotionRewardChild, PromotionRewardInfo };
+export type { AppPaymentDetail, AppPaymentInfo, AppPaymentInfoItems };

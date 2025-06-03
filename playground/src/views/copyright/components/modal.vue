@@ -9,7 +9,11 @@ import { useDebounceFn } from '@vueuse/core';
 import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
-import { copyrightAlbumSource, updateCopyrightApi } from '#/api';
+import {
+  copyrightAlbumSource,
+  createCopyrightApi,
+  updateCopyrightApi,
+} from '#/api';
 import { urlHash } from '#/views/common/regx';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
 
@@ -27,11 +31,21 @@ const fileList = computed(() => {
 });
 
 const update = computed(() => {
-  return data.value?.row?.copyright_file;
+  return data.value?.isUpdate;
 });
 
 const schemas = computed(() => {
   return [
+    {
+      component: 'Input',
+      componentProps: {
+        disabled: update.value,
+        placeholder: '请输入剧集名称',
+      },
+      fieldName: 'name',
+      label: '剧集名称',
+      rules: 'required',
+    },
     {
       component: 'ApiSelect',
       componentProps: () => {
@@ -194,8 +208,13 @@ const [Modal, modalApi] = useVbenModal({
           period_year:
             formData.contract_desc === '1' ? formData.period_year : 100,
         } as CopyrightInfo;
-        const path = data.value.updateUrl;
-        await updateCopyrightApi(params, path, data.value.row?.type_id);
+        await (data.value.isUpdate
+          ? updateCopyrightApi(
+              params,
+              data.value.updateUrl,
+              data.value.row?.type_id,
+            )
+          : createCopyrightApi(params, data.value.createUrl));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -209,15 +228,17 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        period: init.row?.period_year
-          ? [init.row.period_year, init.row.period_month]
-          : [undefined, undefined],
-        start_time: init.row?.start_time
-          ? dayjs(init.row.start_time).format('YYYY-MM-DD')
-          : '',
-      });
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+          period: init.row?.period_year
+            ? [init.row.period_year, init.row.period_month]
+            : [undefined, undefined],
+          start_time: init.row?.start_time
+            ? dayjs(init.row.start_time).format('YYYY-MM-DD')
+            : '',
+        });
+      }
     }
   },
 });

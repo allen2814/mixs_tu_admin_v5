@@ -160,17 +160,17 @@ interface AlbumAlbumCvFormData {
   type_id: number;
 }
 
-interface AlbumCvBatchFormData {
-  album_id: number;
-  file: File;
-}
-
 interface AlbumSpreadSoundInfo {
   album_id: number;
   id: number;
   name: string;
   type: number;
   url: string;
+}
+
+interface AlbumCvBatchFormData {
+  album_id: number;
+  file: File;
 }
 
 export type {

@@ -5,7 +5,7 @@ import { ref } from 'vue';
 
 import { Card, Tooltip } from 'ant-design-vue';
 
-import TableItem from '../components/tableItem.vue';
+import TableItem from '../components/index.vue';
 import { columns } from './tableData';
 
 interface CardItem extends CardTabListType {
@@ -50,6 +50,7 @@ function handleTabChange(e: string) {
     <Card
       :tab-list="tabList"
       :active-tab-key="activeKey"
+      :body-style="{ padding: 0 }"
       @tab-change="handleTabChange"
     >
       <template #customTab="{ tab, tooltip }: CardItem">
@@ -65,7 +66,8 @@ function handleTabChange(e: string) {
         :type="1"
         get-url="/copyright/album/index"
         update-url="/copyright/album/update"
-        :auth="['copyright:album:update']"
+        create-url="/copyright/album/save"
+        :auth="[['copyright:album:update'], ['copyright:album:create']]"
       />
     </Card>
     <Modal />

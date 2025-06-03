@@ -198,13 +198,6 @@ export function getAlbumRoleInfoListApi(params: BaseListApiParams) {
 }
 
 /**
- * 批量上传CV
- */
-export function uploadAlbumCvBatchApi(params: AlbumCvBatchFormData) {
-  return requestClient.post('/album/cv/batch', params);
-}
-
-/**
  * 获取素材推广列表
  */
 export function getAlbumSpreadSoundListApi(params: BaseListApiParams) {
@@ -233,6 +226,13 @@ export function updateAlbumSpreadSoundApi(
   ids: number,
 ) {
   return requestClient.put<any>(`/album/material/update/${ids}`, params);
+}
+
+/**
+ * 批量上传CV
+ */
+export function uploadAlbumCvBatchApi(params: AlbumCvBatchFormData) {
+  return requestClient.post('/album/cv/batch', params);
 }
 
 /**
