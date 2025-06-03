@@ -3,5 +3,7 @@ export * from './appAward';
 export * from './appNotify';
 export * from './appPayment';
 export * from './appRule';
+export * from './appRules';
+export * from './appRulesConfig';
 export * from './appSensitive';
 export * from './appVersion';
