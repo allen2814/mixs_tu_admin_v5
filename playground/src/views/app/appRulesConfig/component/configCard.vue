@@ -1,0 +1,378 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { Button, Card, CardGrid, Col, Row } from 'ant-design-vue';
+
+import checkedIcon from '#/assets/images/checked.png';
+import vipImage from '#/assets/images/vip.png';
+
+interface MemberRechargeOption {
+  oldPrice: string;
+  oldPriceFooter?: boolean;
+  price: string;
+  showFooterPrice?: boolean;
+  showTag: boolean;
+  tagBgColor: string;
+  tagText: string;
+  title: string;
+}
+
+interface CarrotRechargeOption {
+  carrot: number;
+  goldCarrot: number;
+  price: string;
+  showTag: boolean;
+  tagBgColor: string;
+  tagText: string;
+}
+
+interface BaseConfigItem {
+  content: string;
+  title: string;
+}
+
+interface MemberConfigItem extends BaseConfigItem {
+  rechargeOptions: MemberRechargeOption[];
+  rechargeType: 'albumVip' | 'storyVip' | 'svip';
+}
+
+interface RechargeConfigItem extends BaseConfigItem {
+  rechargeOptions: CarrotRechargeOption[];
+  rechargeType: 'carrot' | 'goldCarrot';
+}
+
+interface ButtonConfig {
+  activeColor: string;
+  borderRadius: string;
+  description?: string;
+  height: string;
+  inactiveColor: string;
+  label: string;
+  textActiveColor: string;
+  textInactiveColor: string;
+  value: string;
+  width: string;
+}
+
+const props = defineProps<{
+  activeKey: string;
+  containerStyle?: {
+    backgroundColor: string;
+    borderRadius: string;
+  };
+  memberConfigList: MemberConfigItem[];
+  memberSwitchButtons: ButtonConfig[];
+  rechargeConfigList: RechargeConfigItem[];
+  rechargeSwitchButtons: ButtonConfig[];
+}>();
+
+const emit = defineEmits<{
+  updateMemberConfig: [index: number, config: MemberConfigItem];
+  updateRechargeConfig: [index: number, config: RechargeConfigItem];
+}>();
+
+const router = useRouter();
+
+// 选中的配置索引
+const selectedConfigIndex = ref<null | number>(null);
+
+// 根据 activeKey 计算当前配置列表
+const configList = computed(() => {
+  return props.activeKey === '2'
+    ? props.memberConfigList
+    : props.rechargeConfigList;
+});
+
+// 点击配置卡片
+const handleConfigClick = (index: number) => {
+  selectedConfigIndex.value = index;
+};
+
+// 根据类型获取充值选项
+const getRechargeOptionsByIndex = (index: number) => {
+  const config = configList.value[index];
+  return config ? config.rechargeOptions : [];
+};
+
+// 是否是会员配置
+const isMemberConfig = computed(() => props.activeKey === '2');
+
+// 根据类型获取当前的切换按钮配置
+const currentSwitchButtons = computed(() => {
+  return isMemberConfig.value
+    ? props.memberSwitchButtons
+    : props.rechargeSwitchButtons;
+});
+
+// 根据类型获取容器样式
+const currentContainerStyle = computed(() => {
+  return (
+    props.containerStyle || {
+      backgroundColor: isMemberConfig.value ? '#d9d9d9' : '#ffede2',
+      borderRadius: '10px 10px 10px 10px',
+    }
+  );
+});
+
+// 根据充值类型，获取充值金额描述
+const getRechargeAmount = (rechargeType: string) =>
+  rechargeType === 'goldCarrot'
+    ? '用于购买剧集、小说、周边等'
+    : '用于投喂剧集、小说、角色等';
+
+// 切换充值类型 - 会员配置
+const handleMemberRechargeTypeChange = (type: string, configIndex: number) => {
+  const originalConfig = props.memberConfigList[configIndex];
+  if (originalConfig) {
+    const config: MemberConfigItem = {
+      content: originalConfig.content,
+      rechargeOptions: originalConfig.rechargeOptions,
+      rechargeType: type as 'albumVip' | 'storyVip' | 'svip',
+      title: originalConfig.title,
+    };
+    emit('updateMemberConfig', configIndex, config);
+  }
+};
+
+// 切换充值类型 - 萝卜配置
+const handleCarrotRechargeTypeChange = (type: string, configIndex: number) => {
+  const originalConfig = props.rechargeConfigList[configIndex];
+  if (originalConfig) {
+    const config: RechargeConfigItem = {
+      content: originalConfig.content,
+      rechargeOptions: originalConfig.rechargeOptions,
+      rechargeType: type as 'carrot' | 'goldCarrot',
+      title: originalConfig.title,
+    };
+    emit('updateRechargeConfig', configIndex, config);
+  }
+};
+
+// 统一的充值类型切换处理
+const handleRechargeTypeChange = (type: string, configIndex: number) => {
+  if (isMemberConfig.value) {
+    handleMemberRechargeTypeChange(type, configIndex);
+  } else {
+    handleCarrotRechargeTypeChange(type, configIndex);
+  }
+};
+
+// 编辑配置
+const handleEditConfig = (index: number) => {
+  router.push({
+    name: 'AppRulesDetail',
+    query: {
+      configIndex: index,
+    },
+  });
+};
+</script>
+
+<template>
+  <div style="padding: 20px" class="config-card">
+    <Row :gutter="isMemberConfig ? 50 : 150">
+      <Col :span="8" v-for="(item, index) in configList" :key="item.title">
+        <Card
+          :title="item.title"
+          :class="{ 'selected-card': selectedConfigIndex === index }"
+          @click="handleConfigClick(index)"
+          style="cursor: pointer"
+          class="config-card-item"
+          :key="item.title"
+        >
+          <template #extra>
+            <Button type="link" @click="handleEditConfig(index)">编辑</Button>
+          </template>
+          <div v-if="selectedConfigIndex === index" class="checked-icon">
+            <img :src="checkedIcon" alt="已选中" />
+          </div>
+
+          <!-- 会员配置：显示 VIP 图片 -->
+          <div v-if="isMemberConfig" class="flex justify-center">
+            <img :src="vipImage" alt="" class="w-3/4" />
+          </div>
+
+          <!-- 动态切换按钮：基于配置数组生成 -->
+          <div
+            class="mb-4 flex w-full items-center justify-center font-bold text-slate-400"
+            :style="currentContainerStyle"
+          >
+            <Button
+              v-for="button in currentSwitchButtons"
+              :key="button.value"
+              :value="button.value"
+              class="border-0"
+              :style="{
+                backgroundColor:
+                  item.rechargeType === button.value
+                    ? button.activeColor
+                    : button.inactiveColor,
+                borderRadius: button.borderRadius,
+                height: button.height,
+                width: button.width,
+              }"
+              @click="handleRechargeTypeChange(button.value, index)"
+            >
+              <span
+                :class="
+                  item.rechargeType === button.value ? '' : 'text-slate-400'
+                "
+                :style="{
+                  color:
+                    item.rechargeType === button.value
+                      ? button.textActiveColor
+                      : button.textInactiveColor,
+                }"
+              >
+                <div class="text-lg font-bold">{{ button.label }}</div>
+                <div v-if="button.description" class="">
+                  {{ button.description }}
+                </div>
+              </span>
+            </Button>
+          </div>
+
+          <!-- 充值配置：显示萝卜描述区域 -->
+          <div
+            v-if="!isMemberConfig"
+            class="config-content-title flex h-28 flex-col items-center justify-center rounded-xl"
+          >
+            <div
+              class="flex w-full flex-col items-center justify-center font-bold text-white"
+            >
+              <div class="text-lg">567</div>
+              <div>{{ getRechargeAmount(item.rechargeType) }}</div>
+            </div>
+          </div>
+
+          <!-- 充值配置：选择充值金额标题 -->
+          <div v-if="!isMemberConfig" class="my-4 pl-2 font-semibold">
+            选择充值金额
+          </div>
+
+          <!-- 会员配置：充值选项 -->
+          <div v-if="isMemberConfig" class="mt-10 flex flex-wrap">
+            <CardGrid
+              v-for="(option, rechargeIndex) in getRechargeOptionsByIndex(
+                index,
+              )"
+              :key="rechargeIndex"
+              style="width: 50%; padding-bottom: 0; text-align: center"
+              :hoverable="false"
+            >
+              <div class="relative flex h-full w-full flex-col">
+                <span
+                  v-if="(option as any).showTag && (option as any).tagText"
+                  class="corner-tag"
+                  :style="{ backgroundColor: (option as any).tagBgColor }"
+                >
+                  {{ (option as any).tagText }}
+                </span>
+                <div class="text-lg font-semibold">
+                  {{ (option as any).title }}
+                </div>
+                <div class="my-6 text-3xl font-bold">
+                  <span class="text-base font-bold">￥</span>
+                  {{ (option as any).price }}
+                </div>
+                <div
+                  class="mb-2 text-lg text-gray-400 line-through"
+                  v-if="
+                    (option as any).oldPriceFooter && (option as any).oldPrice
+                  "
+                >
+                  ￥{{ (option as any).oldPrice }}
+                </div>
+                <div
+                  class="h-12 rounded-t-md bg-red-800 text-center text-lg font-bold text-white"
+                  style="padding-top: 10px"
+                  v-if="(option as any).showFooterPrice"
+                >
+                  次月￥{{ (option as any).oldPrice }}
+                </div>
+              </div>
+            </CardGrid>
+          </div>
+
+          <!-- 充值配置：萝卜充值选项 -->
+          <div v-if="!isMemberConfig" class="flex flex-wrap">
+            <CardGrid
+              v-for="(option, rechargeIndex) in getRechargeOptionsByIndex(
+                index,
+              )"
+              :key="rechargeIndex"
+              style="width: 50%; text-align: center"
+              :hoverable="false"
+            >
+              <div class="relative flex flex-col">
+                <span
+                  v-if="(option as any).showTag && (option as any).tagText"
+                  class="corner-tag"
+                  :style="{ backgroundColor: (option as any).tagBgColor }"
+                >
+                  {{ (option as any).tagText }}
+                </span>
+                <div class="text-3xl font-bold text-orange-600">
+                  {{ (option as any).carrot }}
+                </div>
+                <div class="mb-2 text-sm font-bold text-slate-400">
+                  ￥{{ (option as any).price }}
+                </div>
+              </div>
+            </CardGrid>
+          </div>
+        </Card>
+      </Col>
+    </Row>
+  </div>
+</template>
+
+<style scoped lang="less">
+.config-card {
+  position: relative;
+}
+
+.checked-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  pointer-events: none;
+
+  img {
+    width: 60px;
+    height: 60px;
+    opacity: 0.5;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+  }
+}
+
+.selected-card {
+  border: 2px solid #1890ff;
+  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
+}
+
+.config-content-title {
+  background-image: linear-gradient(to right, #fe686a 0%, #fe9660 100%);
+}
+
+.corner-tag {
+  position: absolute;
+  background-color: #ff4d4f;
+  top: -22px;
+  right: 10px;
+  width: 80px;
+  height: 20px;
+  border-radius: 20px 10px 10px 0px;
+  transform: translate(50%, -50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  color: white;
+}
+</style>
