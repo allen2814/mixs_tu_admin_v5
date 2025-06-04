@@ -21,31 +21,64 @@ const configName = ref<string>('');
 const route = useRoute();
 const router = useRouter();
 
-// 从路由params获取参数
-const activeKey = computed(() => route.params.activeKey as string);
+// 从路由params获取参数 - 添加安全检查
+const activeKey = computed(() => {
+  try {
+    const key = route.params.activeKey as string;
+    return ['1', '2'].includes(key) ? key : '1'; // 默认为1，确保值有效
+  } catch (error) {
+    console.error('获取activeKey失败:', error);
+    return '1';
+  }
+});
+
 const ruleModule = computed(() => {
   try {
-    return route.params.ruleModule
-      ? JSON.parse(route.params.ruleModule as string)
-      : null;
-  } catch {
+    const ruleModuleParam = route.params.ruleModule as string;
+    if (!ruleModuleParam) return null;
+
+    const parsed = JSON.parse(ruleModuleParam);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch (error) {
+    console.warn('解析ruleModule失败:', error);
     return null;
   }
 });
-const configNameParam = computed(
-  () => (route.params.configName as string) || '',
-);
 
-// 工具函数
+const configNameParam = computed(() => {
+  try {
+    const name = route.params.configName as string;
+    return typeof name === 'string' ? name : '';
+  } catch (error) {
+    console.error('获取configName失败:', error);
+    return '';
+  }
+});
+
+// 工具函数 - 添加防报错
 const formatMoney = (cents: any): string => {
-  const amount = Number(cents) || 0;
-  return (amount / 100).toFixed(2);
+  try {
+    const amount = Number(cents);
+    if (Number.isNaN(amount)) return '0.00';
+    return Math.max(0, amount / 100).toFixed(2);
+  } catch (error) {
+    console.error('格式化金额失败:', error, cents);
+    return '0.00';
+  }
 };
 
 const formatDuration = (seconds: any): string => {
-  const monthsInSeconds = 30 * 24 * 60 * 60;
-  const months = Math.round(Number(seconds) / monthsInSeconds);
-  return months > 0 ? `${months}个月` : '1个月';
+  try {
+    const secondsNum = Number(seconds);
+    if (Number.isNaN(secondsNum)) return '1个月';
+
+    const monthsInSeconds = 30 * 24 * 60 * 60;
+    const months = Math.round(Math.max(0, secondsNum) / monthsInSeconds);
+    return months > 0 ? `${months}个月` : '1个月';
+  } catch (error) {
+    console.error('格式化时长失败:', error, seconds);
+    return '1个月';
+  }
 };
 
 // 配置常量
@@ -86,90 +119,161 @@ const CONFIG_MAPPINGS = {
   },
 } as const;
 
-// 获取配置列表
+// 获取配置列表 - 添加防报错
 const fetchConfigList = async () => {
   try {
-    const { items = [] } = await getAppRulesListApi({});
+    const response = await getAppRulesListApi({});
+    const items = Array.isArray(response?.items) ? response.items : [];
+
     const currentRechargeType = activeKey.value === '1' ? 1 : 2;
 
     const filteredItems = items.filter(
-      (item: any) => item.recharge_type === currentRechargeType,
+      (item: any) =>
+        item &&
+        typeof item === 'object' &&
+        Number(item.recharge_type) === currentRechargeType,
     );
 
     const osGroups = new Map<number, any[]>();
     filteredItems.forEach((item: any) => {
-      const osKey = item.os;
-      if (!osGroups.has(osKey)) osGroups.set(osKey, []);
-      osGroups.get(osKey)!.push(item);
+      try {
+        const osKey = Number(item.os);
+        if (Number.isNaN(osKey)) return;
+
+        if (!osGroups.has(osKey)) osGroups.set(osKey, []);
+        osGroups.get(osKey)!.push(item);
+      } catch (itemError) {
+        console.warn('处理单个配置项失败:', itemError, item);
+      }
     });
 
     const groupedConfigs = buildConfigStructure(osGroups, currentRechargeType);
-    configList.value = groupedConfigs;
+    configList.value = Array.isArray(groupedConfigs) ? groupedConfigs : [];
 
     // 处理回显数据
-    handleDataEcho();
+    try {
+      handleDataEcho();
+    } catch (echoError) {
+      console.error('处理回显数据失败:', echoError);
+    }
   } catch (error) {
     console.error('获取配置列表失败:', error);
     setDefaultConfig();
   }
 };
 
-// 构建配置结构
+// 构建配置结构 - 添加防报错
 const buildConfigStructure = (
   osGroups: Map<number, any[]>,
   rechargeType: number,
 ) => {
-  const groupedConfigs: any[] = [];
-  const configs =
-    CONFIG_MAPPINGS.TYPES[rechargeType as keyof typeof CONFIG_MAPPINGS.TYPES]
-      .configs;
+  try {
+    const groupedConfigs: any[] = [];
+    const configsKey = rechargeType as keyof typeof CONFIG_MAPPINGS.TYPES;
+    const typeConfigs = CONFIG_MAPPINGS.TYPES[configsKey];
 
-  osGroups.forEach((osItems, osKey) => {
-    configs.forEach(({ defaultValue, idPrefix, title, type }) => {
-      const filteredItems = osItems.filter(
-        (item: any) => item.children_type === type,
-      );
-      if (filteredItems.length === 0) return;
+    if (!typeConfigs || !Array.isArray(typeConfigs.configs)) {
+      console.warn('无效的配置映射:', rechargeType);
+      return [];
+    }
 
-      const isRecharge = rechargeType === 1;
-      const osText = osKey === 1 ? '安卓' : 'IOS';
+    const configs = typeConfigs.configs;
 
-      groupedConfigs.push({
-        id: `${idPrefix}_${osKey}`,
-        os: osKey,
-        recharge_type: rechargeType,
-        step: osKey,
-        title: `${osText}${isRecharge ? title : ` ${title}`}`,
-        children: filteredItems.map((item: any) => ({
-          type_num: isRecharge
-            ? item.type_num || defaultValue
-            : formatDuration(item.type_num || defaultValue),
-          title,
-          money: formatMoney(item.money),
-          id: item.id,
-        })),
-        children_type: type,
-      });
+    osGroups.forEach((osItems, osKey) => {
+      try {
+        if (!Array.isArray(osItems)) return;
+
+        configs.forEach(({ defaultValue, idPrefix, title, type }) => {
+          try {
+            const filteredItems = osItems.filter(
+              (item: any) =>
+                item &&
+                typeof item === 'object' &&
+                Number(item.children_type) === type,
+            );
+
+            if (filteredItems.length === 0) return;
+
+            const isRecharge = rechargeType === 1;
+            const osText = osKey === 1 ? '安卓' : 'IOS';
+
+            groupedConfigs.push({
+              id: `${idPrefix}_${osKey}`,
+              os: osKey,
+              recharge_type: rechargeType,
+              step: osKey,
+              title: `${osText}${isRecharge ? title : ` ${title}`}`,
+              children: filteredItems.map((item: any) => {
+                try {
+                  return {
+                    type_num: isRecharge
+                      ? Number(item.type_num) || defaultValue
+                      : formatDuration(item.type_num || defaultValue),
+                    title,
+                    money: formatMoney(item.money),
+                    id: item.id || `${type}_${Date.now()}_${Math.random()}`,
+                  };
+                } catch (childError) {
+                  console.warn('处理子配置项失败:', childError, item);
+                  return {
+                    type_num: isRecharge
+                      ? defaultValue
+                      : formatDuration(defaultValue),
+                    title,
+                    money: '0.00',
+                    id: `error_${Date.now()}_${Math.random()}`,
+                  };
+                }
+              }),
+              children_type: type,
+            });
+          } catch (configError) {
+            console.warn('处理配置项失败:', configError, {
+              idPrefix,
+              title,
+              type,
+            });
+          }
+        });
+      } catch (osError) {
+        console.warn('处理OS组失败:', osError, osKey);
+      }
     });
-  });
 
-  return groupedConfigs;
+    return groupedConfigs;
+  } catch (error) {
+    console.error('构建配置结构失败:', error);
+    return [];
+  }
 };
 
-// 处理回显数据
+// 处理回显数据 - 添加防报错
 const handleDataEcho = () => {
-  if (!ruleModule.value) return;
+  try {
+    const ruleModuleValue = ruleModule.value;
+    if (!ruleModuleValue || typeof ruleModuleValue !== 'object') return;
 
-  configName.value = configNameParam.value;
-
-  const selectedIds: string[] = [];
-  Object.values(ruleModule.value).forEach((ids: any) => {
-    if (Array.isArray(ids)) {
-      selectedIds.push(...ids);
+    const configNameValue = configNameParam.value;
+    if (typeof configNameValue === 'string') {
+      configName.value = configNameValue;
     }
-  });
 
-  selectedConfigIds.value = selectedIds;
+    const selectedIds: string[] = [];
+    Object.values(ruleModuleValue).forEach((ids: any) => {
+      try {
+        if (Array.isArray(ids)) {
+          const validIds = ids.filter((id) => id !== null && id !== undefined);
+          selectedIds.push(...validIds.map(String));
+        }
+      } catch (valueError) {
+        console.warn('处理回显值失败:', valueError, ids);
+      }
+    });
+
+    selectedConfigIds.value = selectedIds;
+  } catch (error) {
+    console.error('处理回显数据失败:', error);
+  }
 };
 
 // 设置默认配置
@@ -276,75 +380,191 @@ const setDefaultConfig = () => {
   configList.value = defaultConfigs;
 };
 
-// 计算属性
-const allSteps = computed(() =>
-  [...new Set(configList.value.map((item) => item.step))].sort(),
-);
+// 计算属性 - 添加防报错
+const allSteps = computed(() => {
+  try {
+    const list = Array.isArray(configList.value) ? configList.value : [];
+    const steps = [
+      ...new Set(
+        list
+          .map((item) => item && Number(item.step))
+          .filter((step) => !Number.isNaN(step)),
+      ),
+    ];
+    return steps.sort((a, b) => a - b);
+  } catch (error) {
+    console.error('计算步骤列表失败:', error);
+    return [];
+  }
+});
 
-const currentStepConfigs = computed(() =>
-  configList.value.filter((item) => item.step === currentStep.value),
-);
+const currentStepConfigs = computed(() => {
+  try {
+    const list = Array.isArray(configList.value) ? configList.value : [];
+    return list.filter(
+      (item) => item && Number(item.step) === currentStep.value,
+    );
+  } catch (error) {
+    console.error('计算当前步骤配置失败:', error);
+    return [];
+  }
+});
 
-const isLastStep = computed(
-  () => allSteps.value.indexOf(currentStep.value) === allSteps.value.length - 1,
-);
+const isLastStep = computed(() => {
+  try {
+    const allStepsValue = allSteps.value;
+    if (!Array.isArray(allStepsValue) || allStepsValue.length === 0)
+      return true;
 
-const canSubmit = computed(
-  () => selectedConfigIds.value.length > 0 && configName.value.trim(),
-);
+    const currentIndex = allStepsValue.indexOf(currentStep.value);
+    return currentIndex === allStepsValue.length - 1;
+  } catch (error) {
+    console.error('计算是否最后一步失败:', error);
+    return true;
+  }
+});
 
-// 事件处理
+const canSubmit = computed(() => {
+  try {
+    const hasSelectedConfigs =
+      Array.isArray(selectedConfigIds.value) &&
+      selectedConfigIds.value.length > 0;
+    const hasConfigName =
+      typeof configName.value === 'string' &&
+      configName.value.trim().length > 0;
+    return hasSelectedConfigs && hasConfigName;
+  } catch (error) {
+    console.error('计算是否可提交失败:', error);
+    return false;
+  }
+});
+
+// 事件处理 - 添加防报错
 const handleStepChange = (direction: 'next' | 'prev') => {
-  const currentIndex = allSteps.value.indexOf(currentStep.value);
-  if (direction === 'prev' && currentIndex > 0) {
-    currentStep.value = allSteps.value[currentIndex - 1];
-  } else if (direction === 'next' && currentIndex < allSteps.value.length - 1) {
-    currentStep.value = allSteps.value[currentIndex + 1];
+  try {
+    const allStepsValue = allSteps.value;
+    if (!Array.isArray(allStepsValue) || allStepsValue.length === 0) {
+      console.warn('步骤列表为空');
+      return;
+    }
+
+    const currentIndex = allStepsValue.indexOf(currentStep.value);
+    if (currentIndex === -1) {
+      console.warn('当前步骤不在步骤列表中');
+      return;
+    }
+
+    if (direction === 'prev' && currentIndex > 0) {
+      currentStep.value = allStepsValue[currentIndex - 1];
+    } else if (
+      direction === 'next' &&
+      currentIndex < allStepsValue.length - 1
+    ) {
+      currentStep.value = allStepsValue[currentIndex + 1];
+    }
+  } catch (error) {
+    console.error('步骤切换失败:', error, direction);
   }
 };
 
 const toggleConfigSelection = (id: string) => {
-  const index = selectedConfigIds.value.indexOf(id);
-  if (index === -1) {
-    selectedConfigIds.value.push(id);
-  } else {
-    selectedConfigIds.value.splice(index, 1);
+  try {
+    if (!id || typeof id !== 'string') {
+      console.warn('无效的配置ID:', id);
+      return;
+    }
+
+    const currentIds = Array.isArray(selectedConfigIds.value)
+      ? selectedConfigIds.value
+      : [];
+    const index = currentIds.indexOf(id);
+
+    selectedConfigIds.value =
+      index === -1
+        ? [...currentIds, id]
+        : currentIds.filter((_, i) => i !== index);
+  } catch (error) {
+    console.error('切换配置选择失败:', error, id);
   }
 };
 
-// 提交处理
+// 提交处理 - 添加防报错
 const handleSubmit = async () => {
-  if (!configName.value.trim()) {
-    message.error('请填写名字');
-    return;
-  }
-
   try {
-    const currentRechargeType = Number.parseInt(activeKey.value);
-    const mapping =
-      CONFIG_MAPPINGS.SUBMIT[
-        currentRechargeType as keyof typeof CONFIG_MAPPINGS.SUBMIT
-      ];
+    const trimmedName = configName.value?.trim();
+    if (!trimmedName) {
+      message.error('请填写名字');
+      return;
+    }
 
-    const selectedConfigs = configList.value.flatMap((config) =>
-      config.children
-        .filter((child: any) => selectedConfigIds.value.includes(child.id))
-        .map((child: any) => ({ id: child.id, type: config.children_type })),
-    );
+    const currentRechargeType = Number.parseInt(activeKey.value);
+    if (
+      Number.isNaN(currentRechargeType) ||
+      ![1, 2].includes(currentRechargeType)
+    ) {
+      message.error('无效的充值类型');
+      return;
+    }
+
+    const mappingKey =
+      currentRechargeType as keyof typeof CONFIG_MAPPINGS.SUBMIT;
+    const mapping = CONFIG_MAPPINGS.SUBMIT[mappingKey];
+
+    if (!mapping || typeof mapping !== 'object') {
+      message.error('配置映射不存在');
+      return;
+    }
+
+    const configListValue = Array.isArray(configList.value)
+      ? configList.value
+      : [];
+    const selectedIdsValue = Array.isArray(selectedConfigIds.value)
+      ? selectedConfigIds.value
+      : [];
+
+    if (selectedIdsValue.length === 0) {
+      message.error('请至少选择一个配置项');
+      return;
+    }
+
+    const selectedConfigs = configListValue.flatMap((config) => {
+      try {
+        if (!config || !Array.isArray(config.children)) return [];
+
+        return config.children
+          .filter(
+            (child: any) =>
+              child && selectedIdsValue.includes(String(child.id)),
+          )
+          .map((child: any) => ({
+            id: child.id,
+            type: Number(config.children_type) || 0,
+          }));
+      } catch (configError) {
+        console.warn('处理配置项失败:', configError, config);
+        return [];
+      }
+    });
 
     const ruleModuleData = Object.fromEntries(
       Object.entries(mapping)
-        .map(([key, type]) => [
-          key,
-          selectedConfigs
-            .filter((item) => item.type === type)
-            .map((item) => item.id),
-        ])
-        .filter(([, ids]) => (ids as any[]).length > 0),
+        .map(([key, type]) => {
+          try {
+            const filteredIds = selectedConfigs
+              .filter((item) => item && Number(item.type) === Number(type))
+              .map((item) => item.id)
+              .filter((id) => id !== null && id !== undefined);
+            return [key, filteredIds];
+          } catch (entryError) {
+            console.warn('处理映射条目失败:', entryError, key, type);
+            return [key, []];
+          }
+        })
+        .filter(([, ids]) => Array.isArray(ids) && ids.length > 0),
     );
 
     const submitData = {
-      name: configName.value.trim(),
+      name: trimmedName,
       recharge_type: currentRechargeType,
       rule_module: ruleModuleData,
     };
@@ -361,19 +581,27 @@ const handleSubmit = async () => {
   }
 };
 
-// 监听路由参数变化
+// 监听路由参数变化 - 添加防报错
 watch(
   () => route.params,
   () => {
-    if (route.name === 'AppRulesDetail') {
-      fetchConfigList();
+    try {
+      if (route.name === 'AppRulesDetail') {
+        fetchConfigList();
+      }
+    } catch (error) {
+      console.error('路由参数变化处理失败:', error);
     }
   },
   { immediate: true },
 );
 
 onMounted(() => {
-  fetchConfigList();
+  try {
+    fetchConfigList();
+  } catch (error) {
+    console.error('组件挂载时获取配置失败:', error);
+  }
 });
 </script>
 
