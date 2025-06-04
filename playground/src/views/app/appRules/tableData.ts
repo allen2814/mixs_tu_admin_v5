@@ -40,7 +40,7 @@ export const columns: VxeGridProps['columns'] = [
         };
         const textMap = {
           1: '充值',
-          2: '赠送',
+          2: '包月',
         };
         return h('div', {}, [renderTag(recharge_type, textMap, colorMap)]);
       },
