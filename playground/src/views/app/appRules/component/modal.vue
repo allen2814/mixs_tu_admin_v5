@@ -8,7 +8,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { createAppRulesApi } from '#/api';
+import { createAppRulesApi, updateAppRulesApi } from '#/api';
 
 const data = ref<any>();
 
@@ -22,12 +22,143 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   schema: [
     {
       component: 'Input',
-      componentProps: {
-        maxlength: 32,
-        showCount: true,
-      },
       fieldName: 'title',
-      label: '标题',
+      label: '名称',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          {
+            label: '安卓',
+            value: 1,
+          },
+          {
+            label: '苹果',
+            value: 2,
+          },
+          {
+            label: '鸿蒙',
+            value: 3,
+          },
+        ],
+      },
+      fieldName: 'os',
+      label: '系统',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          {
+            label: '充值',
+            value: 1,
+          },
+          {
+            label: '包月',
+            value: 2,
+          },
+        ],
+      },
+      fieldName: 'recharge_type',
+      label: '类型',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          {
+            label: '充值-胡萝卜',
+            value: 1,
+          },
+          {
+            label: '充值-金萝卜',
+            value: 2,
+          },
+          {
+            label: '包月-广播剧VIP',
+            value: 3,
+          },
+          {
+            label: '包月-SVIP',
+            value: 4,
+          },
+          {
+            label: '包月-小说VIP',
+            value: 5,
+          },
+        ],
+      },
+      fieldName: 'children_type',
+      label: '子类型',
+      rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      fieldName: 'money',
+      label: '支付价/元',
+      rules: 'required',
+      suffix: '元',
+    },
+    {
+      component: 'InputNumber',
+      dependencies: {
+        show(values) {
+          return values.recharge_type === 1;
+        },
+        triggerFields: ['recharge_type'],
+      },
+      fieldName: 'type_num',
+      label: '充值数量',
+      rules: 'required',
+      suffix: '个',
+    },
+    {
+      component: 'InputNumber',
+      dependencies: {
+        show(values) {
+          return values.recharge_type === 2;
+        },
+        triggerFields: ['recharge_type'],
+      },
+      fieldName: 'money',
+      label: '包月数',
+      rules: 'required',
+      suffix: '月',
+    },
+    {
+      component: 'InputNumber',
+      fieldName: 'original_price',
+      label: '原价/元',
+      suffix: '元',
+    },
+    {
+      component: 'Input',
+      fieldName: 'icon',
+      label: '角标图地址',
+    },
+    {
+      component: 'InputNumber',
+      fieldName: 'give_egold',
+      label: '赠送胡萝卜数',
+    },
+    {
+      component: 'InputNumber',
+      fieldName: 'give_golden_turnip',
+      label: '赠送金萝卜',
+    },
+    {
+      component: 'InputNumber',
+      fieldName: 'give_vip_days',
+      label: '赠送VIP天数',
+    },
+    {
+      component: 'InputNumber',
+      fieldName: 'give_svip_days',
+      label: '赠送SVIP天数',
     },
     {
       component: 'Textarea',
@@ -36,61 +167,11 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           maxRows: 8,
           minRows: 4,
         },
-        maxlength: 100,
+        maxlength: 50,
         showCount: true,
       },
-      fieldName: 'alert',
-      label: '内容',
-      rules: 'required',
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '立即发送',
-            value: 1,
-          },
-          {
-            label: '定时发送',
-            value: 8,
-          },
-        ],
-      },
-      defaultValue: 1,
-      fieldName: 'status',
-      label: '发送状态',
-      rules: 'required',
-    },
-    {
-      component: 'Divider',
-      fieldName: 'divider',
-      label: '接收用户信息',
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '全部用户',
-            value: 'all',
-          },
-          {
-            label: '指定用户',
-            value: 'user',
-          },
-          {
-            disabled: true,
-            label: '条件用户',
-            value: 'condition',
-          },
-        ],
-      },
-      defaultValue: 'all',
-      fieldName: 'receiver_type',
-      label: '接收用户群',
-      labelWidth: 120,
-      rules: 'required',
+      fieldName: 'desc',
+      label: '描述',
     },
     {
       component: 'Textarea',
@@ -126,7 +207,9 @@ const [Modal, modalApi] = useVbenModal({
     if (isValid.valid) {
       const formData = (await getValues()) as AppRulesInfo;
       try {
-        await createAppRulesApi(formData);
+        await (data.value.isUpdate
+          ? updateAppRulesApi(formData, data.value.id)
+          : createAppRulesApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -140,15 +223,17 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-      });
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+        });
+      }
     }
   },
 });
 </script>
 <template>
-  <Modal>
+  <Modal title="充值规则" class="w-[50%]">
     <BaseForm class="mt-2" />
   </Modal>
 </template>
