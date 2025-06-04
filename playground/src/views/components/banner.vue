@@ -36,7 +36,7 @@ const { isCircle = false, style = {}, title, tooltip } = defineProps<Banner>();
     height: 10px;
     margin-right: 10px;
     border-radius: 2px;
-    background-color: var(--vxe-ui-font-primary-color);
+    background-color: var(--vxe-ui-font-primary-color, #f45f46);
   }
 
   &.circle::before {

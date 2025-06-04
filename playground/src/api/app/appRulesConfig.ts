@@ -6,7 +6,7 @@ import { requestClient } from '../request';
  * 获取规则模板列表
  */
 export async function getAppRulesTemplateListApi(params?: any) {
-  return requestClient.get<AppRulesInfo[]>('/order/model/index', {
+  return requestClient.get<any>('/order/model/index', {
     params,
   });
 }
@@ -14,8 +14,8 @@ export async function getAppRulesTemplateListApi(params?: any) {
 /**
  * 创建规则模板
  */
-export async function createAppRulesTemplateApi(params: AppRulesInfo) {
-  return requestClient.post(`/order/rule/template/save`, params);
+export async function createAppRulesTemplateApi(params: any) {
+  return requestClient.post(`/order/model/save`, params);
 }
 
 /**
@@ -25,5 +25,5 @@ export async function updateAppRulesTemplateApi(
   params: AppRulesInfo,
   ids: number,
 ) {
-  return requestClient.put(`/order/rule/template/update/${ids}`, params);
+  return requestClient.put(`/order/model/update/${ids}`, params);
 }

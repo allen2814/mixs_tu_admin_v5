@@ -7,39 +7,15 @@ import { Button, Card, CardGrid, Col, Row } from 'ant-design-vue';
 import checkedIcon from '#/assets/images/checked.png';
 import vipImage from '#/assets/images/vip.png';
 
-interface MemberRechargeOption {
-  oldPrice: string;
-  oldPriceFooter?: boolean;
-  price: string;
-  showFooterPrice?: boolean;
-  showTag: boolean;
-  tagBgColor: string;
-  tagText: string;
-  title: string;
-}
-
 interface CarrotRechargeOption {
   carrot: number;
+  carrotPrice: string;
   goldCarrot: number;
+  goldCarrotPrice: string;
   price: string;
   showTag: boolean;
   tagBgColor: string;
   tagText: string;
-}
-
-interface BaseConfigItem {
-  content: string;
-  title: string;
-}
-
-interface MemberConfigItem extends BaseConfigItem {
-  rechargeOptions: MemberRechargeOption[];
-  rechargeType: 'albumVip' | 'storyVip' | 'svip';
-}
-
-interface RechargeConfigItem extends BaseConfigItem {
-  rechargeOptions: CarrotRechargeOption[];
-  rechargeType: 'carrot' | 'goldCarrot';
 }
 
 interface ButtonConfig {
@@ -53,6 +29,38 @@ interface ButtonConfig {
   textInactiveColor: string;
   value: string;
   width: string;
+}
+
+interface BaseConfigItem {
+  content: string;
+  title: string;
+}
+
+interface MemberRechargeOption {
+  albumVipPrice: string; // VIP 广播剧价格
+  albumVipTitle: string; // VIP 广播剧标题
+  novelVipPrice: string; // VIP 小说价格
+  novelVipTitle: string; // VIP 小说标题
+  oldPrice: string;
+  oldPriceFooter?: boolean;
+  price: string;
+  showFooterPrice?: boolean;
+  showTag: boolean;
+  svipPrice: string; // SVIP价格
+  svipTitle: string; // SVIP标题
+  tagBgColor: string;
+  tagText: string;
+  title: string;
+}
+
+interface MemberConfigItem extends BaseConfigItem {
+  rechargeOptions: MemberRechargeOption[];
+  rechargeType: 'albumVip' | 'storyVip' | 'svip';
+}
+
+interface RechargeConfigItem extends BaseConfigItem {
+  rechargeOptions: CarrotRechargeOption[];
+  rechargeType: 'carrot' | 'goldCarrot';
 }
 
 const props = defineProps<{
@@ -160,12 +168,51 @@ const handleRechargeTypeChange = (type: string, configIndex: number) => {
 
 // 编辑配置
 const handleEditConfig = (index: number) => {
+  const extendParams = {}; // 预留扩展参数
   router.push({
     name: 'AppRulesDetail',
     query: {
+      activeKey: props.activeKey,
       configIndex: index,
+      ...extendParams,
     },
   });
+};
+
+// 根据会员类型获取显示价格
+const getDisplayPrice = (option: any, rechargeType: string) => {
+  switch (rechargeType) {
+    case 'albumVip': {
+      return option.albumVipPrice || option.price;
+    }
+    case 'storyVip': {
+      return option.novelVipPrice || option.price;
+    }
+    case 'svip': {
+      return option.svipPrice || option.price;
+    }
+    default: {
+      return option.price;
+    }
+  }
+};
+
+// 根据会员类型获取显示标题
+const getDisplayTitle = (option: any, rechargeType: string) => {
+  switch (rechargeType) {
+    case 'albumVip': {
+      return option.albumVipTitle || option.title;
+    }
+    case 'storyVip': {
+      return option.novelVipTitle || option.title;
+    }
+    case 'svip': {
+      return option.svipTitle || option.title;
+    }
+    default: {
+      return option.title;
+    }
+  }
 };
 </script>
 
@@ -241,7 +288,9 @@ const handleEditConfig = (index: number) => {
             <div
               class="flex w-full flex-col items-center justify-center font-bold text-white"
             >
-              <div class="text-lg">567</div>
+              <div class="text-lg">
+                {{ item.rechargeType === 'goldCarrot' ? '金萝卜' : '胡萝卜' }}
+              </div>
               <div>{{ getRechargeAmount(item.rechargeType) }}</div>
             </div>
           </div>
@@ -270,11 +319,11 @@ const handleEditConfig = (index: number) => {
                   {{ (option as any).tagText }}
                 </span>
                 <div class="text-lg font-semibold">
-                  {{ (option as any).title }}
+                  {{ getDisplayTitle(option as any, item.rechargeType) }}
                 </div>
                 <div class="my-6 text-3xl font-bold">
                   <span class="text-base font-bold">￥</span>
-                  {{ (option as any).price }}
+                  {{ getDisplayPrice(option as any, item.rechargeType) }}
                 </div>
                 <div
                   class="mb-2 text-lg text-gray-400 line-through"
@@ -314,10 +363,18 @@ const handleEditConfig = (index: number) => {
                   {{ (option as any).tagText }}
                 </span>
                 <div class="text-3xl font-bold text-orange-600">
-                  {{ (option as any).carrot }}
+                  {{
+                    item.rechargeType === 'goldCarrot'
+                      ? (option as any).goldCarrot
+                      : (option as any).carrot
+                  }}
                 </div>
                 <div class="mb-2 text-sm font-bold text-slate-400">
-                  ￥{{ (option as any).price }}
+                  ￥{{
+                    item.rechargeType === 'goldCarrot'
+                      ? (option as any).goldCarrotPrice
+                      : (option as any).carrotPrice
+                  }}
                 </div>
               </div>
             </CardGrid>
