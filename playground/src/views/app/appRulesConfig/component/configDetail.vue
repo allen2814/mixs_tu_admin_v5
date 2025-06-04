@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Button, Card, Col, Input, message, Row, Steps } from 'ant-design-vue';
@@ -21,122 +21,161 @@ const configName = ref<string>('');
 const route = useRoute();
 const router = useRouter();
 
+// 从路由params获取参数
+const activeKey = computed(() => route.params.activeKey as string);
+const ruleModule = computed(() => {
+  try {
+    return route.params.ruleModule
+      ? JSON.parse(route.params.ruleModule as string)
+      : null;
+  } catch {
+    return null;
+  }
+});
+const configNameParam = computed(
+  () => (route.params.configName as string) || '',
+);
+
 // 工具函数
-const convertCentsToYuan = (cents: any): string => {
+const formatMoney = (cents: any): string => {
   const amount = Number(cents) || 0;
   return (amount / 100).toFixed(2);
 };
 
-const convertSecondsToMonths = (seconds: any): string => {
+const formatDuration = (seconds: any): string => {
   const monthsInSeconds = 30 * 24 * 60 * 60;
   const months = Math.round(Number(seconds) / monthsInSeconds);
   return months > 0 ? `${months}个月` : '1个月';
 };
 
-// 配置映射常量
-const CONFIG_TYPE_MAPPING = {
-  1: {
-    configs: [
-      { defaultValue: 600, idPrefix: 'egold', title: '胡萝卜', type: 1 },
-      {
-        defaultValue: 1000,
-        idPrefix: 'golden_turnip',
-        title: '金萝卜',
-        type: 2,
-      },
-    ],
-    types: [1, 2],
+// 配置常量
+const CONFIG_MAPPINGS = {
+  SUBMIT: {
+    1: { egold: 1, golden_turnip: 2 },
+    2: { album_vip: 3, novel_vip: 5, svip: 4 },
   },
-  2: {
-    configs: [
-      {
-        defaultValue: 2_592_000,
-        idPrefix: 'album_vip',
-        title: 'VIP 广播剧',
-        type: 3,
-      },
-      { defaultValue: 2_592_000, idPrefix: 'svip', title: 'SVIP', type: 4 },
-      {
-        defaultValue: 2_592_000,
-        idPrefix: 'novel_vip',
-        title: 'VIP 小说',
-        type: 5,
-      },
-    ],
-    types: [3, 4, 5],
+  TYPES: {
+    1: {
+      configs: [
+        { defaultValue: 600, idPrefix: 'egold', title: '胡萝卜', type: 1 },
+        {
+          defaultValue: 1000,
+          idPrefix: 'golden_turnip',
+          title: '金萝卜',
+          type: 2,
+        },
+      ],
+    },
+    2: {
+      configs: [
+        {
+          defaultValue: 2_592_000,
+          idPrefix: 'album_vip',
+          title: 'VIP 广播剧',
+          type: 3,
+        },
+        { defaultValue: 2_592_000, idPrefix: 'svip', title: 'SVIP', type: 4 },
+        {
+          defaultValue: 2_592_000,
+          idPrefix: 'novel_vip',
+          title: 'VIP 小说',
+          type: 5,
+        },
+      ],
+    },
   },
-} as const;
-
-const SUBMIT_MAPPING = {
-  1: { egold: 1, golden_turnip: 2 },
-  2: { album_vip: 3, novel_vip: 5, svip: 4 },
 } as const;
 
 // 获取配置列表
 const fetchConfigList = async () => {
   try {
     const { items = [] } = await getAppRulesListApi({});
-    const currentRechargeType = route.query.activeKey === '1' ? 1 : 2;
+    const currentRechargeType = activeKey.value === '1' ? 1 : 2;
 
-    // 筛选并分组数据
     const filteredItems = items.filter(
       (item: any) => item.recharge_type === currentRechargeType,
     );
-    const osGroups = new Map<number, any[]>();
 
+    const osGroups = new Map<number, any[]>();
     filteredItems.forEach((item: any) => {
       const osKey = item.os;
       if (!osGroups.has(osKey)) osGroups.set(osKey, []);
       osGroups.get(osKey)!.push(item);
     });
 
-    // 构建配置结构
-    const groupedConfigs: any[] = [];
-    const configs =
-      CONFIG_TYPE_MAPPING[
-        currentRechargeType as keyof typeof CONFIG_TYPE_MAPPING
-      ].configs;
-
-    osGroups.forEach((osItems, osKey) => {
-      configs.forEach(({ defaultValue, idPrefix, title, type }) => {
-        const filteredItems = osItems.filter(
-          (item: any) => item.children_type === type,
-        );
-        if (filteredItems.length === 0) return;
-
-        const isRecharge = currentRechargeType === 1;
-        const osText = osKey === 1 ? '安卓' : 'IOS';
-
-        groupedConfigs.push({
-          id: `${idPrefix}_${osKey}`,
-          os: osKey,
-          recharge_type: currentRechargeType,
-          step: osKey,
-          title: `${osText}${isRecharge ? title : ` ${title}`}`,
-          children: filteredItems.map((item: any) => ({
-            type_num: isRecharge
-              ? item.type_num || defaultValue
-              : convertSecondsToMonths(item.type_num || defaultValue),
-            title,
-            money: convertCentsToYuan(item.money),
-            id: item.id,
-          })),
-          children_type: type,
-        });
-      });
-    });
-
+    const groupedConfigs = buildConfigStructure(osGroups, currentRechargeType);
     configList.value = groupedConfigs;
+
+    // 处理回显数据
+    handleDataEcho();
   } catch (error) {
     console.error('获取配置列表失败:', error);
     setDefaultConfig();
   }
 };
 
+// 构建配置结构
+const buildConfigStructure = (
+  osGroups: Map<number, any[]>,
+  rechargeType: number,
+) => {
+  const groupedConfigs: any[] = [];
+  const configs =
+    CONFIG_MAPPINGS.TYPES[rechargeType as keyof typeof CONFIG_MAPPINGS.TYPES]
+      .configs;
+
+  osGroups.forEach((osItems, osKey) => {
+    configs.forEach(({ defaultValue, idPrefix, title, type }) => {
+      const filteredItems = osItems.filter(
+        (item: any) => item.children_type === type,
+      );
+      if (filteredItems.length === 0) return;
+
+      const isRecharge = rechargeType === 1;
+      const osText = osKey === 1 ? '安卓' : 'IOS';
+
+      groupedConfigs.push({
+        id: `${idPrefix}_${osKey}`,
+        os: osKey,
+        recharge_type: rechargeType,
+        step: osKey,
+        title: `${osText}${isRecharge ? title : ` ${title}`}`,
+        children: filteredItems.map((item: any) => ({
+          type_num: isRecharge
+            ? item.type_num || defaultValue
+            : formatDuration(item.type_num || defaultValue),
+          title,
+          money: formatMoney(item.money),
+          id: item.id,
+        })),
+        children_type: type,
+      });
+    });
+  });
+
+  return groupedConfigs;
+};
+
+// 处理回显数据
+const handleDataEcho = () => {
+  if (!ruleModule.value) return;
+
+  configName.value = configNameParam.value;
+
+  const selectedIds: string[] = [];
+  Object.values(ruleModule.value).forEach((ids: any) => {
+    if (Array.isArray(ids)) {
+      selectedIds.push(...ids);
+    }
+  });
+
+  selectedConfigIds.value = selectedIds;
+};
+
 // 设置默认配置
 const setDefaultConfig = () => {
-  const isRecharge = route.query.activeKey === '1';
-  const defaultData = isRecharge
+  const isRecharge = activeKey.value === '1';
+  const defaultConfigs = isRecharge
     ? [
         {
           id: 'egold_1',
@@ -234,7 +273,7 @@ const setDefaultConfig = () => {
         },
       ];
 
-  configList.value = defaultData;
+  configList.value = defaultConfigs;
 };
 
 // 计算属性
@@ -250,23 +289,21 @@ const isLastStep = computed(
   () => allSteps.value.indexOf(currentStep.value) === allSteps.value.length - 1,
 );
 
-// 步骤控制
-const handlePrevStep = () => {
-  const currentIndex = allSteps.value.indexOf(currentStep.value);
-  if (currentIndex > 0) {
-    currentStep.value = allSteps.value[currentIndex - 1];
-  }
-};
+const canSubmit = computed(
+  () => selectedConfigIds.value.length > 0 && configName.value.trim(),
+);
 
-const handleNextStep = () => {
+// 事件处理
+const handleStepChange = (direction: 'next' | 'prev') => {
   const currentIndex = allSteps.value.indexOf(currentStep.value);
-  if (currentIndex < allSteps.value.length - 1) {
+  if (direction === 'prev' && currentIndex > 0) {
+    currentStep.value = allSteps.value[currentIndex - 1];
+  } else if (direction === 'next' && currentIndex < allSteps.value.length - 1) {
     currentStep.value = allSteps.value[currentIndex + 1];
   }
 };
 
-// 配置选择
-const handleConfigClick = (id: string) => {
+const toggleConfigSelection = (id: string) => {
   const index = selectedConfigIds.value.indexOf(id);
   if (index === -1) {
     selectedConfigIds.value.push(id);
@@ -275,30 +312,27 @@ const handleConfigClick = (id: string) => {
   }
 };
 
-// 提交数据
+// 提交处理
 const handleSubmit = async () => {
+  if (!configName.value.trim()) {
+    message.error('请填写名字');
+    return;
+  }
+
   try {
-    // 验证配置名称
-    if (!configName.value.trim()) {
-      message.error('请填写名字');
-      return;
-    }
-
-    const currentRechargeType = Number.parseInt(
-      route.query.activeKey as string,
-    );
+    const currentRechargeType = Number.parseInt(activeKey.value);
     const mapping =
-      SUBMIT_MAPPING[currentRechargeType as keyof typeof SUBMIT_MAPPING];
+      CONFIG_MAPPINGS.SUBMIT[
+        currentRechargeType as keyof typeof CONFIG_MAPPINGS.SUBMIT
+      ];
 
-    // 收集选中配置的类型信息
     const selectedConfigs = configList.value.flatMap((config) =>
       config.children
         .filter((child: any) => selectedConfigIds.value.includes(child.id))
         .map((child: any) => ({ id: child.id, type: config.children_type })),
     );
 
-    // 按类型分组
-    const ruleModule = Object.fromEntries(
+    const ruleModuleData = Object.fromEntries(
       Object.entries(mapping)
         .map(([key, type]) => [
           key,
@@ -312,22 +346,31 @@ const handleSubmit = async () => {
     const submitData = {
       name: configName.value.trim(),
       recharge_type: currentRechargeType,
-      rule_module: ruleModule,
+      rule_module: ruleModuleData,
     };
 
     await createAppRulesTemplateApi(submitData);
 
-    // 提交成功后跳转
     router.push({
       name: 'AppRulesConfig',
-      query: {
-        activeKey: route.query.activeKey,
-      },
+      params: { activeKey: activeKey.value },
     });
   } catch (error) {
     console.error('提交失败:', error);
+    message.error('提交失败，请重试');
   }
 };
+
+// 监听路由参数变化
+watch(
+  () => route.params,
+  () => {
+    if (route.name === 'AppRulesDetail') {
+      fetchConfigList();
+    }
+  },
+  { immediate: true },
+);
 
 onMounted(() => {
   fetchConfigList();
@@ -349,7 +392,7 @@ onMounted(() => {
       <div class="mb-6 flex justify-center gap-4">
         <Button
           :disabled="allSteps.indexOf(currentStep) === 0"
-          @click="handlePrevStep"
+          @click="handleStepChange('prev')"
         >
           上一步
         </Button>
@@ -357,14 +400,14 @@ onMounted(() => {
         <Button
           v-if="!isLastStep"
           :disabled="allSteps.indexOf(currentStep) === allSteps.length - 1"
-          @click="handleNextStep"
+          @click="handleStepChange('next')"
         >
           下一步
         </Button>
         <Button
           v-else
           type="primary"
-          :disabled="selectedConfigIds.length === 0"
+          :disabled="!canSubmit"
           @click="handleSubmit"
         >
           提交
@@ -391,7 +434,7 @@ onMounted(() => {
             <div
               class="relative flex cursor-pointer items-center justify-evenly rounded border py-6"
               :class="{ 'selected-card': selectedConfigIds.includes(child.id) }"
-              @click="handleConfigClick(child.id)"
+              @click="toggleConfigSelection(child.id)"
             >
               <div
                 v-if="selectedConfigIds.includes(child.id)"

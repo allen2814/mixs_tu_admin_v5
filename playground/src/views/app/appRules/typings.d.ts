@@ -20,7 +20,9 @@ interface AppRulesInfo {
   id: number;
   invalid_date: string;
   is_default: number;
+  money: number;
   name: string;
+  original_price: number;
   os: number;
   recharge_type: number;
   remark: null | string;

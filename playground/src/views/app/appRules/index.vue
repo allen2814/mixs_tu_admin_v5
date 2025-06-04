@@ -5,16 +5,17 @@ import type { AppRulesInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useRouter } from 'vue-router';
 
 import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getAppRulesListApi } from '#/api';
 
-import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
+
+const router = useRouter();
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -28,28 +29,41 @@ const gridOptions: VxeGridProps<AppRulesInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await getAppRulesListApi({
+        const result = await getAppRulesListApi({
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
         });
+
+        return result;
       },
     },
   },
 };
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
-const [Modal, modalApi] = useVbenModal({
-  connectedComponent: ExtraModal,
-});
+const [Grid] = useVbenVxeGrid({ formOptions, gridOptions });
 
-const openModal = (isUpdate: boolean, row: AppRulesInfo) => {
-  modalApi.setData({
-    isUpdate,
-    reload: query,
-    row,
+// 编辑规则 - 跳转到配置详情页
+const handleEditRule = (row: AppRulesInfo) => {
+  router.push({
+    name: 'AppRulesDetail',
+    params: {
+      activeKey: row.recharge_type?.toString() || '1',
+      configName: row.name || '',
+      ruleId: row.id?.toString() || '',
+      ruleModule: JSON.stringify(row.rule_module || {}),
+    },
   });
-  modalApi.open();
+};
+
+// 创建新规则 - 跳转到配置页面
+const handleCreateRule = () => {
+  router.push({
+    name: 'AppRulesConfig',
+    params: {
+      activeKey: '1', // 默认选择第一个tab
+    },
+  });
 };
 </script>
 
@@ -58,16 +72,14 @@ const openModal = (isUpdate: boolean, row: AppRulesInfo) => {
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
-          <Button type="primary" @click="openModal(false, {} as AppRulesInfo)">
-            创建规则
-          </Button>
+          <Button type="primary" @click="handleCreateRule"> 创建规则 </Button>
         </template>
         <template #action="{ row }">
           <Button
             key="list-app-activity-update"
             class="anticon"
             type="link"
-            @click="openModal(true, row)"
+            @click="handleEditRule(row)"
             v-access:code="['featured:activity:update']"
           >
             编辑
@@ -75,7 +87,6 @@ const openModal = (isUpdate: boolean, row: AppRulesInfo) => {
         </template>
       </Grid>
     </Page>
-    <Modal />
   </div>
 </template>
 
