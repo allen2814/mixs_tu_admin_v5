@@ -254,126 +254,310 @@ const handleTabChange = (key: string) => {
 
 const fetchInit = async () => {
   try {
-    const { items = [] } = await getAppRulesTemplateListApi({});
+    const response = await getAppRulesTemplateListApi({});
+
+    // 安全获取数据，确保结构正确
+    const items = Array.isArray(response?.items) ? response.items : [];
 
     // 根据返回的数组长度判断是否有配置数据
     hasConfigData.value = items.length > 0;
 
     if (hasConfigData.value) {
-      // 按类型分离数据
+      // 按类型分离数据，添加类型检查
       const memberItems = items.filter(
-        (item: any) => item.recharge_type === RECHARGE_TYPE.MEMBER,
+        (item: any) =>
+          item &&
+          typeof item === 'object' &&
+          item.recharge_type === RECHARGE_TYPE.MEMBER,
       );
       const rechargeItems = items.filter(
-        (item: any) => item.recharge_type === RECHARGE_TYPE.RECHARGE,
+        (item: any) =>
+          item &&
+          typeof item === 'object' &&
+          item.recharge_type === RECHARGE_TYPE.RECHARGE,
       );
 
-      // 处理配置数据
-      memberConfigList.value = processMemberConfigData(memberItems);
-      rechargeConfigList.value = processRechargeConfigData(rechargeItems);
+      // 处理配置数据，添加错误处理
+      try {
+        memberConfigList.value = processMemberConfigData(memberItems);
+      } catch (error) {
+        console.error('处理会员配置数据失败:', error);
+        memberConfigList.value = [];
+      }
+
+      try {
+        rechargeConfigList.value = processRechargeConfigData(rechargeItems);
+      } catch (error) {
+        console.error('处理充值配置数据失败:', error);
+        rechargeConfigList.value = [];
+      }
     }
   } catch (error) {
     console.error('获取配置数据失败:', error);
     hasConfigData.value = false;
+    // 重置为默认配置
+    memberConfigList.value = createDefaultMemberConfigList();
+    rechargeConfigList.value = createDefaultRechargeConfigList();
   }
 };
 
-// 处理会员配置数据
+// 处理会员配置数据 - 添加防报错
 const processMemberConfigData = (items: any[]): MemberConfigItem[] => {
-  return items.map((item) => {
-    const ruleModule = item.rule_module || {};
-    const rechargeOptions = createMemberRechargeOptions(ruleModule);
+  if (!Array.isArray(items)) {
+    console.warn('会员配置数据不是数组格式');
+    return [];
+  }
 
-    return {
-      content: item.content || 'card content',
-      id: item.id,
-      is_default: item.is_default,
-      rechargeOptions,
-      rechargeType: 'albumVip',
-      status: item.status,
-      title: item.title || item.name || '模板',
-    };
-  });
+  return items
+    .map((item) => {
+      try {
+        // 安全获取和验证数据
+        const safeItem = item || {};
+        const ruleModule = safeItem.rule_module || {};
+        const rechargeOptions = createMemberRechargeOptions(ruleModule);
+
+        return {
+          content: String(safeItem.content || 'card content'),
+          id:
+            safeItem.id ||
+            `member_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`,
+          is_default: Number(safeItem.is_default) || 0,
+          rechargeOptions,
+          rechargeType: 'albumVip' as const,
+          status: Number(safeItem.status) || 0,
+          title: String(safeItem.title || safeItem.name || '模板'),
+        };
+      } catch (error) {
+        console.error('处理单个会员配置项失败:', error, item);
+        // 返回默认配置项
+        return {
+          content: 'card content',
+          id: `member_error_${Date.now()}`,
+          is_default: 0,
+          rechargeOptions: createDefaultMemberOptions(),
+          rechargeType: 'albumVip' as const,
+          status: 0,
+          title: '配置错误',
+        };
+      }
+    })
+    .filter(Boolean); // 过滤掉可能的null/undefined项
 };
 
-// 处理充值配置数据
+// 处理充值配置数据 - 添加防报错
 const processRechargeConfigData = (items: any[]): RechargeConfigItem[] => {
-  return items.map((item) => {
-    const ruleModule = item.rule_module || {};
-    const rechargeOptions = createRechargeOptions(ruleModule);
+  if (!Array.isArray(items)) {
+    console.warn('充值配置数据不是数组格式');
+    return [];
+  }
 
-    return {
-      content: item.content || 'card content',
-      id: item.id,
-      is_default: item.is_default,
-      rechargeOptions,
-      rechargeType: 'goldCarrot',
-      status: item.status,
-      title: item.title || item.name || '模板',
-    };
-  });
+  return items
+    .map((item) => {
+      try {
+        // 安全获取和验证数据
+        const safeItem = item || {};
+        const ruleModule = safeItem.rule_module || {};
+        const rechargeOptions = createRechargeOptions(ruleModule);
+
+        return {
+          content: String(safeItem.content || 'card content'),
+          id:
+            safeItem.id ||
+            `recharge_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`,
+          is_default: Number(safeItem.is_default) || 0,
+          rechargeOptions,
+          rechargeType: 'goldCarrot' as const,
+          status: Number(safeItem.status) || 0,
+          title: String(safeItem.title || safeItem.name || '模板'),
+        };
+      } catch (error) {
+        console.error('处理单个充值配置项失败:', error, item);
+        // 返回默认配置项
+        return {
+          content: 'card content',
+          id: `recharge_error_${Date.now()}`,
+          is_default: 0,
+          rechargeOptions: createDefaultRechargeOptions(),
+          rechargeType: 'goldCarrot' as const,
+          status: 0,
+          title: '配置错误',
+        };
+      }
+    })
+    .filter(Boolean); // 过滤掉可能的null/undefined项
 };
 
-// 创建会员充值选项
+// 创建会员充值选项 - 添加防报错
 const createMemberRechargeOptions = (
   ruleModule: any,
 ): MemberRechargeOption[] => {
-  const albumVipRule = ruleModule.album_vip_rule || [];
-  const novelVipRule = ruleModule.novel_vip_rule || [];
-  const svipRule = ruleModule.svip_rule || [];
+  try {
+    // 安全获取数据，提供默认值
+    const safeRuleModule = ruleModule || {};
+    const albumVipRule = Array.isArray(safeRuleModule.album_vip_rule)
+      ? safeRuleModule.album_vip_rule
+      : [];
+    const novelVipRule = Array.isArray(safeRuleModule.novel_vip_rule)
+      ? safeRuleModule.novel_vip_rule
+      : [];
+    const svipRule = Array.isArray(safeRuleModule.svip_rule)
+      ? safeRuleModule.svip_rule
+      : [];
 
-  const maxLength = Math.max(
-    albumVipRule.length,
-    novelVipRule.length,
-    svipRule.length,
-  );
+    const validOptions: MemberRechargeOption[] = [];
 
-  return Array.from({ length: maxLength }, (_, i) => {
-    const albumItem = albumVipRule[i] || {};
-    const novelItem = novelVipRule[i] || {};
-    const svipItem = svipRule[i] || {};
-
-    return {
-      albumVipPrice: albumItem.money || '0.00',
-      albumVipTitle: albumItem.title || '会员套餐',
-      novelVipPrice: novelItem.money || '0.00',
-      novelVipTitle: novelItem.title || '会员套餐',
-      oldPrice: '',
-      oldPriceFooter: false,
-      price: albumItem.money || novelItem.money || svipItem.money || '0.00',
-      showFooterPrice: false,
-      showTag: false,
-      svipPrice: svipItem.money || '0.00',
-      svipTitle: svipItem.title || '会员套餐',
-      tagBgColor: '#ff936f',
-      tagText: '',
-      title: albumItem.title || novelItem.title || svipItem.title || '会员套餐',
+    // 格式化价格函数 - 除以100
+    const formatPrice = (price: any): string => {
+      const numPrice = Number(price);
+      if (Number.isNaN(numPrice) || numPrice === 0) return '';
+      return (numPrice / 100).toFixed(2);
     };
-  });
+
+    // 处理 VIP 广播剧规则
+    albumVipRule.forEach((albumItem: any) => {
+      if (albumItem && (albumItem.money || albumItem.title)) {
+        validOptions.push({
+          albumVipPrice: formatPrice(albumItem.money),
+          albumVipTitle: String(albumItem.title || ''),
+          novelVipPrice: '', // 其他类型留空
+          novelVipTitle: '',
+          oldPrice: '',
+          oldPriceFooter: false,
+          price: formatPrice(albumItem.money),
+          showFooterPrice: false,
+          showTag: false,
+          svipPrice: '', // 其他类型留空
+          svipTitle: '',
+          tagBgColor: '#ff936f',
+          tagText: '',
+          title: String(albumItem.title || ''),
+        });
+      }
+    });
+
+    // 处理 VIP 小说规则
+    novelVipRule.forEach((novelItem: any) => {
+      if (novelItem && (novelItem.money || novelItem.title)) {
+        validOptions.push({
+          albumVipPrice: '', // 其他类型留空
+          albumVipTitle: '',
+          novelVipPrice: formatPrice(novelItem.money),
+          novelVipTitle: String(novelItem.title || ''),
+          oldPrice: '',
+          oldPriceFooter: false,
+          price: formatPrice(novelItem.money),
+          showFooterPrice: false,
+          showTag: false,
+          svipPrice: '', // 其他类型留空
+          svipTitle: '',
+          tagBgColor: '#ff936f',
+          tagText: '',
+          title: String(novelItem.title || ''),
+        });
+      }
+    });
+
+    // 处理 SVIP 规则
+    svipRule.forEach((svipItem: any) => {
+      if (svipItem && (svipItem.money || svipItem.title)) {
+        validOptions.push({
+          albumVipPrice: '', // 其他类型留空
+          albumVipTitle: '',
+          novelVipPrice: '', // 其他类型留空
+          novelVipTitle: '',
+          oldPrice: '',
+          oldPriceFooter: false,
+          price: formatPrice(svipItem.money),
+          showFooterPrice: false,
+          showTag: false,
+          svipPrice: formatPrice(svipItem.money),
+          svipTitle: String(svipItem.title || ''),
+          tagBgColor: '#ff936f',
+          tagText: '',
+          title: String(svipItem.title || ''),
+        });
+      }
+    });
+
+    return validOptions;
+  } catch (error) {
+    console.error('创建会员充值选项失败:', error);
+    return []; // 出错时返回空数组而不是默认选项
+  }
 };
 
-// 创建充值选项
+// 创建充值选项 - 添加防报错
 const createRechargeOptions = (ruleModule: any): CarrotRechargeOption[] => {
-  const egoldRule = ruleModule.egold_rule || [];
-  const goldenTurnipRule = ruleModule.golden_turnip_rule || [];
+  try {
+    // 安全获取数据，提供默认值
+    const safeRuleModule = ruleModule || {};
+    const egoldRule = Array.isArray(safeRuleModule.egold_rule)
+      ? safeRuleModule.egold_rule
+      : [];
+    const goldenTurnipRule = Array.isArray(safeRuleModule.golden_turnip_rule)
+      ? safeRuleModule.golden_turnip_rule
+      : [];
 
-  const maxLength = Math.max(egoldRule.length, goldenTurnipRule.length);
+    const maxLength = Math.max(egoldRule.length, goldenTurnipRule.length);
 
-  return Array.from({ length: maxLength }, (_, i) => {
-    const egoldItem = egoldRule[i] || {};
-    const goldenItem = goldenTurnipRule[i] || {};
+    // 如果所有数组都为空，返回空数组而不是默认选项
+    if (maxLength === 0) {
+      return [];
+    }
 
-    return {
-      carrot: egoldItem.original_price || 0,
-      carrotPrice: egoldItem.money || '0.00',
-      goldCarrot: goldenItem.original_price || 0,
-      goldCarrotPrice: goldenItem.money || '0.00',
-      price: goldenItem.money || egoldItem.money || '0.00',
-      showTag: false,
-      tagBgColor: '#ff936f',
-      tagText: '',
-    };
-  });
+    const validOptions: CarrotRechargeOption[] = [];
+
+    for (let i = 0; i < maxLength; i++) {
+      try {
+        const egoldItem = egoldRule[i] || {};
+        const goldenItem = goldenTurnipRule[i] || {};
+
+        // 检查是否有任何有效数据
+        const hasEgoldData = egoldItem.money || egoldItem.original_price;
+        const hasGoldenData = goldenItem.money || goldenItem.original_price;
+
+        // 只有当至少有一个类型有数据时才创建选项
+        if (hasEgoldData || hasGoldenData) {
+          // 格式化价格函数 - 除以100
+          const formatPrice = (price: any): string => {
+            const numPrice = Number(price);
+            if (Number.isNaN(numPrice) || numPrice === 0) return '0.00';
+            return (numPrice / 100).toFixed(2);
+          };
+
+          const option: CarrotRechargeOption = {
+            carrot: Number(egoldItem.original_price) || 0,
+            carrotPrice: formatPrice(egoldItem.money),
+            goldCarrot: Number(goldenItem.original_price) || 0,
+            goldCarrotPrice: formatPrice(goldenItem.money),
+            price: formatPrice(goldenItem.money || egoldItem.money),
+            showTag: false,
+            tagBgColor: '#ff936f',
+            tagText: '',
+          };
+
+          // 只有当有实际数据时才添加
+          if (
+            option.carrot > 0 ||
+            option.goldCarrot > 0 ||
+            Number.parseFloat(option.carrotPrice) > 0 ||
+            Number.parseFloat(option.goldCarrotPrice) > 0
+          ) {
+            validOptions.push(option);
+          }
+        }
+      } catch (itemError) {
+        console.error('处理充值选项项失败:', itemError);
+        // 发生错误时不添加任何项目，继续处理下一个
+        continue;
+      }
+    }
+
+    return validOptions;
+  } catch (error) {
+    console.error('创建充值选项失败:', error);
+    return []; // 出错时返回空数组而不是默认选项
+  }
 };
 
 // 点击添加按钮跳转到配置详情页
@@ -402,6 +586,60 @@ const handleUpdateRechargeConfig = (
 ) => {
   rechargeConfigList.value[index] = config;
 };
+
+// 创建默认会员配置列表
+function createDefaultMemberConfigList(): MemberConfigItem[] {
+  return [
+    {
+      content: 'card content',
+      id: DEFAULT_CONFIGS.MEMBER_DEFAULT,
+      rechargeOptions: createDefaultMemberOptions(),
+      rechargeType: 'albumVip',
+      title: '默认配置',
+    },
+    {
+      content: 'card content',
+      id: DEFAULT_CONFIGS.MEMBER_CUSTOM_1,
+      rechargeOptions: createDefaultMemberOptions(),
+      rechargeType: 'albumVip',
+      title: '自定义配置1',
+    },
+    {
+      content: 'card content',
+      id: DEFAULT_CONFIGS.MEMBER_CUSTOM_2,
+      rechargeOptions: createDefaultMemberOptions(),
+      rechargeType: 'albumVip',
+      title: '自定义配置2',
+    },
+  ];
+}
+
+// 创建默认充值配置列表
+function createDefaultRechargeConfigList(): RechargeConfigItem[] {
+  return [
+    {
+      content: 'card content',
+      id: DEFAULT_CONFIGS.RECHARGE_DEFAULT,
+      rechargeOptions: createDefaultRechargeOptions(),
+      rechargeType: 'goldCarrot',
+      title: '默认配置',
+    },
+    {
+      content: 'card content',
+      id: DEFAULT_CONFIGS.RECHARGE_CUSTOM_1,
+      rechargeOptions: createDefaultRechargeOptions(),
+      rechargeType: 'goldCarrot',
+      title: '自定义配置1',
+    },
+    {
+      content: 'card content',
+      id: DEFAULT_CONFIGS.RECHARGE_CUSTOM_2,
+      rechargeOptions: createDefaultRechargeOptions(),
+      rechargeType: 'goldCarrot',
+      title: '自定义配置2',
+    },
+  ];
+}
 </script>
 
 <template>
@@ -411,6 +649,13 @@ const handleUpdateRechargeConfig = (
       :active-tab-key="activeKey"
       @tab-change="handleTabChange"
     >
+      <template #actions>
+        <Button type="primary" @click="handleAddConfig">
+          <PlusOutlined />
+          添加配置
+        </Button>
+      </template>
+
       <!-- 有配置数据时显示ConfigCard -->
       <ConfigCard
         v-if="hasConfigData"
@@ -423,34 +668,19 @@ const handleUpdateRechargeConfig = (
         @update-recharge-config="handleUpdateRechargeConfig"
       />
 
-      <!-- 配置少于3个时显示添加按钮 -->
+      <!-- 无配置数据时显示提示 -->
       <div
-        v-if="
-          !hasConfigData ||
-          (activeKey === '1' && rechargeConfigList.length < 3) ||
-          (activeKey === '2' && memberConfigList.length < 3)
-        "
-        class="flex flex-col items-center justify-center"
-        :class="hasConfigData ? 'mt-4' : 'py-20'"
+        v-else
+        class="flex flex-col items-center justify-center py-20 text-center"
       >
-        <Button
-          type="dashed"
-          size="large"
-          class="flex flex-col items-center justify-center text-gray-400 hover:border-blue-500 hover:text-blue-500"
-          :class="hasConfigData ? 'h-40 w-40' : 'h-60 w-60'"
-          @click="handleAddConfig"
-        >
-          <PlusOutlined
-            class="mb-2"
-            :class="hasConfigData ? 'text-2xl' : 'text-4xl'"
-          />
-          <span :class="hasConfigData ? 'text-base' : 'text-lg'">添加配置</span>
-        </Button>
-        <p v-if="!hasConfigData" class="mt-4 text-base text-gray-500">
+        <div class="mb-4 text-4xl text-gray-300">
+          <PlusOutlined />
+        </div>
+        <p class="text-lg text-gray-500">
           {{
             activeKey === '1'
-              ? '暂无充值配置，点击添加'
-              : '暂无会员配置，点击添加'
+              ? '暂无充值配置，点击右上角添加'
+              : '暂无会员配置，点击右上角添加'
           }}
         </p>
       </div>

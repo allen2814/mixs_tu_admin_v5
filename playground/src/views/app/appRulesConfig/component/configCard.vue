@@ -107,44 +107,69 @@ const selectedConfigId = ref<null | number | string>(null);
 
 // 根据 activeKey 计算当前配置列表
 const configList = computed(() => {
-  return props.activeKey === '2'
-    ? props.memberConfigList
-    : props.rechargeConfigList;
+  try {
+    if (props.activeKey === '2') {
+      return Array.isArray(props.memberConfigList)
+        ? props.memberConfigList
+        : [];
+    }
+    return Array.isArray(props.rechargeConfigList)
+      ? props.rechargeConfigList
+      : [];
+  } catch (error) {
+    console.error('获取配置列表失败:', error);
+    return [];
+  }
 });
 
 // 计算应该选中的配置项
 const autoSelectedConfigId = computed(() => {
-  const array = configList.value;
+  try {
+    const array = configList.value;
 
-  // 检查是否有status和is_default相等的情况
-  const hasEqualStatusDefault = array.some(
-    (item) =>
-      item.status !== undefined &&
-      item.is_default !== undefined &&
-      item.status === item.is_default,
-  );
+    if (!Array.isArray(array) || array.length === 0) {
+      return null;
+    }
 
-  // 根据条件选择配置项
-  const selectedItem = hasEqualStatusDefault
-    ? array.find((item) => item.is_default === 1) // 如果存在相等的情况，选中is_default为1的那一条
-    : array.find(
-        (
-          item, // 如果不相等，选中第一个status !== is_default的那一条
-        ) =>
-          item.status !== undefined &&
-          item.is_default !== undefined &&
-          item.status !== item.is_default,
-      );
+    // 检查是否有status和is_default相等的情况
+    const hasEqualStatusDefault = array.some(
+      (item) =>
+        item &&
+        typeof item === 'object' &&
+        item.status !== undefined &&
+        item.is_default !== undefined &&
+        item.status === item.is_default,
+    );
 
-  return selectedItem?.id || null;
+    // 根据条件选择配置项
+    const selectedItem = hasEqualStatusDefault
+      ? array.find((item) => item && item.is_default === 1) // 如果存在相等的情况，选中is_default为1的那一条
+      : array.find(
+          (item) =>
+            item &&
+            typeof item === 'object' &&
+            item.status !== undefined &&
+            item.is_default !== undefined &&
+            item.status !== item.is_default,
+        );
+
+    return selectedItem?.id || null;
+  } catch (error) {
+    console.error('计算自动选中配置失败:', error);
+    return null;
+  }
 });
 
 // 监听自动选中的配置变化
 watch(
   autoSelectedConfigId,
   (newId) => {
-    if (newId !== null) {
-      selectedConfigId.value = newId;
+    try {
+      if (newId !== null && newId !== undefined) {
+        selectedConfigId.value = newId;
+      }
+    } catch (error) {
+      console.error('设置选中配置失败:', error);
     }
   },
   { immediate: true },
@@ -152,13 +177,61 @@ watch(
 
 // 点击配置卡片
 const handleConfigClick = (configId: number | string) => {
-  selectedConfigId.value = configId;
+  try {
+    if (configId !== null && configId !== undefined) {
+      selectedConfigId.value = configId;
+    }
+  } catch (error) {
+    console.error('处理配置点击失败:', error);
+  }
 };
 
-// 根据ID获取充值选项
+// 根据ID获取充值选项 - 添加类型过滤
 const getRechargeOptionsById = (configId: number | string) => {
-  const config = configList.value.find((item) => item.id === configId);
-  return config ? config.rechargeOptions : [];
+  try {
+    if (!configId) return [];
+
+    const config = configList.value.find(
+      (item) => item && item.id === configId,
+    );
+    if (!config || !Array.isArray(config.rechargeOptions)) return [];
+
+    // 如果是会员配置，需要根据rechargeType过滤选项
+    if (isMemberConfig.value) {
+      return config.rechargeOptions.filter((option: any) => {
+        switch (config.rechargeType) {
+          case 'albumVip': {
+            // 必须有价格或标题，且价格不为空字符串
+            return (
+              (option.albumVipPrice && option.albumVipPrice !== '') ||
+              (option.albumVipTitle && option.albumVipTitle !== '')
+            );
+          }
+          case 'storyVip': {
+            return (
+              (option.novelVipPrice && option.novelVipPrice !== '') ||
+              (option.novelVipTitle && option.novelVipTitle !== '')
+            );
+          }
+          case 'svip': {
+            return (
+              (option.svipPrice && option.svipPrice !== '') ||
+              (option.svipTitle && option.svipTitle !== '')
+            );
+          }
+          default: {
+            return false;
+          }
+        }
+      });
+    }
+
+    // 充值配置直接返回所有选项
+    return config.rechargeOptions;
+  } catch (error) {
+    console.error('获取充值选项失败:', error, configId);
+    return [];
+  }
 };
 
 // 是否是会员配置
@@ -256,39 +329,67 @@ const handleRechargeTypeChange = (
   }
 };
 
-// 根据会员类型获取显示价格
+// 根据会员类型获取显示价格 - 添加价格格式化
 const getDisplayPrice = (option: any, rechargeType: string) => {
-  switch (rechargeType) {
-    case 'albumVip': {
-      return option.albumVipPrice || option.price;
+  try {
+    let price = '';
+    switch (rechargeType) {
+      case 'albumVip': {
+        price = option.albumVipPrice || '';
+        break;
+      }
+      case 'storyVip': {
+        price = option.novelVipPrice || '';
+        break;
+      }
+      case 'svip': {
+        price = option.svipPrice || '';
+        break;
+      }
+      default: {
+        price = option.price || '';
+        break;
+      }
     }
-    case 'storyVip': {
-      return option.novelVipPrice || option.price;
+
+    // 如果价格为空，返回默认值
+    if (!price) return '0.00';
+
+    // 如果价格已经是格式化后的字符串（小数点格式），直接返回
+    if (typeof price === 'string' && price.includes('.')) {
+      return price;
     }
-    case 'svip': {
-      return option.svipPrice || option.price;
-    }
-    default: {
-      return option.price;
-    }
+
+    // 否则按照原来的逻辑处理（除以100）
+    const numPrice = Number(price);
+    if (Number.isNaN(numPrice) || numPrice === 0) return '0.00';
+    return (numPrice / 100).toFixed(2);
+  } catch (error) {
+    console.error('获取显示价格失败:', error, option, rechargeType);
+    return '0.00';
   }
 };
 
-// 根据会员类型获取显示标题
+// 根据会员类型获取显示标题 - 添加标题过滤
 const getDisplayTitle = (option: any, rechargeType: string) => {
-  switch (rechargeType) {
-    case 'albumVip': {
-      return option.albumVipTitle || option.title;
+  try {
+    switch (rechargeType) {
+      case 'albumVip': {
+        return option.albumVipTitle || '';
+      }
+      case 'storyVip': {
+        return option.novelVipTitle || '';
+      }
+      case 'svip': {
+        return option.svipTitle || '';
+      }
+      default: {
+        return option.title || '';
+      }
     }
-    case 'storyVip': {
-      return option.novelVipTitle || option.title;
-    }
-    case 'svip': {
-      return option.svipTitle || option.title;
-    }
-    default: {
-      return option.title;
-    }
+  } catch (error) {
+    console.error('获取显示标题失败:', error, option, rechargeType);
+    return '';
   }
 };
 </script>
@@ -380,7 +481,10 @@ const getDisplayTitle = (option: any, rechargeType: string) => {
           </div>
 
           <!-- 会员配置：充值选项 -->
-          <div v-if="isMemberConfig" class="mt-10 flex flex-wrap">
+          <div
+            v-if="isMemberConfig && getRechargeOptionsById(item.id).length > 0"
+            class="mt-10 flex flex-wrap"
+          >
             <CardGrid
               v-for="(option, rechargeIndex) in getRechargeOptionsById(item.id)"
               :key="rechargeIndex"
@@ -421,8 +525,23 @@ const getDisplayTitle = (option: any, rechargeType: string) => {
             </CardGrid>
           </div>
 
+          <!-- 会员配置：无数据提示 -->
+          <div
+            v-if="
+              isMemberConfig && getRechargeOptionsById(item.id).length === 0
+            "
+            class="mt-10 flex items-center justify-center py-8 text-gray-400"
+          >
+            <div class="text-center">
+              <div class="text-lg">暂无配置数据</div>
+            </div>
+          </div>
+
           <!-- 充值配置：萝卜充值选项 -->
-          <div v-if="!isMemberConfig" class="flex flex-wrap">
+          <div
+            v-if="!isMemberConfig && getRechargeOptionsById(item.id).length > 0"
+            class="flex flex-wrap"
+          >
             <CardGrid
               v-for="(option, rechargeIndex) in getRechargeOptionsById(item.id)"
               :key="rechargeIndex"
@@ -453,6 +572,18 @@ const getDisplayTitle = (option: any, rechargeType: string) => {
                 </div>
               </div>
             </CardGrid>
+          </div>
+
+          <!-- 充值配置：无数据提示 -->
+          <div
+            v-if="
+              !isMemberConfig && getRechargeOptionsById(item.id).length === 0
+            "
+            class="flex items-center justify-center py-8 text-gray-400"
+          >
+            <div class="text-center">
+              <div class="text-lg">暂无配置数据</div>
+            </div>
           </div>
         </Card>
       </Col>
