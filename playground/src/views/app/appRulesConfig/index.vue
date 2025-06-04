@@ -52,6 +52,9 @@ interface ButtonConfig {
 
 interface BaseConfigItem {
   content: string;
+  id: number | string;
+  is_default?: number;
+  status?: number;
   title: string;
 }
 
@@ -64,6 +67,21 @@ interface RechargeConfigItem extends BaseConfigItem {
   rechargeOptions: CarrotRechargeOption[];
   rechargeType: 'carrot' | 'goldCarrot';
 }
+
+// 常量定义
+const RECHARGE_TYPE = {
+  MEMBER: 2,
+  RECHARGE: 1,
+} as const;
+
+const DEFAULT_CONFIGS = {
+  MEMBER_CUSTOM_1: 'member_custom_1',
+  MEMBER_CUSTOM_2: 'member_custom_2',
+  MEMBER_DEFAULT: 'member_default_1',
+  RECHARGE_CUSTOM_1: 'recharge_custom_1',
+  RECHARGE_CUSTOM_2: 'recharge_custom_2',
+  RECHARGE_DEFAULT: 'recharge_default_1',
+} as const;
 
 const router = useRouter();
 const route = useRoute();
@@ -146,70 +164,22 @@ const rechargeSwitchButtons: ButtonConfig[] = [
 const memberConfigList = ref<MemberConfigItem[]>([
   {
     content: 'card content',
-    rechargeOptions: [
-      {
-        albumVipPrice: '24.00',
-        albumVipTitle: '连续包月',
-        novelVipPrice: '28.00',
-        novelVipTitle: '1个月',
-        oldPrice: '24.00',
-        oldPriceFooter: true,
-        price: '28.00',
-        showFooterPrice: true,
-        showTag: false,
-        svipPrice: '28.00',
-        svipTitle: 'SVIP',
-        tagBgColor: '#ff936f',
-        tagText: '',
-        title: '连续包月',
-      },
-    ],
+    id: DEFAULT_CONFIGS.MEMBER_DEFAULT,
+    rechargeOptions: createDefaultMemberOptions(),
     rechargeType: 'albumVip',
     title: '默认配置',
   },
   {
     content: 'card content',
-    rechargeOptions: [
-      {
-        albumVipPrice: '24.00',
-        albumVipTitle: '连续包月',
-        novelVipPrice: '28.00',
-        novelVipTitle: '1个月',
-        oldPrice: '24.00',
-        oldPriceFooter: true,
-        price: '28.00',
-        showFooterPrice: true,
-        showTag: false,
-        svipPrice: '28.00',
-        svipTitle: 'SVIP',
-        tagBgColor: '#ff936f',
-        tagText: '',
-        title: '连续包月',
-      },
-    ],
+    id: DEFAULT_CONFIGS.MEMBER_CUSTOM_1,
+    rechargeOptions: createDefaultMemberOptions(),
     rechargeType: 'albumVip',
     title: '自定义配置1',
   },
   {
     content: 'card content',
-    rechargeOptions: [
-      {
-        albumVipPrice: '24.00',
-        albumVipTitle: '连续包月',
-        novelVipPrice: '28.00',
-        novelVipTitle: '1个月',
-        oldPrice: '24.00',
-        oldPriceFooter: true,
-        price: '28.00',
-        showFooterPrice: true,
-        showTag: false,
-        svipPrice: '28.00',
-        svipTitle: 'SVIP',
-        tagBgColor: '#ff936f',
-        tagText: '',
-        title: '连续包月',
-      },
-    ],
+    id: DEFAULT_CONFIGS.MEMBER_CUSTOM_2,
+    rechargeOptions: createDefaultMemberOptions(),
     rechargeType: 'albumVip',
     title: '自定义配置2',
   },
@@ -219,161 +189,191 @@ const memberConfigList = ref<MemberConfigItem[]>([
 const rechargeConfigList = ref<RechargeConfigItem[]>([
   {
     content: 'card content',
-    rechargeOptions: [
-      {
-        carrot: 0,
-        carrotPrice: '0.00',
-        goldCarrot: 0,
-        goldCarrotPrice: '0.00',
-        price: '0.00',
-        showTag: true,
-        tagBgColor: '#ff936f',
-        tagText: '',
-      },
-    ],
+    id: DEFAULT_CONFIGS.RECHARGE_DEFAULT,
+    rechargeOptions: createDefaultRechargeOptions(),
     rechargeType: 'goldCarrot',
     title: '默认配置',
   },
   {
     content: 'card content',
-    rechargeOptions: [
-      {
-        carrot: 0,
-        carrotPrice: '0.00',
-        goldCarrot: 0,
-        goldCarrotPrice: '0.00',
-        price: '0.00',
-        showTag: true,
-        tagBgColor: '#ff936f',
-        tagText: '',
-      },
-    ],
+    id: DEFAULT_CONFIGS.RECHARGE_CUSTOM_1,
+    rechargeOptions: createDefaultRechargeOptions(),
     rechargeType: 'goldCarrot',
     title: '自定义配置1',
   },
   {
     content: 'card content',
-    rechargeOptions: [
-      {
-        carrot: 0,
-        carrotPrice: '0.00',
-        goldCarrot: 0,
-        goldCarrotPrice: '0.00',
-        price: '0.00',
-        showTag: true,
-        tagBgColor: '#ff936f',
-        tagText: '',
-      },
-    ],
+    id: DEFAULT_CONFIGS.RECHARGE_CUSTOM_2,
+    rechargeOptions: createDefaultRechargeOptions(),
     rechargeType: 'goldCarrot',
     title: '自定义配置2',
   },
 ]);
+
+// 创建默认会员选项的工厂函数
+function createDefaultMemberOptions(): MemberRechargeOption[] {
+  return [
+    {
+      albumVipPrice: '24.00',
+      albumVipTitle: '连续包月',
+      novelVipPrice: '28.00',
+      novelVipTitle: '1个月',
+      oldPrice: '24.00',
+      oldPriceFooter: true,
+      price: '28.00',
+      showFooterPrice: true,
+      showTag: false,
+      svipPrice: '28.00',
+      svipTitle: 'SVIP',
+      tagBgColor: '#ff936f',
+      tagText: '',
+      title: '连续包月',
+    },
+  ];
+}
+
+// 创建默认充值选项的工厂函数
+function createDefaultRechargeOptions(): CarrotRechargeOption[] {
+  return [
+    {
+      carrot: 0,
+      carrotPrice: '0.00',
+      goldCarrot: 0,
+      goldCarrotPrice: '0.00',
+      price: '0.00',
+      showTag: true,
+      tagBgColor: '#ff936f',
+      tagText: '',
+    },
+  ];
+}
 
 const handleTabChange = (key: string) => {
   activeKey.value = key;
 };
 
 const fetchInit = async () => {
-  const res = await getAppRulesTemplateListApi({});
+  try {
+    const { items = [] } = await getAppRulesTemplateListApi({});
 
-  // 根据返回的数组长度判断是否有配置数据
-  hasConfigData.value =
-    res.items && Array.isArray(res.items) && res.items.length > 0;
+    // 根据返回的数组长度判断是否有配置数据
+    hasConfigData.value = items.length > 0;
 
-  // 如果有数据，根据recharge_type过滤数据
-  if (hasConfigData.value) {
-    // recharge_type为2的是会员配置，需要处理rule_module数据
-    const memberItems = res.items.filter(
-      (item: any) => item.recharge_type === 2,
-    );
-
-    // 处理会员配置数据
-    memberConfigList.value = memberItems.map((item: any) => {
-      const ruleModule = item.rule_module || {};
-      const albumVipRule = ruleModule.album_vip_rule || []; // VIP 广播剧数据
-      const novelVipRule = ruleModule.novel_vip_rule || []; // VIP 小说数据
-      const svipRule = ruleModule.svip_rule || []; // SVIP数据
-
-      // 合并三个数组的数据，创建rechargeOptions
-      const maxLength = Math.max(
-        albumVipRule.length,
-        novelVipRule.length,
-        svipRule.length,
+    if (hasConfigData.value) {
+      // 按类型分离数据
+      const memberItems = items.filter(
+        (item: any) => item.recharge_type === RECHARGE_TYPE.MEMBER,
       );
-      const rechargeOptions = [];
+      const rechargeItems = items.filter(
+        (item: any) => item.recharge_type === RECHARGE_TYPE.RECHARGE,
+      );
 
-      for (let i = 0; i < maxLength; i++) {
-        const albumItem = albumVipRule[i] || {};
-        const novelItem = novelVipRule[i] || {};
-        const svipItem = svipRule[i] || {};
-
-        rechargeOptions.push({
-          // 存储不同VIP类型的价格，用于切换时显示
-          albumVipPrice: albumItem.money || '0.00',
-          // 存储不同VIP类型的标题，用于切换时显示
-          albumVipTitle: albumItem.title || '会员套餐',
-          novelVipPrice: novelItem.money || '0.00',
-          novelVipTitle: novelItem.title || '会员套餐',
-          oldPrice: '', // 可根据需要从API数据中获取
-          oldPriceFooter: false,
-          price: albumItem.money || novelItem.money || svipItem.money || '0.00',
-          showFooterPrice: false,
-          showTag: false,
-          svipPrice: svipItem.money || '0.00',
-          svipTitle: svipItem.title || '会员套餐',
-          tagBgColor: '#ff936f',
-          tagText: '',
-          title:
-            albumItem.title || novelItem.title || svipItem.title || '会员套餐',
-        });
-      }
-      return {
-        content: item.content || 'card content',
-        rechargeOptions,
-        rechargeType: 'albumVip', // 默认显示VIP 广播剧
-        title: item.title || item.name || '模板',
-      };
-    });
-
-    // recharge_type为1的是充值配置，需要处理rule_module数据
-    const rechargeItems = res.items.filter(
-      (item: any) => item.recharge_type === 1,
-    );
-
-    // 处理充值配置数据
-    rechargeConfigList.value = rechargeItems.map((item: any) => {
-      const ruleModule = item.rule_module || {};
-      const egoldRule = ruleModule.egold_rule || []; // 胡萝卜数据
-      const goldenTurnipRule = ruleModule.golden_turnip_rule || []; // 金萝卜数据
-
-      // 合并两个数组的数据，创建rechargeOptions
-      const maxLength = Math.max(egoldRule.length, goldenTurnipRule.length);
-      const rechargeOptions = [];
-
-      for (let i = 0; i < maxLength; i++) {
-        const egoldItem = egoldRule[i] || {};
-        const goldenItem = goldenTurnipRule[i] || {};
-        rechargeOptions.push({
-          carrot: egoldItem.original_price || 0,
-          carrotPrice: egoldItem.money || '0.00',
-          goldCarrot: goldenItem.original_price || 0,
-          goldCarrotPrice: goldenItem.money || '0.00',
-          price: goldenItem.money || egoldItem.money || '0.00',
-          showTag: false,
-          tagBgColor: '#ff936f',
-          tagText: '',
-        });
-      }
-
-      return {
-        content: item.content || 'card content',
-        rechargeOptions,
-        rechargeType: 'goldCarrot',
-        title: item.title || item.name || '模板',
-      };
-    });
+      // 处理配置数据
+      memberConfigList.value = processMemberConfigData(memberItems);
+      rechargeConfigList.value = processRechargeConfigData(rechargeItems);
+    }
+  } catch (error) {
+    console.error('获取配置数据失败:', error);
+    hasConfigData.value = false;
   }
+};
+
+// 处理会员配置数据
+const processMemberConfigData = (items: any[]): MemberConfigItem[] => {
+  return items.map((item) => {
+    const ruleModule = item.rule_module || {};
+    const rechargeOptions = createMemberRechargeOptions(ruleModule);
+
+    return {
+      content: item.content || 'card content',
+      id: item.id,
+      is_default: item.is_default,
+      rechargeOptions,
+      rechargeType: 'albumVip',
+      status: item.status,
+      title: item.title || item.name || '模板',
+    };
+  });
+};
+
+// 处理充值配置数据
+const processRechargeConfigData = (items: any[]): RechargeConfigItem[] => {
+  return items.map((item) => {
+    const ruleModule = item.rule_module || {};
+    const rechargeOptions = createRechargeOptions(ruleModule);
+
+    return {
+      content: item.content || 'card content',
+      id: item.id,
+      is_default: item.is_default,
+      rechargeOptions,
+      rechargeType: 'goldCarrot',
+      status: item.status,
+      title: item.title || item.name || '模板',
+    };
+  });
+};
+
+// 创建会员充值选项
+const createMemberRechargeOptions = (
+  ruleModule: any,
+): MemberRechargeOption[] => {
+  const albumVipRule = ruleModule.album_vip_rule || [];
+  const novelVipRule = ruleModule.novel_vip_rule || [];
+  const svipRule = ruleModule.svip_rule || [];
+
+  const maxLength = Math.max(
+    albumVipRule.length,
+    novelVipRule.length,
+    svipRule.length,
+  );
+
+  return Array.from({ length: maxLength }, (_, i) => {
+    const albumItem = albumVipRule[i] || {};
+    const novelItem = novelVipRule[i] || {};
+    const svipItem = svipRule[i] || {};
+
+    return {
+      albumVipPrice: albumItem.money || '0.00',
+      albumVipTitle: albumItem.title || '会员套餐',
+      novelVipPrice: novelItem.money || '0.00',
+      novelVipTitle: novelItem.title || '会员套餐',
+      oldPrice: '',
+      oldPriceFooter: false,
+      price: albumItem.money || novelItem.money || svipItem.money || '0.00',
+      showFooterPrice: false,
+      showTag: false,
+      svipPrice: svipItem.money || '0.00',
+      svipTitle: svipItem.title || '会员套餐',
+      tagBgColor: '#ff936f',
+      tagText: '',
+      title: albumItem.title || novelItem.title || svipItem.title || '会员套餐',
+    };
+  });
+};
+
+// 创建充值选项
+const createRechargeOptions = (ruleModule: any): CarrotRechargeOption[] => {
+  const egoldRule = ruleModule.egold_rule || [];
+  const goldenTurnipRule = ruleModule.golden_turnip_rule || [];
+
+  const maxLength = Math.max(egoldRule.length, goldenTurnipRule.length);
+
+  return Array.from({ length: maxLength }, (_, i) => {
+    const egoldItem = egoldRule[i] || {};
+    const goldenItem = goldenTurnipRule[i] || {};
+
+    return {
+      carrot: egoldItem.original_price || 0,
+      carrotPrice: egoldItem.money || '0.00',
+      goldCarrot: goldenItem.original_price || 0,
+      goldCarrotPrice: goldenItem.money || '0.00',
+      price: goldenItem.money || egoldItem.money || '0.00',
+      showTag: false,
+      tagBgColor: '#ff936f',
+      tagText: '',
+    };
+  });
 };
 
 // 点击添加按钮跳转到配置详情页

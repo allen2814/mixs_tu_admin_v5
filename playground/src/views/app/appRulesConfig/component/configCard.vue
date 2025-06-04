@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Button, Card, CardGrid, Col, Row } from 'ant-design-vue';
@@ -33,6 +33,9 @@ interface ButtonConfig {
 
 interface BaseConfigItem {
   content: string;
+  id: number | string;
+  is_default?: number;
+  status?: number;
   title: string;
 }
 
@@ -80,10 +83,27 @@ const emit = defineEmits<{
   updateRechargeConfig: [index: number, config: RechargeConfigItem];
 }>();
 
+// 常量定义
+const RECHARGE_TYPES = {
+  CARROT: 'carrot',
+  GOLD_CARROT: 'goldCarrot',
+} as const;
+
+const DEFAULT_STYLES = {
+  BORDER_RADIUS: '10px 10px 10px 10px',
+  MEMBER_BG: '#d9d9d9',
+  RECHARGE_BG: '#ffede2',
+} as const;
+
+const RECHARGE_DESCRIPTIONS = {
+  [RECHARGE_TYPES.CARROT]: '用于投喂剧集、小说、角色等',
+  [RECHARGE_TYPES.GOLD_CARROT]: '用于购买剧集、小说、周边等',
+} as const;
+
 const router = useRouter();
 
-// 选中的配置索引
-const selectedConfigIndex = ref<null | number>(null);
+// 选中的配置ID
+const selectedConfigId = ref<null | number | string>(null);
 
 // 根据 activeKey 计算当前配置列表
 const configList = computed(() => {
@@ -92,14 +112,52 @@ const configList = computed(() => {
     : props.rechargeConfigList;
 });
 
+// 计算应该选中的配置项
+const autoSelectedConfigId = computed(() => {
+  const array = configList.value;
+
+  // 检查是否有status和is_default相等的情况
+  const hasEqualStatusDefault = array.some(
+    (item) =>
+      item.status !== undefined &&
+      item.is_default !== undefined &&
+      item.status === item.is_default,
+  );
+
+  // 根据条件选择配置项
+  const selectedItem = hasEqualStatusDefault
+    ? array.find((item) => item.is_default === 1) // 如果存在相等的情况，选中is_default为1的那一条
+    : array.find(
+        (
+          item, // 如果不相等，选中第一个status !== is_default的那一条
+        ) =>
+          item.status !== undefined &&
+          item.is_default !== undefined &&
+          item.status !== item.is_default,
+      );
+
+  return selectedItem?.id || null;
+});
+
+// 监听自动选中的配置变化
+watch(
+  autoSelectedConfigId,
+  (newId) => {
+    if (newId !== null) {
+      selectedConfigId.value = newId;
+    }
+  },
+  { immediate: true },
+);
+
 // 点击配置卡片
-const handleConfigClick = (index: number) => {
-  selectedConfigIndex.value = index;
+const handleConfigClick = (configId: number | string) => {
+  selectedConfigId.value = configId;
 };
 
-// 根据类型获取充值选项
-const getRechargeOptionsByIndex = (index: number) => {
-  const config = configList.value[index];
+// 根据ID获取充值选项
+const getRechargeOptionsById = (configId: number | string) => {
+  const config = configList.value.find((item) => item.id === configId);
   return config ? config.rechargeOptions : [];
 };
 
@@ -117,24 +175,32 @@ const currentSwitchButtons = computed(() => {
 const currentContainerStyle = computed(() => {
   return (
     props.containerStyle || {
-      backgroundColor: isMemberConfig.value ? '#d9d9d9' : '#ffede2',
-      borderRadius: '10px 10px 10px 10px',
+      backgroundColor: isMemberConfig.value
+        ? DEFAULT_STYLES.MEMBER_BG
+        : DEFAULT_STYLES.RECHARGE_BG,
+      borderRadius: DEFAULT_STYLES.BORDER_RADIUS,
     }
   );
 });
 
 // 根据充值类型，获取充值金额描述
 const getRechargeAmount = (rechargeType: string) =>
-  rechargeType === 'goldCarrot'
-    ? '用于购买剧集、小说、周边等'
-    : '用于投喂剧集、小说、角色等';
+  RECHARGE_DESCRIPTIONS[rechargeType as keyof typeof RECHARGE_DESCRIPTIONS] ||
+  '';
 
 // 切换充值类型 - 会员配置
-const handleMemberRechargeTypeChange = (type: string, configIndex: number) => {
+const handleMemberRechargeTypeChange = (
+  type: string,
+  configId: number | string,
+) => {
+  const configIndex = props.memberConfigList.findIndex(
+    (item) => item.id === configId,
+  );
   const originalConfig = props.memberConfigList[configIndex];
   if (originalConfig) {
     const config: MemberConfigItem = {
       content: originalConfig.content,
+      id: originalConfig.id,
       rechargeOptions: originalConfig.rechargeOptions,
       rechargeType: type as 'albumVip' | 'storyVip' | 'svip',
       title: originalConfig.title,
@@ -144,11 +210,18 @@ const handleMemberRechargeTypeChange = (type: string, configIndex: number) => {
 };
 
 // 切换充值类型 - 萝卜配置
-const handleCarrotRechargeTypeChange = (type: string, configIndex: number) => {
+const handleCarrotRechargeTypeChange = (
+  type: string,
+  configId: number | string,
+) => {
+  const configIndex = props.rechargeConfigList.findIndex(
+    (item) => item.id === configId,
+  );
   const originalConfig = props.rechargeConfigList[configIndex];
   if (originalConfig) {
     const config: RechargeConfigItem = {
       content: originalConfig.content,
+      id: originalConfig.id,
       rechargeOptions: originalConfig.rechargeOptions,
       rechargeType: type as 'carrot' | 'goldCarrot',
       title: originalConfig.title,
@@ -157,26 +230,30 @@ const handleCarrotRechargeTypeChange = (type: string, configIndex: number) => {
   }
 };
 
-// 统一的充值类型切换处理
-const handleRechargeTypeChange = (type: string, configIndex: number) => {
-  if (isMemberConfig.value) {
-    handleMemberRechargeTypeChange(type, configIndex);
-  } else {
-    handleCarrotRechargeTypeChange(type, configIndex);
-  }
-};
-
 // 编辑配置
-const handleEditConfig = (index: number) => {
-  const extendParams = {}; // 预留扩展参数
+const handleEditConfig = (configId: number | string, event: Event) => {
+  event.stopPropagation(); // 阻止事件冒泡
   router.push({
     name: 'AppRulesDetail',
-    query: {
+    params: {
       activeKey: props.activeKey,
-      configIndex: index,
-      ...extendParams,
+      configId: configId.toString(),
     },
   });
+};
+
+// 统一的充值类型切换处理
+const handleRechargeTypeChange = (
+  type: string,
+  configId: number | string,
+  event: Event,
+) => {
+  event.stopPropagation(); // 阻止事件冒泡
+  if (isMemberConfig.value) {
+    handleMemberRechargeTypeChange(type, configId);
+  } else {
+    handleCarrotRechargeTypeChange(type, configId);
+  }
 };
 
 // 根据会员类型获取显示价格
@@ -219,19 +296,21 @@ const getDisplayTitle = (option: any, rechargeType: string) => {
 <template>
   <div style="padding: 20px" class="config-card">
     <Row :gutter="isMemberConfig ? 50 : 150">
-      <Col :span="8" v-for="(item, index) in configList" :key="item.title">
+      <Col :span="8" v-for="item in configList" :key="item.id">
         <Card
           :title="item.title"
-          :class="{ 'selected-card': selectedConfigIndex === index }"
-          @click="handleConfigClick(index)"
+          :class="{ 'selected-card': selectedConfigId === item.id }"
+          @click="handleConfigClick(item.id)"
           style="cursor: pointer"
           class="config-card-item"
           :key="item.title"
         >
           <template #extra>
-            <Button type="link" @click="handleEditConfig(index)">编辑</Button>
+            <Button type="link" @click="handleEditConfig(item.id, $event)">
+              编辑
+            </Button>
           </template>
-          <div v-if="selectedConfigIndex === index" class="checked-icon">
+          <div v-if="selectedConfigId === item.id" class="checked-icon">
             <img :src="checkedIcon" alt="已选中" />
           </div>
 
@@ -259,7 +338,7 @@ const getDisplayTitle = (option: any, rechargeType: string) => {
                 height: button.height,
                 width: button.width,
               }"
-              @click="handleRechargeTypeChange(button.value, index)"
+              @click="handleRechargeTypeChange(button.value, item.id, $event)"
             >
               <span
                 :class="
@@ -303,9 +382,7 @@ const getDisplayTitle = (option: any, rechargeType: string) => {
           <!-- 会员配置：充值选项 -->
           <div v-if="isMemberConfig" class="mt-10 flex flex-wrap">
             <CardGrid
-              v-for="(option, rechargeIndex) in getRechargeOptionsByIndex(
-                index,
-              )"
+              v-for="(option, rechargeIndex) in getRechargeOptionsById(item.id)"
               :key="rechargeIndex"
               style="width: 50%; padding-bottom: 0; text-align: center"
               :hoverable="false"
@@ -347,9 +424,7 @@ const getDisplayTitle = (option: any, rechargeType: string) => {
           <!-- 充值配置：萝卜充值选项 -->
           <div v-if="!isMemberConfig" class="flex flex-wrap">
             <CardGrid
-              v-for="(option, rechargeIndex) in getRechargeOptionsByIndex(
-                index,
-              )"
+              v-for="(option, rechargeIndex) in getRechargeOptionsById(item.id)"
               :key="rechargeIndex"
               style="width: 50%; text-align: center"
               :hoverable="false"
