@@ -308,7 +308,7 @@ const handleEditConfig = (configId: number | string, event: Event) => {
   event.stopPropagation(); // 阻止事件冒泡
   router.push({
     name: 'AppRulesDetail',
-    params: {
+    query: {
       activeKey: props.activeKey,
       configId: configId.toString(),
     },
