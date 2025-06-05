@@ -4,4 +4,16 @@ export const filterSchema = [
     fieldName: 'keyword',
     label: '名称',
   },
+  {
+    component: 'Select',
+    componentProps: {
+      options: [
+        { label: '是', value: '1' },
+        { label: '否', value: '2' },
+      ],
+      placeholder: '请选择是否可上架',
+    },
+    fieldName: 'status',
+    label: '是否可上架',
+  },
 ];
