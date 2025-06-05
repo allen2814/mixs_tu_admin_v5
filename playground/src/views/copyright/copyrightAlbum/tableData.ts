@@ -45,7 +45,10 @@ export const columns = (init: () => void) =>
         authCode: ['copyright:album:update'],
         checkedChildren: '是',
         checkedValue: 1,
+        helpText:
+          '注意：下架后运营方的上架状态也将被修改为下架，app端将无法展示！如果重新可上架之后，需通知运营同步状态！',
         id: 'type_id',
+        isShowHelp: true,
         name: 'CellStatusSwitch',
         path: '/copyright/album/status',
         reload: init,

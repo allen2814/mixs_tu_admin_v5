@@ -458,7 +458,7 @@ setupVbenVxeTable({
                   type: 'link',
                 },
                 [
-                  `${row?.name ?? ''}${row?.series_name ?? ''}`,
+                  `${(row?.name || row?.album?.name) ?? ''}${(row?.series_name || row?.album?.series_name) ?? ''}`,
                   h(
                     'span',
                     {
@@ -788,7 +788,9 @@ setupVbenVxeTable({
           authCode,
           checkedChildren = '是',
           checkedValue = '1',
+          helpText = '',
           isDeep = false,
+          isShowHelp = false,
           isString = false,
           unCheckedChildren = '否',
           unCheckedValue,
@@ -823,6 +825,26 @@ setupVbenVxeTable({
                   checkedChildren,
                   checkedValue,
                   disabled: true,
+                  unCheckedChildren,
+                  unCheckedValue,
+                }),
+            },
+          );
+        }
+        if (isShowHelp && helpText) {
+          return h(
+            Tooltip,
+            {
+              placement: 'top',
+              title: helpText,
+            },
+            {
+              default: () =>
+                h(Switch, {
+                  checked,
+                  checkedChildren,
+                  checkedValue,
+                  onChange: (e) => onChange(e, row, props, column.field),
                   unCheckedChildren,
                   unCheckedValue,
                 }),
