@@ -13,7 +13,7 @@ export const filterSchema = [
       ],
       placeholder: '请选择是否可上架',
     },
-    fieldName: 'status',
+    fieldName: 'check_status',
     label: '是否可上架',
   },
 ];
