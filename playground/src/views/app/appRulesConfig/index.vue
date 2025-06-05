@@ -421,7 +421,7 @@ const createMemberRechargeOptions = (
           albumVipTitle: String(albumItem.title || ''),
           novelVipPrice: '', // 其他类型留空
           novelVipTitle: '',
-          oldPrice: '',
+          oldPrice: formatPrice(albumItem.original_price),
           oldPriceFooter: false,
           price: formatPrice(albumItem.money),
           showFooterPrice: false,
@@ -443,7 +443,7 @@ const createMemberRechargeOptions = (
           albumVipTitle: '',
           novelVipPrice: formatPrice(novelItem.money),
           novelVipTitle: String(novelItem.title || ''),
-          oldPrice: '',
+          oldPrice: formatPrice(novelItem.original_price),
           oldPriceFooter: false,
           price: formatPrice(novelItem.money),
           showFooterPrice: false,
@@ -465,7 +465,7 @@ const createMemberRechargeOptions = (
           albumVipTitle: '',
           novelVipPrice: '', // 其他类型留空
           novelVipTitle: '',
-          oldPrice: '',
+          oldPrice: formatPrice(svipItem.original_price),
           oldPriceFooter: false,
           price: formatPrice(svipItem.money),
           showFooterPrice: false,

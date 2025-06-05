@@ -21,10 +21,10 @@ const configName = ref<string>('');
 const route = useRoute();
 const router = useRouter();
 
-// 从路由params获取参数 - 添加安全检查
+// 从路由query获取参数 - 添加安全检查
 const activeKey = computed(() => {
   try {
-    const key = route.params.activeKey as string;
+    const key = route?.query?.activeKey as string;
     return ['1', '2'].includes(key) ? key : '1'; // 默认为1，确保值有效
   } catch (error) {
     console.error('获取activeKey失败:', error);
@@ -34,7 +34,7 @@ const activeKey = computed(() => {
 
 const ruleModule = computed(() => {
   try {
-    const ruleModuleParam = route.params.ruleModule as string;
+    const ruleModuleParam = route.query.ruleModule as string;
     if (!ruleModuleParam) return null;
 
     const parsed = JSON.parse(ruleModuleParam);
@@ -47,7 +47,7 @@ const ruleModule = computed(() => {
 
 const configNameParam = computed(() => {
   try {
-    const name = route.params.configName as string;
+    const name = route.query.configName as string;
     return typeof name === 'string' ? name : '';
   } catch (error) {
     console.error('获取configName失败:', error);
@@ -573,7 +573,7 @@ const handleSubmit = async () => {
 
     router.push({
       name: 'AppRulesConfig',
-      params: { activeKey: activeKey.value },
+      query: { activeKey: activeKey.value },
     });
   } catch (error) {
     console.error('提交失败:', error);
@@ -583,7 +583,7 @@ const handleSubmit = async () => {
 
 // 监听路由参数变化 - 添加防报错
 watch(
-  () => route.params,
+  () => route.query,
   () => {
     try {
       if (route.name === 'AppRulesDetail') {
