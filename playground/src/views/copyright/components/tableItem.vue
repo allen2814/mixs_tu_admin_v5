@@ -39,7 +39,12 @@ const formOptions: VbenFormProps = {
 
 const columnComputed = computed(() => {
   // 后续加故事时使用
-  return column(init);
+  return column(init)?.filter((item) => {
+    if (item.field === 'status') {
+      return activeKey !== '1';
+    }
+    return item;
+  });
 });
 const gridOptions: VxeGridProps<CopyrightInfo> = {
   columns: columnComputed.value,
