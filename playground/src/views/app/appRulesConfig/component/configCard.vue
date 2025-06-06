@@ -57,11 +57,16 @@ interface MemberRechargeOption {
 }
 
 interface MemberConfigItem extends BaseConfigItem {
+  album_vip?: number[];
+  novel_vip?: number[];
   rechargeOptions: MemberRechargeOption[];
   rechargeType: 'albumVip' | 'storyVip' | 'svip';
+  svip?: number[];
 }
 
 interface RechargeConfigItem extends BaseConfigItem {
+  egold?: number[];
+  golden_turnip?: number[];
   rechargeOptions: CarrotRechargeOption[];
   rechargeType: 'carrot' | 'goldCarrot';
 }
@@ -304,15 +309,84 @@ const handleCarrotRechargeTypeChange = (
 };
 
 // 编辑配置
-const handleEditConfig = (configId: number | string, event: Event) => {
+const handleEditConfig = (
+  event: Event,
+  item: MemberConfigItem | RechargeConfigItem,
+) => {
   event.stopPropagation(); // 阻止事件冒泡
-  router.push({
-    name: 'AppRulesDetail',
-    query: {
-      activeKey: props.activeKey,
-      configId: configId.toString(),
-    },
-  });
+  try {
+    // 构建 ruleModule 数据
+    let ruleModule: any = {};
+
+    if (isMemberConfig.value) {
+      // 会员配置：需要提取对应的三个数组
+      const memberItem = item as MemberConfigItem;
+
+      // 从 rechargeOptions 中提取对应的数组数据
+      const rechargeOptions = memberItem.rechargeOptions || [];
+
+      // 初始化三个数组
+      let albumVipIds: any[] = [];
+      let novelVipIds: any[] = [];
+      let svipIds: any[] = [];
+
+      // 遍历充值选项，提取对应的ID数组
+      rechargeOptions.forEach((option: any) => {
+        if (option.album_vip && Array.isArray(option.album_vip)) {
+          albumVipIds = [...albumVipIds, ...option.album_vip];
+        }
+        if (option.novel_vip && Array.isArray(option.novel_vip)) {
+          novelVipIds = [...novelVipIds, ...option.novel_vip];
+        }
+        if (option.svip && Array.isArray(option.svip)) {
+          svipIds = [...svipIds, ...option.svip];
+        }
+      });
+
+      ruleModule = {
+        album_vip: [...new Set(albumVipIds)], // 去重
+        novel_vip: [...new Set(novelVipIds)], // 去重
+        svip: [...new Set(svipIds)], // 去重
+      };
+    } else {
+      // 充值配置：需要提取 egold 和 golden_turnip 数组
+      const rechargeItem = item as RechargeConfigItem;
+
+      // 从 rechargeOptions 中提取对应的数组数据
+      const rechargeOptions = rechargeItem.rechargeOptions || [];
+
+      // 初始化两个数组
+      let egoldIds: any[] = [];
+      let goldenTurnipIds: any[] = [];
+
+      // 遍历充值选项，提取对应的ID数组
+      rechargeOptions.forEach((option: any) => {
+        if (option.egold && Array.isArray(option.egold)) {
+          egoldIds = [...egoldIds, ...option.egold];
+        }
+        if (option.golden_turnip && Array.isArray(option.golden_turnip)) {
+          goldenTurnipIds = [...goldenTurnipIds, ...option.golden_turnip];
+        }
+      });
+
+      ruleModule = {
+        egold: [...new Set(egoldIds)], // 去重
+        golden_turnip: [...new Set(goldenTurnipIds)], // 去重
+      };
+    }
+
+    // 跳转到详情页，携带配置数据
+    router.push({
+      name: 'AppRulesDetail',
+      query: {
+        activeKey: props.activeKey,
+        configName: item.title,
+        ruleModule: JSON.stringify(ruleModule),
+      },
+    });
+  } catch (error) {
+    console.error('编辑配置失败:', error);
+  }
 };
 
 // 统一的充值类型切换处理
@@ -407,7 +481,7 @@ const getDisplayTitle = (option: any, rechargeType: string) => {
           :key="item.title"
         >
           <template #extra>
-            <Button type="link" @click="handleEditConfig(item.id, $event)">
+            <Button type="link" @click="handleEditConfig($event, item)">
               编辑
             </Button>
           </template>

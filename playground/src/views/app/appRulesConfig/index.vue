@@ -10,8 +10,10 @@ import { getAppRulesTemplateListApi } from '#/api';
 import ConfigCard from './component/configCard.vue';
 
 interface MemberRechargeOption {
+  album_vip?: number[];
   albumVipPrice: string; // VIP 广播剧价格
   albumVipTitle: string; // VIP 广播剧标题
+  novel_vip?: number[];
   novelVipPrice: string; // VIP 小说价格
   novelVipTitle: string; // VIP 小说标题
   oldPrice: string;
@@ -19,6 +21,7 @@ interface MemberRechargeOption {
   price: string;
   showFooterPrice?: boolean;
   showTag: boolean;
+  svip?: number[];
   svipPrice: string; // SVIP价格
   svipTitle: string; // SVIP标题
   tagBgColor: string;
@@ -29,8 +32,10 @@ interface MemberRechargeOption {
 interface CarrotRechargeOption {
   carrot: number;
   carrotPrice: string;
+  egold?: number[];
   goldCarrot: number;
   goldCarrotPrice: string;
+  golden_turnip?: number[];
   price: string;
   showTag: boolean;
   tagBgColor: string;
@@ -214,8 +219,10 @@ const rechargeConfigList = ref<RechargeConfigItem[]>([
 function createDefaultMemberOptions(): MemberRechargeOption[] {
   return [
     {
+      album_vip: [],
       albumVipPrice: '24.00',
       albumVipTitle: '连续包月',
+      novel_vip: [],
       novelVipPrice: '28.00',
       novelVipTitle: '1个月',
       oldPrice: '24.00',
@@ -223,6 +230,7 @@ function createDefaultMemberOptions(): MemberRechargeOption[] {
       price: '28.00',
       showFooterPrice: true,
       showTag: false,
+      svip: [],
       svipPrice: '28.00',
       svipTitle: 'SVIP',
       tagBgColor: '#ff936f',
@@ -238,8 +246,10 @@ function createDefaultRechargeOptions(): CarrotRechargeOption[] {
     {
       carrot: 0,
       carrotPrice: '0.00',
+      egold: [],
       goldCarrot: 0,
       goldCarrotPrice: '0.00',
+      golden_turnip: [],
       price: '0.00',
       showTag: true,
       tagBgColor: '#ff936f',
@@ -417,6 +427,7 @@ const createMemberRechargeOptions = (
     albumVipRule.forEach((albumItem: any) => {
       if (albumItem && (albumItem.money || albumItem.title)) {
         validOptions.push({
+          album_vip: safeRuleModule.album_vip,
           albumVipPrice: formatPrice(albumItem.money),
           albumVipTitle: String(albumItem.title || ''),
           novelVipPrice: '', // 其他类型留空
@@ -441,6 +452,7 @@ const createMemberRechargeOptions = (
         validOptions.push({
           albumVipPrice: '', // 其他类型留空
           albumVipTitle: '',
+          novel_vip: safeRuleModule.novel_vip,
           novelVipPrice: formatPrice(novelItem.money),
           novelVipTitle: String(novelItem.title || ''),
           oldPrice: formatPrice(novelItem.original_price),
@@ -470,6 +482,7 @@ const createMemberRechargeOptions = (
           price: formatPrice(svipItem.money),
           showFooterPrice: false,
           showTag: false,
+          svip: safeRuleModule.svip,
           svipPrice: formatPrice(svipItem.money),
           svipTitle: String(svipItem.title || ''),
           tagBgColor: '#ff936f',
@@ -511,7 +524,6 @@ const createRechargeOptions = (ruleModule: any): CarrotRechargeOption[] => {
       try {
         const egoldItem = egoldRule[i] || {};
         const goldenItem = goldenTurnipRule[i] || {};
-
         // 检查是否有任何有效数据
         const hasEgoldData = egoldItem.money || egoldItem.original_price;
         const hasGoldenData = goldenItem.money || goldenItem.original_price;
@@ -528,8 +540,10 @@ const createRechargeOptions = (ruleModule: any): CarrotRechargeOption[] => {
           const option: CarrotRechargeOption = {
             carrot: Number(egoldItem.original_price) || 0,
             carrotPrice: formatPrice(egoldItem.money),
+            egold: safeRuleModule.egold,
             goldCarrot: Number(goldenItem.original_price) || 0,
             goldCarrotPrice: formatPrice(goldenItem.money),
+            golden_turnip: safeRuleModule.golden_turnip,
             price: formatPrice(goldenItem.money || egoldItem.money),
             showTag: false,
             tagBgColor: '#ff936f',
