@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Button, Card, Col, Input, message, Row, Steps } from 'ant-design-vue';
@@ -150,15 +150,15 @@ const fetchConfigList = async () => {
     const groupedConfigs = buildConfigStructure(osGroups, currentRechargeType);
     configList.value = Array.isArray(groupedConfigs) ? groupedConfigs : [];
 
-    // 处理回显数据
-    try {
-      handleDataEcho();
-    } catch (echoError) {
-      console.error('处理回显数据失败:', echoError);
-    }
+    // 确保在configList设置完成后处理回显数据
+    await nextTick();
+    handleDataEcho();
   } catch (error) {
     console.error('获取配置列表失败:', error);
     setDefaultConfig();
+    // 即使使用默认配置，也要处理回显
+    await nextTick();
+    handleDataEcho();
   }
 };
 
@@ -247,11 +247,13 @@ const buildConfigStructure = (
   }
 };
 
-// 处理回显数据 - 添加防报错
+// 处理回显数据 - 添加防报错和改进逻辑
 const handleDataEcho = () => {
   try {
     const ruleModuleValue = ruleModule.value;
-    if (!ruleModuleValue || typeof ruleModuleValue !== 'object') return;
+    if (!ruleModuleValue || typeof ruleModuleValue !== 'object') {
+      return;
+    }
 
     const configNameValue = configNameParam.value;
     if (typeof configNameValue === 'string') {
@@ -259,18 +261,20 @@ const handleDataEcho = () => {
     }
 
     const selectedIds: string[] = [];
-    Object.values(ruleModuleValue).forEach((ids: any) => {
+    Object.entries(ruleModuleValue).forEach(([key, ids]: [string, any]) => {
       try {
         if (Array.isArray(ids)) {
           const validIds = ids.filter((id) => id !== null && id !== undefined);
           selectedIds.push(...validIds.map(String));
         }
       } catch (valueError) {
-        console.warn('处理回显值失败:', valueError, ids);
+        console.warn('处理回显值失败:', valueError, key, ids);
       }
     });
 
-    selectedConfigIds.value = selectedIds;
+    if (selectedIds.length > 0) {
+      selectedConfigIds.value = selectedIds;
+    }
   } catch (error) {
     console.error('处理回显数据失败:', error);
   }
@@ -467,21 +471,23 @@ const handleStepChange = (direction: 'next' | 'prev') => {
   }
 };
 
-const toggleConfigSelection = (id: string) => {
+const toggleConfigSelection = (id: number | string) => {
   try {
-    if (!id || typeof id !== 'string') {
+    if (!id && id !== 0) {
       console.warn('无效的配置ID:', id);
       return;
     }
 
+    // 将ID统一转换为字符串进行处理
+    const idStr = String(id);
     const currentIds = Array.isArray(selectedConfigIds.value)
       ? selectedConfigIds.value
       : [];
-    const index = currentIds.indexOf(id);
+    const index = currentIds.indexOf(idStr);
 
     selectedConfigIds.value =
       index === -1
-        ? [...currentIds, id]
+        ? [...currentIds, idStr]
         : currentIds.filter((_, i) => i !== index);
   } catch (error) {
     console.error('切换配置选择失败:', error, id);
@@ -661,11 +667,13 @@ onMounted(() => {
           <Col :span="4" v-for="child in item.children" :key="child.id">
             <div
               class="relative flex cursor-pointer items-center justify-evenly rounded border py-6"
-              :class="{ 'selected-card': selectedConfigIds.includes(child.id) }"
+              :class="{
+                'selected-card': selectedConfigIds.includes(String(child.id)),
+              }"
               @click="toggleConfigSelection(child.id)"
             >
               <div
-                v-if="selectedConfigIds.includes(child.id)"
+                v-if="selectedConfigIds.includes(String(child.id))"
                 class="checked-icon"
               >
                 <img :src="checkedIcon" alt="已选中" />
