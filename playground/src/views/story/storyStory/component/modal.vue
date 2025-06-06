@@ -53,6 +53,19 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   layout: 'horizontal',
   schema: [
     {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '短篇', value: 1 },
+          { label: '中篇', value: 2 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'story_type',
+      label: '小说类型',
+      rules: 'required',
+    },
+    {
       component: 'Input',
       componentProps: {
         allowClear: true,
