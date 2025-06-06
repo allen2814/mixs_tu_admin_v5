@@ -2,8 +2,9 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Button, Card, CardGrid, Col, Row } from 'ant-design-vue';
+import { Button, Card, CardGrid, Col, message, Row } from 'ant-design-vue';
 
+import { putAppRulesTemplateStatusApi } from '#/api';
 import checkedIcon from '#/assets/images/checked.png';
 import vipImage from '#/assets/images/vip.png';
 
@@ -136,29 +137,24 @@ const autoSelectedConfigId = computed(() => {
       return null;
     }
 
-    // 检查是否有status和is_default相等的情况
-    const hasEqualStatusDefault = array.some(
+    // 先找 is_default 和 status 不相等的配置项
+    const notEqualItem = array.find(
       (item) =>
         item &&
         typeof item === 'object' &&
         item.status !== undefined &&
         item.is_default !== undefined &&
-        item.status === item.is_default,
+        item.status !== item.is_default,
     );
 
-    // 根据条件选择配置项
-    const selectedItem = hasEqualStatusDefault
-      ? array.find((item) => item && item.is_default === 1) // 如果存在相等的情况，选中is_default为1的那一条
-      : array.find(
-          (item) =>
-            item &&
-            typeof item === 'object' &&
-            item.status !== undefined &&
-            item.is_default !== undefined &&
-            item.status !== item.is_default,
-        );
+    // 如果找到不相等的，选中它
+    if (notEqualItem) {
+      return notEqualItem.id || null;
+    }
 
-    return selectedItem?.id || null;
+    // 如果没有不相等的，选中 is_default 为 1 的配置项
+    const defaultItem = array.find((item) => item && item.is_default === 1);
+    return defaultItem?.id || null;
   } catch (error) {
     console.error('计算自动选中配置失败:', error);
     return null;
@@ -181,10 +177,12 @@ watch(
 );
 
 // 点击配置卡片
-const handleConfigClick = (configId: number | string) => {
+const handleConfigClick = async (configId: number | string) => {
   try {
     if (configId !== null && configId !== undefined) {
       selectedConfigId.value = configId;
+      await putAppRulesTemplateStatusApi(Number(configId));
+      message.success('操作成功');
     }
   } catch (error) {
     console.error('处理配置点击失败:', error);
@@ -380,6 +378,7 @@ const handleEditConfig = (
       name: 'AppRulesDetail',
       query: {
         activeKey: props.activeKey,
+        configId: String(item.id),
         configName: item.title,
         ruleModule: JSON.stringify(ruleModule),
       },

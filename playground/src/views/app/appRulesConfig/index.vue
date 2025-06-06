@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { PlusOutlined } from '@ant-design/icons-vue';
@@ -574,6 +574,19 @@ const createRechargeOptions = (ruleModule: any): CarrotRechargeOption[] => {
   }
 };
 
+// 计算当前tab的配置数量
+const currentConfigCount = computed(() => {
+  if (activeKey.value === '2') {
+    return memberConfigList.value.length;
+  }
+  return rechargeConfigList.value.length;
+});
+
+// 是否显示添加按钮（配置数量小于3个时显示）
+const shouldShowAddButton = computed(() => {
+  return currentConfigCount.value < 3;
+});
+
 // 点击添加按钮跳转到配置详情页
 const handleAddConfig = () => {
   router.push({
@@ -664,7 +677,11 @@ function createDefaultRechargeConfigList(): RechargeConfigItem[] {
       @tab-change="handleTabChange"
     >
       <template #actions>
-        <Button type="primary" @click="handleAddConfig">
+        <Button
+          v-if="shouldShowAddButton"
+          type="primary"
+          @click="handleAddConfig"
+        >
           <PlusOutlined />
           添加配置
         </Button>

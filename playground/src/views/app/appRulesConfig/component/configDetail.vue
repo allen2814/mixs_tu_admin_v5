@@ -4,7 +4,11 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { Button, Card, Col, Input, message, Row, Steps } from 'ant-design-vue';
 
-import { createAppRulesTemplateApi, getAppRulesListApi } from '#/api';
+import {
+  createAppRulesTemplateApi,
+  getAppRulesListApi,
+  updateAppRulesTemplateApi,
+} from '#/api';
 import checkedIcon from '#/assets/images/checked.png';
 import Banner from '#/views/components/banner.vue';
 
@@ -575,7 +579,23 @@ const handleSubmit = async () => {
       rule_module: ruleModuleData,
     };
 
-    await createAppRulesTemplateApi(submitData);
+    // 判断是编辑还是创建：如果route.query中有ruleModule参数，则是编辑
+    const isEdit = !!route.query.ruleModule;
+
+    if (isEdit) {
+      // 编辑模式：从route.query中获取配置ID
+      const configId = route.query.configId as string;
+      if (!configId) {
+        message.error('缺少配置ID，无法编辑');
+        return;
+      }
+      await updateAppRulesTemplateApi(submitData as any, Number(configId));
+      message.success('配置更新成功');
+    } else {
+      // 创建模式
+      await createAppRulesTemplateApi(submitData);
+      message.success('配置创建成功');
+    }
 
     router.push({
       name: 'AppRulesConfig',
