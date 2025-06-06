@@ -27,3 +27,10 @@ export async function updateAppRulesTemplateApi(
 ) {
   return requestClient.put(`/order/model/update/${ids}`, params);
 }
+
+/**
+ * 启用模板
+ */
+export async function putAppRulesTemplateStatusApi(id: number) {
+  return requestClient.put(`/order/model/status/${id}`);
+}
