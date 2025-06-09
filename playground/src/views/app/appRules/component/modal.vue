@@ -83,29 +83,42 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '充值-胡萝卜',
-            value: 1,
-          },
-          {
-            label: '充值-金萝卜',
-            value: 2,
-          },
-          {
-            label: '包月-广播剧VIP',
-            value: 3,
-          },
-          {
-            label: '包月-SVIP',
-            value: 4,
-          },
-          {
-            label: '包月-小说VIP',
-            value: 5,
-          },
-        ],
+      componentProps: (values) => {
+        return {
+          options: [
+            {
+              label: '充值-胡萝卜',
+              value: 1,
+            },
+            {
+              label: '充值-金萝卜',
+              value: 2,
+            },
+            {
+              label: '包月-广播剧VIP',
+              value: 3,
+            },
+            {
+              label: '包月-SVIP',
+              value: 4,
+            },
+            {
+              label: '包月-小说VIP',
+              value: 5,
+            },
+          ].filter((item) => {
+            if (values.recharge_type === 1) {
+              return item.value === 1 || item.value === 2;
+            }
+            return item.value === 3 || item.value === 4 || item.value === 5;
+          }),
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.recharge_type;
+        },
+        triggerFields: ['recharge_type'],
       },
       fieldName: 'children_type',
       label: '子类型',
@@ -163,10 +176,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         triggerFields: ['recharge_type'],
       },
-      fieldName: 'money',
+      fieldName: 'type_num',
       label: '包月数',
       rules: 'required',
-      suffix: '月',
+      suffix: '天',
     },
     {
       component: 'InputNumber',
