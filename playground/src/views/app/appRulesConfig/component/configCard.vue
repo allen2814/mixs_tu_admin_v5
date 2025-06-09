@@ -2,11 +2,15 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Button, Card, CardGrid, Col, message, Row } from 'ant-design-vue';
+import { useVbenModal } from '@vben/common-ui';
+
+import { Button, Card, CardGrid, Col, Row } from 'ant-design-vue';
 
 import { putAppRulesTemplateStatusApi } from '#/api';
 import checkedIcon from '#/assets/images/checked.png';
 import vipImage from '#/assets/images/vip.png';
+
+import ExtraModal from './modal.vue';
 
 interface CarrotRechargeOption {
   carrot: number;
@@ -82,6 +86,7 @@ const props = defineProps<{
   memberSwitchButtons: ButtonConfig[];
   rechargeConfigList: RechargeConfigItem[];
   rechargeSwitchButtons: ButtonConfig[];
+  reload: () => void;
 }>();
 
 const emit = defineEmits<{
@@ -180,9 +185,25 @@ watch(
 const handleConfigClick = async (configId: number | string) => {
   try {
     if (configId !== null && configId !== undefined) {
-      selectedConfigId.value = configId;
-      await putAppRulesTemplateStatusApi(Number(configId));
-      message.success('操作成功');
+      // 获取当前选中的配置项
+      const currentConfig = configList.value.find(
+        (item) => item.id === selectedConfigId.value,
+      );
+      // 获取目标配置项
+      const targetConfig = configList.value.find(
+        (item) => item.id === configId,
+      );
+
+      // 只有从非默认配置切换到默认配置时不显示弹窗，其他情况都显示弹窗
+      if (currentConfig?.is_default !== 1 && targetConfig?.is_default === 1) {
+        // 从非默认配置切换到默认配置：直接切换，不显示弹窗
+        selectedConfigId.value = configId;
+        await putAppRulesTemplateStatusApi(Number(configId), {});
+        props.reload();
+      } else {
+        // 其他所有情况：显示弹窗进行模板切换
+        openModal(false, targetConfig);
+      }
     }
   } catch (error) {
     console.error('处理配置点击失败:', error);
@@ -465,16 +486,34 @@ const getDisplayTitle = (option: any, rechargeType: string) => {
     return '';
   }
 };
+
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: ExtraModal,
+});
+
+const openModal = (isUpdate?: boolean, row?: any) => {
+  modalApi.setData({
+    configId: row?.id,
+    isUpdate,
+    reload: props.reload,
+    row,
+  });
+  modalApi.open();
+};
 </script>
 
 <template>
   <div style="padding: 20px" class="config-card">
     <Row :gutter="isMemberConfig ? 50 : 150">
-      <Col :span="8" v-for="item in configList" :key="item.id">
+      <Col
+        :span="8"
+        v-for="item in configList"
+        :key="item.id"
+        @click="handleConfigClick(item.id)"
+      >
         <Card
           :title="item.title"
           :class="{ 'selected-card': selectedConfigId === item.id }"
-          @click="handleConfigClick(item.id)"
           style="cursor: pointer"
           class="config-card-item"
           :key="item.title"
@@ -661,6 +700,9 @@ const getDisplayTitle = (option: any, rechargeType: string) => {
         </Card>
       </Col>
     </Row>
+
+    <!-- 切换模板弹窗 -->
+    <Modal />
   </div>
 </template>
 

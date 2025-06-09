@@ -697,6 +697,7 @@ function createDefaultRechargeConfigList(): RechargeConfigItem[] {
         :recharge-switch-buttons="rechargeSwitchButtons"
         @update-member-config="handleUpdateMemberConfig"
         @update-recharge-config="handleUpdateRechargeConfig"
+        :reload="fetchInit"
       />
 
       <!-- 无配置数据时显示提示 -->

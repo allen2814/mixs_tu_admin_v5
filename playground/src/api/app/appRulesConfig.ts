@@ -31,6 +31,6 @@ export async function updateAppRulesTemplateApi(
 /**
  * 启用模板
  */
-export async function putAppRulesTemplateStatusApi(id: number) {
-  return requestClient.put(`/order/model/status/${id}`);
+export async function putAppRulesTemplateStatusApi(id: number, params: any) {
+  return requestClient.put(`/order/model/status/${id}`, params);
 }
