@@ -49,6 +49,21 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
+      component: 'Input',
+      componentProps: {
+        placeholder: '请输入支付代号',
+      },
+      dependencies: {
+        show(values) {
+          return values.os === 2;
+        },
+        triggerFields: ['os'],
+      },
+      fieldName: 'code',
+      label: '支付代号',
+      rules: 'required',
+    },
+    {
       component: 'RadioGroup',
       componentProps: {
         options: [
@@ -94,6 +109,30 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'children_type',
       label: '子类型',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          {
+            label: '是',
+            value: 1,
+          },
+          {
+            label: '否',
+            value: 2,
+          },
+        ],
+      },
+      dependencies: {
+        show(values) {
+          return values.os !== 2 && values.recharge_type === 2;
+        },
+        triggerFields: ['os', 'recharge_type'],
+      },
+      fieldName: 'is_recharge',
+      label: '是否连续包月',
       rules: 'required',
     },
     {
