@@ -119,13 +119,13 @@ export function storyNoticeApi(params: any) {
 /**
  * 编辑稿费
  */
-export function updateStoryFeeApi(id: number, params: any) {
-  return requestClient.put(`/social/story/fee/update/${id}`, params);
+export function updateStoryFeeApi(params: any) {
+  return requestClient.post(`/novel/manuscript/save`, params);
 }
 
 /**
  * 编辑打款
  */
-export function updateStoryPayApi(id: number, params: any) {
-  return requestClient.put(`/social/story/pay/update/${id}`, params);
+export function updateStoryPayApi(params: any) {
+  return requestClient.post('/novel/remittance/save', params);
 }

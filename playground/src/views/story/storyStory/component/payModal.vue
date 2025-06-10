@@ -27,9 +27,9 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
         componentProps: (values: any) => ({
           min: 0,
           onChange: (value: number) => {
-            const fee = Number(values.fee) || 0;
+            const handling_fee = Number(values.handling_fee) || 0;
             const tax = Number(values.tax) || 0;
-            actualAmount.value = value - fee - tax;
+            actualAmount.value = value - handling_fee - tax;
             setFieldValue('actual_amount', actualAmount.value);
           },
         }),
@@ -51,7 +51,7 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
           placeholder: '请输入金额',
           precision: 2,
         }),
-        fieldName: 'fee',
+        fieldName: 'handling_fee',
         label: '手续费',
         rules: 'required',
       },
@@ -62,8 +62,8 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
           min: 0,
           onChange: (value: number) => {
             const money = Number(values.money) || 0;
-            const fee = Number(values.fee) || 0;
-            actualAmount.value = money - fee - value;
+            const handling_fee = Number(values.handling_fee) || 0;
+            actualAmount.value = money - handling_fee - value;
             setFieldValue('actual_amount', actualAmount.value);
           },
           placeholder: '请输入金额',
@@ -97,8 +97,9 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as StoryInfo;
+      formData.user_story_id = data.value.row?.user_story_id;
       try {
-        await updateStoryPayApi(data.value.row?.user_story_id, formData);
+        await updateStoryPayApi(formData);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -118,7 +119,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 </script>
 <template>
-  <Modal destroy-on-close title="稿费编辑" class="w-[30%]">
+  <Modal destroy-on-close title="打款编辑" class="w-[30%]">
     <BaseForm class="mt-2">
       <template #actual_amount>
         <span>{{ actualAmount || '' }}</span>
