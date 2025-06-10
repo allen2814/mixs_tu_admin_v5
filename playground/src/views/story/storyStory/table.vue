@@ -15,7 +15,9 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, getStoryListApi } from '#/api';
 import EditableSort from '#/views/components/editableSort.vue';
 
+import FeeExtraModal from './component/feeModal.vue';
 import NoticeExtraModal from './component/noticeModal.vue';
+import PayExtraModal from './component/payModal.vue';
 // import ExtraContentModal from './component/contentModal.vue';
 import ReviewExtraModal from './component/reviewModal.vue';
 import { filterSchema } from './formData';
@@ -133,6 +135,36 @@ const openNotice = (isUpdate: boolean, row?: null | StoryInfo) => {
   });
   noticeModalApi.open();
 };
+
+const [FeeModal, feeModalApi] = useVbenModal({
+  connectedComponent: FeeExtraModal,
+});
+const openFeeModal = (row?: null | StoryInfo) => {
+  feeModalApi.setData({
+    reload: query,
+    row,
+  });
+  feeModalApi.open();
+};
+
+const [PayModal, payModalApi] = useVbenModal({
+  connectedComponent: PayExtraModal,
+});
+const openPayModal = (row?: null | StoryInfo) => {
+  payModalApi.setData({
+    reload: query,
+    row,
+  });
+  payModalApi.open();
+};
+const handleSaving = (row: any) => {
+  router.push({
+    path: '/story/saving',
+    query: {
+      user_story_id: row.user_story_id,
+    },
+  });
+};
 </script>
 
 <template>
@@ -171,66 +203,100 @@ const openNotice = (isUpdate: boolean, row?: null | StoryInfo) => {
         </div>
       </template>
       <template #action="{ row }">
-        <Button
-          v-if="platformType === '2'"
-          key="list-story-review"
-          class="anticon"
-          type="text"
-          @click="openReviewModal(row)"
-          :disabled="row.review !== 3"
-          v-access:code="['social:story:review', 'social:story:update']"
-        >
-          {{ row.review === 3 ? '审核' : '已审核' }}
-        </Button>
-        <Button
-          key="list-menu-edit"
-          class="anticon"
-          type="text"
-          v-access:code="['social:story:update']"
-          @click="handleMenu(row)"
-        >
-          目录
-        </Button>
-        <Button
-          v-if="platformType === '2'"
-          key="list-story-notice"
-          class="anticon"
-          type="text"
-          v-access:code="['social:story:update']"
-          @click="openNotice(true, row)"
-        >
-          发送消息
-        </Button>
-        <Button
-          key="list-story-update"
-          class="anticon"
-          type="text"
-          @click="emit('openModal', true, row)"
-          v-access:code="['social:story:update']"
-        >
-          编辑
-        </Button>
-        <Popconfirm
-          cancel-text="否"
-          ok-text="是"
-          title="确认删除吗？"
-          @cancel="() => {}"
-          @confirm="deleteStory(row)"
-        >
+        <div>
           <Button
-            key="list-story-delete"
+            key="list-menu-edit"
             class="anticon"
             type="text"
-            danger
-            v-access:code="['social:story:delete']"
+            v-access:code="['social:story:update']"
+            @click="handleMenu(row)"
           >
-            删除
+            目录
           </Button>
-        </Popconfirm>
+          <Button
+            key="list-story-update"
+            class="anticon"
+            type="text"
+            @click="emit('openModal', true, row)"
+            v-access:code="['social:story:update']"
+          >
+            编辑
+          </Button>
+        </div>
+        <div>
+          <Button
+            v-if="platformType === '2'"
+            key="list-story-review"
+            class="anticon"
+            type="text"
+            @click="openReviewModal(row)"
+            :disabled="row.review !== 3"
+            v-access:code="['social:story:review', 'social:story:update']"
+          >
+            {{ row.review === 3 ? '审核' : '已审核' }}
+          </Button>
+          <Button
+            v-if="platformType === '2'"
+            key="list-story-notice"
+            class="anticon"
+            type="text"
+            v-access:code="['social:story:update']"
+            @click="openNotice(true, row)"
+          >
+            发送消息
+          </Button>
+        </div>
+        <div>
+          <Button
+            key="list-story-saving"
+            class="anticon"
+            type="text"
+            @click="handleSaving(row)"
+          >
+            稿费明细
+          </Button>
+          <Button
+            key="list-story-fee"
+            class="anticon"
+            type="text"
+            @click="openFeeModal(row)"
+          >
+            稿费编辑
+          </Button>
+        </div>
+        <div>
+          <Button
+            key="list-story-pay"
+            class="anticon"
+            type="text"
+            @click="openPayModal(row)"
+          >
+            打款编辑
+          </Button>
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="确认删除吗？"
+            @cancel="() => {}"
+            @confirm="deleteStory(row)"
+          >
+            <Button
+              key="list-story-delete"
+              class="anticon"
+              type="text"
+              danger
+              v-access:code="['social:story:delete']"
+            >
+              删除
+            </Button>
+          </Popconfirm>
+        </div>
       </template>
     </Grid>
     <ReviewModal />
     <NoticeModal />
+    <FeeModal />
+    <PayModal />
   </div>
 </template>
 
