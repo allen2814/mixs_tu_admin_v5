@@ -7,7 +7,7 @@ import { requestClient } from '../request';
  * 获取打款列表
  */
 export async function getStoryWithdrawListApi(params: BaseListApiParams) {
-  return requestClient.get<StoryWithdrawInfo[]>('/social/withdraw/index', {
+  return requestClient.get<StoryWithdrawInfo[]>('/novel/remittance/index', {
     params,
   });
 }
