@@ -39,6 +39,25 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.story.storyComment'),
         },
       },
+      {
+        name: 'StorySaving',
+        path: 'saving',
+        component: () => import('#/views/story/storySaving/index.vue'),
+        meta: {
+          hideInMenu: true,
+          icon: 'lucide:area-chart',
+          title: '稿费收入',
+        },
+      },
+      {
+        name: 'StoryWithdraw',
+        path: 'withdraw',
+        component: () => import('#/views/story/storyWithdraw/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: '创作者打款',
+        },
+      },
     ],
   },
 ];

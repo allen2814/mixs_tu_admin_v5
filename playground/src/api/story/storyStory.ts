@@ -115,3 +115,17 @@ export function getPlatformUserListApi(params: { keyword: string }) {
 export function storyNoticeApi(params: any) {
   return requestClient.post('/platform/notice/save', params);
 }
+
+/**
+ * 编辑稿费
+ */
+export function updateStoryFeeApi(id: number, params: any) {
+  return requestClient.put(`/social/story/fee/update/${id}`, params);
+}
+
+/**
+ * 编辑打款
+ */
+export function updateStoryPayApi(id: number, params: any) {
+  return requestClient.put(`/social/story/pay/update/${id}`, params);
+}
