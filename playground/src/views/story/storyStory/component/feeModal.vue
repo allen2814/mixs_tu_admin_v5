@@ -27,7 +27,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         precision: 2,
         step: 0.01,
       },
-      fieldName: 'fee_amount',
+      fieldName: 'money',
       label: '稿费金额',
       rules: 'required',
       suffix: '元',
