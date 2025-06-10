@@ -126,7 +126,9 @@ const CONFIG_MAPPINGS = {
 // 获取配置列表 - 添加防报错
 const fetchConfigList = async () => {
   try {
-    const response = await getAppRulesListApi({});
+    const response = await getAppRulesListApi({
+      recharge_type: Number(activeKey.value),
+    });
     const items = Array.isArray(response?.items) ? response.items : [];
 
     const currentRechargeType = activeKey.value === '1' ? 1 : 2;
