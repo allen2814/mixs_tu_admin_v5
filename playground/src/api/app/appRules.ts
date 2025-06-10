@@ -5,7 +5,7 @@ import type { AppRulesInfo } from '#/views/app/appRules/typings';
 import { requestClient } from '../request';
 
 interface AppRuleListParams extends BaseListApiParams {
-  category_id?: number;
+  recharge_type?: number;
 }
 
 /**
