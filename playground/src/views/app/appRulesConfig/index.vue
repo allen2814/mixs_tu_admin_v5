@@ -265,7 +265,6 @@ const handleTabChange = (key: string) => {
 const fetchInit = async () => {
   try {
     const response = await getAppRulesTemplateListApi({});
-
     // 安全获取数据，确保结构正确
     const items = Array.isArray(response?.items) ? response.items : [];
 
@@ -301,13 +300,17 @@ const fetchInit = async () => {
         console.error('处理充值配置数据失败:', error);
         rechargeConfigList.value = [];
       }
+    } else {
+      // 没有配置数据时，清空配置列表
+      memberConfigList.value = [];
+      rechargeConfigList.value = [];
     }
   } catch (error) {
     console.error('获取配置数据失败:', error);
     hasConfigData.value = false;
-    // 重置为默认配置
-    memberConfigList.value = createDefaultMemberConfigList();
-    rechargeConfigList.value = createDefaultRechargeConfigList();
+    // 没有配置数据时，清空配置列表
+    memberConfigList.value = [];
+    rechargeConfigList.value = [];
   }
 };
 
@@ -582,8 +585,13 @@ const currentConfigCount = computed(() => {
   return rechargeConfigList.value.length;
 });
 
-// 是否显示添加按钮（配置数量小于3个时显示）
+// 是否显示添加按钮
 const shouldShowAddButton = computed(() => {
+  // 如果没有配置数据，总是显示添加按钮
+  if (!hasConfigData.value) {
+    return true;
+  }
+  // 如果有配置数据，当配置数量小于3个时显示
   return currentConfigCount.value < 3;
 });
 
@@ -613,60 +621,6 @@ const handleUpdateRechargeConfig = (
 ) => {
   rechargeConfigList.value[index] = config;
 };
-
-// 创建默认会员配置列表
-function createDefaultMemberConfigList(): MemberConfigItem[] {
-  return [
-    {
-      content: 'card content',
-      id: DEFAULT_CONFIGS.MEMBER_DEFAULT,
-      rechargeOptions: createDefaultMemberOptions(),
-      rechargeType: 'albumVip',
-      title: '默认配置',
-    },
-    {
-      content: 'card content',
-      id: DEFAULT_CONFIGS.MEMBER_CUSTOM_1,
-      rechargeOptions: createDefaultMemberOptions(),
-      rechargeType: 'albumVip',
-      title: '自定义配置1',
-    },
-    {
-      content: 'card content',
-      id: DEFAULT_CONFIGS.MEMBER_CUSTOM_2,
-      rechargeOptions: createDefaultMemberOptions(),
-      rechargeType: 'albumVip',
-      title: '自定义配置2',
-    },
-  ];
-}
-
-// 创建默认充值配置列表
-function createDefaultRechargeConfigList(): RechargeConfigItem[] {
-  return [
-    {
-      content: 'card content',
-      id: DEFAULT_CONFIGS.RECHARGE_DEFAULT,
-      rechargeOptions: createDefaultRechargeOptions(),
-      rechargeType: 'goldCarrot',
-      title: '默认配置',
-    },
-    {
-      content: 'card content',
-      id: DEFAULT_CONFIGS.RECHARGE_CUSTOM_1,
-      rechargeOptions: createDefaultRechargeOptions(),
-      rechargeType: 'goldCarrot',
-      title: '自定义配置1',
-    },
-    {
-      content: 'card content',
-      id: DEFAULT_CONFIGS.RECHARGE_CUSTOM_2,
-      rechargeOptions: createDefaultRechargeOptions(),
-      rechargeType: 'goldCarrot',
-      title: '自定义配置2',
-    },
-  ];
-}
 </script>
 
 <template>
