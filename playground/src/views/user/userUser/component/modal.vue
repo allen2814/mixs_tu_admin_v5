@@ -20,7 +20,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       class: 'w-4/5',
     },
   },
-  fieldMappingTime: [],
+  fieldMappingTime: [
+    ['egold_type_', ['egold_type', 'egold'], null],
+    ['coupon_type_', ['coupon_type', 'coupon'], null],
+    ['yp_type_', ['yp_type', 'yp'], null],
+    ['month_type_', ['month_type', 'month'], null],
+    ['month_svip_', ['month_svip', 'svip_days'], null],
+  ],
   layout: 'horizontal',
   schema: [
     {
@@ -97,7 +103,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['isUpdate'],
       },
       disabledOnChangeListener: false,
-      fieldName: 'egold_type',
+      fieldName: 'egold_type_',
       label: '币',
       rules: z.tuple([
         z.string(),
@@ -117,7 +123,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['isUpdate'],
       },
       disabledOnChangeListener: false,
-      fieldName: 'coupon_type',
+      fieldName: 'coupon_type_',
       label: '券',
       rules: z.tuple([
         z.string(),
@@ -137,7 +143,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['isUpdate'],
       },
       disabledOnChangeListener: false,
-      fieldName: 'yp_type',
+      fieldName: 'yp_type_',
       label: '月票',
       rules: z.tuple([
         z.string(),
@@ -157,7 +163,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['isUpdate'],
       },
       disabledOnChangeListener: false,
-      fieldName: 'month_type',
+      fieldName: 'month_type_',
       label: '包月天数',
       rules: z.tuple([
         z.string(),
@@ -177,7 +183,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['isUpdate'],
       },
       disabledOnChangeListener: false,
-      fieldName: 'month_svip',
+      fieldName: 'month_svip_',
       label: 'SVIP天数',
       rules: z.tuple([
         z.string(),
@@ -204,16 +210,6 @@ const [Modal, modalApi] = useVbenModal({
       const formData = (await getValues()) as UserUserFormData;
       const params = {
         ...formData,
-        coupon: formData.coupon_type[1],
-        coupon_type: formData.coupon_type[0],
-        egold: formData.egold_type[1],
-        egold_type: formData.egold_type[0],
-        month: formData.month_type[1],
-        month_svip: formData.month_svip[0],
-        month_type: formData.month_type[0],
-        svip: formData.month_svip[1],
-        yp: formData.yp_type[1],
-        yp_type: formData.yp_type[0],
       };
       try {
         await (data.value.isUpdate
@@ -232,9 +228,7 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-      });
+      setValues(init.row);
     }
   },
 });
