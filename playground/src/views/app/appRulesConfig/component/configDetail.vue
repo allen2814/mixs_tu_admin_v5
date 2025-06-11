@@ -202,7 +202,6 @@ const buildConfigStructure = (
 
             const isRecharge = rechargeType === 1;
             const osText = osKey === 1 ? '安卓' : 'IOS';
-
             groupedConfigs.push({
               id: `${idPrefix}_${osKey}`,
               os: osKey,
@@ -215,7 +214,7 @@ const buildConfigStructure = (
                     type_num: isRecharge
                       ? Number(item.type_num) || defaultValue
                       : formatDuration(item.type_num || defaultValue),
-                    title,
+                    title: item.desc,
                     money: formatMoney(item.money),
                     id: item.id || `${type}_${Date.now()}_${Math.random()}`,
                   };
@@ -708,7 +707,7 @@ onMounted(() => {
                   </span>
                   元
                 </div>
-                <div class="mt-2">{{ child.type_num }} {{ child.title }}</div>
+                <div class="mt-2">{{ child.title }}</div>
               </div>
             </div>
           </Col>
