@@ -202,10 +202,23 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as UserUserFormData;
+      const params = {
+        ...formData,
+        coupon: formData.coupon_type[1],
+        coupon_type: formData.coupon_type[0],
+        egold: formData.egold_type[1],
+        egold_type: formData.egold_type[0],
+        month: formData.month_type[1],
+        month_svip: formData.month_svip[0],
+        month_type: formData.month_type[0],
+        svip: formData.month_svip[1],
+        yp: formData.yp_type[1],
+        yp_type: formData.yp_type[0],
+      };
       try {
         await (data.value.isUpdate
-          ? updateUserUserApi(formData, data.value.row?.user_id)
-          : createUserUserApi(formData));
+          ? updateUserUserApi(params, data.value.row?.user_id)
+          : createUserUserApi(params));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
