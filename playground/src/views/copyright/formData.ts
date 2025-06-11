@@ -5,6 +5,11 @@ export const filterSchema = [
     label: '名称',
   },
   {
+    component: 'Input',
+    fieldName: 'copyright_source',
+    label: '来源',
+  },
+  {
     component: 'Select',
     componentProps: {
       options: [
