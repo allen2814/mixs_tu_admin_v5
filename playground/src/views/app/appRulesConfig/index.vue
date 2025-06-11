@@ -423,7 +423,7 @@ const createMemberRechargeOptions = (
     const formatPrice = (price: any): string => {
       const numPrice = Number(price);
       if (Number.isNaN(numPrice) || numPrice === 0) return '';
-      return (numPrice / 100).toFixed(2);
+      return numPrice.toFixed(2);
     };
 
     // 处理 VIP 广播剧规则
