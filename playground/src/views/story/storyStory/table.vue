@@ -167,14 +167,8 @@ const handleSaving = (row: any) => {
 };
 
 const handleCreator = (row: any) => {
-  const query = {
-    sign: platformType === '2' ? 'creator-u' : '',
-    user_story_id: row.author?.user_story_author_id,
-  };
   window.open(
-    `http://author.xiread.cn/stories/story?${Object.entries(query)
-      .map(([key, value]) => `${key}=${value}`)
-      .join('&')}`,
+    `http://author.xiread.cn/stories/story?sign=creator-u&user_story_author_id=${row.author?.user_story_author_id}`,
     '_blank',
   );
 };
