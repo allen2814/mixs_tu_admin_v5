@@ -76,16 +76,10 @@ export const columns: VxeGridProps['columns'] = [
   },
   {
     field: 'money',
-    formatter: ({ row }: { row: AppRulesInfo }) => {
-      return Number((row.money || 0) / 100).toFixed(2);
-    },
     title: '支付价',
   },
   {
     field: 'original_price',
-    formatter: ({ row }: { row: AppRulesInfo }) => {
-      return Number((row.original_price || 0) / 100).toFixed(2);
-    },
     title: '原价',
   },
   {
