@@ -165,6 +165,19 @@ const handleSaving = (row: any) => {
     },
   });
 };
+
+const handleCreator = (row: any) => {
+  const query = {
+    sign: platformType === '2' ? 'creator-u' : '',
+    user_story_id: row.author?.user_story_author_id,
+  };
+  window.open(
+    `http://author.xiread.cn/stories/story?${Object.entries(query)
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&')}`,
+    '_blank',
+  );
+};
 </script>
 
 <template>
@@ -248,12 +261,12 @@ const handleSaving = (row: any) => {
         </div>
         <div>
           <Button
-            key="list-story-saving"
+            key="list-story-pay"
             class="anticon"
             type="text"
-            @click="handleSaving(row)"
+            @click="openPayModal(row)"
           >
-            稿费明细
+            打款编辑
           </Button>
           <Button
             key="list-story-fee"
@@ -266,31 +279,39 @@ const handleSaving = (row: any) => {
         </div>
         <div>
           <Button
+            key="list-story-saving"
+            class="anticon"
+            type="text"
+            @click="handleSaving(row)"
+          >
+            稿费明细
+          </Button>
+          <Button
             key="list-story-pay"
             class="anticon"
             type="text"
-            @click="openPayModal(row)"
+            @click="handleCreator(row)"
           >
-            打款编辑
+            前往创作者
           </Button>
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteStory(row)"
-          >
-            <Button
-              key="list-story-delete"
-              class="anticon"
-              type="text"
-              danger
-              v-access:code="['social:story:delete']"
-            >
-              删除
-            </Button>
-          </Popconfirm>
         </div>
+        <Popconfirm
+          cancel-text="否"
+          ok-text="是"
+          title="确认删除吗？"
+          @cancel="() => {}"
+          @confirm="deleteStory(row)"
+        >
+          <Button
+            key="list-story-delete"
+            class="anticon"
+            type="text"
+            danger
+            v-access:code="['social:story:delete']"
+          >
+            删除
+          </Button>
+        </Popconfirm>
       </template>
     </Grid>
     <ReviewModal />
