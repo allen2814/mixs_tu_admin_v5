@@ -150,6 +150,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'InputNumber',
+      componentProps: {
+        min: 1,
+        precision: 2,
+      },
       fieldName: 'money',
       label: '支付价/元',
       rules: 'required',
@@ -183,6 +187,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'InputNumber',
+      componentProps: {
+        precision: 2,
+      },
       fieldName: 'original_price',
       label: '原价/元',
       suffix: '元',
