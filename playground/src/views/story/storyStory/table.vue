@@ -259,6 +259,7 @@ const handleCreator = (row: any) => {
             class="anticon"
             type="text"
             @click="openPayModal(row)"
+            v-access:code="['novel:remittance:save']"
           >
             打款编辑
           </Button>
@@ -267,6 +268,7 @@ const handleCreator = (row: any) => {
             class="anticon"
             type="text"
             @click="openFeeModal(row)"
+            v-access:code="['novel:manuscript:save']"
           >
             稿费编辑
           </Button>
@@ -277,6 +279,7 @@ const handleCreator = (row: any) => {
             class="anticon"
             type="text"
             @click="handleSaving(row)"
+            v-access:code="['novel:manuscript:index']"
           >
             稿费明细
           </Button>
@@ -285,6 +288,7 @@ const handleCreator = (row: any) => {
             class="anticon"
             type="text"
             @click="handleCreator(row)"
+            v-access:code="['novel:manuscript:index']"
           >
             前往创作者
           </Button>
