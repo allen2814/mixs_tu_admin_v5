@@ -151,6 +151,21 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'InputNumber',
       componentProps: {
+        precision: 2,
+      },
+      dependencies: {
+        show(values) {
+          return values.is_recharge === 1;
+        },
+        triggerFields: ['is_recharge'],
+      },
+      fieldName: 'renew_money',
+      label: '续签价格/元',
+      suffix: '元',
+    },
+    {
+      component: 'InputNumber',
+      componentProps: {
         min: 1,
         precision: 2,
       },
