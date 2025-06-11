@@ -64,7 +64,7 @@ const formatMoney = (cents: any): string => {
   try {
     const amount = Number(cents);
     if (Number.isNaN(amount)) return '0.00';
-    return Math.max(0, amount / 100).toFixed(2);
+    return Math.max(0, amount).toFixed(2);
   } catch (error) {
     console.error('格式化金额失败:', error, cents);
     return '0.00';
