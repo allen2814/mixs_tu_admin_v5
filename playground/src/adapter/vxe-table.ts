@@ -80,7 +80,7 @@ function getUser(row: any) {
   const rowValue = (row?.user?.info || row?.user || row?.info) ?? row;
   return {
     ...rowValue,
-    avatar: rowValue?.avatar || rowValue?.user_avatar,
+    avatar: rowValue?.avatar || rowValue?.user_avatar || rowValue?.info?.avatar,
     nickname:
       rowValue?.nickname || rowValue?.original_nickname || rowValue?.user_name,
     user_type: row?.user_type,
@@ -262,6 +262,38 @@ setupVbenVxeTable({
           height: 100,
           src: value,
         });
+      },
+    });
+
+    vxeUI.renderer.add('CellInfoItems', {
+      renderTableDefault(props, params) {
+        const { items = [] } = props as any;
+        const { row } = params;
+        return h(
+          'div',
+          { class: 'text-center' },
+          items.map(
+            (item: {
+              isRow?: boolean;
+              label: string;
+              utilsFormat?: (value: any) => any;
+              value: string;
+            }) => {
+              const deepValue = getDeepValue(row, item.value);
+              const label = item.label;
+              const value = item.isRow ? row : deepValue.value;
+              const utilsFormat = item.utilsFormat;
+              return h('div', {}, [
+                h('span', { class: 'text-gray-400' }, `${label}: `),
+                h(
+                  'span',
+                  { class: 'whitespace-pre-wrap' },
+                  utilsFormat ? utilsFormat(value) : (value ?? ''),
+                ),
+              ]);
+            },
+          ),
+        );
       },
     });
 

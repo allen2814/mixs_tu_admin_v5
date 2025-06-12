@@ -159,8 +159,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         triggerFields: ['is_recharge'],
       },
-      fieldName: 'renew_money',
+      fieldName: 'renewal_price',
       label: '续签价格/元',
+      rules: 'required',
       suffix: '元',
     },
     {

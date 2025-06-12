@@ -64,6 +64,7 @@
     "@changesets/changelog-github": "catalog:",
     "@changesets/cli": "catalog:",
     "@playwright/test": "catalog:",
+    "@types/js-cookie": "^3.0.6",
     "@types/node": "catalog:",
     "@vben/commitlint-config": "workspace:*",
     "@vben/eslint-config": "workspace:*",
@@ -118,5 +119,8 @@
       "canvas",
       "node-gyp"
     ]
+  },
+  "dependencies": {
+    "js-cookie": "^3.0.5"
   }
 }

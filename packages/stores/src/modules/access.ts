@@ -2,6 +2,8 @@ import type { RouteRecordRaw } from 'vue-router';
 
 import type { MenuRecordRaw } from '@vben-core/typings';
 
+// eslint-disable-next-line n/no-extraneous-import
+import Cookies from 'js-cookie';
 import { acceptHMRUpdate, defineStore } from 'pinia';
 
 type AccessToken = null | string;
@@ -71,6 +73,11 @@ export const useAccessStore = defineStore('core-access', {
       this.accessRoutes = routes;
     },
     setAccessToken(token: AccessToken) {
+      if (token) {
+        Cookies.set('accessToken', token, { domain: 'mixs.cn' });
+      } else {
+        Cookies.remove('accessToken', { domain: 'mixs.cn' });
+      }
       this.accessToken = token;
     },
     setIsAccessChecked(isAccessChecked: boolean) {
@@ -91,7 +98,7 @@ export const useAccessStore = defineStore('core-access', {
     accessCodes: [],
     accessMenus: [],
     accessRoutes: [],
-    accessToken: null,
+    accessToken: Cookies.get('accessToken') || null,
     isAccessChecked: false,
     loginExpired: false,
     refreshToken: null,

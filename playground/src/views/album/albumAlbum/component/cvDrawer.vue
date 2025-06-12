@@ -59,6 +59,7 @@ const fetchRoleList = async (searchKey?: string) => {
   try {
     roleSearchLoading.value = true;
     const roleList = await getAlbumRoleInfoListApi({
+      album_id: data.value?.row?.album_id,
       pageSize: 20,
       search_key: searchKey,
     });

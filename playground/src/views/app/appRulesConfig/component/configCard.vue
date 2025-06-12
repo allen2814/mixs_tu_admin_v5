@@ -250,8 +250,36 @@ const getRechargeOptionsById = (configId: number | string) => {
       });
     }
 
-    // 充值配置直接返回所有选项
-    return config.rechargeOptions;
+    // 充值配置：根据rechargeType过滤选项
+    return config.rechargeOptions.filter((option: any) => {
+      switch (config.rechargeType) {
+        case 'carrot': {
+          // 胡萝卜类型：检查carrot和carrotPrice是否有效
+          return (
+            option.carrot &&
+            option.carrot > 0 &&
+            option.carrotPrice &&
+            option.carrotPrice !== '' &&
+            option.carrotPrice !== '0' &&
+            option.carrotPrice !== '0.00'
+          );
+        }
+        case 'goldCarrot': {
+          // 金萝卜类型：检查goldCarrot和goldCarrotPrice是否有效
+          return (
+            option.goldCarrot &&
+            option.goldCarrot > 0 &&
+            option.goldCarrotPrice &&
+            option.goldCarrotPrice !== '' &&
+            option.goldCarrotPrice !== '0' &&
+            option.goldCarrotPrice !== '0.00'
+          );
+        }
+        default: {
+          return false;
+        }
+      }
+    });
   } catch (error) {
     console.error('获取充值选项失败:', error, configId);
     return [];
