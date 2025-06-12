@@ -64,6 +64,7 @@ interface MemberRechargeOption {
 interface MemberConfigItem extends BaseConfigItem {
   album_vip?: number[];
   novel_vip?: number[];
+  platformType: 'android' | 'ios';
   rechargeOptions: MemberRechargeOption[];
   rechargeType: 'albumVip' | 'storyVip' | 'svip';
   svip?: number[];
@@ -72,6 +73,7 @@ interface MemberConfigItem extends BaseConfigItem {
 interface RechargeConfigItem extends BaseConfigItem {
   egold?: number[];
   golden_turnip?: number[];
+  platformType: 'android' | 'ios';
   rechargeOptions: CarrotRechargeOption[];
   rechargeType: 'carrot' | 'goldCarrot';
 }
@@ -84,6 +86,7 @@ const props = defineProps<{
   };
   memberConfigList: MemberConfigItem[];
   memberSwitchButtons: ButtonConfig[];
+  platformSwitchButtons: ButtonConfig[];
   rechargeConfigList: RechargeConfigItem[];
   rechargeSwitchButtons: ButtonConfig[];
   reload: () => void;
@@ -210,7 +213,7 @@ const handleConfigClick = async (configId: number | string) => {
   }
 };
 
-// 根据ID获取充值选项 - 添加类型过滤
+// 根据ID获取充值选项 - 添加类型过滤和平台过滤
 const getRechargeOptionsById = (configId: number | string) => {
   try {
     if (!configId) return [];
@@ -220,9 +223,17 @@ const getRechargeOptionsById = (configId: number | string) => {
     );
     if (!config || !Array.isArray(config.rechargeOptions)) return [];
 
+    // 根据当前选择的平台类型过滤选项
+    const currentPlatform = config.platformType || 'android';
+
     // 如果是会员配置，需要根据rechargeType过滤选项
     if (isMemberConfig.value) {
       return config.rechargeOptions.filter((option: any) => {
+        // 首先检查平台是否匹配（如果选项有平台信息）
+        if (option.platform && option.platform !== currentPlatform) {
+          return false;
+        }
+
         switch (config.rechargeType) {
           case 'albumVip': {
             // 必须有价格或标题，且价格不为空字符串
@@ -250,8 +261,13 @@ const getRechargeOptionsById = (configId: number | string) => {
       });
     }
 
-    // 充值配置：根据rechargeType过滤选项
+    // 充值配置：根据rechargeType和平台过滤选项
     return config.rechargeOptions.filter((option: any) => {
+      // 首先检查平台是否匹配（如果选项有平台信息）
+      if (option.platform && option.platform !== currentPlatform) {
+        return false;
+      }
+
       switch (config.rechargeType) {
         case 'carrot': {
           // 胡萝卜类型：检查carrot和carrotPrice是否有效
@@ -296,6 +312,37 @@ const currentSwitchButtons = computed(() => {
     : props.rechargeSwitchButtons;
 });
 
+// 平台切换按钮配置
+const defaultPlatformButtons: ButtonConfig[] = [
+  {
+    activeColor: '#ffffff',
+    borderRadius: '10px 0 0 10px',
+    height: '50px',
+    inactiveColor: '#f0f0f0',
+    label: '安卓',
+    textActiveColor: '#1890ff',
+    textInactiveColor: '#9ca3af',
+    value: 'android',
+    width: '100%',
+  },
+  {
+    activeColor: '#ffffff',
+    borderRadius: '0 10px 10px 0',
+    height: '50px',
+    inactiveColor: '#f0f0f0',
+    label: 'iOS',
+    textActiveColor: '#1890ff',
+    textInactiveColor: '#9ca3af',
+    value: 'ios',
+    width: '100%',
+  },
+];
+
+// 使用props中的平台按钮或默认值
+const currentPlatformButtons = computed(() => {
+  return props.platformSwitchButtons || defaultPlatformButtons;
+});
+
 // 根据类型获取容器样式
 const currentContainerStyle = computed(() => {
   return (
@@ -306,6 +353,14 @@ const currentContainerStyle = computed(() => {
       borderRadius: DEFAULT_STYLES.BORDER_RADIUS,
     }
   );
+});
+
+// 平台容器样式
+const platformContainerStyle = computed(() => {
+  return {
+    backgroundColor: '#f8f9fa',
+    borderRadius: '10px 10px 10px 10px',
+  };
 });
 
 // 根据充值类型，获取充值金额描述
@@ -326,6 +381,7 @@ const handleMemberRechargeTypeChange = (
     const config: MemberConfigItem = {
       content: originalConfig.content,
       id: originalConfig.id,
+      platformType: originalConfig.platformType,
       rechargeOptions: originalConfig.rechargeOptions,
       rechargeType: type as 'albumVip' | 'storyVip' | 'svip',
       title: originalConfig.title,
@@ -347,6 +403,7 @@ const handleCarrotRechargeTypeChange = (
     const config: RechargeConfigItem = {
       content: originalConfig.content,
       id: originalConfig.id,
+      platformType: originalConfig.platformType,
       rechargeOptions: originalConfig.rechargeOptions,
       rechargeType: type as 'carrot' | 'goldCarrot',
       title: originalConfig.title,
@@ -355,85 +412,39 @@ const handleCarrotRechargeTypeChange = (
   }
 };
 
-// 编辑配置
-const handleEditConfig = (
-  event: Event,
-  item: MemberConfigItem | RechargeConfigItem,
+// 切换平台类型 - 会员配置
+const handleMemberPlatformTypeChange = (
+  type: string,
+  configId: number | string,
 ) => {
-  event.stopPropagation(); // 阻止事件冒泡
-  try {
-    // 构建 ruleModule 数据
-    let ruleModule: any = {};
+  const configIndex = props.memberConfigList.findIndex(
+    (item) => item.id === configId,
+  );
+  const originalConfig = props.memberConfigList[configIndex];
+  if (originalConfig) {
+    const config: MemberConfigItem = {
+      ...originalConfig,
+      platformType: type as 'android' | 'ios',
+    };
+    emit('updateMemberConfig', configIndex, config);
+  }
+};
 
-    if (isMemberConfig.value) {
-      // 会员配置：需要提取对应的三个数组
-      const memberItem = item as MemberConfigItem;
-
-      // 从 rechargeOptions 中提取对应的数组数据
-      const rechargeOptions = memberItem.rechargeOptions || [];
-
-      // 初始化三个数组
-      let albumVipIds: any[] = [];
-      let novelVipIds: any[] = [];
-      let svipIds: any[] = [];
-
-      // 遍历充值选项，提取对应的ID数组
-      rechargeOptions.forEach((option: any) => {
-        if (option.album_vip && Array.isArray(option.album_vip)) {
-          albumVipIds = [...albumVipIds, ...option.album_vip];
-        }
-        if (option.novel_vip && Array.isArray(option.novel_vip)) {
-          novelVipIds = [...novelVipIds, ...option.novel_vip];
-        }
-        if (option.svip && Array.isArray(option.svip)) {
-          svipIds = [...svipIds, ...option.svip];
-        }
-      });
-
-      ruleModule = {
-        album_vip: [...new Set(albumVipIds)], // 去重
-        novel_vip: [...new Set(novelVipIds)], // 去重
-        svip: [...new Set(svipIds)], // 去重
-      };
-    } else {
-      // 充值配置：需要提取 egold 和 golden_turnip 数组
-      const rechargeItem = item as RechargeConfigItem;
-
-      // 从 rechargeOptions 中提取对应的数组数据
-      const rechargeOptions = rechargeItem.rechargeOptions || [];
-
-      // 初始化两个数组
-      let egoldIds: any[] = [];
-      let goldenTurnipIds: any[] = [];
-
-      // 遍历充值选项，提取对应的ID数组
-      rechargeOptions.forEach((option: any) => {
-        if (option.egold && Array.isArray(option.egold)) {
-          egoldIds = [...egoldIds, ...option.egold];
-        }
-        if (option.golden_turnip && Array.isArray(option.golden_turnip)) {
-          goldenTurnipIds = [...goldenTurnipIds, ...option.golden_turnip];
-        }
-      });
-
-      ruleModule = {
-        egold: [...new Set(egoldIds)], // 去重
-        golden_turnip: [...new Set(goldenTurnipIds)], // 去重
-      };
-    }
-
-    // 跳转到详情页，携带配置数据
-    router.push({
-      name: 'AppRulesDetail',
-      query: {
-        activeKey: props.activeKey,
-        configId: String(item.id),
-        configName: item.title,
-        ruleModule: JSON.stringify(ruleModule),
-      },
-    });
-  } catch (error) {
-    console.error('编辑配置失败:', error);
+// 切换平台类型 - 萝卜配置
+const handleRechargePlatformTypeChange = (
+  type: string,
+  configId: number | string,
+) => {
+  const configIndex = props.rechargeConfigList.findIndex(
+    (item) => item.id === configId,
+  );
+  const originalConfig = props.rechargeConfigList[configIndex];
+  if (originalConfig) {
+    const config: RechargeConfigItem = {
+      ...originalConfig,
+      platformType: type as 'android' | 'ios',
+    };
+    emit('updateRechargeConfig', configIndex, config);
   }
 };
 
@@ -448,6 +459,20 @@ const handleRechargeTypeChange = (
     handleMemberRechargeTypeChange(type, configId);
   } else {
     handleCarrotRechargeTypeChange(type, configId);
+  }
+};
+
+// 统一的平台类型切换处理
+const handlePlatformTypeChange = (
+  type: string,
+  configId: number | string,
+  event: Event,
+) => {
+  event.stopPropagation(); // 阻止事件冒泡
+  if (isMemberConfig.value) {
+    handleMemberPlatformTypeChange(type, configId);
+  } else {
+    handleRechargePlatformTypeChange(type, configId);
   }
 };
 
@@ -528,6 +553,95 @@ const openModal = (isUpdate?: boolean, row?: any) => {
   });
   modalApi.open();
 };
+
+// 编辑配置
+const handleEditConfig = (
+  event: Event,
+  item: MemberConfigItem | RechargeConfigItem,
+) => {
+  event.stopPropagation(); // 阻止事件冒泡
+  try {
+    // 构建 ruleModule 数据 - 新的嵌套结构
+    const ruleModule: any = {
+      android: {},
+      ios: {},
+    };
+
+    if (isMemberConfig.value) {
+      // 会员配置：需要提取对应的三个数组
+      const memberItem = item as MemberConfigItem;
+
+      // 从 rechargeOptions 中提取对应的数组数据
+      const rechargeOptions = memberItem.rechargeOptions || [];
+
+      // 初始化三个数组
+      let albumVipIds: any[] = [];
+      let novelVipIds: any[] = [];
+      let svipIds: any[] = [];
+
+      // 遍历充值选项，提取对应的ID数组
+      rechargeOptions.forEach((option: any) => {
+        if (option.album_vip && Array.isArray(option.album_vip)) {
+          albumVipIds = [...albumVipIds, ...option.album_vip];
+        }
+        if (option.novel_vip && Array.isArray(option.novel_vip)) {
+          novelVipIds = [...novelVipIds, ...option.novel_vip];
+        }
+        if (option.svip && Array.isArray(option.svip)) {
+          svipIds = [...svipIds, ...option.svip];
+        }
+      });
+
+      // 根据平台类型分配数据
+      const platformKey = memberItem.platformType || 'android';
+      ruleModule[platformKey] = {
+        album_vip: [...new Set(albumVipIds)], // 去重
+        novel_vip: [...new Set(novelVipIds)], // 去重
+        svip: [...new Set(svipIds)], // 去重
+      };
+    } else {
+      // 充值配置：需要提取 egold 和 golden_turnip 数组
+      const rechargeItem = item as RechargeConfigItem;
+
+      // 从 rechargeOptions 中提取对应的数组数据
+      const rechargeOptions = rechargeItem.rechargeOptions || [];
+
+      // 初始化两个数组
+      let egoldIds: any[] = [];
+      let goldenTurnipIds: any[] = [];
+
+      // 遍历充值选项，提取对应的ID数组
+      rechargeOptions.forEach((option: any) => {
+        if (option.egold && Array.isArray(option.egold)) {
+          egoldIds = [...egoldIds, ...option.egold];
+        }
+        if (option.golden_turnip && Array.isArray(option.golden_turnip)) {
+          goldenTurnipIds = [...goldenTurnipIds, ...option.golden_turnip];
+        }
+      });
+
+      // 根据平台类型分配数据
+      const platformKey = rechargeItem.platformType || 'android';
+      ruleModule[platformKey] = {
+        egold: [...new Set(egoldIds)], // 去重
+        golden_turnip: [...new Set(goldenTurnipIds)], // 去重
+      };
+    }
+
+    // 跳转到详情页，携带配置数据
+    router.push({
+      name: 'AppRulesDetail',
+      query: {
+        activeKey: props.activeKey,
+        configId: String(item.id),
+        configName: item.title,
+        ruleModule: JSON.stringify(ruleModule),
+      },
+    });
+  } catch (error) {
+    console.error('编辑配置失败:', error);
+  }
+};
 </script>
 
 <template>
@@ -558,6 +672,43 @@ const openModal = (isUpdate?: boolean, row?: any) => {
           <!-- 会员配置：显示 VIP 图片 -->
           <div v-if="isMemberConfig" class="flex justify-center">
             <img :src="vipImage" alt="" class="w-3/4" />
+          </div>
+
+          <!-- 平台切换按钮：安卓/iOS -->
+          <div
+            class="mb-4 flex w-full items-center justify-center font-bold text-slate-400"
+            :style="platformContainerStyle"
+          >
+            <Button
+              v-for="button in currentPlatformButtons"
+              :key="button.value"
+              :value="button.value"
+              class="border-0"
+              :style="{
+                backgroundColor:
+                  item.platformType === button.value
+                    ? button.activeColor
+                    : button.inactiveColor,
+                borderRadius: button.borderRadius,
+                height: button.height,
+                width: button.width,
+              }"
+              @click="handlePlatformTypeChange(button.value, item.id, $event)"
+            >
+              <span
+                :class="
+                  item.platformType === button.value ? '' : 'text-slate-400'
+                "
+                :style="{
+                  color:
+                    item.platformType === button.value
+                      ? button.textActiveColor
+                      : button.textInactiveColor,
+                }"
+              >
+                <div class="text-base font-bold">{{ button.label }}</div>
+              </span>
+            </Button>
           </div>
 
           <!-- 动态切换按钮：基于配置数组生成 -->
