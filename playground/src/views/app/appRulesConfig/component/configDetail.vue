@@ -88,8 +88,14 @@ const formatDuration = (seconds: any): string => {
 // 配置常量
 const CONFIG_MAPPINGS = {
   SUBMIT: {
-    1: { egold: 1, golden_turnip: 2 },
-    2: { album_vip: 3, novel_vip: 5, svip: 4 },
+    1: {
+      android: { egold: 1, golden_turnip: 2 },
+      ios: { egold: 1, golden_turnip: 2 },
+    },
+    2: {
+      android: { album_vip: 3, novel_vip: 5, svip: 4 },
+      ios: { album_vip: 3, novel_vip: 5, svip: 4 },
+    },
   },
   TYPES: {
     1: {
@@ -266,16 +272,42 @@ const handleDataEcho = () => {
     }
 
     const selectedIds: string[] = [];
-    Object.entries(ruleModuleValue).forEach(([key, ids]: [string, any]) => {
-      try {
-        if (Array.isArray(ids)) {
-          const validIds = ids.filter((id) => id !== null && id !== undefined);
-          selectedIds.push(...validIds.map(String));
+
+    // 处理新的嵌套结构 android/ios -> 具体类型
+    if (ruleModuleValue.android || ruleModuleValue.ios) {
+      // 新的嵌套结构
+      ['android', 'ios'].forEach((platform) => {
+        const platformData = ruleModuleValue[platform];
+        if (platformData && typeof platformData === 'object') {
+          Object.entries(platformData).forEach(([key, ids]: [string, any]) => {
+            try {
+              if (Array.isArray(ids)) {
+                const validIds = ids.filter(
+                  (id) => id !== null && id !== undefined,
+                );
+                selectedIds.push(...validIds.map(String));
+              }
+            } catch (valueError) {
+              console.warn('处理回显值失败:', valueError, key, ids);
+            }
+          });
         }
-      } catch (valueError) {
-        console.warn('处理回显值失败:', valueError, key, ids);
-      }
-    });
+      });
+    } else {
+      // 旧的扁平结构，为了兼容性保留
+      Object.entries(ruleModuleValue).forEach(([key, ids]: [string, any]) => {
+        try {
+          if (Array.isArray(ids)) {
+            const validIds = ids.filter(
+              (id) => id !== null && id !== undefined,
+            );
+            selectedIds.push(...validIds.map(String));
+          }
+        } catch (valueError) {
+          console.warn('处理回显值失败:', valueError, key, ids);
+        }
+      });
+    }
 
     if (selectedIds.length > 0) {
       selectedConfigIds.value = selectedIds;
@@ -419,6 +451,88 @@ const currentStepConfigs = computed(() => {
   }
 });
 
+// 计算当前步骤是否有选中的配置项
+const currentStepHasSelection = computed(() => {
+  try {
+    const currentConfigs = currentStepConfigs.value;
+    const selectedIds = Array.isArray(selectedConfigIds.value)
+      ? selectedConfigIds.value
+      : [];
+
+    // 检查当前步骤的所有配置项中是否有被选中的
+    return currentConfigs.some((config) => {
+      if (!config || !Array.isArray(config.children)) return false;
+      return config.children.some(
+        (child: any) => child && selectedIds.includes(String(child.id)),
+      );
+    });
+  } catch (error) {
+    console.error('计算当前步骤选择状态失败:', error);
+    return false;
+  }
+});
+
+// 检查所有档位是否都有选中项（每个配置组至少选一个）
+const allConfigGroupsHaveSelection = computed(() => {
+  try {
+    const selectedIds = Array.isArray(selectedConfigIds.value)
+      ? selectedConfigIds.value
+      : [];
+    const configListValue = Array.isArray(configList.value)
+      ? configList.value
+      : [];
+
+    // 检查每个配置组是否都至少有一个选中项
+    return configListValue.every((config) => {
+      if (
+        !config ||
+        !Array.isArray(config.children) ||
+        config.children.length === 0
+      ) {
+        return true; // 如果配置组没有子项，则视为满足条件
+      }
+
+      // 检查这个配置组下是否有至少一个子项被选中
+      return config.children.some(
+        (child: any) => child && selectedIds.includes(String(child.id)),
+      );
+    });
+  } catch (error) {
+    console.error('计算所有配置组选择状态失败:', error);
+    return false;
+  }
+});
+
+// 获取未选择的档位列表
+const unselectedConfigGroups = computed(() => {
+  try {
+    const selectedIds = Array.isArray(selectedConfigIds.value)
+      ? selectedConfigIds.value
+      : [];
+    const configListValue = Array.isArray(configList.value)
+      ? configList.value
+      : [];
+
+    return configListValue.filter((config) => {
+      if (
+        !config ||
+        !Array.isArray(config.children) ||
+        config.children.length === 0
+      ) {
+        return false; // 没有子项的配置组不算未选择
+      }
+
+      // 检查这个配置组下是否没有任何子项被选中
+      return !config.children.some(
+        (child: any) => child && selectedIds.includes(String(child.id)),
+      );
+    });
+  } catch (error) {
+    console.error('计算未选择配置组失败:', error);
+    return [];
+  }
+});
+
 const isLastStep = computed(() => {
   try {
     const allStepsValue = allSteps.value;
@@ -441,7 +555,10 @@ const canSubmit = computed(() => {
     const hasConfigName =
       typeof configName.value === 'string' &&
       configName.value.trim().length > 0;
-    return hasSelectedConfigs && hasConfigName;
+    // 添加所有步骤都有选中项的检查
+    return (
+      hasSelectedConfigs && hasConfigName && allConfigGroupsHaveSelection.value
+    );
   } catch (error) {
     console.error('计算是否可提交失败:', error);
     return false;
@@ -469,6 +586,11 @@ const handleStepChange = (direction: 'next' | 'prev') => {
       direction === 'next' &&
       currentIndex < allStepsValue.length - 1
     ) {
+      // 检查当前步骤是否有选中项，如果没有则不允许进入下一步
+      if (!currentStepHasSelection.value) {
+        message.warning('请至少选择一个配置项后再进入下一步');
+        return;
+      }
       currentStep.value = allStepsValue[currentIndex + 1];
     }
   } catch (error) {
@@ -517,6 +639,20 @@ const handleSubmit = async () => {
       return;
     }
 
+    // 检查每个步骤是否都有选中项
+    if (!allConfigGroupsHaveSelection.value) {
+      const missingGroups = unselectedConfigGroups.value.map(
+        (config) => config.title,
+      );
+
+      if (missingGroups.length > 0) {
+        message.error(
+          `【${missingGroups.join('】、【')}】档位还未选择配置项，请确保每个档位都至少选择一个配置项`,
+        );
+        return;
+      }
+    }
+
     const mappingKey =
       currentRechargeType as keyof typeof CONFIG_MAPPINGS.SUBMIT;
     const mapping = CONFIG_MAPPINGS.SUBMIT[mappingKey];
@@ -549,6 +685,7 @@ const handleSubmit = async () => {
           )
           .map((child: any) => ({
             id: child.id,
+            os: Number(config.os) || 1, // 添加os字段
             type: Number(config.children_type) || 0,
           }));
       } catch (configError) {
@@ -557,22 +694,41 @@ const handleSubmit = async () => {
       }
     });
 
-    const ruleModuleData = Object.fromEntries(
-      Object.entries(mapping)
-        .map(([key, type]) => {
-          try {
-            const filteredIds = selectedConfigs
-              .filter((item) => item && Number(item.type) === Number(type))
-              .map((item) => item.id)
-              .filter((id) => id !== null && id !== undefined);
-            return [key, filteredIds];
-          } catch (entryError) {
-            console.warn('处理映射条目失败:', entryError, key, type);
-            return [key, []];
+    // 创建新的嵌套数据结构
+    const ruleModuleData: any = {
+      android: {},
+      ios: {},
+    };
+
+    // 按平台分组处理配置
+    ['android', 'ios'].forEach((platform) => {
+      const platformKey = platform as keyof typeof mapping;
+      const platformMapping = mapping[platformKey];
+
+      if (!platformMapping || typeof platformMapping !== 'object') return;
+
+      const osValue = platform === 'android' ? 1 : 2;
+
+      Object.entries(platformMapping).forEach(([key, type]) => {
+        try {
+          const filteredIds = selectedConfigs
+            .filter(
+              (item) =>
+                item &&
+                Number(item.type) === Number(type) &&
+                Number(item.os) === osValue,
+            )
+            .map((item) => item.id)
+            .filter((id) => id !== null && id !== undefined);
+
+          if (filteredIds.length > 0) {
+            ruleModuleData[platform][key] = filteredIds;
           }
-        })
-        .filter(([, ids]) => Array.isArray(ids) && ids.length > 0),
-    );
+        } catch (entryError) {
+          console.warn('处理映射条目失败:', entryError, key, type);
+        }
+      });
+    });
 
     const submitData = {
       name: trimmedName,
@@ -669,6 +825,58 @@ onMounted(() => {
         </Button>
       </div>
 
+      <!-- 当前步骤选择状态提示 -->
+      <div class="mb-4 flex justify-center">
+        <div class="rounded bg-blue-50 px-4 py-2 text-sm">
+          <div class="mb-2 font-medium text-blue-800">
+            第{{ currentStep }}步档位选择状态：
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span
+              v-for="config in currentStepConfigs"
+              :key="config.id"
+              class="rounded px-2 py-1 text-xs"
+              :class="[
+                (() => {
+                  if (
+                    !config ||
+                    !Array.isArray(config.children) ||
+                    config.children.length === 0
+                  ) {
+                    return 'bg-gray-200 text-gray-600';
+                  }
+                  const hasSelection = config.children.some(
+                    (child: any) =>
+                      child && selectedConfigIds.includes(String(child.id)),
+                  );
+                  return hasSelection
+                    ? 'bg-green-200 text-green-800'
+                    : 'bg-red-200 text-red-800';
+                })(),
+              ]"
+            >
+              {{ config.title
+              }}{{
+                (() => {
+                  if (
+                    !config ||
+                    !Array.isArray(config.children) ||
+                    config.children.length === 0
+                  ) {
+                    return '(无配置项)';
+                  }
+                  const hasSelection = config.children.some(
+                    (child: any) =>
+                      child && selectedConfigIds.includes(String(child.id)),
+                  );
+                  return hasSelection ? '(已选择)' : '(未选择)';
+                })()
+              }}
+            </span>
+          </div>
+        </div>
+      </div>
+
       <!-- 配置名称输入 -->
       <div v-if="isLastStep" class="mb-6 flex justify-center">
         <div class="w-96">
@@ -721,6 +929,55 @@ onMounted(() => {
           <span v-if="selectedConfigIds.length > 0">
             （ID: {{ selectedConfigIds.join(', ') }}）
           </span>
+        </div>
+
+        <!-- 每个档位的选择状态 -->
+        <div class="mt-3">
+          <div class="mb-2 text-sm font-medium text-gray-700">
+            各档位选择状态：
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <div
+              v-for="config in configList"
+              :key="config.id"
+              class="rounded px-2 py-1 text-xs"
+              :class="[
+                (() => {
+                  if (
+                    !config ||
+                    !Array.isArray(config.children) ||
+                    config.children.length === 0
+                  ) {
+                    return 'bg-gray-100 text-gray-500'; // 无子项的配置组
+                  }
+                  const hasSelection = config.children.some(
+                    (child: any) =>
+                      child && selectedConfigIds.includes(String(child.id)),
+                  );
+                  return hasSelection
+                    ? 'bg-green-100 text-green-700'
+                    : 'bg-red-100 text-red-700';
+                })(),
+              ]"
+            >
+              {{ config.title }}：{{
+                (() => {
+                  if (
+                    !config ||
+                    !Array.isArray(config.children) ||
+                    config.children.length === 0
+                  ) {
+                    return '无配置项';
+                  }
+                  const hasSelection = config.children.some(
+                    (child: any) =>
+                      child && selectedConfigIds.includes(String(child.id)),
+                  );
+                  return hasSelection ? '已选择' : '未选择';
+                })()
+              }}
+            </div>
+          </div>
         </div>
       </div>
     </Card>
