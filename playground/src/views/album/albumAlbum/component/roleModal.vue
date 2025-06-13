@@ -10,9 +10,9 @@ import { message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
-  createAlbumApi,
+  createAlbumRoleApi,
   getAlbumRoleSelectListApi,
-  updateAlbumApi,
+  updateAlbumRoleApi,
 } from '#/api';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
@@ -170,8 +170,8 @@ const [Modal, modalApi] = useVbenModal({
           ...formData,
         } as AlbumFormData;
         await (data.value.isUpdate
-          ? updateAlbumApi(params, data.value.row?.id)
-          : createAlbumApi(params));
+          ? updateAlbumRoleApi(params, data.value.row?.id)
+          : createAlbumRoleApi(params));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
