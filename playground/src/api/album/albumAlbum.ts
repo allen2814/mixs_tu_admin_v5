@@ -255,3 +255,10 @@ export function getAlbumBuyoutSettingApi(album_id: number) {
 export function postSpreadSoundApi(data: { sound_ids: number[] }) {
   return requestClient.post('/album/material/album/audio', data);
 }
+
+/**
+ * 同步音频撤销
+ */
+export function postSpreadSoundCancelApi(data: { sound_id: number }) {
+  return requestClient.delete('/album/material/back/audio', { data });
+}

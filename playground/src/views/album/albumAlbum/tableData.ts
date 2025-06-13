@@ -6,7 +6,7 @@ import { h } from 'vue';
 
 import { Avatar, Button, message, Tag } from 'ant-design-vue';
 
-import { postSpreadSoundApi } from '#/api';
+import { postSpreadSoundApi, postSpreadSoundCancelApi } from '#/api';
 import { spreadOptions } from '#/views/common/const';
 import { renderTag } from '#/views/common/tag';
 
@@ -190,21 +190,28 @@ export const soundColumns: VxeGridProps['columns'] = [
         return h(
           Button,
           {
-            disabled: row.spread_status === 1,
             onClick: async () => {
               try {
-                await postSpreadSoundApi({
-                  sound_ids: [row.album_sound_id],
-                });
-                row.spread_status = 1;
-                message.success('同步成功');
+                await (row.spread_status === 1
+                  ? postSpreadSoundCancelApi({
+                      sound_id: row.album_sound_id,
+                    })
+                  : postSpreadSoundApi({
+                      sound_ids: [row.album_sound_id],
+                    }));
+                row.spread_status = row.spread_status === 1 ? 0 : 1;
+                message.success(
+                  row.spread_status === 0 ? '撤销成功' : '同步成功',
+                );
               } catch {
-                message.error('同步失败');
+                message.error(
+                  row.spread_status === 0 ? '撤销失败' : '同步失败',
+                );
               }
             },
-            type: 'primary',
+            type: row.spread_status === 0 ? 'primary' : 'default',
           },
-          '同步',
+          () => (row.spread_status === 1 ? '撤销' : '同步'),
         );
       },
     },
