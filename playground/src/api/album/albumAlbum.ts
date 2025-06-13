@@ -70,6 +70,20 @@ export async function createAlbumApi(params: AlbumFormData) {
 }
 
 /**
+ * 创建角色
+ */
+export async function createAlbumRoleApi(params: AlbumFormData) {
+  return requestClient.post<[]>('/album/role/save', params);
+}
+
+/**
+ * 编辑角色
+ */
+export async function updateAlbumRoleApi(params: AlbumFormData, ids: number) {
+  return requestClient.put<any>(`/album/role/update/${ids}`, params);
+}
+
+/**
  * 编辑剧集
  */
 export async function updateAlbumApi(params: AlbumFormData, ids: number) {
