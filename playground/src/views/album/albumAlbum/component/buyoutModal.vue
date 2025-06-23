@@ -6,32 +6,14 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { createAlbumBuyoutSettingApi, getAlbumBuyoutSettingApi } from '#/api';
+import {
+  createAlbumBuyoutSettingApi,
+  getAlbumBuyoutSettingApi,
+  getAlbumBuyoutYearsApi,
+} from '#/api';
 
 const data = ref<any>({});
-const yearOptions = [
-  {
-    label: '永久',
-    price_0: undefined,
-    svip_price_0: undefined,
-    value: 0,
-    vip_price_0: undefined,
-  },
-  {
-    label: '3年',
-    price_3: undefined,
-    svip_price_3: undefined,
-    value: 3,
-    vip_price_3: undefined,
-  },
-  {
-    label: '5年',
-    price_5: undefined,
-    svip_price_5: undefined,
-    value: 5,
-    vip_price_5: undefined,
-  },
-];
+const yearOptions = ref<any[]>([]);
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -57,7 +39,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'Select',
       componentProps: {
-        mode: 'multiple',
+        disabled: true,
         options: yearOptions,
       },
       dependencies: {
@@ -67,162 +49,24 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['status'],
       },
       fieldName: 'years',
+      help: '需要先填写版权信息，如果未填写会导致买断年限无法选择',
       label: '买断年限',
       rules: 'required',
+      suffix: '年',
     },
     {
-      component: 'RadioGroup',
-      componentProps: (values: any) => {
-        return {
-          options: yearOptions.filter((option) =>
-            values.years?.includes(option.value),
-          ),
-        };
+      component: 'InputNumber',
+      componentProps: {
+        min: 0,
       },
       dependencies: {
         show: (values: any) => {
-          return values.status === 1 && values.years?.length > 0;
+          return values.status === 1;
         },
-        triggerFields: ['status', 'years'],
+        triggerFields: ['status'],
       },
-      fieldName: 'buyout_price',
-      help: '买断价格配置，可进行定价额和会员定价设置',
+      fieldName: 'price',
       label: '买断价格',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-      },
-      dependencies: {
-        show: (values: any) => {
-          return values.status === 1 && values.buyout_price === 0;
-        },
-        triggerFields: ['status', 'buyout_price'],
-      },
-      fieldName: `price_0`,
-      label: '永久定价额',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-      },
-      dependencies: {
-        show: (values: any) => {
-          return values.status === 1 && values.buyout_price === 0;
-        },
-        triggerFields: ['status', 'buyout_price'],
-      },
-      fieldName: `vip_price_0`,
-      label: '永久VIP定价',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-      },
-      dependencies: {
-        show: (values: any) => {
-          return values.status === 1 && values.buyout_price === 0;
-        },
-        triggerFields: ['status', 'buyout_price'],
-      },
-      fieldName: `svip_price_0`,
-      label: '永久SVIP定价',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-      },
-      dependencies: {
-        show: (values: any) => {
-          return values.status === 1 && values.buyout_price === 3;
-        },
-        triggerFields: ['status', 'buyout_price'],
-      },
-      fieldName: `price_3`,
-      label: '3年定价额',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-      },
-      dependencies: {
-        show: (values: any) => {
-          return values.status === 1 && values.buyout_price === 3;
-        },
-        triggerFields: ['status', 'buyout_price'],
-      },
-      fieldName: `vip_price_3`,
-      label: '3年VIP定价',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-      },
-      dependencies: {
-        show: (values: any) => {
-          return values.status === 1 && values.buyout_price === 3;
-        },
-        triggerFields: ['status', 'buyout_price'],
-      },
-      fieldName: `svip_price_3`,
-      label: '3年SVIP定价',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-      },
-      dependencies: {
-        show: (values: any) => {
-          return values.status === 1 && values.buyout_price === 5;
-        },
-        triggerFields: ['status', 'buyout_price'],
-      },
-      fieldName: `price_5`,
-      label: '5年定价额',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-      },
-      dependencies: {
-        show: (values: any) => {
-          return values.status === 1 && values.buyout_price === 5;
-        },
-        triggerFields: ['status', 'buyout_price'],
-      },
-      fieldName: `vip_price_5`,
-      label: '5年VIP定价',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-      },
-      dependencies: {
-        show: (values: any) => {
-          return values.status === 1 && values.buyout_price === 5;
-        },
-        triggerFields: ['status', 'buyout_price'],
-      },
-      fieldName: `svip_price_5`,
-      label: '5年SVIP定价',
       rules: 'required',
     },
   ],
@@ -242,16 +86,14 @@ const [Modal, modalApi] = useVbenModal({
       const formData = await getValues();
       try {
         const params = {
-          data: yearOptions
-            .map((item) => ({
-              price: formData[`price_${item.value}`],
-              svip_price: formData[`svip_price_${item.value}`],
-              vip_price: formData[`vip_price_${item.value}`],
-              years: item.value,
-            }))
-            .filter((item) => item.price),
+          data: [
+            {
+              price: formData.price,
+              years: formData.years,
+            },
+          ],
           status: formData.status,
-          years: formData.years,
+          years: [formData.years],
         };
         await createAlbumBuyoutSettingApi({
           ...params,
@@ -270,21 +112,22 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      const res = await getAlbumBuyoutSettingApi(init.album_id);
-
-      // 处理data数组中的数据
+      const [res, yearRes] = await Promise.all([
+        getAlbumBuyoutSettingApi(init.album_id),
+        getAlbumBuyoutYearsApi({
+          type: 1,
+          type_id: init.album_id,
+        }),
+      ]);
+      yearOptions.value = [
+        { label: `${yearRes?.years}年`, value: yearRes.years },
+      ];
       const formData = {
         ...res,
+        price: res.data[0].price,
         status: res.status,
-        years: res.years,
+        years: yearRes.years,
       };
-      // 将data数组中的价格和会员折扣信息映射到对应的字段
-      res.data?.forEach((item: any) => {
-        formData[`price_${item.years}`] = item.price;
-        formData[`vip_price_${item.years}`] = item.vip_price;
-        formData[`svip_price_${item.years}`] = item.svip_price;
-      });
-
       setValues(formData);
     }
   },
