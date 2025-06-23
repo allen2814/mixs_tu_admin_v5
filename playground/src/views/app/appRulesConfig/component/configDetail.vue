@@ -614,8 +614,8 @@ const toggleConfigSelection = (id: number | string) => {
 
     selectedConfigIds.value =
       index === -1
-        ? [...currentIds, idStr]
-        : currentIds.filter((_, i) => i !== index);
+        ? [...currentIds, idStr] // 添加新配置项：直接追加到数组末尾，保持点击顺序
+        : currentIds.filter((_, i) => i !== index); // 移除配置项：从数组中删除该ID
   } catch (error) {
     console.error('切换配置选择失败:', error, id);
   }
@@ -674,25 +674,32 @@ const handleSubmit = async () => {
       return;
     }
 
-    const selectedConfigs = configListValue.flatMap((config) => {
-      try {
-        if (!config || !Array.isArray(config.children)) return [];
+    const selectedConfigs = selectedIdsValue
+      .map((selectedId) => {
+        try {
+          // 在 configList 中查找对应的配置项
+          for (const config of configListValue) {
+            if (!config || !Array.isArray(config.children)) continue;
 
-        return config.children
-          .filter(
-            (child: any) =>
-              child && selectedIdsValue.includes(String(child.id)),
-          )
-          .map((child: any) => ({
-            id: child.id,
-            os: Number(config.os) || 1, // 添加os字段
-            type: Number(config.children_type) || 0,
-          }));
-      } catch (configError) {
-        console.warn('处理配置项失败:', configError, config);
-        return [];
-      }
-    });
+            const child = config.children.find(
+              (child: any) => child && String(child.id) === selectedId,
+            );
+
+            if (child) {
+              return {
+                id: child.id,
+                os: Number(config.os) || 1,
+                type: Number(config.children_type) || 0,
+              };
+            }
+          }
+          return null;
+        } catch (configError) {
+          console.warn('处理配置项失败:', configError, selectedId);
+          return null;
+        }
+      })
+      .filter((item) => item !== null);
 
     // 创建新的嵌套数据结构
     const ruleModuleData: any = {
