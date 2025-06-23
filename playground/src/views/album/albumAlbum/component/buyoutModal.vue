@@ -124,7 +124,7 @@ const [Modal, modalApi] = useVbenModal({
       ];
       const formData = {
         ...res,
-        price: res.data[0].price,
+        price: res.data[0]?.price,
         status: res.status,
         years: yearRes.years,
       };
