@@ -100,4 +100,15 @@ export const filterSchema = [
       };
     },
   },
+  {
+    component: 'Select',
+    componentProps: {
+      options: [
+        { label: '已填写', value: 1 },
+        { label: '未填写', value: 0 },
+      ],
+    },
+    fieldName: 'is_fee_fill',
+    label: '稿费',
+  },
 ];
