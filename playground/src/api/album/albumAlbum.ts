@@ -264,6 +264,16 @@ export function getAlbumBuyoutSettingApi(album_id: number) {
 }
 
 /**
+ * 获取买断年限
+ */
+export function getAlbumBuyoutYearsApi(params: {
+  type: number;
+  type_id: number;
+}) {
+  return requestClient.get(`/copyright/album/year`, { params });
+}
+
+/**
  * 同步音频
  */
 export function postSpreadSoundApi(data: { sound_ids: number[] }) {
