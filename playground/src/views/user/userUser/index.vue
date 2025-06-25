@@ -91,6 +91,7 @@ function init() {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
+            v-access:code="['user:user:update']"
           >
             编辑
           </Button>
@@ -100,8 +101,15 @@ function init() {
             title="确认删除吗？"
             @cancel="() => {}"
             @confirm="deleteUser(row)"
+            v-access:code="['user:user:delete']"
           >
-            <Button key="list-user-delete" class="anticon" type="link" danger>
+            <Button
+              key="list-user-delete"
+              class="anticon"
+              type="link"
+              danger
+              v-access:code="['user:user:delete']"
+            >
               删除
             </Button>
           </Popconfirm>
