@@ -22,7 +22,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   },
   fieldMappingTime: [
     ['egold_type_', ['egold_type', 'egold'], null],
-    ['coupon_type_', ['coupon_type', 'coupon'], null],
+    ['golden_turnip_', ['golden_type', 'golden_turnip'], null],
+    ['story_vip_', ['story_vip_type', 'story_vip'], null],
     ['yp_type_', ['yp_type', 'yp'], null],
     ['month_type_', ['month_type', 'month'], null],
     ['month_svip_', ['month_svip', 'svip_days'], null],
@@ -104,7 +105,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       disabledOnChangeListener: false,
       fieldName: 'egold_type_',
-      label: '币',
+      label: '胡萝卜',
       rules: z.tuple([
         z.string(),
         z.number({
@@ -123,8 +124,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['isUpdate'],
       },
       disabledOnChangeListener: false,
-      fieldName: 'coupon_type_',
-      label: '券',
+      fieldName: 'golden_turnip_',
+      label: '金萝卜',
       rules: z.tuple([
         z.string(),
         z.number({
@@ -165,6 +166,26 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       disabledOnChangeListener: false,
       fieldName: 'month_type_',
       label: '包月天数',
+      rules: z.tuple([
+        z.string(),
+        z.number({
+          invalid_type_error: '请输入有效的数字',
+          required_error: '请输入数量',
+        }),
+      ]),
+    },
+    {
+      component: markRaw(UserTwoFields),
+      defaultValue: ['add', 0],
+      dependencies: {
+        show: () => {
+          return data.value.isUpdate;
+        },
+        triggerFields: ['isUpdate'],
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'story_vip_',
+      label: '小说VIP天数',
       rules: z.tuple([
         z.string(),
         z.number({
