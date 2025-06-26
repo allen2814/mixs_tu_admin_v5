@@ -41,6 +41,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         disabled: true,
         options: yearOptions,
+        placeholder: '需要先填写版权信息',
       },
       dependencies: {
         show: (values: any) => {
@@ -126,7 +127,7 @@ const [Modal, modalApi] = useVbenModal({
         ...res,
         price: res.data[0]?.price,
         status: res.status,
-        years: yearRes.years,
+        years: yearRes.years < 1 ? undefined : yearRes.years,
       };
       setValues(formData);
     }
