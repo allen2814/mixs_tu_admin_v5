@@ -3,6 +3,7 @@ interface UserUserInfo {
   info: {
     avatar: string;
     egold: string;
+    golden_turnip: any | null;
     ip: string;
     nickname: string;
     original_nickname: string;
@@ -18,6 +19,7 @@ interface UserUserInfo {
   name: string;
   parent_user_id: number;
   status: number;
+  story_vip: number;
   svip_days: number;
   updated_at: string;
   user_id: number;

@@ -32,13 +32,29 @@ export const columns = (init: () => void) =>
       field: 'info.egold',
       formatter: ({ row: { info } }: { row: UserUserInfo }) => {
         if (!info) return '';
-        return Math.floor(Number(info.egold));
+        return Math.floor(Number(info.egold || 0));
       },
       title: '胡萝卜',
     },
     {
+      field: 'info.golden_turnip',
+      formatter: ({ row: { info } }: { row: UserUserInfo }) => {
+        if (!info) return '';
+        return Math.floor(Number(info.golden_turnip || 0));
+      },
+      title: '金萝卜',
+    },
+    {
+      field: 'story_vip',
+      title: '小说vip天数',
+    },
+    {
       field: 'vip_days',
       title: 'Vip天数',
+    },
+    {
+      field: 'vip_days',
+      title: 'ip天数',
     },
     {
       field: 'svip_days',
