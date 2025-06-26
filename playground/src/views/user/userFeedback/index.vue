@@ -4,9 +4,9 @@ import type { UserFeedbackInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card } from 'ant-design-vue';
+import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getFeedbackListApi } from '#/api';
@@ -25,6 +25,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<UserFeedbackInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -56,27 +57,25 @@ const openModal = (isUpdate?: boolean, row?: UserFeedbackInfo) => {
 </script>
 
 <template>
-  <div class="p-2">
-    <Card title="用户反馈列表">
-      <Grid>
-        <template #images="{ row }">
-          <TableImg :img-list="row.img_url" />
-        </template>
-        <template #action="{ row }">
-          <Button
-            key="list-user-feedback-reply"
-            class="anticon"
-            type="link"
-            @click="openModal(true, row)"
-            :disabled="row.reply"
-          >
-            {{ row.reply ? '已回复' : '回复' }}
-          </Button>
-        </template>
-      </Grid>
-    </Card>
-    <Modal />
-  </div>
+  <Page auto-content-height>
+    <Grid>
+      <template #images="{ row }">
+        <TableImg :img-list="row.img_url" />
+      </template>
+      <template #action="{ row }">
+        <Button
+          key="list-user-feedback-reply"
+          class="anticon"
+          type="link"
+          @click="openModal(true, row)"
+          :disabled="row.reply"
+        >
+          {{ row.reply ? '已回复' : '回复' }}
+        </Button>
+      </template>
+    </Grid>
+  </Page>
+  <Modal />
 </template>
 
 <style scoped lang="less">
