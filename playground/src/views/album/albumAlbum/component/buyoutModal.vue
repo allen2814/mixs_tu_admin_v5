@@ -121,13 +121,16 @@ const [Modal, modalApi] = useVbenModal({
         }),
       ]);
       yearOptions.value = [
-        { label: `${yearRes?.years}年`, value: yearRes.years },
+        {
+          label: `${yearRes.years === 0 ? '不限' : `${yearRes?.years}年`}`,
+          value: yearRes.years,
+        },
       ];
       const formData = {
         ...res,
         price: res.data[0]?.price,
         status: res.status,
-        years: yearRes.years < 1 ? undefined : yearRes.years,
+        years: yearRes.years < 0 ? undefined : yearRes.years,
       };
       setValues(formData);
     }

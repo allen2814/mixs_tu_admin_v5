@@ -61,11 +61,6 @@ export const columns = (init: () => void) =>
       width: '10%',
     },
     {
-      field: 'vip_days',
-      title: 'ip天数',
-      width: '10%',
-    },
-    {
       field: 'svip_days',
       title: 'Svip天数',
       width: '10%',
