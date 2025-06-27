@@ -35,7 +35,7 @@ export const columns = (init: () => void) =>
         },
       },
       title: '剧集状态',
-      width: '8%',
+      width: '5%',
     },
     {
       field: 'tags',
@@ -65,8 +65,47 @@ export const columns = (init: () => void) =>
     },
     {
       field: 'price',
+      slots: {
+        default: ({ row }: { row: AlbumInfo }) => {
+          if (!row.buyout_info) return '暂未设置';
+          return h(
+            'div',
+            { class: 'text-center' },
+            [
+              {
+                label: '普通',
+                unit: '元',
+                value: 'price',
+              },
+              {
+                label: 'vip',
+                unit: '元',
+                value: 'vip_price',
+              },
+              {
+                label: 'svip',
+                unit: '元',
+                value: 'svip_price',
+              },
+              {
+                label: '年限',
+                unit: '年',
+                value: 'years',
+              },
+            ].map((item: { label: string; unit?: string; value: string }) => {
+              const label = item.label;
+              const value = row.buyout_info[item.value] ?? '';
+              const unit = item.unit ?? '';
+              return h('div', {}, [
+                h('span', { class: 'text-gray-400' }, `${label}: `),
+                h('span', { class: 'whitespace-pre-wrap' }, `${value} ${unit}`),
+              ]);
+            }),
+          );
+        },
+      },
       title: '买断价',
-      width: '5%',
+      width: '8%',
     },
     {
       cellRender: {
