@@ -22,7 +22,7 @@ export const columns = (init: () => void) =>
       field: 'cv_info',
       slots: { default: 'cv_info' },
       title: '主役',
-      width: '13%',
+      width: '10%',
     },
     {
       field: 'statusTag',
@@ -62,6 +62,11 @@ export const columns = (init: () => void) =>
       },
       title: '审核状态',
       width: '8%',
+    },
+    {
+      field: 'price',
+      title: '买断价',
+      width: '5%',
     },
     {
       cellRender: {
