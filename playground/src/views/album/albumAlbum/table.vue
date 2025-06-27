@@ -14,6 +14,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getAlbumListApi } from '#/api';
 
 import BuyoutExtraModal from './component/buyoutModal.vue';
+import CopyrightExtraModal from './component/copyrightModal.vue';
 import CvExtraDrawer from './component/cvDrawer.vue';
 import ExtraDrawer from './component/drawer.vue';
 import ReviewExtraModal from './component/reviewModal.vue';
@@ -147,6 +148,17 @@ const openBuyoutModal = (row: AlbumInfo) => {
   buyoutModalApi.open();
 };
 
+const [CopyrightModal, copyrightModalApi] = useVbenModal({
+  connectedComponent: CopyrightExtraModal,
+});
+const openCopyrightModal = (row: AlbumInfo) => {
+  copyrightModalApi.setData({
+    album_id: row.album_id,
+    reload: query,
+  });
+  copyrightModalApi.open();
+};
+
 async function init() {
   query();
 }
@@ -275,24 +287,33 @@ defineExpose({
           >
             {{ row.review === 3 ? '审核' : '已审核' }}
           </Button>
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteAlbum(row)"
+          <Button
+            key="list-album-copyright"
+            class="anticon"
+            type="text"
+            @click="openCopyrightModal(row)"
+            v-access:code="['album:copyright:info']"
           >
-            <Button
-              key="list-album-delete"
-              class="anticon"
-              type="text"
-              danger
-              v-access:code="['album:album:delete']"
-            >
-              删除
-            </Button>
-          </Popconfirm>
+            版权
+          </Button>
         </div>
+        <Popconfirm
+          cancel-text="否"
+          ok-text="是"
+          title="确认删除吗？"
+          @cancel="() => {}"
+          @confirm="deleteAlbum(row)"
+        >
+          <Button
+            key="list-album-delete"
+            class="anticon"
+            type="text"
+            danger
+            v-access:code="['album:album:delete']"
+          >
+            删除
+          </Button>
+        </Popconfirm>
       </template>
     </Grid>
     <SoundDrawer />
@@ -303,6 +324,7 @@ defineExpose({
     <ReviewModal />
     <SpreadModal />
     <BuyoutModal />
+    <CopyrightModal />
   </div>
 </template>
 

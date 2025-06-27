@@ -286,3 +286,10 @@ export function postSpreadSoundApi(data: { sound_ids: number[] }) {
 export function postSpreadSoundCancelApi(data: { sound_id: number }) {
   return requestClient.delete('/album/material/back/audio', { data });
 }
+
+/**
+ * 获取版权信息
+ */
+export function getAlbumCopyrightApi(album_id: number) {
+  return requestClient.get(`/album/album/copyright/${album_id}`);
+}
