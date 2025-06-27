@@ -98,7 +98,11 @@ export const columns = (init: () => void) =>
               const unit = item.unit ?? '';
               return h('div', {}, [
                 h('span', { class: 'text-gray-400' }, `${label}: `),
-                h('span', { class: 'whitespace-pre-wrap' }, `${value} ${unit}`),
+                h(
+                  'span',
+                  { class: 'whitespace-pre-wrap' },
+                  `${value || '无限'} ${unit}`,
+                ),
               ]);
             }),
           );
