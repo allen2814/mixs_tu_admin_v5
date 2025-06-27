@@ -276,6 +276,7 @@ setupVbenVxeTable({
             (item: {
               isRow?: boolean;
               label: string;
+              unit?: string;
               utilsFormat?: (value: any) => any;
               value: string;
             }) => {
@@ -283,12 +284,15 @@ setupVbenVxeTable({
               const label = item.label;
               const value = item.isRow ? row : deepValue.value;
               const utilsFormat = item.utilsFormat;
+              const unit = item.unit;
               return h('div', {}, [
                 h('span', { class: 'text-gray-400' }, `${label}: `),
                 h(
                   'span',
                   { class: 'whitespace-pre-wrap' },
-                  utilsFormat ? utilsFormat(value) : (value ?? ''),
+                  utilsFormat
+                    ? `${utilsFormat(value)}${unit ?? ''}`
+                    : `${value}${unit ?? ''}`,
                 ),
               ]);
             },
