@@ -74,17 +74,17 @@ export const columns = (init: () => void) =>
             [
               {
                 label: '普通',
-                unit: '元',
+                unit: '金萝卜',
                 value: 'price',
               },
               {
                 label: 'vip',
-                unit: '元',
+                unit: '金萝卜',
                 value: 'vip_price',
               },
               {
                 label: 'svip',
-                unit: '元',
+                unit: '金萝卜',
                 value: 'svip_price',
               },
               {
