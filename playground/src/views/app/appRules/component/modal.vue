@@ -284,7 +284,7 @@ const [Modal, modalApi] = useVbenModal({
       const formData = (await getValues()) as AppRulesInfo;
       try {
         await (data.value.isUpdate
-          ? updateAppRulesApi(formData, data.value.id)
+          ? updateAppRulesApi(formData, data.value.row?.id)
           : createAppRulesApi(formData));
         message.success('操作成功');
         modalApi.close();
