@@ -52,17 +52,17 @@ export const columns = (init: () => void) =>
     },
     {
       field: 'story_vip',
-      title: '小说vip天数',
+      title: '小说vip',
       width: '10%',
     },
     {
       field: 'vip_days',
-      title: 'Vip天数',
+      title: '广播剧vip',
       width: '10%',
     },
     {
       field: 'svip_days',
-      title: 'Svip天数',
+      title: 'svip',
       width: '10%',
     },
     {
