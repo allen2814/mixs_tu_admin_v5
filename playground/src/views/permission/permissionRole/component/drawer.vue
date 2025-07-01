@@ -161,7 +161,7 @@ const handleSelectKeys1 = (value: any) => {
           multiple
           v-bind="slotProps"
           :model-value="selectKeys"
-          :default-expanded-level="2"
+          :default-expanded-level="1"
           @update:model-value="handleSelectKeys"
         >
           <template #node="{ value }">
@@ -177,7 +177,7 @@ const handleSelectKeys1 = (value: any) => {
           label-field="label"
           multiple
           bordered
-          :default-expanded-level="2"
+          :default-expanded-level="1"
           v-bind="slotProps"
           :model-value="selectKeys1"
           @update:model-value="handleSelectKeys1"
