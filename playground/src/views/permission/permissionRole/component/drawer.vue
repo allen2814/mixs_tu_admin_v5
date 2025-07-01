@@ -20,6 +20,7 @@ import {
 const data = ref<any>();
 const permissionsRole = ref<DataNode[]>([]);
 const selectKeys = ref<any[]>([]);
+const selectKeys1 = ref<any[]>([]);
 const treeFetch = async (params: { belong: string }) => {
   const res = await getPermissionRoleMenuListApi(params);
   permissionsRole.value = res;
@@ -105,7 +106,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as PermissionRoleInfo;
-      formData.menu_ids = selectKeys.value.filter(Boolean);
+      formData.menu_ids = [
+        ...selectKeys.value.filter(Boolean),
+        ...selectKeys1.value.filter(Boolean),
+      ];
       formData.menu_ids_1 = undefined;
       formData.menu_ids_2 = undefined;
       try {
@@ -129,6 +133,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
           getPermissionRoleUserApi(data.value.row?.id),
         ]);
         selectKeys.value = keys[0].menus.map((item: any) => item.id);
+        selectKeys1.value = keys[0].menus.map((item: any) => item.id);
       } catch (error) {
         console.error(error);
       }
@@ -140,6 +145,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
 const handleSelectKeys = (value: any) => {
   selectKeys.value = value;
 };
+const handleSelectKeys1 = (value: any) => {
+  selectKeys1.value = value;
+};
 </script>
 <template>
   <Drawer title="菜单权限" class="w-[40%]" destroy-on-close>
@@ -147,11 +155,13 @@ const handleSelectKeys = (value: any) => {
       <template #menu_ids_1="slotProps">
         <VbenTree
           :tree-data="permissionsRole"
+          bordered
           value-field="id"
           label-field="label"
           multiple
           v-bind="slotProps"
           :model-value="selectKeys"
+          :default-expanded-level="2"
           @update:model-value="handleSelectKeys"
         >
           <template #node="{ value }">
@@ -166,9 +176,11 @@ const handleSelectKeys = (value: any) => {
           value-field="id"
           label-field="label"
           multiple
+          bordered
+          :default-expanded-level="2"
           v-bind="slotProps"
-          :model-value="selectKeys"
-          @update:model-value="handleSelectKeys"
+          :model-value="selectKeys1"
+          @update:model-value="handleSelectKeys1"
         >
           <template #node="{ value }">
             <IconifyIcon v-if="value.icon" :icon="value.icon" />
