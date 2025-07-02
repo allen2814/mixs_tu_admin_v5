@@ -42,6 +42,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             label: 'Tab活动位',
             value: 2,
           },
+          {
+            label: '小说活动位',
+            value: 3,
+          },
         ],
       },
       defaultValue: 1,
