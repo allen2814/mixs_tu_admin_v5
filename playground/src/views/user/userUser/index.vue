@@ -83,7 +83,13 @@ function init() {
   <Page auto-content-height>
     <Grid>
       <template #toolbar-tools>
-        <Button type="primary" @click="openModal()"> 创建用户 </Button>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['user:user:create']"
+        >
+          创建用户
+        </Button>
       </template>
       <template #action="{ row }">
         <Button
