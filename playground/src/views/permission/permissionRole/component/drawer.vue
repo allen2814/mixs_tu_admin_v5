@@ -185,7 +185,6 @@ const getAllMenuIds = (menus: any[]): any[] => {
           multiple
           v-bind="slotProps"
           :model-value="currentSelectKeys"
-          :default-expanded-level="1"
           @update:model-value="handleSelectKeys"
         >
           <template #node="{ value }">
