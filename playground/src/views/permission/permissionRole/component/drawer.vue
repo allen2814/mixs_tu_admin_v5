@@ -3,7 +3,7 @@ import type { DataNode } from 'ant-design-vue/es/tree';
 
 import type { PermissionRoleInfo } from '../typings';
 
-import { ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 
 import { useVbenDrawer, VbenTree } from '@vben/common-ui';
 import { API_VERSION_1, API_VERSION_2 } from '@vben/constants';
@@ -19,12 +19,25 @@ import {
 
 const data = ref<any>();
 const permissionsRole = ref<DataNode[]>([]);
-const selectKeys = ref<any[]>([]);
-const selectKeys1 = ref<any[]>([]);
+const currentBelong = ref(API_VERSION_1);
+
+// 使用reactive存储不同归属的选择数据
+const selectKeysMap = reactive<Record<string, any[]>>({
+  [API_VERSION_1]: [],
+  [API_VERSION_2]: [],
+});
+
 const treeFetch = async (params: { belong: string }) => {
   const res = await getPermissionRoleMenuListApi(params);
   permissionsRole.value = res;
 };
+
+const currentSelectKeys = computed({
+  get: () => selectKeysMap[currentBelong.value] || [],
+  set: (value) => {
+    selectKeysMap[currentBelong.value] = value;
+  },
+});
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -56,6 +69,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: 'RadioGroup',
       componentProps: {
         onChange: (e: any) => {
+          currentBelong.value = e?.target?.value;
           treeFetch({ belong: e?.target?.value });
         },
         options: [
@@ -70,26 +84,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'Input',
-      dependencies: {
-        show: (values) => {
-          return values.belong === API_VERSION_1;
-        },
-        triggerFields: ['belong'],
-      },
-      fieldName: 'menu_ids_1',
-      label: '管理后台',
-      modelPropName: 'modelValue',
-    },
-    {
-      component: 'Input',
-      dependencies: {
-        show: (values) => {
-          return values.belong === API_VERSION_2;
-        },
-        triggerFields: ['belong'],
-      },
-      fieldName: 'menu_ids_2',
-      label: '数据后台',
+      fieldName: 'menu_tree',
+      label: '菜单权限',
       modelPropName: 'modelValue',
     },
   ],
@@ -106,9 +102,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as PermissionRoleInfo;
+      // 合并两边的选择数据
       formData.menu_ids = [
-        ...selectKeys.value.filter(Boolean),
-        ...selectKeys1.value.filter(Boolean),
+        ...(selectKeysMap[API_VERSION_1] || []).filter(Boolean),
+        ...(selectKeysMap[API_VERSION_2] || []).filter(Boolean),
       ];
       formData.menu_ids_1 = undefined;
       formData.menu_ids_2 = undefined;
@@ -127,13 +124,31 @@ const [Drawer, drawerApi] = useVbenDrawer({
     if (isOpen) {
       data.value = drawerApi.getData<Record<string, any>>();
       try {
-        // eslint-disable-next-line no-unused-vars
-        const [_, keys] = await Promise.all([
-          treeFetch({ belong: API_VERSION_1 }),
+        // 同时获取两边的菜单数据和角色权限数据
+        const [menuData1, menuData2, keys] = await Promise.all([
+          getPermissionRoleMenuListApi({ belong: API_VERSION_1 }),
+          getPermissionRoleMenuListApi({ belong: API_VERSION_2 }),
           getPermissionRoleUserApi(data.value.row?.id),
         ]);
-        selectKeys.value = keys[0].menus.map((item: any) => item.id);
-        selectKeys1.value = keys[0].menus.map((item: any) => item.id);
+
+        // 获取角色拥有的所有菜单ID
+        const roleMenuIds = new Set(keys[0].menus.map((item: any) => item.id));
+
+        // 获取管理后台的所有菜单ID
+        const menuIds1 = getAllMenuIds(menuData1);
+        // 获取数据后台的所有菜单ID
+        const menuIds2 = getAllMenuIds(menuData2);
+
+        // 初始化选择：每边只选择该归属下角色拥有的菜单
+        selectKeysMap[API_VERSION_1] = menuIds1.filter((id: any) =>
+          roleMenuIds.has(id),
+        );
+        selectKeysMap[API_VERSION_2] = menuIds2.filter((id: any) =>
+          roleMenuIds.has(id),
+        );
+
+        // 设置默认显示管理后台的菜单
+        permissionsRole.value = menuData1;
       } catch (error) {
         console.error(error);
       }
@@ -143,16 +158,25 @@ const [Drawer, drawerApi] = useVbenDrawer({
 });
 
 const handleSelectKeys = (value: any) => {
-  selectKeys.value = value;
+  currentSelectKeys.value = value;
 };
-const handleSelectKeys1 = (value: any) => {
-  selectKeys1.value = value;
+
+// 递归获取所有菜单ID的辅助函数
+const getAllMenuIds = (menus: any[]): any[] => {
+  const ids: any[] = [];
+  menus.forEach((menu) => {
+    ids.push(menu.id);
+    if (menu.children && menu.children.length > 0) {
+      ids.push(...getAllMenuIds(menu.children));
+    }
+  });
+  return ids;
 };
 </script>
 <template>
   <Drawer title="菜单权限" class="w-[40%]" destroy-on-close>
     <BaseForm class="mt-2">
-      <template #menu_ids_1="slotProps">
+      <template #menu_tree="slotProps">
         <VbenTree
           :tree-data="permissionsRole"
           bordered
@@ -160,27 +184,9 @@ const handleSelectKeys1 = (value: any) => {
           label-field="label"
           multiple
           v-bind="slotProps"
-          :model-value="selectKeys"
+          :model-value="currentSelectKeys"
           :default-expanded-level="1"
           @update:model-value="handleSelectKeys"
-        >
-          <template #node="{ value }">
-            <IconifyIcon v-if="value.icon" :icon="value.icon" />
-            {{ value.label }}
-          </template>
-        </VbenTree>
-      </template>
-      <template #menu_ids_2="slotProps">
-        <VbenTree
-          :tree-data="permissionsRole"
-          value-field="id"
-          label-field="label"
-          multiple
-          bordered
-          :default-expanded-level="1"
-          v-bind="slotProps"
-          :model-value="selectKeys1"
-          @update:model-value="handleSelectKeys1"
         >
           <template #node="{ value }">
             <IconifyIcon v-if="value.icon" :icon="value.icon" />
