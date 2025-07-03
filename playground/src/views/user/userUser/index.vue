@@ -53,11 +53,16 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = (isUpdate?: boolean, row?: UserUserInfo) => {
+const openModal = (
+  isUpdate?: boolean,
+  row?: UserUserInfo,
+  type?: 'member' | 'update',
+) => {
   modalApi.setData({
     isUpdate,
     reload: query,
     row,
+    type,
   });
   modalApi.open();
 };
@@ -96,10 +101,19 @@ function init() {
           key="list-user-update"
           class="anticon"
           type="link"
-          @click="openModal(true, row)"
+          @click="openModal(true, row, 'update')"
           v-access:code="['user:user:update']"
         >
-          编辑
+          充值编辑
+        </Button>
+        <Button
+          key="list-user-update"
+          class="anticon"
+          type="link"
+          @click="openModal(true, row, 'member')"
+          v-access:code="['user:user:member']"
+        >
+          会员编辑
         </Button>
         <Popconfirm
           cancel-text="否"

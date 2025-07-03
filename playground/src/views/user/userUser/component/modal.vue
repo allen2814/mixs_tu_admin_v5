@@ -3,7 +3,6 @@ import type { UserUserFormData } from '../typings';
 
 import { computed, markRaw, ref } from 'vue';
 
-import { useAccess } from '@vben/access';
 import { useVbenModal, z } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
@@ -13,29 +12,10 @@ import { createUserUserApi, updateUserUserApi } from '#/api';
 
 import UserTwoFields from '../modules/usertwoFields.vue';
 
-const { hasAccessByCodes } = useAccess();
-
-const hasUpdatePermission = hasAccessByCodes(['user:user:update']);
-const hasMemberPermission = hasAccessByCodes(['user:user:member']);
-const hasAllPermission = hasAccessByCodes(['*']);
-
 const data = ref<any>({});
 
-const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
-  commonConfig: {
-    componentProps: {
-      class: 'w-4/5',
-    },
-  },
-  fieldMappingTime: [
-    ['egold_type_', ['egold_type', 'egold'], null],
-    ['golden_turnip_', ['golden_type', 'golden_turnip'], null],
-    ['story_vip_', ['story_vip_type', 'story_vip'], null],
-    ['month_type_', ['month_type', 'month'], null],
-    ['month_svip_', ['month_svip', 'svip_days'], null],
-  ],
-  layout: 'horizontal',
-  schema: [
+const schema = computed(() => {
+  return [
     {
       component: 'Input',
       componentProps: {
@@ -209,17 +189,31 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       'month_type_',
       ...baseArray,
     ];
-    if ((hasUpdatePermission && hasMemberPermission) || hasAllPermission) {
-      return true;
-    }
-    if (hasUpdatePermission) {
+    if (data.value.type === 'update') {
       return rechargeArray.includes(item.fieldName);
     }
-    if (hasMemberPermission) {
+    if (data.value.type === 'member') {
       return memberArray.includes(item.fieldName);
     }
     return false;
-  }),
+  });
+});
+
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-4/5',
+    },
+  },
+  fieldMappingTime: [
+    ['egold_type_', ['egold_type', 'egold'], null],
+    ['golden_turnip_', ['golden_type', 'golden_turnip'], null],
+    ['story_vip_', ['story_vip_type', 'story_vip'], null],
+    ['month_type_', ['month_type', 'month'], null],
+    ['month_svip_', ['month_svip', 'svip_days'], null],
+  ],
+  layout: 'horizontal',
+  schema,
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
@@ -237,7 +231,8 @@ const [Modal, modalApi] = useVbenModal({
       const params = {
         ...formData,
       };
-      const path = hasUpdatePermission ? '/user/user/update' : 'update/member';
+      const path =
+        data.value.type === 'update' ? '/user/user/update' : 'update/member';
       try {
         await (data.value.isUpdate
           ? updateUserUserApi(params, data.value.row?.user_id, path)

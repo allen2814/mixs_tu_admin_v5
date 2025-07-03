@@ -21,7 +21,7 @@ export const columns = (init: () => void) =>
     },
     {
       field: 'name',
-      title: '用户名',
+      title: '手机号',
       width: '10%',
     },
     {
