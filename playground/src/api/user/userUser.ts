@@ -36,6 +36,10 @@ export async function deleteUserUserApi(data: { ids: number }) {
 /**
  * 编辑注册用户
  */
-export async function updateUserUserApi(params: UserUserFormData, id: number) {
-  return requestClient.put(`/user/user/update/${id}`, params);
+export async function updateUserUserApi(
+  params: UserUserFormData,
+  id: number,
+  path: string,
+) {
+  return requestClient.put(`${path}/${id}`, params);
 }
