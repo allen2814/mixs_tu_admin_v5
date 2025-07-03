@@ -21,6 +21,6 @@ export const filterSchema = [
     },
     component: 'Input',
     fieldName: 'name',
-    label: '用户名',
+    label: '手机号',
   },
 ];
