@@ -232,7 +232,9 @@ const [Modal, modalApi] = useVbenModal({
         ...formData,
       };
       const path =
-        data.value.type === 'update' ? '/user/user/update' : 'update/member';
+        data.value.type === 'update'
+          ? '/user/user/update'
+          : '/user/user/update/member';
       try {
         await (data.value.isUpdate
           ? updateUserUserApi(params, data.value.row?.user_id, path)
