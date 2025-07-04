@@ -19,3 +19,23 @@ export const formatNumber8 = (value: number | string) => {
     ? Number.parseFloat(value.replaceAll(',', '')) * 8
     : Number.parseFloat(value as unknown as string) * 8;
 };
+
+export const StorageEnum = {
+  COS: '',
+  LOCAL: 'http://backend.xiread.cn',
+  OSS: 'http://oss-api-audio.zuidie.net',
+  QIN: '',
+};
+
+export const storageModeEnum = {
+  '1s': StorageEnum.LOCAL,
+  '2s': StorageEnum.OSS,
+  '3s': StorageEnum.QIN,
+  '4s': StorageEnum.COS,
+};
+export function attachUrl(path: string, defaultStorage = 'LOCAL') {
+  if (path.indexOf('/') !== 0) {
+    path = `/${path}`;
+  }
+  return storageModeEnum[defaultStorage as keyof typeof storageModeEnum] + path;
+}
