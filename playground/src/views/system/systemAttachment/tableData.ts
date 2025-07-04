@@ -2,14 +2,28 @@ import type { SystemAttachmentInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { h } from 'vue';
+
+import { Image } from 'ant-design-vue';
+
+import { attachUrl } from '#/views/common/format';
 import { renderTag } from '#/views/common/tag';
 
 export const columns: VxeGridProps['columns'] = [
   {
-    cellRender: {
-      name: 'CellImage',
-    },
     field: 'url',
+    slots: {
+      default: ({
+        row: { storage_mode, url },
+      }: {
+        row: SystemAttachmentInfo;
+      }) => {
+        return h(Image, {
+          src: attachUrl(url, `${storage_mode}s`),
+          width: 100,
+        });
+      },
+    },
     title: '预览',
   },
   {
