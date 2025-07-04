@@ -55,8 +55,8 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = (
   isUpdate?: boolean,
-  row?: UserUserInfo,
-  type?: 'member' | 'update',
+  row?: null | UserUserInfo,
+  type?: 'create' | 'member' | 'update',
 ) => {
   modalApi.setData({
     isUpdate,
@@ -90,7 +90,7 @@ function init() {
       <template #toolbar-tools>
         <Button
           type="primary"
-          @click="openModal()"
+          @click="openModal(false, null, 'create')"
           v-access:code="['user:user:create']"
         >
           创建用户
