@@ -189,6 +189,9 @@ const schema = computed(() => {
       'month_type_',
       ...baseArray,
     ];
+    if (data.value.type === 'create') {
+      return true;
+    }
     if (data.value.type === 'update') {
       return rechargeArray.includes(item.fieldName);
     }
