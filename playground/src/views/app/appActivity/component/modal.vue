@@ -124,7 +124,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadImage),
       componentProps: {
-        aspectRatio: '1/1',
         filed: 'image',
         fileList: fileImageList,
         path: 'manage/app/activity/image',
