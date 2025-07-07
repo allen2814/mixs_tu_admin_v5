@@ -1,0 +1,327 @@
+<script setup lang="ts">
+import type { StoryInfo } from './typings';
+
+import type { VbenFormProps } from '#/adapter/form';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { deleteStoryApi, getStoryListApi } from '#/api';
+import EditableSort from '#/views/components/editableSort.vue';
+
+import FeeExtraModal from './component/feeModal.vue';
+import NoticeExtraModal from './component/noticeModal.vue';
+import PayExtraModal from './component/payModal.vue';
+// import ExtraContentModal from './component/contentModal.vue';
+import ReviewExtraModal from './component/reviewModal.vue';
+import { filterSchema } from './formData';
+import { columns } from './tableData';
+
+const { platformType } = defineProps<{
+  platformType: string;
+}>();
+
+const emit = defineEmits<{
+  (e: 'openModal', isUpdate: boolean, row?: StoryInfo): void;
+}>();
+
+const router = useRouter();
+
+const gridColumns = computed(() => {
+  const col = columns(init)?.filter((it) => {
+    if (platformType === '1' && it.field === 'preview') {
+      return false;
+    }
+    return true;
+  });
+  return col;
+});
+const formOptions: VbenFormProps = {
+  collapsed: false,
+  schema: filterSchema,
+  showCollapseButton: true,
+  submitOnEnter: true,
+};
+
+const gridOptions: VxeGridProps<StoryInfo> = {
+  columns: gridColumns.value,
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }, formValues) => {
+        return await getStoryListApi({
+          orderBy: ['sort_order', 'user_story_id'],
+          orderType: ['asc', 'desc'],
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          platformType,
+          ...formValues,
+        });
+      },
+    },
+  },
+};
+
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+
+async function init() {
+  query();
+}
+
+// const [ContentModal, modalApi] = useVbenModal({
+//   connectedComponent: ExtraContentModal,
+// });
+// const openModal = (row?: StoryInfo) => {
+//   modalApi.setData({
+//     reload: query,
+//     row,
+//   });
+//   modalApi.open();
+// };
+
+const deleteStory = async (item: StoryInfo) => {
+  const dele = await deleteStoryApi({ ids: item?.user_story_id });
+  if (dele) {
+    message.success('删除成功');
+  } else {
+    message.warning({
+      content: '删除失败',
+    });
+  }
+  init();
+};
+
+const [ReviewModal, reviewModalApi] = useVbenModal({
+  connectedComponent: ReviewExtraModal,
+});
+const openReviewModal = (row: StoryInfo) => {
+  reviewModalApi.setData({
+    id: row.user_story_id,
+    path: '/social/story/review',
+    reload: query,
+    row,
+  });
+  reviewModalApi.open();
+};
+
+defineExpose({
+  init,
+});
+
+const handleMenu = (row: any) => {
+  router.push({
+    path: '/story/menu',
+    query: {
+      user_story_id: row.user_story_id,
+    },
+  });
+};
+
+const [NoticeModal, noticeModalApi] = useVbenModal({
+  connectedComponent: NoticeExtraModal,
+});
+const openNotice = (isUpdate: boolean, row?: null | StoryInfo) => {
+  noticeModalApi.setData({
+    id: row?.user_story_id,
+    isUpdate,
+    path: '/social/story/notice',
+    reload: query,
+    row,
+  });
+  noticeModalApi.open();
+};
+
+const [FeeModal, feeModalApi] = useVbenModal({
+  connectedComponent: FeeExtraModal,
+});
+const openFeeModal = (row?: null | StoryInfo) => {
+  feeModalApi.setData({
+    reload: query,
+    row,
+  });
+  feeModalApi.open();
+};
+
+const [PayModal, payModalApi] = useVbenModal({
+  connectedComponent: PayExtraModal,
+});
+const openPayModal = (row?: null | StoryInfo) => {
+  payModalApi.setData({
+    reload: query,
+    row,
+  });
+  payModalApi.open();
+};
+const handleSaving = (row: any) => {
+  router.push({
+    path: '/story/saving',
+    query: {
+      user_story_id: row.user_story_id,
+    },
+  });
+};
+
+const handleCreator = (row: any) => {
+  window.open(
+    `http://author.xiread.cn/stories/story?sign=creator-u&user_story_author_id=${row.author?.user_story_author_id}`,
+    '_blank',
+  );
+};
+</script>
+
+<template>
+  <div>
+    <Grid>
+      <template #toolbar-tools>
+        <Button
+          type="primary"
+          @click="openNotice(false, null)"
+          v-access:code="['social:story:update']"
+          v-if="platformType === '2'"
+        >
+          多用户发送消息
+        </Button>
+      </template>
+      <template #edit_num="{ row }">
+        <EditableSort
+          :access-code="['social:story:update']"
+          :id="row.user_story_id"
+          path="/social/story/update"
+          field="sort_order"
+          :query="query"
+          :row="row"
+        />
+      </template>
+      <template #keywords="{ row }">
+        <div v-if="row.keywords" class="whitespace-pre-wrap">
+          <Tag
+            v-for="(name, index) in row?.keywords?.split(',')"
+            :key="index"
+            color="#f9778e"
+            class="!mr-2 mt-1"
+          >
+            {{ name }}
+          </Tag>
+        </div>
+      </template>
+      <template #action="{ row }">
+        <div>
+          <Button
+            key="list-menu-edit"
+            class="anticon"
+            type="text"
+            v-access:code="['social:story:update']"
+            @click="handleMenu(row)"
+          >
+            目录
+          </Button>
+          <Button
+            key="list-story-update"
+            class="anticon"
+            type="text"
+            @click="emit('openModal', true, row)"
+            v-access:code="['social:story:update']"
+          >
+            编辑
+          </Button>
+        </div>
+        <div>
+          <Button
+            v-if="platformType === '2'"
+            key="list-story-review"
+            class="anticon"
+            type="text"
+            @click="openReviewModal(row)"
+            :disabled="row.review !== 3"
+            v-access:code="['social:story:review', 'social:story:update']"
+          >
+            {{ row.review === 3 ? '审核' : '已审核' }}
+          </Button>
+          <Button
+            v-if="platformType === '2'"
+            key="list-story-notice"
+            class="anticon"
+            type="text"
+            v-access:code="['social:story:update']"
+            @click="openNotice(true, row)"
+          >
+            发送消息
+          </Button>
+        </div>
+        <div>
+          <Button
+            key="list-story-pay"
+            class="anticon"
+            type="text"
+            @click="openPayModal(row)"
+            v-access:code="['novel:remittance:save']"
+          >
+            打款编辑
+          </Button>
+          <Button
+            key="list-story-fee"
+            class="anticon"
+            type="text"
+            @click="openFeeModal(row)"
+            v-access:code="['novel:manuscript:save']"
+          >
+            稿费编辑
+          </Button>
+        </div>
+        <div>
+          <Button
+            key="list-story-saving"
+            class="anticon"
+            type="text"
+            @click="handleSaving(row)"
+            v-access:code="['novel:manuscript:index']"
+          >
+            稿费明细
+          </Button>
+          <Button
+            key="list-story-pay"
+            class="anticon"
+            type="text"
+            @click="handleCreator(row)"
+            v-access:code="['novel:manuscript:index']"
+          >
+            前往创作者
+          </Button>
+        </div>
+        <Popconfirm
+          cancel-text="否"
+          ok-text="是"
+          title="确认删除吗？"
+          @cancel="() => {}"
+          @confirm="deleteStory(row)"
+        >
+          <Button
+            key="list-story-delete"
+            class="anticon"
+            type="text"
+            danger
+            v-access:code="['social:story:delete']"
+          >
+            删除
+          </Button>
+        </Popconfirm>
+      </template>
+    </Grid>
+    <ReviewModal />
+    <NoticeModal />
+    <FeeModal />
+    <PayModal />
+  </div>
+</template>
+
+<style scoped lang="less">
+.anticon {
+  font-weight: 550;
+  font-size: 15px;
+}
+</style>

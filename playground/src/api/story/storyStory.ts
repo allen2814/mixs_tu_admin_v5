@@ -1,0 +1,131 @@
+import type { BaseListApiParams } from '../typings';
+
+import type { StoryInfo } from '#/views/story/storyStory/typings';
+
+import { requestClient } from '../request';
+
+interface DeleteStoryParams {
+  ids: number;
+}
+
+/**
+ * 获取小说列表
+ */
+export async function getStoryListApi(params: BaseListApiParams) {
+  return requestClient.get<StoryInfo[]>('/social/story/index', { params });
+}
+
+/**
+ * 创建小说
+ */
+export async function createStoryApi(params: StoryInfo) {
+  return requestClient.post('/social/story/save', params);
+}
+
+/**
+ * 编辑小说
+ */
+export async function updateStoryApi(params: StoryInfo, id: number) {
+  return requestClient.put(`/social/story/update/${id}`, params);
+}
+
+/**
+ * 删除小说
+ */
+export async function deleteStoryApi(data: DeleteStoryParams) {
+  return requestClient.delete<string[]>(`/social/story/delete`, {
+    data,
+  });
+}
+
+/**
+ * 小说审核
+ */
+export async function updateStoryReviewApi(
+  params: StoryInfo,
+  ids: number,
+  path: string,
+) {
+  return requestClient.put<any>(`${path}/${ids}`, params);
+}
+
+/**
+ * 获取章节详情
+ */
+export function storyMenuDetailApi(id: number | string) {
+  return requestClient.get(`/novel/novel/detail/${id}`);
+}
+
+/**
+ * 获取章节列表
+ */
+export function storyMenuListApi(id: number | string) {
+  return requestClient.get(`/novel/chapter/list/${id}`);
+}
+
+/**
+ * 小说章节更新
+ */
+export function storyMenuUpdateApi(params: any, id: number) {
+  return requestClient.put(`/novel/chapter/update/${id}`, params);
+}
+
+/**
+ * 小说章节格式化
+ */
+export function storyMenuFormatApi(params: { content: string }) {
+  return requestClient.post(`/novel/chapter/format`, params);
+}
+
+/**
+ * 小说章节创建
+ */
+export function storyMenuCreateApi(params: any) {
+  return requestClient.post('/novel/chapter/save', params);
+}
+
+/**
+ * 小说章节删除
+ */
+export function storyMenuDeleteApi(ids: number) {
+  return requestClient.delete('/novel/chapter/delete', { data: { ids } });
+}
+
+/**
+ * 获取章节排序
+ */
+export function storyMenuSortApi(id: number | string) {
+  return requestClient.get('/novel/chapter/sort', {
+    params: {
+      story_id: Number(id),
+    },
+  });
+}
+
+/**
+ * 获取平台用户列表
+ */
+export function getPlatformUserListApi(params: { keyword: string }) {
+  return requestClient.get('/system/notice/platform/user', { params });
+}
+
+/**
+ * 发送消息
+ */
+export function storyNoticeApi(params: any) {
+  return requestClient.post('/platform/notice/save', params);
+}
+
+/**
+ * 编辑稿费
+ */
+export function updateStoryFeeApi(params: any) {
+  return requestClient.post(`/novel/manuscript/save`, params);
+}
+
+/**
+ * 编辑打款
+ */
+export function updateStoryPayApi(params: any) {
+  return requestClient.post('/novel/remittance/save', params);
+}

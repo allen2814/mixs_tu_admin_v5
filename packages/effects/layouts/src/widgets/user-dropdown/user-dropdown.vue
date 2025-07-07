@@ -6,7 +6,7 @@ import type { AnyFunction } from '@vben/types';
 import { computed, useTemplateRef, watch } from 'vue';
 
 import { useHoverToggle } from '@vben/hooks';
-import { LockKeyhole, LogOut } from '@vben/icons';
+import { LockKeyhole, LogOut, Menu } from '@vben/icons';
 import { $t } from '@vben/locales';
 import { preferences, usePreferences } from '@vben/preferences';
 import { useAccessStore } from '@vben/stores';
@@ -165,6 +165,10 @@ if (enableShortcutKey.value) {
     }
   });
 }
+
+function handleOpenDataBackend() {
+  window.open('http://data.mixs.cn/', '_blank');
+}
 </script>
 
 <template>
@@ -218,11 +222,20 @@ if (enableShortcutKey.value) {
                 </Badge>
               </slot>
             </div>
-            <div class="text-muted-foreground text-xs font-normal">
-              {{ description }}
-            </div>
+            <slot name="description">
+              <div class="text-muted-foreground text-xs font-normal">
+                {{ description }}
+              </div>
+            </slot>
           </div>
         </DropdownMenuLabel>
+        <DropdownMenuItem
+          class="mx-1 flex cursor-pointer items-center rounded-sm py-1 leading-8 text-blue-500"
+          @click="handleOpenDataBackend"
+        >
+          <Menu class="mr-2 size-4" />
+          <span>数据后台</span>
+        </DropdownMenuItem>
         <DropdownMenuSeparator v-if="menus?.length" />
         <DropdownMenuItem
           v-for="menu in menus"

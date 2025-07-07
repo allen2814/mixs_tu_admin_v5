@@ -57,9 +57,7 @@ withDefaults(defineProps<Props>(), {
         v-if="src"
         :alt="text"
         :src="src"
-        :size="logoSize"
-        :fit="fit"
-        class="relative rounded-none bg-transparent"
+        class="relative w-28 rounded-none bg-transparent"
       />
       <template v-if="!collapsed">
         <slot name="text">

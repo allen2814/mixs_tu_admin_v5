@@ -11,3 +11,9 @@ export const MdiGithub = createIconifyIcon('mdi:github');
 export const MdiGoogle = createIconifyIcon('mdi:google');
 
 export const MdiQqchat = createIconifyIcon('mdi:qqchat');
+
+export const UploadIconImage = createIconifyIcon('catppuccin:bun');
+
+export const UploadIconFile = createIconifyIcon(
+  'catppuccin:folder-upload-open',
+);

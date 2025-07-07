@@ -1,0 +1,154 @@
+<script lang="ts" setup>
+import type { AppVersionFormData } from '../typings';
+
+import { computed, markRaw, ref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { createAppVersionApi, updateAppVersionApi } from '#/api';
+import UploadFile from '#/views/common/upload/uploadFile.vue';
+
+const data = ref<any>({});
+const fileList = computed(() => {
+  const { row } = data.value;
+  if (!data.value.isUpdate) {
+    return [];
+  }
+  const url = Array.isArray(row?.url) ? row?.url[0] : row?.url;
+  const name = `bunnyu_V${row.version}_${row.app_type}.apk`;
+  return row?.url ? [{ name, url }] : [];
+});
+
+const isUpdate = computed(() => {
+  return data.value.isUpdate;
+});
+
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-4/5',
+    },
+  },
+  layout: 'horizontal',
+  schema: [
+    {
+      component: 'InputNumber',
+      fieldName: 'build_number',
+      label: '构建号',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      fieldName: 'version',
+      help: '版本号格式为x.x.x,且只能为数字',
+      label: '版本号',
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        autoSize: { maxRows: 5, minRows: 3 },
+        maxlength: 100,
+        showCount: true,
+      },
+      fieldName: 'update_log',
+      label: '更新日志',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          {
+            label: 'Android',
+            value: 1,
+          },
+          {
+            disabled: true,
+            label: 'Ios',
+            value: 2,
+          },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'app_type',
+      label: '应用类型',
+      rules: 'required',
+    },
+    {
+      component: markRaw(UploadFile),
+      componentProps: {
+        accept: ['.apk'],
+        filed: 'url',
+        fileList,
+        isUpdate,
+        path: 'manage/app/version',
+        size: 5,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'url',
+      formItemClass: 'col-span-1',
+      help: '上传版本文件前须填写构建号和版本号',
+      label: '版本文件',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      componentProps: {
+        disabled: true,
+        placeholder: '不可修改',
+      },
+      fieldName: 'salt',
+      label: '文件MD5值',
+    },
+  ],
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-1',
+});
+
+const [Modal, modalApi] = useVbenModal({
+  draggable: true,
+  onCancel() {
+    data.value.reload?.();
+    modalApi.close();
+  },
+  onConfirm: async () => {
+    const isValid = await validate();
+    if (isValid.valid) {
+      const formData = (await getValues()) as AppVersionFormData;
+      try {
+        await (data.value.isUpdate
+          ? updateAppVersionApi(formData, data.value.row?.build_number)
+          : createAppVersionApi(formData));
+        message.success('操作成功');
+        modalApi.close();
+      } catch (error) {
+        console.error(error);
+      } finally {
+        data.value.reload?.();
+      }
+    }
+  },
+  onOpenChange: async (isOpen: boolean) => {
+    if (isOpen) {
+      const init = modalApi.getData<Record<string, any>>();
+      data.value = init;
+      setValues({
+        ...init.row,
+        parent_id: init.row?.parent_id || undefined,
+      });
+    }
+  },
+});
+const titleMap = computed(() => {
+  const { isUpdate } = data.value;
+  return isUpdate ? '编辑版本' : '创建版本';
+});
+</script>
+<template>
+  <Modal destroy-on-close :title="titleMap">
+    <BaseForm class="mt-2" />
+  </Modal>
+</template>

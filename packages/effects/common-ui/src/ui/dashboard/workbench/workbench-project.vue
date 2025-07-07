@@ -31,18 +31,11 @@ defineEmits(['click']);
       <CardTitle class="text-lg">{{ title }}</CardTitle>
     </CardHeader>
     <CardContent class="flex flex-wrap p-0">
-      <template v-for="(item, index) in items" :key="item.title">
+      <template v-for="item in items" :key="item.title">
         <div
-          :class="{
-            'border-r-0': index % 3 === 2,
-            'border-b-0': index < 3,
-            'pb-4': index > 2,
-            'rounded-bl-xl': index === items.length - 3,
-            'rounded-br-xl': index === items.length - 1,
-          }"
-          class="border-border group w-full cursor-pointer border-r border-t p-4 transition-all hover:shadow-xl md:w-1/2 lg:w-1/3"
+          class="border-border group w-full cursor-pointer border-r border-t p-4 transition-all hover:shadow-xl md:w-1/2 lg:w-1/5"
         >
-          <div class="flex items-center">
+          <div class="flex items-center justify-around">
             <VbenIcon
               :color="item.color"
               :icon="item.icon"
@@ -51,12 +44,20 @@ defineEmits(['click']);
             />
             <span class="ml-4 text-lg font-medium">{{ item.title }}</span>
           </div>
-          <div class="text-foreground/80 mt-4 flex h-10">
+          <template v-if="item.arrayContent?.length">
+            <div
+              class="mt-4 flex items-center justify-center"
+              v-for="i in item.arrayContent"
+              :key="i.label"
+            >
+              <div>{{ i.label }}：</div>
+              <div class="text-2xl font-semibold">
+                {{ i.valueContent }}
+              </div>
+            </div>
+          </template>
+          <div class="mt-8 flex justify-center text-2xl font-semibold" v-else>
             {{ item.content }}
-          </div>
-          <div class="text-foreground/80 flex justify-between">
-            <span>{{ item.group }}</span>
-            <span>{{ item.date }}</span>
           </div>
         </div>
       </template>

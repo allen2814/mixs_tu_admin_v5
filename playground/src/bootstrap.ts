@@ -8,6 +8,7 @@ import '@vben/styles';
 import '@vben/styles/antd';
 
 import { useTitle } from '@vueuse/core';
+import ColorPicker from 'vue3-colorpicker';
 
 import { $t, setupI18n } from '#/locales';
 import { router } from '#/router';
@@ -15,6 +16,8 @@ import { router } from '#/router';
 import { initComponentAdapter } from './adapter/component';
 import { initSetupVbenForm } from './adapter/form';
 import App from './app.vue';
+
+import 'vue3-colorpicker/style.css';
 
 async function bootstrap(namespace: string) {
   // 初始化组件适配器
@@ -45,6 +48,9 @@ async function bootstrap(namespace: string) {
 
   // 配置 pinia-tore
   await initStores(app, { namespace });
+
+  // 安装颜色选择器
+  app.use(ColorPicker);
 
   // 安装权限指令
   registerAccessDirective(app);

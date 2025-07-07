@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import type { ToolbarType } from './types';
 
+import { computed } from 'vue';
+
 import { preferences, usePreferences } from '@vben/preferences';
 
 import { Copyright } from '../basic/copyright';
+import dark from '../logo/dark@3x.png';
+import light from '../logo/light@3x.png';
 import AuthenticationFormView from './form.vue';
 import SloganIcon from './icons/slogan.vue';
 import Toolbar from './toolbar.vue';
@@ -18,6 +22,7 @@ interface Props {
   copyright?: boolean;
   toolbarList?: ToolbarType[];
   clickLogo?: () => void;
+  width?: number;
 }
 
 withDefaults(defineProps<Props>(), {
@@ -30,10 +35,15 @@ withDefaults(defineProps<Props>(), {
   toolbar: true,
   toolbarList: () => ['color', 'language', 'layout', 'theme'],
   clickLogo: () => {},
+  width: 42,
 });
 
 const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
   usePreferences();
+
+const initLogo = computed(
+  () => (isDark.value ? light : dark) || preferences.logo.source,
+);
 </script>
 
 <template>
@@ -64,16 +74,38 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
 
     <slot name="logo">
       <!-- 头部 Logo 和应用名称 -->
+      <!-- 头部 Logo 和应用名称 -->
       <div
-        v-if="logo || appName"
+        v-if="initLogo || appName"
         class="absolute left-0 top-0 z-10 flex flex-1"
-        @click="clickLogo"
       >
         <div
-          class="text-foreground lg:text-foreground ml-4 mt-4 flex flex-1 items-center sm:left-6 sm:top-6"
+          v-if="logo || appName"
+          class="absolute left-0 top-0 z-10 flex flex-1"
+          @click="clickLogo"
         >
-          <img v-if="logo" :alt="appName" :src="logo" class="mr-2" width="42" />
-          <p v-if="appName" class="m-0 text-xl font-medium">
+          <div
+            class="text-foreground lg:text-foreground ml-4 mt-4 flex flex-1 items-center sm:left-6 sm:top-6"
+          >
+            <img
+              v-if="logo"
+              :alt="appName"
+              :src="logo"
+              class="mr-2"
+              width="42"
+            />
+            <p v-if="appName" class="m-0 text-xl font-medium">
+              {{ appName }}
+            </p>
+          </div>
+          <img
+            v-if="initLogo"
+            :alt="appName"
+            :src="initLogo"
+            class="mr-2"
+            :width="width"
+          />
+          <p v-if="appName" class="text-xl font-medium">
             {{ appName }}
           </p>
         </div>

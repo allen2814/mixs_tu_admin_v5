@@ -59,6 +59,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    * 刷新token逻辑
    */
   async function doRefreshToken() {
+    Cookies.remove('accessToken', { domain: 'mixs.cn' });
     const accessStore = useAccessStore();
     const resp = await refreshTokenApi();
     const newToken = resp.data;
@@ -86,7 +87,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     defaultResponseInterceptor({
       codeField: 'code',
       dataField: 'data',
-      successCode: 0,
+      successCode: 200,
     }),
   );
 
