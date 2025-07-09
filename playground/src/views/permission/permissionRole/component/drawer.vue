@@ -38,17 +38,12 @@ const treeFetch = async (params: { belong: string }) => {
     selectKeysMap[params.belong]?.length === 0
   ) {
     try {
-      if (data.value?.row?.id) {
-        const keys = await getPermissionRoleUserApi(data.value.row.id);
-        if (keys?.[0]?.menus) {
-          const roleMenuIds = new Set(
-            keys[0]!.menus.map((item: any) => item.id),
-          );
-          const menuKeys = getAllMenuKeys(res);
-          selectKeysMap[params.belong] = menuKeys.filter((key: string) =>
-            roleMenuIds.has(key),
-          );
-        }
+      // 使用保存的角色菜单ID来初始化选中状态
+      if (data.value?.roleMenuIds) {
+        const menuKeys = getAllMenuKeys(res);
+        selectKeysMap[params.belong] = menuKeys.filter((key: string) =>
+          data.value.roleMenuIds.has(key),
+        );
       }
     } catch (error) {
       console.error('Failed to initialize selection for', params.belong, error);
@@ -160,28 +155,24 @@ const [Drawer, drawerApi] = useVbenDrawer({
     if (isOpen) {
       data.value = drawerApi.getData<Record<string, any>>();
       try {
-        // 同时获取两边的菜单数据和角色权限数据
-        const [menuData1, menuData2, keys] = await Promise.all([
-          getPermissionRoleMenuListApi({ belong: API_VERSION_1 }),
-          getPermissionRoleMenuListApi({ belong: API_VERSION_2 }),
-          getPermissionRoleUserApi(data.value.row?.id),
-        ]);
+        // 只获取角色权限数据，不获取菜单数据
+        const keys = await getPermissionRoleUserApi(data.value.row?.id);
 
-        const roleMenuIds = new Set(keys[0].menus.map((item: any) => item.id));
-        // 获取管理后台的所有菜单key
-        const menuKeys1 = getAllMenuKeys(menuData1);
-        // 获取数据后台的所有菜单key
-        const menuKeys2 = getAllMenuKeys(menuData2);
-        // 初始化选择：每边只选择该归属下角色拥有的菜单
-        selectKeysMap[API_VERSION_1] = menuKeys1.filter((key: string) =>
-          roleMenuIds.has(key),
-        );
-        selectKeysMap[API_VERSION_2] = menuKeys2.filter((key: string) =>
-          roleMenuIds.has(key),
-        );
+        // 初始化选择状态为空，等待切换归属时再加载
+        selectKeysMap[API_VERSION_1] = [];
+        selectKeysMap[API_VERSION_2] = [];
 
-        // 设置默认显示管理后台的菜单
-        permissionsRole.value = convertToTreeData(menuData1);
+        // 如果有角色权限数据，先保存起来，等加载菜单时再处理
+        if (keys?.[0]?.menus) {
+          const roleMenuIds = new Set(
+            keys[0]!.menus.map((item: any) => item.id),
+          );
+          // 将角色菜单ID保存到data中，供后续使用
+          data.value.roleMenuIds = roleMenuIds;
+        }
+
+        // 默认加载管理后台的菜单数据
+        await treeFetch({ belong: API_VERSION_1 });
       } catch (error) {
         console.error(error);
       }
