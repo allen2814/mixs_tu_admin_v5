@@ -12,7 +12,11 @@ import { useVbenModal } from '@vben/common-ui';
 import { Button, Card, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteAlbumCommentApi, getAlbumCommentListApi } from '#/api';
+import {
+  deleteAlbumCommentApi,
+  getAlbumCommentListApi,
+  recoverAlbumCommentApi,
+} from '#/api';
 
 import BatchExtraModal from './component/batchModal.vue';
 import ExtraModal from './component/modal.vue';
@@ -97,6 +101,18 @@ const deleteComment = async (item: AlbumCommentInfo) => {
   }
   query();
 };
+
+const recoverComment = async (item: AlbumCommentInfo) => {
+  const recover = await recoverAlbumCommentApi(item.comment_id);
+  if (recover) {
+    message.success('恢复成功');
+  } else {
+    message.warning({
+      content: '恢复失败',
+    });
+  }
+  query();
+};
 </script>
 
 <template>
@@ -120,6 +136,16 @@ const deleteComment = async (item: AlbumCommentInfo) => {
       </template>
       <Grid>
         <template #action="{ row }">
+          <Button
+            key="list-album-recover"
+            class="anticon"
+            type="link"
+            v-access:code="['album:comment:recover']"
+            @click="recoverComment(row)"
+            v-if="row.is_recover === 1"
+          >
+            内容恢复
+          </Button>
           <Popconfirm
             cancel-text="否"
             ok-text="是"
