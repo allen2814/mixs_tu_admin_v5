@@ -19,6 +19,7 @@ watch(
       defaultValue.value = newColor;
     }
   },
+  { immediate: true },
 );
 
 const updatePureColor = (newColor: string) => {
