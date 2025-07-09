@@ -16,8 +16,10 @@ import {
   getCoverColorApi,
   updateAlbumSoundApi,
 } from '#/api';
-import ColorPicker from '#/views/common/colorpicker/index.vue';
-import { formatRgbString } from '#/views/common/colorpicker/utils';
+import {
+  extractRgbValues,
+  formatRgbString,
+} from '#/views/common/colorpicker/utils';
 import { urlHash } from '#/views/common/regx';
 import { formatDuration } from '#/views/common/upload/upload-utils';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
@@ -100,10 +102,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: markRaw(ColorPicker),
-      componentProps: (value: any) => ({
-        coverColor: value.cover_color,
-      }),
+      component: 'ColorPicker',
       disabledOnChangeListener: false,
       fieldName: 'cover_color',
       label: '颜色',
@@ -424,6 +423,8 @@ const [Modal, modalApi] = useVbenModal({
       const formData = await getValues();
       const introData = await getIntroValues();
       try {
+        const color = extractRgbValues(formData.cover_color);
+        formData.cover_color = color;
         const params = {
           ...formData,
           album_id: data.value?.album_id,
@@ -453,10 +454,11 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
+      const color = formatRgbString(init.row?.info?.cover_color);
       const values = {
         ...init.row?.info,
         ...init.row,
-        cover_color: formatRgbString(init.row?.info?.cover_color),
+        cover_color: color,
         cron_rule: init.row?.cron?.rule,
       };
       if (init.isUpdate) {
@@ -478,11 +480,24 @@ const titleMap = computed(() => {
   const { isUpdate } = data.value;
   return isUpdate ? '编辑音频' : '创建音频';
 });
+const updatePureColor = (newColor: string) => {
+  setValues({ cover_color: newColor });
+};
 </script>
 <template>
   <Modal destroy-on-close :title="titleMap" class="w-[60%]">
     <div class="flex">
-      <BaseForm class="mt-2 w-[40%]" />
+      <BaseForm class="mt-2 w-[40%]">
+        <template #cover_color="slotProps">
+          <color-picker
+            v-model:pure-color="slotProps.modelValue"
+            picker-type="chrome"
+            format="rgb"
+            :debounce="200"
+            @update:pure-color="updatePureColor"
+          />
+        </template>
+      </BaseForm>
       <IntroBaseForm class="mt-2 w-[60%]" />
     </div>
   </Modal>
