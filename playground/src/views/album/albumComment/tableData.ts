@@ -8,10 +8,12 @@ export const columns = (init: () => void) =>
       },
       field: 'name',
       title: '剧集',
+      width: 200,
     },
     {
       field: 'sound_name',
       title: '章节',
+      width: 200,
     },
     {
       cellRender: {
@@ -19,14 +21,17 @@ export const columns = (init: () => void) =>
       },
       field: 'user',
       title: '用户',
+      width: 200,
     },
     {
       field: 'content',
       title: '内容',
+      width: 200,
     },
     {
       field: 'original_content',
       title: '原文',
+      width: 200,
     },
     {
       cellRender: {
@@ -41,6 +46,7 @@ export const columns = (init: () => void) =>
     {
       field: 'created_at',
       title: '时间',
+      width: 200,
     },
     {
       cellRender: {
@@ -112,6 +118,6 @@ export const columns = (init: () => void) =>
       field: 'action',
       slots: { default: 'action' },
       title: '操作',
-      width: 100,
+      width: 200,
     },
   ] as VxeGridProps['columns'];

@@ -14,19 +14,27 @@ export function formatRgbString(rgbString: string): string {
  * 例如: "rgb(0,255,210)" => "0,255,210"
  *
  * @param {string} rgbString RGB格式字符串
- * @returns {string} 提取出的数字部分，格式无效时返回空字符串
+ * @returns {string} 提取出的三个数字，格式无效时返回"0,0,0"
  */
 export function extractRgbValues(rgbString: string): string {
-  if (!rgbString) return '';
-  // 匹配rgb(x,y,z)或rgba(x,y,z,a)格式
+  if (!rgbString) return '0,0,0';
+  let values: string[] = [];
   const match = rgbString.match(/rgba?\(([^)]+)\)/);
-  // 如果匹配成功，返回括号内的内容
   if (match && match[1]) {
-    return match[1];
+    values = match[1].split(',').map((v) => v.trim());
+  } else if (/^\d+,\d+,\d+/.test(rgbString)) {
+    values = rgbString.split(',').map((v) => v.trim());
   }
-  // 如果输入已经是逗号分隔的数字，直接返回
-  if (/^\d+,\d+,\d+$/.test(rgbString)) {
-    return rgbString;
+  const rgbValues: number[] = [];
+  for (let i = 0; i < 3; i++) {
+    const value = values[i];
+    if (value !== undefined && !Number.isNaN(Number(value))) {
+      const numValue = Math.max(0, Math.min(255, Number.parseInt(value)));
+      rgbValues.push(numValue);
+    } else {
+      rgbValues.push(0);
+    }
   }
-  return '';
+
+  return rgbValues.join(',');
 }

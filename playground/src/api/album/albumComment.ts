@@ -44,3 +44,10 @@ export async function createBatchAlbumCommentApi(
 export async function deleteAlbumCommentApi(data: { ids: number }) {
   return requestClient.delete('/album/comment/delete', { data });
 }
+
+/**
+ * 恢复评论
+ */
+export async function recoverAlbumCommentApi(comment_id: number) {
+  return requestClient.put(`/album/comment/recover/${comment_id}`);
+}

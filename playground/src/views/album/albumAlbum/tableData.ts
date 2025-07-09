@@ -238,6 +238,7 @@ export const soundColumns: VxeGridProps['columns'] = [
         return h(
           Button,
           {
+            disabled: !row.is_free,
             onClick: async () => {
               try {
                 await (row.spread_status === 1
