@@ -3,6 +3,7 @@ import type { UserUserFormData } from '../typings';
 
 import { computed, markRaw, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenModal, z } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
@@ -11,6 +12,12 @@ import { useVbenForm } from '#/adapter/form';
 import { createUserUserApi, updateUserUserApi } from '#/api';
 
 import UserTwoFields from '../modules/usertwoFields.vue';
+
+const { hasAccessByCodes } = useAccess();
+
+const isGolden = computed(() => {
+  return hasAccessByCodes(['*', 'user:user:golden']);
+});
 
 const data = ref<any>({});
 
@@ -105,7 +112,7 @@ const schema = computed(() => {
       defaultValue: ['add', 0],
       dependencies: {
         show: () => {
-          return data.value.isUpdate;
+          return data.value.isUpdate && isGolden.value;
         },
         triggerFields: ['isUpdate'],
       },
@@ -238,6 +245,13 @@ const [Modal, modalApi] = useVbenModal({
         data.value.type === 'update'
           ? '/user/user/update'
           : '/user/user/update/member';
+      if (isGolden.value) {
+        await updateUserUserApi(
+          params,
+          data.value.row?.user_id,
+          '/user/user/update/golden',
+        );
+      }
       try {
         await (data.value.isUpdate
           ? updateUserUserApi(params, data.value.row?.user_id, path)

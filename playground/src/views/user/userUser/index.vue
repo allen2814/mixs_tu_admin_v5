@@ -102,7 +102,7 @@ function init() {
           class="anticon"
           type="link"
           @click="openModal(true, row, 'update')"
-          v-access:code="['user:user:update']"
+          v-access:code="['user:user:update', 'user:user:golden']"
         >
           充值编辑
         </Button>

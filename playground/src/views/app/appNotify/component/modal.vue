@@ -441,7 +441,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['is_read', 'is_subscription', 'receiver_type', 'path'],
       },
       fieldName: 'user_number',
-      label: '接收用户数量',
+      label: '预估接收用户数',
     },
     {
       component: 'Textarea',
