@@ -24,14 +24,22 @@ interface Props {
   ];
   formApi?: any;
   isUpdate?: boolean;
+  onFileChange?: (file: any) => void;
   params?: any;
   path: string;
   service: boolean;
   size?: number;
 }
-const { fileList, isUpdate, params = {}, path, service } = defineProps<Props>();
+const {
+  fileList,
+  isUpdate,
+  onFileChange,
+  params = {},
+  path,
+  service,
+} = defineProps<Props>();
 
-const emit = defineEmits(['change']);
+const emit = defineEmits(['change', 'onFileChange']);
 
 const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
@@ -65,6 +73,7 @@ async function customRequest(info: any) {
       message.success('上传成功');
       info.onSuccess!(res.success);
       emit('change', url);
+      onFileChange?.(info.file);
     }
   } catch {
     info.onError!('上传失败');
