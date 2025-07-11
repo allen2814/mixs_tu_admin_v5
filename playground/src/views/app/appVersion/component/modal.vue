@@ -10,6 +10,7 @@ import { message } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { createAppVersionApi, updateAppVersionApi } from '#/api';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
+import { computeFileMD5 } from '#/views/common/upload/uploadHelper';
 
 const data = ref<any>({});
 const fileList = computed(() => {
@@ -84,6 +85,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         filed: 'url',
         fileList,
         isUpdate,
+        onFileChange: async (file: any) => {
+          if (!file) {
+            return;
+          }
+          const md5 = await computeFileMD5(file);
+          setValues({ salt: md5 });
+        },
         path: 'manage/app/version',
         size: 5,
       },
