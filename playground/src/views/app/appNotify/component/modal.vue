@@ -17,6 +17,7 @@ import {
   createAppNotifyApi,
   getAlbumListApi,
   getAlbumSoundListApi,
+  getAppNotifyUserNumberApi,
   getStoryListApi,
   pushAppNotifyApi,
 } from '#/api';
@@ -43,6 +44,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'title',
       label: '标题',
+      rules: 'required',
     },
     {
       component: 'Textarea',
@@ -110,25 +112,27 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'Select',
-      componentProps: {
-        options: [
-          {
-            label: '首页',
-            value: 'home',
-          },
-          {
-            label: '剧集详情页',
-            value: 'work_detail',
-          },
-          {
-            label: '播放页',
-            value: 'album_player',
-          },
-          {
-            label: '小说详情页',
-            value: 'novel_details',
-          },
-        ],
+      componentProps: () => {
+        return {
+          options: [
+            {
+              label: '首页',
+              value: 'home',
+            },
+            {
+              label: '剧集详情页',
+              value: 'work_detail',
+            },
+            {
+              label: '播放页',
+              value: 'album_player',
+            },
+            {
+              label: '小说详情页',
+              value: 'novel_details',
+            },
+          ],
+        };
       },
       defaultValue: 'home',
       fieldName: 'path',
@@ -257,7 +261,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       rules: 'required',
     },
-
     {
       component: 'ApiSelect',
       componentProps: () => {
@@ -306,28 +309,139 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '全部用户',
-            value: 'all',
-          },
-          {
-            label: '指定用户',
-            value: 'user',
-          },
-          {
-            disabled: true,
-            label: '条件用户',
-            value: 'condition',
-          },
-        ],
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        return {
+          options: [
+            {
+              label: '全部用户',
+              value: 'all',
+            },
+            {
+              label: '指定用户',
+              value: 'user',
+            },
+            {
+              disabled: formModel.path === 'home',
+              label: '条件用户',
+              value: 'condition',
+            },
+          ],
+        };
       },
       defaultValue: 'all',
       fieldName: 'receiver_type',
       label: '接收用户群',
       labelWidth: 120,
       rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: () => {
+        return {
+          options: [
+            {
+              label: '是',
+              value: 1,
+            },
+            {
+              label: '否',
+              value: 2,
+            },
+          ],
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.receiver_type === 'condition';
+        },
+        triggerFields: ['receiver_type'],
+      },
+      fieldName: 'is_subscription',
+      label: '是否收藏',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: () => {
+        return {
+          options: [
+            {
+              label: '是',
+              value: 1,
+            },
+            {
+              label: '否',
+              value: 2,
+            },
+          ],
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.receiver_type === 'condition';
+        },
+        triggerFields: ['receiver_type'],
+      },
+      fieldName: 'is_read',
+      label: '是否收听',
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        if (
+          (!formModel.album_id &&
+            !formModel.novel_id &&
+            !formModel.work_detail_id) ||
+          formModel.path === 'home' ||
+          !formModel.is_read ||
+          !formModel.is_subscription ||
+          formModel.receiver_type !== 'condition'
+        ) {
+          return {
+            afterFetch: () => {
+              return [];
+            },
+            disabled: true,
+          };
+        }
+        return {
+          afterFetch: (data: { count: number }) => {
+            return [{ label: data?.count, value: 1 }];
+          },
+          api: getAppNotifyUserNumberApi,
+          disabled: true,
+          filterOption: false,
+          immediate: false,
+          notFoundContent: fetching.value ? undefined : null,
+          params: {
+            path: formModel.path,
+            path_id:
+              formModel.work_detail_id ||
+              formModel.album_id ||
+              formModel.novel_id,
+            rules: {
+              is_read: formModel.is_read,
+              is_subscription: formModel.is_subscription,
+            },
+          },
+          showSearch: true,
+        };
+      },
+      defaultValue: 1,
+      dependencies: {
+        show(values) {
+          return (
+            values.is_read &&
+            values.is_subscription &&
+            values.receiver_type === 'condition' &&
+            values.path !== 'home'
+          );
+        },
+        triggerFields: ['is_read', 'is_subscription', 'receiver_type', 'path'],
+      },
+      fieldName: 'user_number',
+      label: '接收用户数量',
     },
     {
       component: 'Textarea',
@@ -380,6 +494,10 @@ async function handleTest(e: string) {
           ...value,
           is_test: true,
           receiver_type: undefined,
+          rules: {
+            is_read: value.is_read,
+            is_subscription: value.is_subscription,
+          },
           uid: uIds,
         } as unknown as AppNotifyFormData;
         await pushAppNotifyApi(data, true);
@@ -404,6 +522,10 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as AppNotifyFormData;
+      formData.rules = {
+        is_read: formData.is_read,
+        is_subscription: formData.is_subscription,
+      };
       try {
         await createAppNotifyApi(formData);
         message.success('操作成功');
