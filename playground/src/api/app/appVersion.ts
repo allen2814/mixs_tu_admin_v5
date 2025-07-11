@@ -16,7 +16,7 @@ export async function getAppVersionListApi(params: BaseListApiParams) {
  * 创建版本
  */
 export async function createAppVersionApi(params: AppVersionFormData) {
-  return requestClient.post(`/app/copyright/update`, params);
+  return requestClient.post(`/app/copyright/save`, params);
 }
 
 /**
