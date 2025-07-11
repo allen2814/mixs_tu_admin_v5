@@ -42,6 +42,20 @@ export async function refreshAppNotifyApi(ids: number) {
 }
 
 /**
+ * 获取系统通知用户数量
+ */
+export async function getAppNotifyUserNumberApi(params: {
+  path: string;
+  path_id: number;
+  rules: {
+    is_read: number;
+    is_subscription: number;
+  };
+}) {
+  return requestClient.get('/app/message/users', { params });
+}
+
+/**
  * 测试发送系统通知
  */
 export async function pushAppNotifyApi(
