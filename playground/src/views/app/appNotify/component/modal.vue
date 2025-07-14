@@ -341,7 +341,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           options: [
             {
               label: '不限制',
-              value: 0,
+              value: '0',
             },
             {
               label: '是',
@@ -371,7 +371,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           options: [
             {
               label: '不限制',
-              value: 0,
+              value: '0',
             },
             {
               label: '是',
