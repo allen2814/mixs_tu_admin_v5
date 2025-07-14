@@ -340,6 +340,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         return {
           options: [
             {
+              label: '不限制',
+              value: 0,
+            },
+            {
               label: '是',
               value: 1,
             },
@@ -365,6 +369,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: () => {
         return {
           options: [
+            {
+              label: '不限制',
+              value: 0,
+            },
             {
               label: '是',
               value: 1,
