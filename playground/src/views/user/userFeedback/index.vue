@@ -57,25 +57,27 @@ const openModal = (isUpdate?: boolean, row?: UserFeedbackInfo) => {
 </script>
 
 <template>
-  <Page auto-content-height>
-    <Grid>
-      <template #images="{ row }">
-        <TableImg :img-list="row.img_url" />
-      </template>
-      <template #action="{ row }">
-        <Button
-          key="list-user-feedback-reply"
-          class="anticon"
-          type="link"
-          @click="openModal(true, row)"
-          :disabled="row.reply"
-        >
-          {{ row.reply ? '已回复' : '回复' }}
-        </Button>
-      </template>
-    </Grid>
-  </Page>
-  <Modal />
+  <div>
+    <Page auto-content-height>
+      <Grid>
+        <template #images="{ row }">
+          <TableImg :img-list="row.img_url" />
+        </template>
+        <template #action="{ row }">
+          <Button
+            key="list-user-feedback-reply"
+            class="anticon"
+            type="link"
+            @click="openModal(true, row)"
+            :disabled="row.reply"
+          >
+            {{ row.reply ? '已回复' : '回复' }}
+          </Button>
+        </template>
+      </Grid>
+    </Page>
+    <Modal />
+  </div>
 </template>
 
 <style scoped lang="less">

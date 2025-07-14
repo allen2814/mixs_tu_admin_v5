@@ -85,58 +85,60 @@ function init() {
 </script>
 
 <template>
-  <Page auto-content-height>
-    <Grid>
-      <template #toolbar-tools>
-        <Button
-          type="primary"
-          @click="openModal(false, null, 'create')"
-          v-access:code="['user:user:create']"
-        >
-          创建用户
-        </Button>
-      </template>
-      <template #action="{ row }">
-        <Button
-          key="list-user-update"
-          class="anticon"
-          type="link"
-          @click="openModal(true, row, 'update')"
-          v-access:code="['user:user:update', 'user:user:golden']"
-        >
-          充值编辑
-        </Button>
-        <Button
-          key="list-user-update"
-          class="anticon"
-          type="link"
-          @click="openModal(true, row, 'member')"
-          v-access:code="['user:user:member']"
-        >
-          会员编辑
-        </Button>
-        <Popconfirm
-          cancel-text="否"
-          ok-text="是"
-          title="确认删除吗？"
-          @cancel="() => {}"
-          @confirm="deleteUser(row)"
-          v-access:code="['user:user:delete']"
-        >
+  <div>
+    <Page auto-content-height>
+      <Grid>
+        <template #toolbar-tools>
           <Button
-            key="list-user-delete"
+            type="primary"
+            @click="openModal(false, null, 'create')"
+            v-access:code="['user:user:create']"
+          >
+            创建用户
+          </Button>
+        </template>
+        <template #action="{ row }">
+          <Button
+            key="list-user-update"
             class="anticon"
             type="link"
-            danger
+            @click="openModal(true, row, 'update')"
+            v-access:code="['user:user:update', 'user:user:golden']"
+          >
+            充值编辑
+          </Button>
+          <Button
+            key="list-user-update"
+            class="anticon"
+            type="link"
+            @click="openModal(true, row, 'member')"
+            v-access:code="['user:user:member']"
+          >
+            会员编辑
+          </Button>
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="确认删除吗？"
+            @cancel="() => {}"
+            @confirm="deleteUser(row)"
             v-access:code="['user:user:delete']"
           >
-            删除
-          </Button>
-        </Popconfirm>
-      </template>
-    </Grid>
-    <Modal />
-  </Page>
+            <Button
+              key="list-user-delete"
+              class="anticon"
+              type="link"
+              danger
+              v-access:code="['user:user:delete']"
+            >
+              删除
+            </Button>
+          </Popconfirm>
+        </template>
+      </Grid>
+      <Modal />
+    </Page>
+  </div>
 </template>
 
 <style scoped lang="less">
