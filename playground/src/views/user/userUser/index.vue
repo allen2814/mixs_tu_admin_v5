@@ -92,7 +92,7 @@ function init() {
           <Button
             type="primary"
             @click="openModal(false, null, 'create')"
-            v-access:code="['user:user:create']"
+            v-access:code="['user:user:save']"
           >
             创建用户
           </Button>
