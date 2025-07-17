@@ -3,7 +3,7 @@ import type { DistributionUsedInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { Page, useVbenDrawer } from '@vben/common-ui';
+import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
@@ -11,6 +11,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionUsedListApi } from '#/api';
 
 import ExtraDrawer from './components/drawer.vue';
+import ExtraModal from './components/modal.vue';
 import { columns } from './tableData';
 
 const gridOptions: VxeGridProps<DistributionUsedInfo> = {
@@ -45,12 +46,32 @@ const openDrawer = (row: DistributionUsedInfo) => {
   });
   drawerApi.open();
 };
+
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: ExtraModal,
+});
+const openModel = (row: DistributionUsedInfo) => {
+  modalApi.setData({
+    reload: init,
+    row,
+  });
+  modalApi.open();
+};
 </script>
 
 <template>
   <Page auto-content-height>
     <Grid>
       <template #action="{ row }">
+        <Button
+          key="list-distribution-used-modal"
+          class="anticon"
+          type="link"
+          @click="openModel(row)"
+          v-access:code="['distribution:spread:status']"
+        >
+          编辑
+        </Button>
         <Button
           key="list-distribution-used-drawer"
           class="anticon"
@@ -62,6 +83,7 @@ const openDrawer = (row: DistributionUsedInfo) => {
       </template>
     </Grid>
     <Drawer />
+    <Modal />
   </Page>
 </template>
 
