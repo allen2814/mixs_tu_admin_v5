@@ -26,3 +26,10 @@ export async function getDistributionUsedDrawerListApi(
     params,
   });
 }
+
+/**
+ * 更新达人推广-别名状态
+ */
+export async function updateDistributionUsedApi(data: any, id: number) {
+  return requestClient.put<any>(`/distribution/spread/status/${id}`, data);
+}

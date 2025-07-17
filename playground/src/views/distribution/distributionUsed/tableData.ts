@@ -1,6 +1,10 @@
+import type { DistributionUsedInfo } from './typings';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-export const columns = (init: () => void) =>
+import { renderTag } from '#/views/common/tag';
+
+export const columns = () =>
   [
     {
       cellRender: {
@@ -25,21 +29,42 @@ export const columns = (init: () => void) =>
       field: 'created_at',
       title: '创建时间',
     },
+    // {
+    //   cellRender: {
+    //     authCode: ['distribution:spread:status'],
+    //     checkedChildren: '生效中',
+    //     checkedValue: 0,
+    //     id: 'id',
+    //     name: 'CellStatusSwitch',
+    //     path: 'distribution/spread/status',
+    //     reload: init,
+    //     unCheckedChildren: '已失效',
+    //     unCheckedValue: 1,
+    //   },
+    //   field: 'status',
+    //   title: '状态',
+    //   width: 200,
+    // },
     {
-      cellRender: {
-        authCode: ['distribution:spread:status'],
-        checkedChildren: '生效中',
-        checkedValue: 0,
-        id: 'id',
-        name: 'CellStatusSwitch',
-        path: 'distribution/spread/status',
-        reload: init,
-        unCheckedChildren: '已失效',
-        unCheckedValue: 1,
+      field: 'alias_status',
+      slots: {
+        default: ({ row: { alias_status } }: { row: DistributionUsedInfo }) => {
+          const textMap = {
+            0: '生效中',
+            1: '已失效',
+            2: '审核中',
+            3: '审核不通过',
+          };
+          const colorMap = {
+            0: 'success',
+            1: 'error',
+            2: 'processing',
+            3: 'error',
+          };
+          return renderTag(alias_status, textMap, colorMap);
+        },
       },
-      field: 'status',
       title: '状态',
-      width: 200,
     },
     {
       field: 'action',

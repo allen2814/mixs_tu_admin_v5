@@ -7,6 +7,7 @@ interface DistributionUsedInfo {
     type_name: string;
   };
   alias_id: number;
+  alias_status: number;
   back_fill_url: null | string;
   created_at: string;
   id: number;
