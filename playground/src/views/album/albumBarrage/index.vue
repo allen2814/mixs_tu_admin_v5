@@ -7,12 +7,16 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { computed } from 'vue';
 
 import { useAccess } from '@vben/access';
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteAlbumBarrageApi, getAlbumBarrageListApi } from '#/api';
+import {
+  deleteAlbumBarrageApi,
+  getAlbumBarrageListApi,
+  recoverAlbumBarrageApi,
+} from '#/api';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -37,6 +41,7 @@ const gridColumns = computed(() => {
 });
 const gridOptions: VxeGridProps<AlbumBarrageInfo> = {
   columns: gridColumns.value,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -82,22 +87,44 @@ const deleteBarrage = async (item: AlbumBarrageInfo) => {
   }
   init();
 };
+
+const recoverBarrage = async (item: AlbumBarrageInfo) => {
+  const recover = await recoverAlbumBarrageApi(item.id);
+  if (recover) {
+    message.success('恢复成功');
+  } else {
+    message.warning({
+      content: '恢复失败',
+    });
+  }
+  query();
+};
 </script>
 
 <template>
   <div class="p-2">
-    <Card title="弹幕列表">
-      <template #extra>
-        <Button
-          type="primary"
-          @click="openModal()"
-          v-access:code="['album:barrage:batch:save']"
-        >
-          批量新增
-        </Button>
-      </template>
+    <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Button
+            type="primary"
+            @click="openModal()"
+            v-access:code="['album:barrage:batch:save']"
+          >
+            批量新增
+          </Button>
+        </template>
         <template #action="{ row }">
+          <Button
+            key="list-album-update"
+            class="anticon"
+            type="link"
+            v-access:code="['album:barrage:update']"
+            @click="recoverBarrage(row)"
+            v-if="row.original_content"
+          >
+            内容恢复
+          </Button>
           <Popconfirm
             cancel-text="否"
             ok-text="是"
@@ -117,7 +144,7 @@ const deleteBarrage = async (item: AlbumBarrageInfo) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
     <Modal />
   </div>
 </template>
