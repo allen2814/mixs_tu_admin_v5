@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { UserUserFormData } from '../typings';
 
-import { computed, markRaw, ref } from 'vue';
+import { computed, markRaw, ref, unref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { useVbenModal, z } from '@vben/common-ui';
@@ -22,7 +22,7 @@ const isGolden = computed(() => {
 const data = ref<any>({});
 
 const schema = computed(() => {
-  return [
+  const schemaArray = [
     {
       component: 'Input',
       componentProps: {
@@ -187,7 +187,9 @@ const schema = computed(() => {
         }),
       ]),
     },
-  ].filter((item) => {
+  ];
+
+  return schemaArray.filter((item) => {
     const baseArray = ['nickname', 'mobile', 'info.sex', 'sign'];
     const rechargeArray = ['golden_turnip_', 'egold_type_', ...baseArray];
     const memberArray = [
@@ -223,7 +225,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     ['month_svip_', ['month_svip', 'svip_days'], null],
   ],
   layout: 'horizontal',
-  schema,
+  schema: unref(schema),
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
@@ -241,25 +243,44 @@ const [Modal, modalApi] = useVbenModal({
       const params = {
         ...formData,
       };
-      const path =
-        data.value.type === 'update'
-          ? '/user/user/update'
-          : '/user/user/update/member';
-      if (isGolden.value) {
-        await updateUserUserApi(
-          params,
-          data.value.row?.user_id,
-          '/user/user/update/golden',
-        );
-      }
+
       try {
-        await (data.value.isUpdate
-          ? updateUserUserApi(params, data.value.row?.user_id, path)
-          : createUserUserApi(params));
+        // 使用并行请求替代串联请求
+        const promises: Promise<any>[] = [];
+
+        // 如果是更新操作
+        if (data.value.isUpdate) {
+          const path =
+            data.value.type === 'update'
+              ? '/user/user/update'
+              : '/user/user/update/member';
+
+          promises.push(
+            updateUserUserApi(params, data.value.row?.user_id, path),
+          );
+
+          // 如果有金萝卜权限，同时发起金萝卜更新请求
+          if (isGolden.value) {
+            promises.push(
+              updateUserUserApi(
+                params,
+                data.value.row?.user_id,
+                '/user/user/update/golden',
+              ),
+            );
+          }
+        } else {
+          // 创建操作
+          promises.push(createUserUserApi(params));
+        }
+
+        // 并行执行所有请求
+        await Promise.all(promises);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
         console.error(error);
+        message.error('操作失败');
       } finally {
         data.value.reload?.();
       }

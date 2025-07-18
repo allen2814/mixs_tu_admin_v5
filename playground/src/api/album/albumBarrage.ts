@@ -38,3 +38,10 @@ export async function createBatchAlbumBarrageApi(
 export async function deleteAlbumBarrageApi(data: { ids: number }) {
   return requestClient.delete('/album/barrage/delete', { data });
 }
+
+/**
+ * 恢复弹幕
+ */
+export async function recoverAlbumBarrageApi(id: number) {
+  return requestClient.put(`/album/barrage/recover/${id}`);
+}

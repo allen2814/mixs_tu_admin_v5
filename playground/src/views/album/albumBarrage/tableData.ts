@@ -29,6 +29,11 @@ export const columns = (init: () => void) =>
       width: 300,
     },
     {
+      field: 'original_content',
+      title: '原始内容',
+      width: 300,
+    },
+    {
       cellRender: {
         name: 'CellPosition',
       },
