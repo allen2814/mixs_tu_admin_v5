@@ -48,7 +48,7 @@ async function updateDept(
  * @param id 部门 ID
  */
 async function deleteDept(id: string) {
-  return requestClient.delete(`/system/dept/${id}`);
+  return requestClient.delete(`/system/dept`, { params: { id } });
 }
 
 export { createDept, deleteDept, getDeptList, updateDept };

@@ -49,7 +49,7 @@ async function updateRole(
  * @param id 角色 ID
  */
 async function deleteRole(id: string) {
-  return requestClient.delete(`/system/role/${id}`);
+  return requestClient.delete(`/system/role`, { params: { id } });
 }
 
 export { createRole, deleteRole, getRoleList, updateRole };
