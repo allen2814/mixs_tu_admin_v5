@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AlbumFormData, AlbumRoleFormData } from '../typings';
+import type { AlbumRoleFormData } from '../typings';
 
 import { h, markRaw, ref } from 'vue';
 
@@ -165,12 +165,12 @@ const [Modal, modalApi] = useVbenModal({
       const formData = await getValues();
       try {
         const params = {
-          album: { status: 0 },
-          info: formData,
+          album_id: data.value.album_id,
+          role: { ...formData, sort_order: undefined },
           ...formData,
-        } as AlbumFormData;
+        } as any;
         await (data.value.isUpdate
-          ? updateAlbumRoleApi(params, data.value.row?.id)
+          ? updateAlbumRoleApi(params, data.value?.row?.role_id)
           : createAlbumRoleApi(params));
         message.success('操作成功');
         modalApi.close();

@@ -73,7 +73,9 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = (isUpdate?: boolean, row?: AlbumRoleInfo) => {
   modalApi.setData({
+    album_id: data.value.album_id,
     isUpdate,
+    reload: query,
     row,
   });
   modalApi.open();
