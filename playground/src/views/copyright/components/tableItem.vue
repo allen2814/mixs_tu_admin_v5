@@ -45,6 +45,9 @@ const columnComputed = computed(() => {
     if (item.field === 'status') {
       return activeKey !== '1';
     }
+    if (item.field === 'mobile') {
+      return platformType === '2';
+    }
     return item;
   });
 });
