@@ -5,14 +5,14 @@ import type { CopyrightInfo, CopyrightProps } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Button } from 'ant-design-vue';
+import { Button, message, Popconfirm, Textarea } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getCopyrightListApi } from '#/api';
+import { deleteAlbumApi, getCopyrightListApi } from '#/api';
 import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import { filterSchema } from '../formData';
@@ -37,9 +37,11 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
+const description = ref('');
+
 const columnComputed = computed(() => {
   // 后续加故事时使用
-  return column(init)?.filter((item) => {
+  return column(init)?.filter((item: any) => {
     if (item.field === 'status') {
       return activeKey !== '1';
     }
@@ -111,6 +113,20 @@ const openNameModal = (row: CopyrightInfo) => {
   });
   nameModalApi.open();
 };
+
+const deleteCopyright = async (row: CopyrightInfo) => {
+  try {
+    await deleteAlbumApi({ ids: row?.type_id, remark: description.value });
+    message.success('删除成功');
+  } catch {
+    message.warning({
+      content: '删除失败',
+    });
+  } finally {
+    description.value = '';
+    query();
+  }
+};
 </script>
 
 <template>
@@ -133,7 +149,7 @@ const openNameModal = (row: CopyrightInfo) => {
         type="link"
         @click="openModal(true, row)"
         v-access:code="auth?.[0]"
-        style="color: #cf1322"
+        style="color: #2ac2d2"
       >
         编辑版权
       </Button>
@@ -157,6 +173,35 @@ const openNameModal = (row: CopyrightInfo) => {
       >
         修改剧集名
       </Button>
+      <Popconfirm
+        cancel-text="否"
+        ok-text="是"
+        @cancel="() => {}"
+        title="确认删除吗？"
+        @confirm="deleteCopyright(row)"
+      >
+        <template #description>
+          <div class="flex items-center">
+            <span class="w-20">备注：</span>
+            <Textarea
+              v-model:value="description"
+              class="w-full"
+              allow-clear
+              :rows="3"
+              show-count
+            />
+          </div>
+        </template>
+        <Button
+          key="list-copyright-delete"
+          class="anticon"
+          type="link"
+          danger
+          v-access:code="['album:album:delete']"
+        >
+          删除
+        </Button>
+      </Popconfirm>
     </template>
   </Grid>
   <Modal />
