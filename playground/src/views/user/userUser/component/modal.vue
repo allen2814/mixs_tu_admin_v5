@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { UserUserFormData } from '../typings';
 
-import { computed, markRaw, ref, unref } from 'vue';
+import { computed, markRaw, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { useVbenModal, z } from '@vben/common-ui';
@@ -209,7 +209,7 @@ const schema = computed(() => {
     }
     return false;
   });
-});
+}) as any;
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -225,7 +225,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     ['month_svip_', ['month_svip', 'svip_days'], null],
   ],
   layout: 'horizontal',
-  schema: unref(schema),
+  schema,
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
