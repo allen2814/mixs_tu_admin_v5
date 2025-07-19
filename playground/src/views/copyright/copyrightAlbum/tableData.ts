@@ -23,6 +23,10 @@ export const columns = (init: () => void) =>
       title: '来源',
     },
     {
+      field: 'mobile',
+      title: '手机号',
+    },
+    {
       field: 'days',
       title: '剩余时间(天)',
     },
