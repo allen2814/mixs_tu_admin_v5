@@ -200,7 +200,7 @@ const deleteCopyright = async (row: CopyrightInfo) => {
           class="anticon"
           type="link"
           danger
-          v-access:code="['album:album:delete']"
+          v-access:code="['copyright:album:delete']"
         >
           删除
         </Button>
