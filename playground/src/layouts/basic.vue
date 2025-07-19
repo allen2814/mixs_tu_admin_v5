@@ -58,7 +58,7 @@ watch(
   async (enable) => {
     if (enable) {
       await updateWatermark({
-        content: `${userStore.userInfo?.username}测试环境`,
+        content: `${userStore.userInfo?.username}正式环境`,
       });
     } else {
       destroyWatermark();
