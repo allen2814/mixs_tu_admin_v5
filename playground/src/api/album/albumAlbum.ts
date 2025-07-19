@@ -39,6 +39,7 @@ interface AlbumSeriesListParams extends BaseListApiParams {
 
 interface DeleteAlbumParams {
   ids: number;
+  remark?: string;
 }
 
 /**
