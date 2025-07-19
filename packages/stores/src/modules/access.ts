@@ -73,11 +73,6 @@ export const useAccessStore = defineStore('core-access', {
       this.accessRoutes = routes;
     },
     setAccessToken(token: AccessToken) {
-      if (token) {
-        Cookies.set('accessToken', token, { domain: 'mixs.cn' });
-      } else {
-        Cookies.remove('accessToken', { domain: 'mixs.cn' });
-      }
       this.accessToken = token;
     },
     setIsAccessChecked(isAccessChecked: boolean) {

@@ -14,7 +14,6 @@ import {
 import { useAccessStore } from '@vben/stores';
 
 import { message } from 'ant-design-vue';
-import Cookies from 'js-cookie';
 
 import { useAuthStore } from '#/store';
 
@@ -50,7 +49,6 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    * 刷新token逻辑
    */
   async function doRefreshToken() {
-    Cookies.remove('accessToken', { domain: 'mixs.cn' });
     const accessStore = useAccessStore();
     const resp = await refreshTokenApi();
     const newToken = resp.data;
