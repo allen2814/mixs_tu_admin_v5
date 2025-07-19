@@ -20,10 +20,10 @@ const cachedOptions = ref<Partial<WatermarkOptions>>({
     ],
     type: 'linear',
   },
-  // fontSize: '20px',
+  fontSize: '20px',
   content: '',
   contentType: 'multi-line-text',
-  globalAlpha: 0.25,
+  globalAlpha: 0.13,
   gridLayoutOptions: {
     cols: 2,
     gap: [20, 20],
