@@ -7,6 +7,7 @@ import { DEFAULT_HOME_PATH, LOGIN_PATH } from '@vben/constants';
 import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
 
 import { notification } from 'ant-design-vue';
+import Cookies from 'js-cookie';
 import { defineStore } from 'pinia';
 
 import { getAccessCodesApi, getUserInfoApi, loginApi, logoutApi } from '#/api';
@@ -83,6 +84,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     resetAllStores();
+    Cookies.remove('accessToken', { domain: 'mixs.cn' });
     accessStore.setLoginExpired(false);
 
     // 回登录页带上当前路由地址
