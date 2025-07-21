@@ -12,10 +12,33 @@ import { requestClient } from '#/api/request';
  */
 export async function getUserInfoApi() {
   const accessStore = useAccessStore();
-  if (accessStore.accessToken) {
-    Cookies.set('accessToken', accessStore.accessToken, { domain: 'mixs.cn' });
+  const currentToken = accessStore.accessToken;
+
+  if (currentToken) {
+    Cookies.set('accessToken', currentToken, { domain: 'mixs.cn' });
+    // 触发跨标签页同步
+    triggerCrossTabSync(currentToken);
   } else {
     Cookies.remove('accessToken', { domain: 'mixs.cn' });
+    // 触发跨标签页同步
+    triggerCrossTabSync(null);
   }
+
   return requestClient.get<UserInfo>(`/system/getUserInfo/${API_VERSION_1}`);
+}
+
+/**
+ * 触发跨标签页同步
+ */
+function triggerCrossTabSync(token: null | string) {
+  const syncData = {
+    timestamp: Date.now(),
+    token,
+    type: 'TOKEN_CHANGE',
+  };
+
+  localStorage.setItem('vben_token_sync', JSON.stringify(syncData));
+  setTimeout(() => {
+    localStorage.removeItem('vben_token_sync');
+  }, 100);
 }
