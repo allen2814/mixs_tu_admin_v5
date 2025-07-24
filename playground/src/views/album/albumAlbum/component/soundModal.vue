@@ -128,7 +128,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         filed: 'url',
         fileList: fileUrlList,
         isUpdate,
-        onChange: (info: any) => formatDuration(info, setValues),
+        onChange: (info: any) => formatDuration(info, setValues, 'url'),
         path: 'manage/album/sound/url',
       },
       dependencies: {
@@ -149,7 +149,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         filed: 'video_url',
         fileList: fileUrlList,
         isUpdate,
-        onChange: (info: any) => formatDuration(info, setValues),
+        onChange: (info: any) => formatDuration(info, setValues, 'video_url'),
         path: 'manage/album/sound/video_url',
       },
       dependencies: {
