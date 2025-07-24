@@ -27,6 +27,7 @@ export const getMediaDuration = (file: File): Promise<number> => {
 export const formatDuration = (
   info: number | string,
   setValues: (values: any) => void,
+  fieldName?: string,
 ) => {
   if (typeof info === 'number' && !Number.isNaN(info)) {
     const hours = Math.floor(info / 3600);
@@ -44,7 +45,7 @@ export const formatDuration = (
   }
   if (typeof info === 'string') {
     setValues({
-      url: info,
+      [fieldName || 'url']: info,
     });
   }
 };

@@ -73,7 +73,9 @@ async function customRequest(info: any) {
       message.success('上传成功');
       info.onSuccess!(res.success);
       emit('change', url);
-      onFileChange?.(info.file);
+      if (onFileChange) {
+        onFileChange?.(info.file);
+      }
     }
   } catch {
     info.onError!('上传失败');
