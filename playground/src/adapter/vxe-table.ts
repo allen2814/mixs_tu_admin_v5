@@ -699,7 +699,7 @@ setupVbenVxeTable({
                 },
                 `小说ID：${row?.user_story_id ?? ''}`,
               ),
-              row?.free_length &&
+              !!row?.free_length &&
                 h(
                   'div',
                   {
