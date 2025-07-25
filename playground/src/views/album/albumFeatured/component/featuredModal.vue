@@ -44,9 +44,8 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
       width: 1053,
     },
     'home/week': {
-      height: 336,
-      title: '精品周更，长方形，尺寸为：516 * 336',
-      width: 516,
+      aspectRatio: '1/1',
+      title: '精品周更，正方形，尺寸比例为：1/1',
     },
   };
   const value = Object.keys(map).includes(sign)
