@@ -9,4 +9,5 @@ export * from './music';
 export * from './permission';
 export * from './story';
 export * from './system';
+export * from './training';
 export * from './user';
