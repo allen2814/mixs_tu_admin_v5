@@ -1,7 +1,19 @@
 import { h } from 'vue';
 
-export function formatNumber(number: number, isK = 1, fixed = 2) {
-  const formattedNumber = (number / isK).toFixed(fixed);
+import { isNumber } from '@vben/utils';
+
+export function formatNumber(
+  number: number,
+  isK = 1,
+  fixed = 2,
+  isNode = true,
+) {
+  const num = isNumber(number) ? number / isK : 0;
+  if (num === 0) return '';
+  if (!isNode) {
+    return num.toFixed(fixed);
+  }
+  const formattedNumber = num.toFixed(fixed);
   const parts = formattedNumber.split('.');
   return h(
     'div',
