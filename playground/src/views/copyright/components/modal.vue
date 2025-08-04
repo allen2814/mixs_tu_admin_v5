@@ -125,7 +125,7 @@ const schemas = computed(() => {
       label: '合约说明',
     },
     {
-      component: 'RadioGroup',
+      component: 'CheckboxGroup',
       componentProps: {
         options: [
           { label: '端内平台', value: '1' },
@@ -133,7 +133,7 @@ const schemas = computed(() => {
           { label: '端原生平台', value: '3' },
         ],
       },
-      defaultValue: '1',
+      defaultValue: [],
       fieldName: 'platform',
       label: '授权平台',
     },
@@ -247,6 +247,15 @@ const [Modal, modalApi] = useVbenModal({
           period: init.row?.period_year
             ? [init.row.period_year, init.row.period_month]
             : [undefined, undefined],
+          platform: (() => {
+            if (Array.isArray(init.row?.platform)) {
+              return init.row.platform;
+            }
+            if (init.row?.platform) {
+              return [init.row.platform];
+            }
+            return [];
+          })(),
           start_time: init.row?.start_time
             ? dayjs(init.row.start_time).format('YYYY-MM-DD')
             : '',

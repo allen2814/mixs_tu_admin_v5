@@ -81,8 +81,15 @@ const [Modal, modalApi] = useVbenModal({
         2: '端外平台',
         3: '端原生平台',
       };
-      const platform =
-        platformMap[res.platform as keyof typeof platformMap] || '未知平台';
+      const platform = Array.isArray(res.platform)
+        ? res.platform
+            .map(
+              (p: number) =>
+                platformMap[Number(p) as keyof typeof platformMap] ||
+                '未知平台',
+            )
+            .join('、')
+        : platformMap[res.platform as keyof typeof platformMap] || '未知平台';
       setValues({ ...res, platform });
     }
   },
