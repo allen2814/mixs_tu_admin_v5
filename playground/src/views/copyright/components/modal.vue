@@ -125,6 +125,19 @@ const schemas = computed(() => {
       label: '合约说明',
     },
     {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '端内平台', value: '1' },
+          { label: '端外平台', value: '2' },
+          { label: '端原生平台', value: '3' },
+        ],
+      },
+      defaultValue: '1',
+      fieldName: 'platform',
+      label: '授权平台',
+    },
+    {
       component: 'DatePicker',
       componentProps: {
         valueFormat: 'YYYY-MM-DD',

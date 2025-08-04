@@ -45,6 +45,14 @@ const [BaseForm, { setValues }] = useVbenForm({
       componentProps: {
         disabled: true,
       },
+      fieldName: 'platform',
+      label: '授权平台',
+    },
+    {
+      component: 'Input',
+      componentProps: {
+        disabled: true,
+      },
       fieldName: 'copyright_file',
       label: '版权文件',
     },
@@ -68,7 +76,14 @@ const [Modal, modalApi] = useVbenModal({
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
       const res = await getAlbumCopyrightApi(init.album_id);
-      setValues(res);
+      const platformMap = {
+        1: '端内平台',
+        2: '端外平台',
+        3: '端原生平台',
+      };
+      const platform =
+        platformMap[res.platform as keyof typeof platformMap] || '未知平台';
+      setValues({ ...res, platform });
     }
   },
 });
@@ -78,6 +93,7 @@ const [Modal, modalApi] = useVbenModal({
     <BaseForm class="mt-2">
       <template #copyright_file="slotProps">
         <a
+          v-if="slotProps?.copyright_file"
           :href="slotProps?.copyright_file"
           target="_blank"
           class="text-blue-500"
@@ -85,6 +101,7 @@ const [Modal, modalApi] = useVbenModal({
         >
           查看
         </a>
+        <span v-else>暂无版权文件</span>
       </template>
     </BaseForm>
   </Modal>
