@@ -1,4 +1,4 @@
-import type { TrainingCourseInfo } from './typings';
+import type { TrainingCourseChapterInfo, TrainingCourseInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -59,7 +59,7 @@ export const columns = () =>
     },
     {
       field: 'sale_type',
-      formatter: (row: TrainingCourseInfo) => {
+      formatter: ({ row }: { row: TrainingCourseInfo }) => {
         return row.sale_type === 1 ? '收费' : '免费';
       },
       title: '销售类型',
@@ -112,7 +112,7 @@ export const columns = () =>
     },
     {
       field: 'hidden_status',
-      formatter: (row: TrainingCourseInfo) => {
+      formatter: ({ row }: { row: TrainingCourseInfo }) => {
         return row.hidden_status === 1 ? '隐藏' : '正常';
       },
       title: '课程显示状态',
@@ -147,6 +147,144 @@ export const columns = () =>
       field: 'action',
       slots: { default: 'action' },
       title: '操作',
-      width: 150,
+      width: 340,
     },
   ] as VxeGridProps['columns'];
+
+export const drawerColumns = [
+  {
+    field: 'title',
+    title: '标题',
+    width: 200,
+  },
+  {
+    cellRender: {
+      name: 'CellImage',
+    },
+    field: 'cover',
+    title: '封面',
+    width: 150,
+  },
+  {
+    field: 'sort',
+    slots: {
+      default: ({ row: { type } }: { row: TrainingCourseChapterInfo }) => {
+        const textMap = {
+          1: '视频',
+          2: '音频',
+          3: '文档',
+          4: '图文',
+        };
+        const colorMap = {
+          1: 'success',
+          2: 'warning',
+          3: 'info',
+          4: '',
+        };
+        return renderTag(type, textMap, colorMap);
+      },
+    },
+    title: '章节类型',
+    width: 100,
+  },
+  {
+    field: 'description',
+    title: '详情',
+    width: 200,
+  },
+  {
+    field: 'is_recorded_broadcast',
+    formatter: ({ row }: { row: TrainingCourseChapterInfo }) => {
+      return row.is_recorded_broadcast === 1 ? '是' : '否';
+    },
+    title: '是否录播',
+    width: 100,
+  },
+  {
+    field: 'is_free',
+    formatter: ({ row }: { row: TrainingCourseChapterInfo }) => {
+      return row.is_free === 1 ? '是' : '否';
+    },
+    title: '是否免费',
+    width: 100,
+  },
+  {
+    field: 'sort',
+    title: '排序',
+    width: 100,
+  },
+  {
+    field: 'hidden_status',
+    slots: {
+      default: ({
+        row: { hidden_status },
+      }: {
+        row: TrainingCourseChapterInfo;
+      }) => {
+        const textMap = {
+          1: '显示',
+          2: '隐藏',
+          3: '定时显示',
+        };
+        const colorMap = {
+          1: 'success',
+          2: 'error',
+          3: 'processing',
+        };
+        return renderTag(hidden_status, textMap, colorMap);
+      },
+    },
+    title: '显隐状态',
+    width: 150,
+  },
+  {
+    field: 'class_start_time',
+    title: '开课时间',
+    width: 150,
+  },
+  {
+    field: 'video_url',
+    title: '视频地址',
+    width: 200,
+  },
+  {
+    field: 'duration',
+    title: '时长',
+    width: 120,
+  },
+  {
+    field: 'cover_url',
+    title: '视频贴片图',
+    width: 100,
+  },
+  {
+    field: 'is_drag',
+    formatter: ({ row }: { row: TrainingCourseChapterInfo }) => {
+      return row.is_drag === 1 ? '是' : '否';
+    },
+    title: '可拖拽',
+    width: 100,
+  },
+  {
+    field: 'is_record',
+    formatter: ({ row }: { row: TrainingCourseChapterInfo }) => {
+      return row.is_record === 1 ? '是' : '否';
+    },
+    title: '防录屏',
+    width: 100,
+  },
+  {
+    field: 'is_multiple',
+    formatter: ({ row }: { row: TrainingCourseChapterInfo }) => {
+      return row.is_multiple === 1 ? '是' : '否';
+    },
+    title: '是否可倍速',
+    width: 100,
+  },
+  {
+    field: 'action',
+    slots: { default: 'action' },
+    title: '操作',
+    width: 200,
+  },
+] as VxeGridProps['columns'];

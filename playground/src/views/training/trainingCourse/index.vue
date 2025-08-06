@@ -7,13 +7,14 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { computed } from 'vue';
 
 import { useAccess } from '@vben/access';
-import { Page, useVbenModal } from '@vben/common-ui';
+import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteTrainingCourseApi, getTrainingCourseListApi } from '#/api';
 
+import ExtraDrawer from './component/drawer.vue';
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
@@ -33,7 +34,7 @@ const formOptions: VbenFormProps = {
 };
 
 const gridColumns = computed(() => {
-  return columns(init);
+  return columns();
 });
 
 const gridOptions: VxeGridProps<TrainingCourseInfo> = {
@@ -82,6 +83,17 @@ const openModal = (isUpdate?: boolean, row?: any) => {
   });
   modalApi.open();
 };
+
+const [Drawer, drawerApi] = useVbenDrawer({
+  connectedComponent: ExtraDrawer,
+});
+
+const openDrawer = (row: TrainingCourseInfo) => {
+  drawerApi.setData({
+    row,
+  });
+  drawerApi.open();
+};
 </script>
 
 <template>
@@ -98,6 +110,15 @@ const openModal = (isUpdate?: boolean, row?: any) => {
           </Button>
         </template>
         <template #action="{ row }">
+          <Button
+            key="list-training-course-chapter"
+            class="anticon"
+            type="link"
+            @click="openDrawer(row)"
+            v-access:code="['training:course:chapter']"
+          >
+            章节
+          </Button>
           <Button
             key="list-training-course-update"
             class="anticon"
@@ -128,6 +149,7 @@ const openModal = (isUpdate?: boolean, row?: any) => {
       </Grid>
     </Page>
     <Modal />
+    <Drawer />
   </div>
 </template>
 

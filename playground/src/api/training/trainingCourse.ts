@@ -4,6 +4,10 @@ import type { TrainingCourseInfo } from '#/views/training/trainingCourse/typings
 
 import { requestClient } from '../request';
 
+interface TrainingCourseChapterInfo extends BaseListApiParams {
+  course_id?: number;
+}
+
 /**
  * 获取训练课程列表
  */
@@ -34,6 +38,41 @@ export async function deleteTrainingCourseApi(data: { ids: number }) {
  * 编辑课程
  */
 export async function updateTrainingCourseApi(
+  params: TrainingCourseInfo,
+  id: number,
+) {
+  return requestClient.put(`/course/course/update/${id}`, params);
+}
+
+/**
+ * 获取课程章节列表
+ */
+export async function getTrainingCourseChapterListApi(
+  params: TrainingCourseChapterInfo,
+) {
+  return requestClient.get('/course/chapter/index', { params });
+}
+
+/**
+ * 创建课程章节
+ */
+export async function createTrainingCourseChapterApi(
+  params: TrainingCourseInfo,
+) {
+  return requestClient.post('/course/chapter/save', params);
+}
+
+/**
+ * 删除课程章节
+ */
+export async function deleteTrainingCourseChapterApi(data: { ids: number }) {
+  return requestClient.delete('/course/chapter/delete', { data });
+}
+
+/**
+ * 编辑课程章节
+ */
+export async function updateTrainingCourseChapterApi(
   params: TrainingCourseInfo,
   id: number,
 ) {

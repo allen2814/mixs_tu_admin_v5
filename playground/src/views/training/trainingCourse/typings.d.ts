@@ -17,4 +17,31 @@ interface TrainingCourseInfo {
   updated_at: string;
   updated_by: number;
 }
-export type { TrainingCourseInfo };
+interface TrainingCourseChapterInfo {
+  class_start_time: string;
+  course_id: number;
+  cover: string;
+  cover_url: string;
+  created_at: string;
+  created_by: number;
+  description: string;
+  duration: number;
+  hidden_status: number;
+  id: number;
+  is_copy: number;
+  is_drag: number;
+  is_free: number;
+  is_free: number;
+  is_multiple: number;
+  is_record: number;
+  is_recorded_broadcast: number;
+  is_recorded_broadcast: number;
+  sort: number;
+  title: string;
+  type: number;
+  type_id: number;
+  updated_at: string;
+  updated_by: number;
+  video_url: string;
+}
+export type { TrainingCourseChapterInfo, TrainingCourseInfo };
