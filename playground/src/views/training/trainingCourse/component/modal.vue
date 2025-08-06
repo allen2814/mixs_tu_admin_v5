@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, h, markRaw, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenModal, z } from '@vben/common-ui';
 
 import { message, Spin } from 'ant-design-vue';
 import dayjs, { Dayjs } from 'dayjs';
@@ -14,6 +14,7 @@ import {
 } from '#/api';
 import { formatNumber } from '#/views/common/format';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
+import WangEditor from '#/views/components/wangEditor.vue';
 
 const data = ref<any>({});
 const fetching = ref(false);
@@ -108,9 +109,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '备注',
     },
     {
-      component: 'Input',
+      component: markRaw(WangEditor),
+      disabledOnChangeListener: false,
       fieldName: 'description',
-      label: '详情',
+      label: '详情内容',
+      rules: z.string().refine((val: string) => {
+        return val.length > 0;
+      }, '内容不能为空'),
     },
     {
       component: 'RadioGroup',
@@ -181,6 +186,8 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as any;
+      formData.sale_price = Number(formData.sale_price);
+      formData.price = Number(formData.price);
       try {
         await (data.value.isUpdate
           ? updateTrainingCourseApi(formData, data.value.row?.id)
@@ -217,7 +224,7 @@ const titleMap = computed(() => {
 });
 </script>
 <template>
-  <Modal destroy-on-close :title="titleMap">
+  <Modal destroy-on-close :title="titleMap" class="w-[55%]">
     <BaseForm class="mt-2" />
   </Modal>
 </template>
