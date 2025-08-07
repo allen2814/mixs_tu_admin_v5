@@ -83,6 +83,16 @@ const openModal = (isUpdate?: boolean, row?: any) => {
   });
   modalApi.open();
 };
+const [BatchModal, batchModalApi] = useVbenModal({
+  connectedComponent: ExtraModal,
+});
+
+const openBatchModal = (row?: any) => {
+  batchModalApi.setData({
+    row,
+  });
+  batchModalApi.open();
+};
 
 const [Drawer, drawerApi] = useVbenDrawer({
   connectedComponent: ExtraDrawer,
@@ -110,6 +120,15 @@ const openDrawer = (row: TrainingCourseInfo) => {
           </Button>
         </template>
         <template #action="{ row }">
+          <Button
+            key="list-training-course-batch"
+            class="anticon"
+            type="link"
+            @click="openBatchModal(row)"
+            v-access:code="['training:course:batch']"
+          >
+            批次
+          </Button>
           <Button
             key="list-training-course-chapter"
             class="anticon"
@@ -149,6 +168,7 @@ const openDrawer = (row: TrainingCourseInfo) => {
       </Grid>
     </Page>
     <Modal />
+    <BatchModal />
     <Drawer />
   </div>
 </template>

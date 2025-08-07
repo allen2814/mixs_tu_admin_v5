@@ -76,5 +76,5 @@ export async function updateTrainingCourseChapterApi(
   params: TrainingCourseInfo,
   id: number,
 ) {
-  return requestClient.put(`/course/course/update/${id}`, params);
+  return requestClient.put(`/course/chapter/update/${id}`, params);
 }
