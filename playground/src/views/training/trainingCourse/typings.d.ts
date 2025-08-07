@@ -44,4 +44,16 @@ interface TrainingCourseChapterInfo {
   updated_by: number;
   video_url: string;
 }
-export type { TrainingCourseChapterInfo, TrainingCourseInfo };
+interface TrainingCourseBatchInfo {
+  created_at: string;
+  cycle: number;
+  id: number;
+  publish_time: string;
+  remark: string;
+  title: string;
+}
+export type {
+  TrainingCourseBatchInfo,
+  TrainingCourseChapterInfo,
+  TrainingCourseInfo,
+};
