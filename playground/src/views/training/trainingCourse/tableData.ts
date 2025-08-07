@@ -166,7 +166,7 @@ export const drawerColumns = [
     width: 150,
   },
   {
-    field: 'sort',
+    field: 'type',
     slots: {
       default: ({ row: { type } }: { row: TrainingCourseChapterInfo }) => {
         const textMap = {

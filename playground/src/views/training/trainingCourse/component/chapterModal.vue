@@ -1,26 +1,36 @@
 <script lang="ts" setup>
-import { computed, h, markRaw, ref } from 'vue';
+import { computed, markRaw, ref } from 'vue';
 
-import { useVbenModal, z } from '@vben/common-ui';
+import { useVbenModal } from '@vben/common-ui';
 
-import { message, Spin } from 'ant-design-vue';
-import dayjs, { Dayjs } from 'dayjs';
+import { message } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
 import {
   createTrainingCourseChapterApi,
-  getTrainingGroupListApi,
   updateTrainingCourseChapterApi,
 } from '#/api';
-import { formatNumber } from '#/views/common/format';
+import { formatDuration } from '#/views/common/upload/upload-utils';
+import UploadFile from '#/views/common/upload/uploadFile.vue';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
-import WangEditor from '#/views/components/wangEditor.vue';
 
 const data = ref<any>({});
-const fetching = ref(false);
 const fileList = computed(() => {
   const { row } = data.value;
   return row?.cover ? [{ url: row?.cover }] : [];
+});
+const coverList = computed(() => {
+  const { row } = data.value;
+  return row?.cover ? [{ url: row?.cover }] : [];
+});
+const isUpdate = computed(() => {
+  return data.value.isUpdate;
+});
+
+const fileUrlList = computed(() => {
+  const { row = {} } = data.value;
+  return row?.info?.url ? [{ url: row?.info?.url }] : [];
 });
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
@@ -32,9 +42,24 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   layout: 'horizontal',
   schema: [
     {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '视频', value: 1 },
+          { label: '音频', value: 2 },
+          { label: '文档', value: 3 },
+          { label: '图文', value: 4 },
+          { label: '其他', value: 5 },
+        ],
+      },
+      fieldName: 'type',
+      label: '类型',
+      rules: 'required',
+    },
+    {
       component: 'Input',
       fieldName: 'title',
-      label: '课程名称',
+      label: '标题',
       rules: 'required',
     },
     {
@@ -42,92 +67,62 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         filed: 'cover',
         fileList,
-        path: 'manage/training/course/cover',
+        path: 'manage/training/chapter/cover',
         size: 5,
       },
       disabledOnChangeListener: false,
       fieldName: 'cover',
       label: '封面',
-      rules: 'required',
     },
     {
-      component: 'RadioGroup',
+      component: 'Textarea',
       componentProps: {
-        options: [
-          { label: '收费', value: 1 },
-          { label: '免费', value: 2 },
-        ],
+        rows: 4,
       },
-      defaultValue: 1,
-      fieldName: 'sale_type',
-      label: '销售类型',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        addonAfter: '元',
-      },
-      fieldName: 'sale_price',
-      label: '课程售价',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        addonAfter: '元',
-      },
-      fieldName: 'price',
-      label: '课程原价',
-    },
-    {
-      component: 'ApiSelect',
-      componentProps: () => {
-        return {
-          afterFetch: (data: any) => {
-            return data.items.map((item: any) => ({
-              label: item.title,
-              value: item.id,
-            }));
-          },
-          allowClear: true,
-          api: getTrainingGroupListApi,
-          notFoundContent: fetching.value ? undefined : null,
-        };
-      },
-      fieldName: 'group_id',
-      label: '分组',
-      renderComponentContent: () => {
-        return {
-          notFoundContent: fetching.value ? h(Spin) : undefined,
-        };
-      },
-    },
-    {
-      component: 'Input',
-      fieldName: 'remark',
-      label: '备注',
-    },
-    {
-      component: markRaw(WangEditor),
-      disabledOnChangeListener: false,
       fieldName: 'description',
-      label: '详情内容',
-      rules: z.string().refine((val: string) => {
-        return val.length > 0;
-      }, '内容不能为空'),
+      label: '详情',
     },
     {
       component: 'RadioGroup',
       componentProps: {
         options: [
-          { label: '上架', value: 1 },
-          { label: '下架', value: 2 },
-          { label: '定时上架', value: 3 },
+          { label: '是', value: 1 },
+          { label: '否', value: 2 },
         ],
       },
-      fieldName: 'status',
-      label: '课程状态',
+      fieldName: 'is_recorded_broadcast',
+      label: '是否录播',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '是', value: 1 },
+          { label: '否', value: 2 },
+        ],
+      },
+      fieldName: 'is_copy',
+      label: '允许复制详情',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '是', value: 1 },
+          { label: '否', value: 2 },
+        ],
+      },
+      fieldName: 'is_free',
+      label: '是否免费',
+      rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      fieldName: 'sort',
+      label: '排序',
+      rules: 'required',
     },
     {
       component: 'RadioGroup',
@@ -135,41 +130,85 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         options: [
           { label: '显示', value: 1 },
           { label: '隐藏', value: 2 },
+          { label: '定时显示', value: 3 },
         ],
       },
       fieldName: 'hidden_status',
-      label: '课程显示状态',
+      label: '章节显示状态',
+      rules: 'required',
+    },
+    {
+      component: markRaw(UploadFile),
+      componentProps: {
+        accept: ['video/*'],
+        filed: 'video_url',
+        fileList: fileUrlList,
+        isUpdate,
+        onChange: (info: any) => formatDuration(info, setValues, 'video_url'),
+        path: 'course/training/chapter/video_url',
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'video_url',
+      label: '视频文件',
+      rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      componentProps: {
+        max: 122,
+        min: 1,
+      },
+      fieldName: 'duration',
+      label: '时长',
+      rules: 'required',
+    },
+    {
+      component: markRaw(UploadImage),
+      componentProps: {
+        filed: 'cover_url',
+        fileList: coverList,
+        path: 'manage/training/chapter/cover',
+        size: 5,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'cover_url',
+      label: '视频贴片图',
     },
     {
       component: 'RadioGroup',
       componentProps: {
         options: [
-          { label: '显示全部', value: 1 },
-          { label: '仅试学', value: 2 },
-          { label: '隐藏', value: 3 },
+          { label: '是', value: 1 },
+          { label: '否', value: 2 },
         ],
       },
-      fieldName: 'chapter_status',
-      label: '课程目录状态',
+      fieldName: 'is_drag',
+      label: '是否允许拖拽',
+      rules: 'required',
     },
     {
-      component: 'DatePicker',
-      componentProps: () => {
-        const currentValue = dayjs().add(1, 'hour').format('HH:mm:ss');
-        return {
-          disabledDate: (current: Dayjs) => {
-            return current && current < dayjs().startOf('hour');
-          },
-          showNow: false,
-          showTime: {
-            defaultValue: dayjs(currentValue, 'HH:mm:ss'),
-            format: 'HH:mm:ss',
-          },
-          valueFormat: 'YYYY-MM-DD HH:mm:ss',
-        };
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '是', value: 1 },
+          { label: '否', value: 2 },
+        ],
       },
-      fieldName: 'class_start_time',
-      label: '开始时间',
+      fieldName: 'is_multiple',
+      label: '是否允许倍速',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '是', value: 1 },
+          { label: '否', value: 2 },
+        ],
+      },
+      fieldName: 'is_record',
+      label: '是否允许录屏',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -186,8 +225,7 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as any;
-      formData.sale_price = Number(formData.sale_price);
-      formData.price = Number(formData.price);
+      formData.course_id = data.value?.course_id;
       try {
         await (data.value.isUpdate
           ? updateTrainingCourseChapterApi(formData, data.value.row?.id)
@@ -211,8 +249,6 @@ const [Modal, modalApi] = useVbenModal({
           class_start_time: init.row?.class_start_time
             ? dayjs(init.row?.class_start_time)
             : undefined,
-          price: formatNumber(init.row?.price, 100, 2, false),
-          sale_price: formatNumber(init.row?.sale_price, 100, 2, false),
         });
       }
     }
@@ -224,7 +260,7 @@ const titleMap = computed(() => {
 });
 </script>
 <template>
-  <Modal destroy-on-close :title="titleMap" class="w-[55%]">
+  <Modal destroy-on-close :title="titleMap" class="w-[40%]">
     <BaseForm class="mt-2" />
   </Modal>
 </template>

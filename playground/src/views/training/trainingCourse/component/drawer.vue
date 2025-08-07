@@ -58,6 +58,7 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = (isUpdate?: boolean, row?: TrainingCourseChapterInfo) => {
   modalApi.setData({
+    course_id: data.value.row?.id,
     isUpdate,
     reload: query,
     row,
@@ -77,7 +78,7 @@ const deleteChapter = async (row: TrainingCourseChapterInfo) => {
 };
 </script>
 <template>
-  <Drawer title="执行日志" class="w-[50%]" destroy-on-close>
+  <Drawer title="执行日志" class="w-[70%]" destroy-on-close>
     <div>
       <Grid>
         <template #toolbar-tools>
