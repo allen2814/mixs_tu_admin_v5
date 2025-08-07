@@ -104,7 +104,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
     },
     {
-      component: 'Input',
+      component: 'Textarea',
       fieldName: 'remark',
       label: '备注',
     },

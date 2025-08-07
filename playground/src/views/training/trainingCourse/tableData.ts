@@ -1,4 +1,8 @@
-import type { TrainingCourseChapterInfo, TrainingCourseInfo } from './typings';
+import type {
+  TrainingCourseBatchInfo,
+  TrainingCourseChapterInfo,
+  TrainingCourseInfo,
+} from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -286,5 +290,44 @@ export const drawerColumns = [
     slots: { default: 'action' },
     title: '操作',
     width: 200,
+  },
+] as VxeGridProps['columns'];
+
+export const batchColumns = [
+  {
+    field: 'title',
+    title: '标题',
+    width: 280,
+  },
+  {
+    field: 'cycle',
+    title: '周期',
+    width: 150,
+  },
+  {
+    field: 'publish_time',
+    title: '上架时间',
+    width: 200,
+  },
+  {
+    field: 'created_at',
+    title: '创建时间',
+    width: 200,
+  },
+  {
+    field: 'remark',
+    slots: {
+      default: ({ row: { remark } }: { row: TrainingCourseBatchInfo }) => {
+        return h(EllipsisText, { line: 3 }, remark);
+      },
+    },
+    title: '备注',
+    width: 300,
+  },
+  {
+    field: 'action',
+    slots: { default: 'action' },
+    title: '操作',
+    width: 150,
   },
 ] as VxeGridProps['columns'];

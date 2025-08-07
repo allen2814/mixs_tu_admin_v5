@@ -78,7 +78,7 @@ const deleteChapter = async (row: TrainingCourseChapterInfo) => {
 };
 </script>
 <template>
-  <Drawer title="执行日志" class="w-[70%]" destroy-on-close>
+  <Drawer title="章节" class="w-[70%]" destroy-on-close>
     <div>
       <Grid>
         <template #toolbar-tools>

@@ -1,6 +1,9 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { TrainingCourseInfo } from '#/views/training/trainingCourse/typings';
+import type {
+  TrainingCourseBatchInfo,
+  TrainingCourseInfo,
+} from '#/views/training/trainingCourse/typings';
 
 import { requestClient } from '../request';
 
@@ -77,4 +80,32 @@ export async function updateTrainingCourseChapterApi(
   id: number,
 ) {
   return requestClient.put(`/course/chapter/update/${id}`, params);
+}
+
+/**
+ * 获取课程批次列表
+ */
+export async function getTrainingCourseBatchListApi(
+  params: TrainingCourseChapterInfo,
+) {
+  return requestClient.get('/course/batch/index', { params });
+}
+
+/**
+ * 创建课程批次
+ */
+export async function createTrainingCourseBatchApi(
+  params: TrainingCourseBatchInfo,
+) {
+  return requestClient.post('/course/batch/save', params);
+}
+
+/**
+ * 编辑课程批次
+ */
+export async function updateTrainingCourseBatchApi(
+  params: TrainingCourseBatchInfo,
+  id: number,
+) {
+  return requestClient.put(`/course/batch/update/${id}`, params);
 }

@@ -14,6 +14,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteTrainingCourseApi, getTrainingCourseListApi } from '#/api';
 
+import ExtraBatchDrawer from './component/batchDrawer.vue';
 import ExtraDrawer from './component/drawer.vue';
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -83,16 +84,6 @@ const openModal = (isUpdate?: boolean, row?: any) => {
   });
   modalApi.open();
 };
-const [BatchModal, batchModalApi] = useVbenModal({
-  connectedComponent: ExtraModal,
-});
-
-const openBatchModal = (row?: any) => {
-  batchModalApi.setData({
-    row,
-  });
-  batchModalApi.open();
-};
 
 const [Drawer, drawerApi] = useVbenDrawer({
   connectedComponent: ExtraDrawer,
@@ -103,6 +94,17 @@ const openDrawer = (row: TrainingCourseInfo) => {
     row,
   });
   drawerApi.open();
+};
+
+const [BatchDrawer, batchDrawerApi] = useVbenDrawer({
+  connectedComponent: ExtraBatchDrawer,
+});
+
+const openBatchDrawer = (row: TrainingCourseInfo) => {
+  batchDrawerApi.setData({
+    row,
+  });
+  batchDrawerApi.open();
 };
 </script>
 
@@ -124,7 +126,7 @@ const openDrawer = (row: TrainingCourseInfo) => {
             key="list-training-course-batch"
             class="anticon"
             type="link"
-            @click="openBatchModal(row)"
+            @click="openBatchDrawer(row)"
             v-access:code="['training:course:batch']"
           >
             批次
@@ -168,7 +170,7 @@ const openDrawer = (row: TrainingCourseInfo) => {
       </Grid>
     </Page>
     <Modal />
-    <BatchModal />
+    <BatchDrawer />
     <Drawer />
   </div>
 </template>
