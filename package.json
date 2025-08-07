@@ -60,6 +60,9 @@
     "update:deps": "npx taze -r -w",
     "version": "pnpm exec changeset version && pnpm install --no-frozen-lockfile"
   },
+  "dependencies": {
+    "js-cookie": "^3.0.5"
+  },
   "devDependencies": {
     "@changesets/changelog-github": "catalog:",
     "@changesets/cli": "catalog:",
@@ -119,8 +122,5 @@
       "canvas",
       "node-gyp"
     ]
-  },
-  "dependencies": {
-    "js-cookie": "^3.0.5"
   }
 }
