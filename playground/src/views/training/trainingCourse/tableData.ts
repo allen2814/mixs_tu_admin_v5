@@ -297,6 +297,7 @@ export const batchColumns = [
   {
     field: 'title',
     title: '标题',
+    treeNode: true,
     width: 280,
   },
   {
@@ -329,5 +330,39 @@ export const batchColumns = [
     slots: { default: 'action' },
     title: '操作',
     width: 150,
+  },
+] as VxeGridProps['columns'];
+
+export const batchChapterColumns = [
+  {
+    field: 'course_id',
+    title: '课程ID',
+    width: 100,
+  },
+  {
+    field: 'source_name',
+    title: '课程名称',
+    width: 280,
+  },
+  {
+    field: 'chapter_name',
+    title: '章节名称',
+    treeNode: true,
+    width: 280,
+  },
+  {
+    field: 'created_at',
+    title: '创建时间',
+    width: 100,
+  },
+  {
+    field: 'publish_time',
+    title: '上架时间',
+    width: 100,
+  },
+  {
+    field: 'remark',
+    title: '备注',
+    width: 200,
   },
 ] as VxeGridProps['columns'];

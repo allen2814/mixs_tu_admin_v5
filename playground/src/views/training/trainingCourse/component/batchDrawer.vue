@@ -1,14 +1,11 @@
 <script lang="ts" setup>
-import type {
-  TrainingCourseBatchInfo,
-  TrainingCourseChapterInfo,
-} from '../typings';
+import type { TrainingCourseBatchInfo } from '../typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { ref } from 'vue';
 
-import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
@@ -19,8 +16,9 @@ import { batchColumns } from '../tableData';
 import BatchModal from './batchModal.vue';
 
 const data = ref<any>();
-const gridOptions: VxeGridProps<TrainingCourseChapterInfo> = {
+const gridOptions: VxeGridProps<TrainingCourseBatchInfo> = {
   columns: batchColumns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
@@ -31,6 +29,11 @@ const gridOptions: VxeGridProps<TrainingCourseChapterInfo> = {
         });
       },
     },
+  },
+  treeConfig: {
+    rowField: 'id',
+    showLine: true,
+    childrenField: 'children',
   },
 };
 
@@ -67,8 +70,8 @@ const openModal = (isUpdate?: boolean, row?: TrainingCourseBatchInfo) => {
 };
 </script>
 <template>
-  <Drawer title="批次" class="w-[70%]" destroy-on-close>
-    <div>
+  <Drawer title="批次" class="w-[80%]" destroy-on-close>
+    <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
           <Button
@@ -92,7 +95,7 @@ const openModal = (isUpdate?: boolean, row?: TrainingCourseBatchInfo) => {
         </template>
       </Grid>
       <Modal />
-    </div>
+    </Page>
   </Drawer>
 </template>
 <style scoped lang="less">
