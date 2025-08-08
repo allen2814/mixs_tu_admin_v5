@@ -123,7 +123,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         options: [
           { label: '上架', value: 1 },
           { label: '下架', value: 2 },
-          { label: '定时上架', value: 3 },
         ],
       },
       fieldName: 'status',
