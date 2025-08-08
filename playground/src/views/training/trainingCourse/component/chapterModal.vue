@@ -46,10 +46,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         options: [
           { label: '视频', value: 1 },
-          { label: '音频', value: 2 },
-          { label: '文档', value: 3 },
-          { label: '图文', value: 4 },
-          { label: '其他', value: 5 },
+          { disabled: true, label: '音频', value: 2 },
+          { disabled: true, label: '文档', value: 3 },
+          { disabled: true, label: '图文', value: 4 },
+          { disabled: true, label: '其他', value: 5 },
         ],
       },
       fieldName: 'type',
@@ -130,7 +130,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         options: [
           { label: '显示', value: 1 },
           { label: '隐藏', value: 2 },
-          { label: '定时显示', value: 3 },
         ],
       },
       fieldName: 'hidden_status',

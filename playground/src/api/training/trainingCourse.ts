@@ -60,7 +60,7 @@ export async function getTrainingCourseChapterListApi(
  * 创建课程章节
  */
 export async function createTrainingCourseChapterApi(
-  params: TrainingCourseInfo,
+  params: TrainingCourseChapterInfo,
 ) {
   return requestClient.post('/course/chapter/save', params);
 }
