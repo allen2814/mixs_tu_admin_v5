@@ -45,7 +45,7 @@ interface TrainingCourseChapterInfo {
   video_url: string;
 }
 interface TrainingCourseBatchInfo {
-  children?: TrainingCourseBatchInfo[];
+  children?: TrainingCourseChapterInfo[];
   created_at: string;
   cycle: number;
   id: number;

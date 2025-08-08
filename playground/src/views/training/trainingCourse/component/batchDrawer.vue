@@ -7,15 +7,16 @@ import { ref } from 'vue';
 
 import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
-import { Button } from 'ant-design-vue';
+import { Button, Table } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getTrainingCourseBatchListApi } from '#/api';
 
-import { batchColumns } from '../tableData';
+import { batchChapterColumns, batchColumns } from '../tableData';
 import BatchModal from './batchModal.vue';
 
 const data = ref<any>();
+
 const gridOptions: VxeGridProps<TrainingCourseBatchInfo> = {
   columns: batchColumns,
   height: 'auto',
@@ -29,11 +30,6 @@ const gridOptions: VxeGridProps<TrainingCourseBatchInfo> = {
         });
       },
     },
-  },
-  treeConfig: {
-    rowField: 'id',
-    showLine: true,
-    childrenField: 'children',
   },
 };
 
@@ -70,7 +66,7 @@ const openModal = (isUpdate?: boolean, row?: TrainingCourseBatchInfo) => {
 };
 </script>
 <template>
-  <Drawer title="批次" class="w-[80%]" destroy-on-close>
+  <Drawer title="批次" class="w-[75%]" destroy-on-close>
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
@@ -81,6 +77,15 @@ const openModal = (isUpdate?: boolean, row?: TrainingCourseBatchInfo) => {
           >
             创建批次
           </Button>
+        </template>
+        <template #expand_content="{ row }">
+          <div class="expand-wrapper">
+            <Table
+              :columns="batchChapterColumns"
+              :data-source="row.children"
+              row-key="id"
+            />
+          </div>
         </template>
         <template #action="{ row }">
           <Button
@@ -102,5 +107,8 @@ const openModal = (isUpdate?: boolean, row?: TrainingCourseBatchInfo) => {
 .anticon {
   font-weight: 550;
   font-size: 15px;
+}
+.expand-wrapper {
+  padding: 16px;
 }
 </style>
