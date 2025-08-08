@@ -6,6 +6,10 @@ import { h } from 'vue';
 
 import { EllipsisText } from '@vben/common-ui';
 
+import dayjs from 'dayjs';
+
+import { renderTag } from '#/views/common/tag';
+
 export const columns = [
   {
     field: 'course_id',
@@ -30,10 +34,28 @@ export const columns = [
   },
   {
     field: 'pay_time',
+    formatter: ({ row }: { row: TrainingGroupInfo }) => {
+      return row.pay_time
+        ? dayjs(row.pay_time).format('YYYY-MM-DD HH:mm:ss')
+        : '';
+    },
     title: '支付时间',
   },
   {
     field: 'status',
+    slots: {
+      default: ({ row: { status } }: { row: TrainingGroupInfo }) => {
+        const statusMap = {
+          0: '待支付',
+          1: '已支付',
+        };
+        const colorMap = {
+          0: '#ff4d4f',
+          1: '#88cb7f',
+        };
+        return renderTag(status, statusMap, colorMap);
+      },
+    },
     title: '状态',
   },
   {
