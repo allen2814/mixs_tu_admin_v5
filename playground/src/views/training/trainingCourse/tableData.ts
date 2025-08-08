@@ -117,7 +117,7 @@ export const columns = () =>
     {
       field: 'hidden_status',
       formatter: ({ row }: { row: TrainingCourseInfo }) => {
-        return row.hidden_status === 1 ? '隐藏' : '正常';
+        return row.hidden_status === 1 ? '显示' : '隐藏';
       },
       title: '课程显示状态',
       width: 150,
