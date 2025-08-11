@@ -43,24 +43,24 @@ export const columns = () =>
       title: '简介',
       width: 230,
     },
-    {
-      field: 'description',
-      slots: {
-        default: ({
-          row: { description, id },
-        }: {
-          row: TrainingCourseInfo;
-        }) => {
-          return h(
-            EllipsisText,
-            { key: `description-${id}`, line: 3 },
-            description,
-          );
-        },
-      },
-      title: '详情',
-      width: 230,
-    },
+    // {
+    //   field: 'description',
+    //   slots: {
+    //     default: ({
+    //       row: { description, id },
+    //     }: {
+    //       row: TrainingCourseInfo;
+    //     }) => {
+    //       return h(
+    //         EllipsisText,
+    //         { key: `description-${id}`, line: 3 },
+    //         description,
+    //       );
+    //     },
+    //   },
+    //   title: '详情',
+    //   width: 230,
+    // },
     {
       field: 'sale_type',
       formatter: ({ row }: { row: TrainingCourseInfo }) => {
@@ -142,11 +142,11 @@ export const columns = () =>
       title: '目录显示状态',
       width: 150,
     },
-    {
-      field: 'class_start_time',
-      title: '开始时间',
-      width: 150,
-    },
+    // {
+    //   field: 'class_start_time',
+    //   title: '开始时间',
+    //   width: 150,
+    // },
     {
       field: 'action',
       slots: { default: 'action' },
