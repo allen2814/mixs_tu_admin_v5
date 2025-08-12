@@ -228,22 +228,15 @@ export const drawerColumns = [
         const textMap = {
           1: '显示',
           2: '隐藏',
-          3: '定时显示',
         };
         const colorMap = {
           1: 'success',
           2: 'error',
-          3: 'processing',
         };
         return renderTag(hidden_status, textMap, colorMap);
       },
     },
     title: '显隐状态',
-    width: 150,
-  },
-  {
-    field: 'class_start_time',
-    title: '开课时间',
     width: 150,
   },
   {
