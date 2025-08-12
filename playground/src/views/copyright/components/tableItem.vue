@@ -160,7 +160,7 @@ const deleteCopyright = async (row: CopyrightInfo) => {
         key="list-copyright-review"
         class="anticon"
         type="link"
-        :disabled="!row.copyright_file"
+        :disabled="!row.copyright_file || !row.copyright_file.includes('http')"
         @click="openPreviewModal(row)"
         v-access:code="auth?.[0]"
       >
