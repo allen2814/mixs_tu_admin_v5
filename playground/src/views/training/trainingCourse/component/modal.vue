@@ -173,6 +173,11 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       fieldName: 'class_start_time',
       label: '开始时间',
     },
+    {
+      component: 'Input',
+      fieldName: 'wechat',
+      label: '课程老师',
+    },
   ],
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
