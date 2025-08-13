@@ -31,6 +31,7 @@ interface AlbumFeaturedItem {
   album_name: null | string;
   category_id: number;
   category_name: string;
+  course_id?: number;
   created_at: string;
   description: null | string;
   end_time: string;

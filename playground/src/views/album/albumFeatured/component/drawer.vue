@@ -21,6 +21,7 @@ const fieldComputed = (type: number) => {
     1: '关联剧集',
     2: '关联小说',
     3: '关联音乐',
+    5: '关联课程',
   }[type as number];
   const field = [
     {
