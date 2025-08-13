@@ -21,6 +21,10 @@ const fileList = computed(() => {
   const { row } = data.value;
   return row?.cover ? [{ url: row?.cover }] : [];
 });
+const headerCoverList = computed(() => {
+  const { row } = data.value;
+  return row?.header_cover ? [{ url: row?.header_cover }] : [];
+});
 const remarkCoverList = computed(() => {
   const { row } = data.value;
   return row?.remark_cover ? [{ url: row?.remark_cover }] : [];
@@ -107,9 +111,40 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
     },
     {
+      component: 'InputNumber',
+      componentProps: {
+        min: 0,
+      },
+      fieldName: 'heat_total',
+      label: '热度值',
+      rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      componentProps: {
+        addonAfter: '人',
+        min: 0,
+      },
+      fieldName: 'concerned_total',
+      label: '感兴趣人数',
+      rules: 'required',
+    },
+    {
       component: 'Textarea',
       fieldName: 'remark',
       label: '课程简介',
+    },
+    {
+      component: markRaw(UploadImage),
+      componentProps: {
+        filed: 'header_cover',
+        fileList: headerCoverList,
+        path: 'manage/training/course/header_cover',
+        size: 5,
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'header_cover',
+      label: '详情页头图',
     },
     {
       component: markRaw(UploadImage),
@@ -121,7 +156,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       disabledOnChangeListener: false,
       fieldName: 'remark_cover',
-      label: '详情图',
+      label: '详情页大图',
     },
     // {
     //   component: markRaw(WangEditor),
