@@ -10,6 +10,10 @@ import { uploadApiByItem } from '#/views/common/upload/uploadStorage';
 
 import '@wangeditor/editor/dist/css/style.css';
 
+const { path = 'story/notice/image' } = defineProps<{
+  path?: string;
+}>();
+
 const emit = defineEmits(['blur', 'change']);
 
 const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
@@ -42,8 +46,8 @@ const editorConfig = {
     uploadImage: {
       async customUpload(file: File, insertFn: any) {
         try {
-          const res = await uploadApiByItem({ file }, 'story/notice/image');
-          const url = `${oss}${res?.item?.response?.url}`;
+          const res = await uploadApiByItem({ file }, `${path}`);
+          const url = `${oss}/${res?.item?.response?.url}`;
           if (res.success) {
             message.success('上传成功');
             insertFn(url, '富文本图片');
