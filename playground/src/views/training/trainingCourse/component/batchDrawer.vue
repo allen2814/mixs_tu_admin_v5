@@ -14,6 +14,7 @@ import { getTrainingCourseBatchListApi } from '#/api';
 
 import { batchChapterColumns, batchColumns } from '../tableData';
 import BatchModal from './batchModal.vue';
+import ExtraStudentModal from './studentModal.vue';
 
 const data = ref<any>();
 
@@ -64,19 +65,25 @@ const openModal = (isUpdate?: boolean, row?: TrainingCourseBatchInfo) => {
   });
   modalApi.open();
 };
+
+const [StudentModal, studentModalApi] = useVbenModal({
+  connectedComponent: ExtraStudentModal,
+});
+
+const openStudentModal = (row?: TrainingCourseBatchInfo) => {
+  studentModalApi.setData({
+    reload: query,
+    row,
+  });
+  studentModalApi.open();
+};
 </script>
 <template>
   <Drawer title="批次" class="w-[75%]" destroy-on-close>
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
-          <Button
-            type="primary"
-            @click="openModal(false)"
-            v-access:code="['training:course:batch:save']"
-          >
-            创建批次
-          </Button>
+          <Button type="primary" @click="openModal(false)"> 创建批次 </Button>
         </template>
         <template #expand_content="{ row }">
           <div class="expand-wrapper">
@@ -89,17 +96,25 @@ const openModal = (isUpdate?: boolean, row?: TrainingCourseBatchInfo) => {
         </template>
         <template #action="{ row }">
           <Button
+            key="list-training-course-batch-student"
+            class="anticon"
+            type="link"
+            @click="openStudentModal(row)"
+          >
+            学员管理
+          </Button>
+          <Button
             key="list-training-course-batch-update"
             class="anticon"
             type="link"
             @click="openModal(true, row)"
-            v-access:code="['training:course:batch:update']"
           >
             编辑
           </Button>
         </template>
       </Grid>
       <Modal />
+      <StudentModal />
     </Page>
   </Drawer>
 </template>

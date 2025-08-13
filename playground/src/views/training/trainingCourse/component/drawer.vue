@@ -82,13 +82,7 @@ const deleteChapter = async (row: TrainingCourseChapterInfo) => {
     <div>
       <Grid>
         <template #toolbar-tools>
-          <Button
-            type="primary"
-            @click="openModal(false)"
-            v-access:code="['training:course:chapter:save']"
-          >
-            创建章节
-          </Button>
+          <Button type="primary" @click="openModal(false)"> 创建章节 </Button>
         </template>
         <template #action="{ row }">
           <Button
@@ -96,7 +90,6 @@ const deleteChapter = async (row: TrainingCourseChapterInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
-            v-access:code="['training:course:chapter:update']"
           >
             编辑
           </Button>
@@ -112,7 +105,6 @@ const deleteChapter = async (row: TrainingCourseChapterInfo) => {
               class="anticon"
               type="link"
               danger
-              v-access:code="['training:course:chapter:delete']"
             >
               删除
             </Button>
