@@ -110,6 +110,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: markRaw(WangEditor),
+      componentProps: {
+        path: 'manage/training/course/description',
+      },
       disabledOnChangeListener: false,
       fieldName: 'description',
       label: '详情内容',
