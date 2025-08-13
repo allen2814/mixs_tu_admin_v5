@@ -19,6 +19,7 @@ import {
   getAlbumSoundListApi,
   getMusicMusicListApi,
   getStoryListApi,
+  getTrainingCourseListApi,
   updateAlbumFeaturedItemApi,
 } from '#/api';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
@@ -28,6 +29,7 @@ const fetching = ref(false);
 const album_id = ref<string>('');
 const story_id = ref<string>('');
 const music_id = ref<string>('');
+const course_id = ref<string>('');
 const fileList = computed(() => {
   const { row } = data.value;
   return row?.thumb_url ? [{ url: row?.thumb_url }] : [];
@@ -163,10 +165,46 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
     },
     {
       component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: item?.title,
+              value: item?.id,
+            }));
+          },
+          allowClear: true,
+          api: getTrainingCourseListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            course_id.value = '';
+          }, 500),
+          onSearch: useDebounceFn((value: string) => {
+            course_id.value = value;
+          }, 500),
+          params: {
+            title: course_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      fieldName: 'course_id',
+      label: '关联课程',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+      show: init.type === 5,
+    },
+    {
+      component: 'ApiSelect',
       componentProps: (formModel: Partial<Record<string, any>>) => {
         return {
-          afterFetch: (data: AlbumSound[]) => {
-            return data.map((item: AlbumSound) => ({
+          afterFetch: (data: { items: AlbumSound[] }) => {
+            return data.items?.map((item: AlbumSound) => ({
               label: item.info?.name,
               value: item.info?.album_sound_id,
             }));
@@ -289,6 +327,9 @@ const [Modal, modalApi] = useVbenModal({
       }
       if (data.value.type === 3) {
         formData.album_id = formData.music_id || 0;
+      }
+      if (data.value.type === 5) {
+        formData.album_id = formData.course_id || 0;
       }
       try {
         await (data.value.isUpdate
