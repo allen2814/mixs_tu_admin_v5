@@ -113,11 +113,7 @@ const openBatchDrawer = (row: TrainingCourseInfo) => {
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
-          <Button
-            type="primary"
-            @click="openModal(false, null)"
-            v-access:code="['training:course:save']"
-          >
+          <Button type="primary" @click="openModal(false, null)">
             创建课程
           </Button>
         </template>
@@ -127,7 +123,6 @@ const openBatchDrawer = (row: TrainingCourseInfo) => {
             class="anticon"
             type="link"
             @click="openBatchDrawer(row)"
-            v-access:code="['training:course:batch']"
           >
             批次
           </Button>
@@ -136,7 +131,6 @@ const openBatchDrawer = (row: TrainingCourseInfo) => {
             class="anticon"
             type="link"
             @click="openDrawer(row)"
-            v-access:code="['training:course:chapter']"
           >
             章节
           </Button>
@@ -145,7 +139,6 @@ const openBatchDrawer = (row: TrainingCourseInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
-            v-access:code="['training:course:update']"
           >
             编辑
           </Button>
@@ -161,7 +154,6 @@ const openBatchDrawer = (row: TrainingCourseInfo) => {
               class="anticon"
               type="link"
               danger
-              v-access:code="['training:course:delete']"
             >
               删除
             </Button>

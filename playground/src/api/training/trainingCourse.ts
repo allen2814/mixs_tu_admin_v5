@@ -109,3 +109,12 @@ export async function updateTrainingCourseBatchApi(
 ) {
   return requestClient.put(`/course/batch/update/${id}`, params);
 }
+
+/**
+ * 创建课程批次学员
+ */
+export async function createTrainingCourseBatchStudentApi(
+  params: TrainingCourseBatchInfo,
+) {
+  return requestClient.post('/course/purchased/save', params);
+}

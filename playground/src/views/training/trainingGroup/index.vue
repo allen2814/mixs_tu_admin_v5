@@ -82,11 +82,7 @@ const openModal = (isUpdate?: boolean, row?: any) => {
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
-          <Button
-            type="primary"
-            @click="openModal(false, null)"
-            v-access:code="['training:group:save']"
-          >
+          <Button type="primary" @click="openModal(false, null)">
             创建分组
           </Button>
         </template>
@@ -96,7 +92,6 @@ const openModal = (isUpdate?: boolean, row?: any) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
-            v-access:code="['training:group:update']"
           >
             编辑
           </Button>
@@ -112,7 +107,6 @@ const openModal = (isUpdate?: boolean, row?: any) => {
               class="anticon"
               type="link"
               danger
-              v-access:code="['training:group:delete']"
             >
               删除
             </Button>
