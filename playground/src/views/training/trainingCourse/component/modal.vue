@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, h, markRaw, ref } from 'vue';
 
-import { useVbenModal, z } from '@vben/common-ui';
+import { useVbenModal } from '@vben/common-ui';
 
 import { message, Spin } from 'ant-design-vue';
 import dayjs, { Dayjs } from 'dayjs';
@@ -14,13 +14,16 @@ import {
 } from '#/api';
 import { formatNumber } from '#/views/common/format';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
-import WangEditor from '#/views/components/wangEditor.vue';
 
 const data = ref<any>({});
 const fetching = ref(false);
 const fileList = computed(() => {
   const { row } = data.value;
   return row?.cover ? [{ url: row?.cover }] : [];
+});
+const remarkCoverList = computed(() => {
+  const { row } = data.value;
+  return row?.remark_cover ? [{ url: row?.remark_cover }] : [];
 });
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
@@ -106,20 +109,32 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'Textarea',
       fieldName: 'remark',
-      label: '备注',
+      label: '课程简介',
     },
     {
-      component: markRaw(WangEditor),
+      component: markRaw(UploadImage),
       componentProps: {
-        path: 'manage/training/course/description',
+        filed: 'remark_cover',
+        fileList: remarkCoverList,
+        path: 'manage/training/course/remark_cover',
+        size: 5,
       },
       disabledOnChangeListener: false,
-      fieldName: 'description',
-      label: '详情内容',
-      rules: z.string().refine((val: string) => {
-        return val.length > 0;
-      }, '内容不能为空'),
+      fieldName: 'remark_cover',
+      label: '详情图',
     },
+    // {
+    //   component: markRaw(WangEditor),
+    //   componentProps: {
+    //     path: 'manage/training/course/description',
+    //   },
+    //   disabledOnChangeListener: false,
+    //   fieldName: 'description',
+    //   label: '详情内容',
+    //   rules: z.string().refine((val: string) => {
+    //     return val.length > 0;
+    //   }, '内容不能为空'),
+    // },
     {
       component: 'RadioGroup',
       componentProps: {
