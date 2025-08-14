@@ -145,6 +145,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       disabledOnChangeListener: false,
       fieldName: 'header_cover',
       label: '详情页头图',
+      rules: 'required',
     },
     {
       component: markRaw(UploadImage),
