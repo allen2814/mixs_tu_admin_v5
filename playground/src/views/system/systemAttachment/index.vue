@@ -5,7 +5,9 @@ import type { SystemAttachmentInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Page } from '@vben/common-ui';
+
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteSystemAttachmentApi, getSystemAttachmentListApi } from '#/api';
@@ -22,6 +24,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<SystemAttachmentInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -58,7 +61,7 @@ const downloadAttachment = (item: SystemAttachmentInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="附件列表">
+    <Page auto-content-height>
       <Grid>
         <template #action="{ row }">
           <Button
@@ -87,7 +90,7 @@ const downloadAttachment = (item: SystemAttachmentInfo) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
     <Modal />
   </div>
 </template>

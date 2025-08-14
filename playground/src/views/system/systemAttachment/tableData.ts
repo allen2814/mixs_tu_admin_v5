@@ -19,8 +19,8 @@ export const columns: VxeGridProps['columns'] = [
         row: SystemAttachmentInfo;
       }) => {
         return h(Image, {
+          height: 100,
           src: attachUrl(url, `${storage_mode}s`),
-          width: 100,
         });
       },
     },
