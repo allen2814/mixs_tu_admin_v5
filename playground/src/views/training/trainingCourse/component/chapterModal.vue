@@ -4,7 +4,6 @@ import { computed, markRaw, ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
-import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
 import {
@@ -30,7 +29,7 @@ const isUpdate = computed(() => {
 
 const fileUrlList = computed(() => {
   const { row = {} } = data.value;
-  return row?.info?.url ? [{ url: row?.info?.url }] : [];
+  return row?.type_info?.video_url ? [{ url: row?.type_info?.video_url }] : [];
 });
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
@@ -253,9 +252,7 @@ const [Modal, modalApi] = useVbenModal({
       if (init.isUpdate) {
         setValues({
           ...init.row,
-          class_start_time: init.row?.class_start_time
-            ? dayjs(init.row?.class_start_time)
-            : undefined,
+          ...init.row?.type_info,
         });
       }
     }
