@@ -142,11 +142,11 @@ export const columns = () =>
       title: '目录显示状态',
       width: 150,
     },
-    // {
-    //   field: 'class_start_time',
-    //   title: '开始时间',
-    //   width: 150,
-    // },
+    {
+      field: 'class_start_time',
+      title: '开课时间',
+      width: 150,
+    },
     {
       field: 'action',
       slots: { default: 'action' },
