@@ -203,9 +203,9 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
       component: 'ApiSelect',
       componentProps: (formModel: Partial<Record<string, any>>) => {
         return {
-          afterFetch: (data: { items: AlbumSound[] }) => {
-            return data.items?.map((item: AlbumSound) => ({
-              label: item.info?.name,
+          afterFetch: (data: AlbumSound[]) => {
+            return data?.map((item: AlbumSound) => ({
+              label: item.info?.full_name,
               value: item.info?.album_sound_id,
             }));
           },
