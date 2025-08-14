@@ -1,7 +1,7 @@
 export const filterSchema = [
   {
     component: 'Input',
-    fieldName: 'roleNme',
+    fieldName: 'name',
     label: '角色名称',
   },
   {
