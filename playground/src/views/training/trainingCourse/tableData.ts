@@ -192,6 +192,21 @@ export const drawerColumns = [
     width: 100,
   },
   {
+    field: 'type_info.video_url',
+    slots: {
+      default: ({ row: { type_info } }: { row: TrainingCourseChapterInfo }) => {
+        return h('video', {
+          controls: true,
+          height: '100%',
+          src: type_info?.video_url,
+          width: '100%',
+        });
+      },
+    },
+    title: '视频',
+    width: 200,
+  },
+  {
     field: 'description',
     title: '详情',
     width: 200,
@@ -240,40 +255,52 @@ export const drawerColumns = [
     width: 150,
   },
   {
-    field: 'video_url',
-    title: '视频地址',
-    width: 200,
-  },
-  {
-    field: 'duration',
+    field: 'type_info.duration',
+    formatter: ({ row }: { row: TrainingCourseChapterInfo }) => {
+      return `${row.type_info?.duration}秒`;
+    },
     title: '时长',
     width: 120,
   },
   {
-    field: 'cover_url',
-    title: '视频贴片图',
+    field: 'type_info.is_transcode',
+    slots: {
+      default: ({ row: { type_info } }: { row: TrainingCourseChapterInfo }) => {
+        const isTranscode = type_info?.vod_video_url ? 1 : 2;
+        const textMap = {
+          1: '已转码',
+          2: '未转码',
+        };
+        const colorMap = {
+          1: 'success',
+          2: 'error',
+        };
+        return renderTag(isTranscode, textMap, colorMap);
+      },
+    },
+    title: '转码状态',
     width: 100,
   },
   {
-    field: 'is_drag',
+    field: 'type_info.is_drag',
     formatter: ({ row }: { row: TrainingCourseChapterInfo }) => {
-      return row.is_drag === 1 ? '是' : '否';
+      return row.type_info?.is_drag === 1 ? '是' : '否';
     },
     title: '可拖拽',
     width: 100,
   },
   {
-    field: 'is_record',
+    field: 'type_info.is_record',
     formatter: ({ row }: { row: TrainingCourseChapterInfo }) => {
-      return row.is_record === 1 ? '是' : '否';
+      return row.type_info?.is_record === 1 ? '是' : '否';
     },
     title: '防录屏',
     width: 100,
   },
   {
-    field: 'is_multiple',
+    field: 'type_info.is_multiple',
     formatter: ({ row }: { row: TrainingCourseChapterInfo }) => {
-      return row.is_multiple === 1 ? '是' : '否';
+      return row.type_info?.is_multiple === 1 ? '是' : '否';
     },
     title: '是否可倍速',
     width: 100,

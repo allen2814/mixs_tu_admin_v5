@@ -40,6 +40,7 @@ interface TrainingCourseChapterInfo {
   title: string;
   type: number;
   type_id: number;
+  type_info: any;
   updated_at: string;
   updated_by: number;
   video_url: string;
