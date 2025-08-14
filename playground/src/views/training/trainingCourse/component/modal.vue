@@ -153,7 +153,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         filed: 'remark_cover',
         fileList: remarkCoverList,
         path: 'manage/training/course/remark_cover',
-        size: 5,
+        size: 100,
       },
       disabledOnChangeListener: false,
       fieldName: 'remark_cover',
