@@ -3,6 +3,7 @@ import { computed, h, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
+import { useDebounceFn } from '@vueuse/core';
 import { message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
@@ -18,6 +19,7 @@ import {
 const data = ref<any>({});
 const fetching = ref(false);
 const isUpdate = ref(false);
+const role_id = ref('');
 const schemaComputed = computed(() => {
   return [
     {
@@ -44,9 +46,22 @@ const schemaComputed = computed(() => {
               value: item?.id,
             }));
           },
+          allowClear: true,
           api: getPermissionRoleListApi,
+          filterOption: false,
           immediate: true,
           mode: 'multiple',
+          notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            role_id.value = '';
+          }, 500),
+          onSearch: useDebounceFn((value: string) => {
+            role_id.value = value;
+          }, 500),
+          params: {
+            name: role_id.value,
+          },
+          showSearch: true,
         };
       },
       fieldName: 'role_ids',
