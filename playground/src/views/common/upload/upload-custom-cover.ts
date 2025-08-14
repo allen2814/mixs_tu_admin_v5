@@ -16,7 +16,7 @@ export const useUpload = (
       const { height: hei, width: wid } = img;
       const isLt = file.size / 1024 / 1024 < size;
       if (!isLt) {
-        message.error('图片大小不能超过5MB!');
+        message.error(`图片大小不能超过${size}MB!`);
         return;
       }
       if (aspectRatio) {
