@@ -14,6 +14,54 @@ import {
 import { UploadResultStatus } from './typing';
 import { computeFileMD5 } from './uploadHelper';
 
+// 断点续传相关的工具函数
+const getCheckpointKey = (hash: string) => `upload_checkpoint_${hash}`;
+const getUploadStatusKey = (hash: string) => `upload_status_${hash}`;
+
+const saveCheckpoint = (hash: string, checkpoint: any) => {
+  try {
+    localStorage.setItem(getCheckpointKey(hash), JSON.stringify(checkpoint));
+  } catch (error) {
+    console.warn('保存断点信息失败:', error);
+  }
+};
+
+const loadCheckpoint = (hash: string) => {
+  try {
+    const checkpointStr = localStorage.getItem(getCheckpointKey(hash));
+    return checkpointStr ? JSON.parse(checkpointStr) : null;
+  } catch (error) {
+    console.warn('加载断点信息失败:', error);
+    return null;
+  }
+};
+
+const clearCheckpoint = (hash: string) => {
+  try {
+    localStorage.removeItem(getCheckpointKey(hash));
+    localStorage.removeItem(getUploadStatusKey(hash));
+  } catch (error) {
+    console.warn('清除断点信息失败:', error);
+  }
+};
+
+const saveUploadStatus = (hash: string, status: string) => {
+  try {
+    localStorage.setItem(getUploadStatusKey(hash), status);
+  } catch (error) {
+    console.warn('保存上传状态失败:', error);
+  }
+};
+
+const getUploadStatus = (hash: string) => {
+  try {
+    return localStorage.getItem(getUploadStatusKey(hash));
+  } catch (error) {
+    console.warn('获取上传状态失败:', error);
+    return null;
+  }
+};
+
 const formatString = (data: any) => {
   const {
     AccessKeyId,
@@ -59,10 +107,12 @@ export async function uploadApiByItem(
 ) {
   try {
     item.status = UploadResultStatus.UPLOADING;
-    // 判断文件是否上传存在
-    const hash = await computeFileMD5(item.file);
-    const exist = await getFileInfoByHash(hash as string);
 
+    // 计算文件MD5
+    const hash = await computeFileMD5(item.file);
+
+    // 判断文件是否已上传
+    const exist = await getFileInfoByHash(hash as string);
     if (!isEmpty(exist)) {
       item.percent = 100;
       if (uploadProgress) {
@@ -70,11 +120,21 @@ export async function uploadApiByItem(
       }
       item.status = UploadResultStatus.SUCCESS;
       item.response = exist;
+      // 清除可能存在的断点信息
+      clearCheckpoint(hash as string);
       return {
         error: null,
         item,
         success: true,
       };
+    }
+
+    // 检查是否有未完成的上传
+    const uploadStatus = getUploadStatus(hash as string);
+    const checkpoint = loadCheckpoint(hash as string);
+
+    if (uploadStatus === 'uploading' && checkpoint) {
+      message.info('检测到未完成的上传，正在恢复...');
     }
 
     const config = await storageConfig();
@@ -98,24 +158,29 @@ export async function uploadApiByItem(
       if (key !== 'cover' && album_id) {
         filename = `audio/${Math.floor(album_id / 1000)}/${album_id}/mp3/${hash}.${ext}`;
       }
-      // const checkpoint = JSON.parse(
-      //   localStorage.getItem(`upload_checkpoint_${hash}`) ?? '""',
-      // );
+
+      // 标记开始上传
+      saveUploadStatus(hash as string, 'uploading');
+
       const result = await client.multipartUpload(filename, item.file, {
-        // checkpoint,
-        parallel: 10,
-        partSize: 1024 * 1024 * 10,
-        progress: async (p: number) => {
+        checkpoint, // 使用断点信息
+        parallel: 10, // 并发上传分片数
+        partSize: 1024 * 1024 * 10, // 分片大小 10MB
+        progress: async (p: number, checkpoint: any) => {
           item.percent = Math.floor(p * 100);
           if (uploadProgress) {
             uploadProgress.value = Math.floor(p * 100);
           }
-          // localStorage.setItem(
-          //   `upload_checkpoint_${hash}`,
-          //   JSON.stringify(checkpoint),
-          // );
+          // 保存断点信息
+          saveCheckpoint(hash as string, checkpoint);
         },
+        retryMax: 3, // 最大重试次数
+        timeout: 300_000, // 超时时间 60秒
       });
+
+      // 上传成功，清除断点信息
+      clearCheckpoint(hash as string);
+
       item.status = UploadResultStatus.SUCCESS;
       item.response = { storage_mode: '2', url: result.name };
 
@@ -130,9 +195,27 @@ export async function uploadApiByItem(
         suffix: item.file.type,
         url: result.name,
       };
-      addNetworkFile(fileinfo);
-    } catch (error) {
-      message.error('网络出错，请检查网络后重试');
+
+      await addNetworkFile(fileinfo);
+    } catch (error: any) {
+      console.error('上传失败:', error);
+
+      // 如果是网络错误或超时，保留断点信息以便后续重试
+      if (
+        error.code === 'ConnectionTimeoutError' ||
+        error.code === 'RequestTimeoutError' ||
+        error.code === 'NetworkingError' ||
+        error.message?.includes('timeout') ||
+        error.message?.includes('network')
+      ) {
+        message.warning('网络连接超时，已保存上传进度，请稍后重试');
+        // 保留断点信息，不清除
+      } else {
+        // 其他错误，清除断点信息
+        clearCheckpoint(hash as string);
+        message.error('上传失败，请重试');
+      }
+
       item.status = UploadResultStatus.ERROR;
       return {
         error,
@@ -140,6 +223,7 @@ export async function uploadApiByItem(
         success: false,
       };
     }
+
     return {
       error: null,
       item,
@@ -154,3 +238,48 @@ export async function uploadApiByItem(
     };
   }
 }
+
+// 新增：清理所有断点信息的函数
+export const clearAllCheckpoints = () => {
+  try {
+    const keys = Object.keys(localStorage);
+    const checkpointKeys = keys.filter((key) =>
+      key.startsWith('upload_checkpoint_'),
+    );
+    const statusKeys = keys.filter((key) => key.startsWith('upload_status_'));
+
+    [...checkpointKeys, ...statusKeys].forEach((key) => {
+      localStorage.removeItem(key);
+    });
+
+    message.success('已清理所有断点信息');
+  } catch (error) {
+    console.warn('清理断点信息失败:', error);
+  }
+};
+
+// 新增：获取未完成上传的文件列表
+export const getUnfinishedUploads = () => {
+  try {
+    const keys = Object.keys(localStorage);
+    const statusKeys = keys.filter((key) => key.startsWith('upload_status_'));
+
+    return statusKeys
+      .map((key) => {
+        const hash = key.replace('upload_status_', '');
+        const status = localStorage.getItem(key);
+        const checkpoint = loadCheckpoint(hash);
+
+        return {
+          checkpoint,
+          hasCheckpoint: !!checkpoint,
+          hash,
+          status,
+        };
+      })
+      .filter((item) => item.status === 'uploading');
+  } catch (error) {
+    console.warn('获取未完成上传列表失败:', error);
+    return [];
+  }
+};
