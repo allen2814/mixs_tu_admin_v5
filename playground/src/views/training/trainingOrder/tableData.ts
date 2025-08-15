@@ -1,4 +1,4 @@
-import type { TrainingGroupInfo } from './typings';
+import type { TrainingOrderInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -8,6 +8,7 @@ import { EllipsisText } from '@vben/common-ui';
 
 import dayjs from 'dayjs';
 
+import { formatNumber } from '#/views/common/format';
 import { renderTag } from '#/views/common/tag';
 
 export const columns = [
@@ -22,7 +23,7 @@ export const columns = [
   {
     field: 'remark',
     slots: {
-      default: ({ row: { id, remark } }: { row: TrainingGroupInfo }) => {
+      default: ({ row: { id, remark } }: { row: TrainingOrderInfo }) => {
         return h(EllipsisText, { key: `remark-${id}`, line: 3 }, remark);
       },
     },
@@ -34,7 +35,7 @@ export const columns = [
   },
   {
     field: 'pay_time',
-    formatter: ({ row }: { row: TrainingGroupInfo }) => {
+    formatter: ({ row }: { row: TrainingOrderInfo }) => {
       return row.pay_time
         ? dayjs(row.pay_time).format('YYYY-MM-DD HH:mm:ss')
         : '';
@@ -44,7 +45,7 @@ export const columns = [
   {
     field: 'status',
     slots: {
-      default: ({ row: { status } }: { row: TrainingGroupInfo }) => {
+      default: ({ row: { status } }: { row: TrainingOrderInfo }) => {
         const statusMap = {
           0: '待支付',
           1: '已支付',
@@ -60,6 +61,11 @@ export const columns = [
   },
   {
     field: 'money',
+    slots: {
+      default: ({ row: { money } }: { row: TrainingOrderInfo }) => {
+        return formatNumber(money, 100, 2);
+      },
+    },
     title: '金额',
   },
 ] as VxeGridProps['columns'];
