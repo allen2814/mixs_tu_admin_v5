@@ -13,12 +13,27 @@ import { renderTag } from '#/views/common/tag';
 
 export const columns = [
   {
+    cellRender: {
+      name: 'CellUserInfo',
+    },
+    field: 'user_info',
+    title: '用户',
+    width: 200,
+  },
+  {
     field: 'course_id',
     title: '课程ID',
+    width: 100,
+  },
+  {
+    field: 'source_name',
+    title: '课程名称',
+    width: 220,
   },
   {
     field: 'sn',
     title: '订单号',
+    width: 200,
   },
   {
     field: 'remark',
@@ -28,10 +43,12 @@ export const columns = [
       },
     },
     title: '描述',
+    width: 180,
   },
   {
     field: 'created_at',
     title: '创建时间',
+    width: 200,
   },
   {
     field: 'pay_time',
@@ -41,6 +58,7 @@ export const columns = [
         : '';
     },
     title: '支付时间',
+    width: 200,
   },
   {
     field: 'status',
@@ -58,6 +76,7 @@ export const columns = [
       },
     },
     title: '状态',
+    width: 100,
   },
   {
     field: 'money',
@@ -67,5 +86,6 @@ export const columns = [
       },
     },
     title: '金额',
+    width: 200,
   },
 ] as VxeGridProps['columns'];

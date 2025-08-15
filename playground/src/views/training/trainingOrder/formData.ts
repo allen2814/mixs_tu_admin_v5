@@ -2,6 +2,14 @@ export const filterSchema = [
   {
     component: 'Input',
     componentProps: {
+      placeholder: '请输入用户名',
+    },
+    fieldName: 'user_name',
+    label: '用户名',
+  },
+  {
+    component: 'Input',
+    componentProps: {
       placeholder: '请输入订单号',
     },
     fieldName: 'sn',
