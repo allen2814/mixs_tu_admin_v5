@@ -4,7 +4,7 @@ import type { TrainingOrderInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
@@ -17,9 +17,6 @@ import { filterSchema } from './formData';
 import { columns } from './tableData';
 
 const sumTotalRef = ref(0);
-const sumTotal = computed(() => {
-  return Number((sumTotalRef.value / 100).toFixed(2));
-});
 const formOptions: VbenFormProps = {
   collapsed: false,
   schema: filterSchema,
@@ -53,7 +50,7 @@ const [Grid] = useVbenVxeGrid({ formOptions, gridOptions });
         <template #toolbar-tools>
           <Tag class="text-xl" color="#f50">
             合计金额:
-            <span class="text-2xl">{{ sumTotal }}</span>
+            <span class="text-2xl">{{ sumTotalRef }}</span>
             元
           </Tag>
         </template>
