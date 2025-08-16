@@ -30,6 +30,8 @@ const gridOptions: VxeGridProps<TrainingOrderInfo> = {
     ajax: {
       query: async ({ page }, formValues) => {
         const res = await getTrainingOrderListApi({
+          orderBy: 'id',
+          orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
