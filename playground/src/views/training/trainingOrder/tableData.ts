@@ -54,16 +54,13 @@ export const columns = [
     field: 'pay_time',
     formatter: ({ row }: { row: TrainingOrderInfo }) => {
       if (!row.pay_time) return '';
-      // 判断是否为时间戳（数字类型）
       if (typeof row.pay_time === 'number') {
-        return dayjs(row.pay_time).format('YYYY-MM-DD HH:mm:ss');
+        return dayjs.unix(row.pay_time).format('YYYY-MM-DD HH:mm:ss');
       }
-      // 如果是字符串，直接展示
       if (typeof row.pay_time === 'string') {
         return row.pay_time;
       }
-      // 其他情况尝试用 dayjs 格式化
-      return dayjs(row.pay_time).format('YYYY-MM-DD HH:mm:ss');
+      return dayjs.unix(row.pay_time).format('YYYY-MM-DD HH:mm:ss');
     },
     title: '支付时间',
     width: 200,
