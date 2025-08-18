@@ -17,18 +17,47 @@ export const columns = (init: () => void) =>
     {
       field: 'sign_type',
       title: '签约方式',
+      width: '20%',
+    },
+    {
+      cellRender: {
+        name: 'CellInfoItems',
+        items: [
+          {
+            label: '手机号',
+            value: 'mobile',
+          },
+          {
+            label: '邮箱',
+            value: 'creator.email',
+          },
+          {
+            label: '联系方式',
+            utilsFormat: (value: string) => {
+              if (!value) return '';
+              return value === '1' ? 'QQ' : '微信';
+            },
+            value: 'creator.type',
+          },
+          {
+            label: '账号',
+            value: 'creator.type_info',
+          },
+        ],
+      },
+      field: 'creator_info',
+      title: '创作者信息',
+      width: '20%',
     },
     {
       field: 'copyright_source',
       title: '来源',
-    },
-    {
-      field: 'mobile',
-      title: '手机号',
+      width: '20%',
     },
     {
       field: 'days',
       title: '剩余时间(天)',
+      width: '10%',
     },
     {
       field: 'start_date',
@@ -42,7 +71,7 @@ export const columns = (init: () => void) =>
         },
       },
       title: '起止时间',
-      width: '15%',
+      width: '10%',
     },
     {
       cellRender: {
@@ -61,6 +90,7 @@ export const columns = (init: () => void) =>
       },
       field: 'status',
       title: '是否可上架',
+      width: '10%',
     },
     {
       field: 'action',

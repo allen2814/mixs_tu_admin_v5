@@ -45,7 +45,7 @@ const columnComputed = computed(() => {
     if (item.field === 'status') {
       return activeKey !== '1';
     }
-    if (item.field === 'mobile') {
+    if (item.field === 'creator_info') {
       return platformType === '2';
     }
     return item;

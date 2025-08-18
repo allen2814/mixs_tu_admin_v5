@@ -292,7 +292,7 @@ setupVbenVxeTable({
                   { class: 'whitespace-pre-wrap' },
                   utilsFormat
                     ? `${utilsFormat(value)}${unit ?? ''}`
-                    : `${value}${unit ?? ''}`,
+                    : `${value || ''}${unit ?? ''}`,
                 ),
               ]);
             },

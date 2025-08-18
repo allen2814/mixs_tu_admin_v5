@@ -355,6 +355,7 @@ const [Modal, modalApi] = useVbenModal({
           between_time: init.row.start_time
             ? [dayjs(init.row.start_time), dayjs(init.row.end_time)]
             : undefined,
+          course_id: init.row.album_id,
           music_id: init.row.album_id,
           story_id: init.row.album_id,
         });
