@@ -67,7 +67,11 @@ function handleTabChange(e: string) {
         get-url="/copyright/album/index"
         update-url="/copyright/album/update"
         create-url="/copyright/album/save"
-        :auth="[['copyright:album:update'], ['copyright:album:save']]"
+        :auth="[
+          ['copyright:album:update'],
+          ['copyright:album:save'],
+          ['copyright:album:update:user'],
+        ]"
       />
     </Card>
     <Modal />

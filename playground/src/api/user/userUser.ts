@@ -20,6 +20,13 @@ export function getUserUserListApi(params: UserUserListParams) {
 }
 
 /**
+ * 获取创作者列表
+ */
+export function getCreatorListApi(params: UserUserListParams) {
+  return requestClient.get('/copyright/creator/index', { params });
+}
+
+/**
  * 创建注册用户
  */
 export async function createUserUserApi(params: UserUserFormData) {

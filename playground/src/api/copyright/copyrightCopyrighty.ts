@@ -49,6 +49,16 @@ export async function updateCopyrightAlbumNameApi(
 }
 
 /**
+ * 编辑关联创作者
+ */
+export async function updateCopyrightAlbumCreatorApi(
+  params: CopyrightInfo,
+  type_id: number,
+) {
+  return requestClient.put(`/copyright/album/user/${type_id}`, params);
+}
+
+/**
  * 获取版权来源
  */
 export function copyrightAlbumSource(params: CopyrightSource) {
