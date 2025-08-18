@@ -94,7 +94,7 @@ const beforeUpload = async (file: any) => {
 
 const handleRemove = () => {
   newFileList.value = [];
-  emit('change', '');
+  emit('change', undefined);
   uploadProgress.value = 0;
 };
 </script>
