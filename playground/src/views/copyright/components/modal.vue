@@ -216,6 +216,10 @@ const [Modal, modalApi] = useVbenModal({
         const params = {
           type: data.value.type,
           ...formData,
+          copyright_file:
+            formData.copyright_file === ''
+              ? undefined
+              : formData.copyright_file,
           period_month:
             formData.contract_desc === '1' ? formData.period_month : 11,
           period_year:
