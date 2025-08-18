@@ -7,7 +7,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button, message, Popconfirm, Textarea } from 'ant-design-vue';
 
@@ -16,6 +16,7 @@ import { deleteAlbumApi, getCopyrightListApi } from '#/api';
 import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import { filterSchema } from '../formData';
+import CreatorExtraModal from './creatorModal.vue';
 import ExtraModal from './modal.vue';
 import NameExtraModal from './nameModal.vue';
 
@@ -53,6 +54,7 @@ const columnComputed = computed(() => {
 });
 const gridOptions: VxeGridProps<CopyrightInfo> = {
   columns: columnComputed.value,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -88,6 +90,18 @@ const [PreviewModal, previewModalApi] = useVbenModal({
 const [NameModal, nameModalApi] = useVbenModal({
   connectedComponent: NameExtraModal,
 });
+
+const [CreatorModal, creatorModalApi] = useVbenModal({
+  connectedComponent: CreatorExtraModal,
+});
+
+const openCreatorModal = (row: CopyrightInfo) => {
+  creatorModalApi.setData({
+    reload: query,
+    row,
+  });
+  creatorModalApi.open();
+};
 
 const openPreviewModal = (row: CopyrightInfo) => {
   previewModalApi.setData({
@@ -133,83 +147,98 @@ const deleteCopyright = async (row: CopyrightInfo) => {
 </script>
 
 <template>
-  <Grid>
-    <template #toolbar-tools>
-      <Button
-        class="mr-2"
-        type="primary"
-        @click="openModal(false, {} as CopyrightInfo)"
-        size="large"
-        v-access:code="auth?.[1]"
-      >
-        创建广播剧
-      </Button>
-    </template>
-    <template #action="{ row }">
-      <Button
-        key="list-copyright-update"
-        class="anticon"
-        type="link"
-        @click="openModal(true, row)"
-        v-access:code="auth?.[0]"
-        style="color: #2ac2d2"
-      >
-        编辑版权
-      </Button>
-      <Button
-        key="list-copyright-review"
-        class="anticon"
-        type="link"
-        :disabled="!row.copyright_file || !row.copyright_file.includes('http')"
-        @click="openPreviewModal(row)"
-        v-access:code="auth?.[0]"
-      >
-        查看附件
-      </Button>
-      <Button
-        key="list-copyright-review"
-        class="anticon"
-        type="link"
-        @click="openNameModal(row)"
-        v-access:code="auth?.[0]"
-        style="color: #7546c9"
-      >
-        修改剧集名
-      </Button>
-      <Popconfirm
-        cancel-text="否"
-        ok-text="是"
-        @cancel="() => {}"
-        title="确认删除吗？"
-        @confirm="deleteCopyright(row)"
-      >
-        <template #description>
-          <div class="flex items-center">
-            <span class="w-20">备注：</span>
-            <Textarea
-              v-model:value="description"
-              class="w-full"
-              allow-clear
-              :rows="3"
-              show-count
-            />
-          </div>
-        </template>
+  <Page auto-content-height>
+    <Grid>
+      <template #toolbar-tools>
         <Button
-          key="list-copyright-delete"
+          class="mr-2"
+          type="primary"
+          @click="openModal(false, {} as CopyrightInfo)"
+          size="large"
+          v-access:code="auth?.[1]"
+        >
+          创建广播剧
+        </Button>
+      </template>
+      <template #action="{ row }">
+        <Button
+          key="list-copyright-update"
           class="anticon"
           type="link"
-          danger
-          v-access:code="['copyright:album:delete']"
+          @click="openModal(true, row)"
+          v-access:code="auth?.[0]"
+          style="color: #2ac2d2"
         >
-          删除
+          编辑版权
         </Button>
-      </Popconfirm>
-    </template>
-  </Grid>
+        <Button
+          key="list-copyright-review"
+          class="anticon"
+          type="link"
+          :disabled="
+            !row.copyright_file || !row.copyright_file.includes('http')
+          "
+          @click="openPreviewModal(row)"
+          v-access:code="auth?.[0]"
+        >
+          查看附件
+        </Button>
+        <Button
+          key="list-copyright-review"
+          class="anticon"
+          type="link"
+          @click="openNameModal(row)"
+          v-access:code="auth?.[0]"
+          style="color: #7546c9"
+        >
+          修改剧集名
+        </Button>
+        <Button
+          key="list-copyright-creator"
+          class="anticon"
+          type="link"
+          @click="openCreatorModal(row)"
+          v-access:code="auth?.[2]"
+          style="color: #8b814c"
+        >
+          关联创作者
+        </Button>
+        <Popconfirm
+          cancel-text="否"
+          ok-text="是"
+          @cancel="() => {}"
+          title="确认删除吗？"
+          @confirm="deleteCopyright(row)"
+        >
+          <template #description>
+            <div class="flex items-center">
+              <span class="w-20">备注：</span>
+              <Textarea
+                v-model:value="description"
+                class="w-full"
+                allow-clear
+                :rows="3"
+                show-count
+              />
+            </div>
+          </template>
+          <Button
+            key="list-copyright-delete"
+            class="anticon"
+            type="link"
+            danger
+            v-access:code="['copyright:album:delete']"
+          >
+            删除
+          </Button>
+        </Popconfirm>
+      </template>
+    </Grid>
+  </Page>
   <Modal />
   <PreviewModal />
   <NameModal />
+  <CreatorModal />
 </template>
 
 <style scoped lang="less">
