@@ -11,6 +11,7 @@ export const columns = (init: () => void) =>
         name: 'CellVipAlbumInfo',
       },
       field: 'info',
+      fixed: 'left',
       title: '剧集详情',
       width: '30%',
     },
