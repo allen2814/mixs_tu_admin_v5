@@ -4,10 +4,22 @@ import { h } from 'vue';
 
 import { Tag } from 'ant-design-vue';
 
+import { formatNumber } from '#/views/common/format';
+
 export const columns = [
   {
     cellRender: {
-      name: 'CellUserInfo',
+      name: 'CellInfoItems',
+      items: [
+        {
+          label: '达人ID',
+          value: 'user_id',
+        },
+        {
+          label: '达人昵称',
+          value: 'spread.nickname',
+        },
+      ],
     },
     field: 'user',
     title: '用户',
@@ -34,7 +46,23 @@ export const columns = [
 
 export const orderColumns = [
   {
-    field: 'spread.nickname',
+    cellRender: {
+      name: 'CellInfoItems',
+      items: [
+        {
+          label: '用户ID',
+          value: 'user_id',
+        },
+        {
+          label: '达人ID',
+          value: 'spread_user_id',
+        },
+        {
+          label: '达人昵称',
+          value: 'spread.nickname',
+        },
+      ],
+    },
     title: '用户',
   },
   {
@@ -71,8 +99,10 @@ export const orderColumns = [
   },
   {
     field: 'money',
-    formatter: ({ row }) => {
-      return Number((row?.order?.money / 100).toFixed(2));
+    slots: {
+      default: ({ row: { order } }: { row: any }) => {
+        return formatNumber(order?.money, 100, 2);
+      },
     },
     title: '充值金额',
   },
