@@ -1,0 +1,95 @@
+<script setup lang="ts">
+import type { StoryHeatInfo } from './typings';
+
+import type { VbenFormProps } from '#/adapter/form';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { Page, useVbenModal } from '@vben/common-ui';
+
+import { Button, Popover } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { getStoryHeatListApi } from '#/api';
+
+import ExtraModal from './component/modal.vue';
+import { filterSchema } from './formData';
+import { columns } from './tableData';
+
+const formOptions: VbenFormProps = {
+  collapsed: false,
+  schema: filterSchema,
+  showCollapseButton: true,
+  submitOnEnter: true,
+};
+
+const gridOptions: VxeGridProps<StoryHeatInfo> = {
+  columns,
+  height: 'auto',
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }, formValues) => {
+        return await getStoryHeatListApi({
+          orderBy: 'heat_value',
+          orderType: 'desc',
+          page: page.currentPage,
+          pageSize: page.pageSize,
+          ...formValues,
+        });
+      },
+    },
+  },
+};
+
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: ExtraModal,
+});
+
+const openModal = (isUpdate?: boolean, row?: StoryHeatInfo) => {
+  modalApi.setData({
+    isUpdate,
+    reload: query,
+    row,
+  });
+  modalApi.open();
+};
+</script>
+
+<template>
+  <div>
+    <Page auto-content-height>
+      <Grid>
+        <template #heatValue="{ row = {} }">
+          <Popover trigger="hover">
+            <template #content>
+              <p>初始值：{{ row.initial_value ?? '--' }}</p>
+              <p>最低值：{{ row.minimum_value ?? '--' }}</p>
+              <p>衰减系数：{{ row.decay_coefficient?.toFixed?.(4) ?? '--' }}</p>
+            </template>
+            <a class="font-medium">{{ row.heat_value?.toFixed?.(2) }}w</a>
+          </Popover>
+        </template>
+        <template #action="{ row }">
+          <Button
+            key="list-story-update"
+            class="anticon"
+            type="link"
+            @click="openModal(true, row)"
+            v-access:code="['rank:story:update']"
+          >
+            编辑热度值
+          </Button>
+        </template>
+      </Grid>
+    </Page>
+    <Modal />
+  </div>
+</template>
+
+<style scoped lang="less">
+.anticon {
+  font-weight: 550;
+  font-size: 15px;
+}
+</style>

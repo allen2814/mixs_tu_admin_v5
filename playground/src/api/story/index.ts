@@ -1,4 +1,5 @@
 export * from './storyComment';
+export * from './storyHeat';
 export * from './storyRank';
 export * from './storySaving';
 export * from './storySort';
