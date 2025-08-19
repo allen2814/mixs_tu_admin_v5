@@ -5,7 +5,25 @@ import { h } from 'vue';
 export const columns = [
   {
     cellRender: {
-      name: 'CellUserInfo',
+      name: 'CellInfoItems',
+      items: [
+        {
+          label: '用户ID',
+          value: 'user_id',
+        },
+        {
+          label: '用户名',
+          value: 'nickname',
+        },
+        {
+          label: 'App版本',
+          value: 'version',
+        },
+        {
+          label: '手机',
+          value: 'model',
+        },
+      ],
     },
     field: 'user',
     title: '反馈用户',
