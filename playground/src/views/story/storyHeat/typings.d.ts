@@ -1,7 +1,5 @@
 interface StoryHeatInfo {
   [key: string]: any;
-  album_id: number;
-  album_name: string;
   day_click_sum: string;
   decay_coefficient: number;
   heat_value: number;
@@ -9,6 +7,8 @@ interface StoryHeatInfo {
   minimum_value: number;
   month_click_sum: string;
   series_type: number;
+  story_id: number;
+  story_name: string;
   total_click_sum: string;
   type: number;
   week_click_sum: string;
