@@ -368,6 +368,7 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as StoryInfo;
+      formData.album_id = formData.album_id || 0;
       const params = {
         ...formData,
         info: {
