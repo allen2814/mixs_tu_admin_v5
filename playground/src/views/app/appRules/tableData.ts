@@ -1,12 +1,10 @@
 import type { AppRulesInfo } from './typings';
 
-import type { VxeGridProps } from '#/adapter/vxe-table';
-
 import { h } from 'vue';
 
 import { renderTag } from '#/views/common/tag';
 
-export const columns: VxeGridProps['columns'] = [
+export const columns = (init: () => void) => [
   {
     field: 'title',
     title: '名称',
@@ -89,6 +87,23 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'created_at',
     title: '创建时间',
+  },
+  {
+    cellRender: {
+      authCode: ['recharge:rule:update'],
+      checkedChildren: '显示',
+      checkedValue: 1,
+      fieldValue: 'show_countdown',
+      id: 'id',
+      name: 'CellStatusSwitch',
+      path: '/order/rule/switch',
+      reload: init,
+      unCheckedChildren: '隐藏',
+      unCheckedValue: 0,
+    },
+    field: 'show_countdown',
+    title: '倒计时',
+    width: 100,
   },
   {
     field: 'action',

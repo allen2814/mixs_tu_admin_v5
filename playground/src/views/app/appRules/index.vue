@@ -24,7 +24,7 @@ const formOptions: VbenFormProps = {
 };
 
 const gridOptions: VxeGridProps<AppRulesInfo> = {
-  columns,
+  columns: columns(init),
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -54,6 +54,10 @@ const openModal = (isUpdate?: boolean, row?: AppRulesInfo) => {
   });
   modalApi.open();
 };
+
+function init() {
+  query();
+}
 </script>
 
 <template>
