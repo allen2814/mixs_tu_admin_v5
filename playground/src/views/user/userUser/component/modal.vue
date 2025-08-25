@@ -240,9 +240,6 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as UserUserFormData;
-      const params = {
-        ...formData,
-      };
 
       try {
         // 使用并行请求替代串联请求
@@ -250,28 +247,24 @@ const [Modal, modalApi] = useVbenModal({
 
         // 如果是更新操作
         if (data.value.isUpdate) {
+          const { type } = data.value;
+          const userId = data.value.row?.user_id;
           const path =
-            data.value.type === 'update'
+            type === 'update'
               ? '/user/user/update'
               : '/user/user/update/member';
-
-          promises.push(
-            updateUserUserApi(params, data.value.row?.user_id, path),
-          );
-
-          // 如果有金萝卜权限，同时发起金萝卜更新请求
-          if (isGolden.value) {
+          if (type === 'member' || (type === 'update' && formData.egold)) {
+            promises.push(updateUserUserApi(formData, userId, path));
+          }
+          // 发送金萝卜更新请求（仅限 update 类型且有金萝卜权限）
+          if (type === 'update' && isGolden.value && formData.golden_turnip) {
             promises.push(
-              updateUserUserApi(
-                params,
-                data.value.row?.user_id,
-                '/user/user/update/golden',
-              ),
+              updateUserUserApi(formData, userId, '/user/user/update/golden'),
             );
           }
         } else {
           // 创建操作
-          promises.push(createUserUserApi(params));
+          promises.push(createUserUserApi(formData));
         }
 
         // 并行执行所有请求
