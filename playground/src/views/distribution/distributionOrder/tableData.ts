@@ -1,9 +1,5 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h } from 'vue';
-
-import { Tag } from 'ant-design-vue';
-
 import { formatNumber } from '#/views/common/format';
 
 export const columns = [
@@ -69,32 +65,36 @@ export const orderColumns = [
     field: 'alias_name',
     title: '别名',
   },
+  // {
+  //   field: 'charge_type',
+  //   slots: {
+  //     default: ({ row }) => {
+  //       const values = row?.order?.charge_type;
+  //       const text = {
+  //         1: '胡萝卜',
+  //         2: '包月',
+  //         3: '连续包月',
+  //         4: '包年',
+  //         5: '天',
+  //       };
+  //       const color = {
+  //         1: '#c89932',
+  //         2: '#ffd900',
+  //         3: '#68be8d',
+  //         4: '#00a497',
+  //         5: '#ee827c',
+  //       };
+  //       return h(
+  //         Tag,
+  //         { color: color[values as keyof typeof color] },
+  //         () => text[values as keyof typeof text],
+  //       );
+  //     },
+  //   },
+  //   title: '充值类型',
+  // },
   {
-    field: 'charge_type',
-    slots: {
-      default: ({ row }) => {
-        const values = row?.order?.charge_type;
-        const text = {
-          1: '胡萝卜',
-          2: '包月',
-          3: '连续包月',
-          4: '包年',
-          5: '天',
-        };
-        const color = {
-          1: '#c89932',
-          2: '#ffd900',
-          3: '#68be8d',
-          4: '#00a497',
-          5: '#ee827c',
-        };
-        return h(
-          Tag,
-          { color: color[values as keyof typeof color] },
-          () => text[values as keyof typeof text],
-        );
-      },
-    },
+    field: 'order.rule.desc',
     title: '充值类型',
   },
   {
