@@ -10,8 +10,6 @@ import { message } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { updateStoryHeatApi } from '#/api';
 
-import ChartItem from './chartItem.vue';
-
 const data = ref<any>({});
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
@@ -192,6 +190,5 @@ const titleMap = computed(() => {
 <template>
   <Modal destroy-on-close :title="titleMap" class="w-[40%]">
     <BaseForm class="mt-2" />
-    <ChartItem :story-id="data.row?.story_id" />
   </Modal>
 </template>
