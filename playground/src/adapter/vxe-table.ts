@@ -624,7 +624,7 @@ setupVbenVxeTable({
               style: { fontSize: '16px', fontWeight: '400' },
             },
             [
-              row?.title ?? (row.name || ''),
+              row?.title || row.name || row.story_name || '',
               h(
                 'span',
                 {
