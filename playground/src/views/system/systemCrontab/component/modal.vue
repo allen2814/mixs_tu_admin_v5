@@ -59,8 +59,14 @@ const [Modal, modalApi] = useVbenModal({
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
       if (init?.isUpdate) {
-        const json = JSON.parse(init.row.parameter ?? '{}');
-        setValues({ ...init.row, max: json['-m'], min: json['-i'] });
+        let json: Record<string, any> = {};
+        try {
+          json = JSON.parse(init.row.parameter || '{}');
+        } catch (error) {
+          console.warn('参数解析失败，使用默认值:', error);
+          json = {};
+        }
+        setValues({ ...init.row, max: json?.['-m'], min: json?.['-i'] });
       }
     }
   },
