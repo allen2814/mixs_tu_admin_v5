@@ -21,7 +21,9 @@ const gridOptions: VxeGridProps<SystemCrontabLogInfo> = {
     ajax: {
       query: async ({ page }) => {
         return await getSystemCrontabLogListApi({
-          crontab_id: data.value.id,
+          crontab_id: data.value.row.id,
+          orderBy: 'id',
+          orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
         });
