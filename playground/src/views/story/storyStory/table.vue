@@ -161,6 +161,7 @@ const handleSaving = (row: any) => {
   router.push({
     path: '/story/saving',
     query: {
+      type: 1,
       user_story_id: row.user_story_id,
     },
   });
