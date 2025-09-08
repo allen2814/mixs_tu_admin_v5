@@ -46,7 +46,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           hideInMenu: true,
           icon: 'lucide:area-chart',
-          title: '稿费收入',
+          title: '明细',
         },
       },
       {

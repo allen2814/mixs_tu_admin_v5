@@ -36,6 +36,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: 'DatePicker',
       componentProps: {
         format: 'YYYY-MM',
+        picker: 'month',
         valueFormat: 'YYYY-MM',
       },
       fieldName: 'date',
@@ -58,6 +59,7 @@ const [Modal, modalApi] = useVbenModal({
     if (isValid.valid) {
       const formData = (await getValues()) as StoryInfo;
       formData.user_story_id = data.value.row?.user_story_id;
+      formData.type = 1;
       try {
         await updateStoryFeeApi(formData);
         message.success('操作成功');
