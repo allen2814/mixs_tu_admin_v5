@@ -8,6 +8,7 @@ import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { getStorySavingIncomeListApi } from '#/api';
 
 const props = defineProps<{
+  type?: number;
   userStoryId: string;
 }>();
 const chartRef = ref<EchartsUIType>();
@@ -15,6 +16,7 @@ const { renderEcharts } = useEcharts(chartRef);
 
 const initChart = async () => {
   const data = await getStorySavingIncomeListApi({
+    type: props.type,
     user_story_id: props.userStoryId,
   });
   await renderEcharts({

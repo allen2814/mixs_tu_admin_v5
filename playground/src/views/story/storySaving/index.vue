@@ -15,6 +15,7 @@ import { columns } from './tableData';
 
 const route = useRoute();
 const userStoryId = route.query.user_story_id as string;
+const type = route.query.type;
 
 const gridOptions: VxeGridProps<RowType> = {
   columns,
@@ -24,6 +25,7 @@ const gridOptions: VxeGridProps<RowType> = {
         const params = {
           page: page.currentPage,
           pageSize: page.pageSize,
+          type,
           user_story_id: userStoryId,
           ...formValues,
         };
@@ -39,7 +41,7 @@ const [Grid] = useVbenVxeGrid({ gridOptions });
 <template>
   <div class="p-2">
     <Card>
-      <Chart :user-story-id="userStoryId" />
+      <Chart :user-story-id="userStoryId" :type="type" />
       <Banner is-circle title="打款记录" />
       <Grid />
     </Card>
