@@ -168,7 +168,7 @@ const handleSaving = (row: any) => {
 
 const handleCreator = (row: any) => {
   window.open(
-    `http://author.xiread.cn/stories/story?sign=creator-u&user_story_author_id=${row.author?.user_story_author_id}`,
+    `http://author.xiread.cn/stories/story?sign=creator-u&user_story_author_id=${row.author?.user_story_author_id}&type=1`,
     '_blank',
   );
 };

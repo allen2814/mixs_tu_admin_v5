@@ -5,6 +5,7 @@ import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
@@ -17,6 +18,8 @@ import BuyoutExtraModal from './component/buyoutModal.vue';
 import CopyrightExtraModal from './component/copyrightModal.vue';
 import CvExtraDrawer from './component/cvDrawer.vue';
 import ExtraDrawer from './component/drawer.vue';
+import FeeExtraModal from './component/feeModal.vue';
+import PayExtraModal from './component/payModal.vue';
 import ReviewExtraModal from './component/reviewModal.vue';
 import RoleExtraDrawer from './component/roleDrawer.vue';
 import SpreadExtraDrawer from './component/spreadDrawer.vue';
@@ -31,6 +34,9 @@ const { platformType } = defineProps<{
 const emit = defineEmits<{
   (e: 'openModal', isUpdate: boolean, row?: AlbumInfo): void;
 }>();
+
+const router = useRouter();
+
 const gridColumns = computed(() => {
   const col = columns(init)?.filter((it) => {
     if (platformType === '1' && it.field === 'preview') {
@@ -157,6 +163,43 @@ const openCopyrightModal = (row: AlbumInfo) => {
     reload: query,
   });
   copyrightModalApi.open();
+};
+
+const [FeeModal, feeModalApi] = useVbenModal({
+  connectedComponent: FeeExtraModal,
+});
+const openFeeModal = (row?: AlbumInfo | null) => {
+  feeModalApi.setData({
+    reload: query,
+    row,
+  });
+  feeModalApi.open();
+};
+
+const [PayModal, payModalApi] = useVbenModal({
+  connectedComponent: PayExtraModal,
+});
+const openPayModal = (row?: AlbumInfo | null) => {
+  payModalApi.setData({
+    reload: query,
+    row,
+  });
+  payModalApi.open();
+};
+
+const handleSaving = (row: any) => {
+  router.push({
+    path: '/story/saving',
+    query: {
+      user_story_id: row.album_id,
+    },
+  });
+};
+const handleCreator = () => {
+  window.open(
+    `http://author.xiread.cn/albums/album?sign=creator-u&type=2`,
+    '_blank',
+  );
 };
 
 async function init() {
@@ -297,6 +340,46 @@ defineExpose({
             版权
           </Button>
         </div>
+        <div>
+          <Button
+            key="list-story-fee"
+            class="anticon"
+            type="text"
+            @click="openFeeModal(row)"
+            v-access:code="['novel:manuscript:save']"
+          >
+            分成编辑
+          </Button>
+          <Button
+            key="list-story-saving"
+            class="anticon"
+            type="text"
+            @click="handleSaving(row)"
+            v-access:code="['novel:manuscript:index']"
+          >
+            分成明细
+          </Button>
+        </div>
+        <div>
+          <Button
+            key="list-story-pay"
+            class="anticon"
+            type="text"
+            @click="openPayModal(row)"
+            v-access:code="['novel:remittance:save']"
+          >
+            打款编辑
+          </Button>
+          <Button
+            key="list-story-pay"
+            class="anticon"
+            type="text"
+            @click="handleCreator()"
+            v-access:code="['novel:manuscript:index']"
+          >
+            前往创作者
+          </Button>
+        </div>
         <Popconfirm
           cancel-text="否"
           ok-text="是"
@@ -325,6 +408,8 @@ defineExpose({
     <SpreadModal />
     <BuyoutModal />
     <CopyrightModal />
+    <FeeModal />
+    <PayModal />
   </div>
 </template>
 

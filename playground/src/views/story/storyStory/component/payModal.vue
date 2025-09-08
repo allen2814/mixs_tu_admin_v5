@@ -98,6 +98,7 @@ const [Modal, modalApi] = useVbenModal({
     if (isValid.valid) {
       const formData = (await getValues()) as StoryInfo;
       formData.user_story_id = data.value.row?.user_story_id;
+      formData.type = 1;
       try {
         await updateStoryPayApi(formData);
         message.success('操作成功');
