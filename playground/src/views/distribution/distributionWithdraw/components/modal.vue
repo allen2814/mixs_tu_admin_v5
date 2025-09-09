@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { DistributionWithdrawInfo } from '../typings';
 
-import { ref } from 'vue';
+import { h, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -23,6 +23,38 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
     },
     layout: 'horizontal',
     schema: [
+      {
+        component: h('span'),
+        fieldName: 'bank_name',
+        label: '银行',
+        renderComponentContent: (formValues) => ({
+          default: () => formValues.bank_name,
+        }),
+      },
+      {
+        component: h('span'),
+        fieldName: 'bank_account_number',
+        label: '银行卡',
+        renderComponentContent: (formValues) => ({
+          default: () => formValues.bank_account_number,
+        }),
+      },
+      {
+        component: h('span'),
+        fieldName: 'id_card_number',
+        label: '身份证',
+        renderComponentContent: (formValues) => ({
+          default: () => formValues.id_card_number,
+        }),
+      },
+      {
+        component: h('span'),
+        fieldName: 'real_name',
+        label: '真实姓名',
+        renderComponentContent: (formValues) => ({
+          default: () => formValues.real_name,
+        }),
+      },
       {
         component: 'InputNumber',
         componentProps: (values: any) => ({
@@ -153,6 +185,8 @@ const [Modal, modalApi] = useVbenModal({
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
       setValues({
+        ...init.row?.account,
+        ...init.row?.real,
         apply_amount: Number(init.row.apply_amount) / 100,
         fee: Number(init.row.fee) / 100,
         tax: Number(init.row.tax) / 100,
