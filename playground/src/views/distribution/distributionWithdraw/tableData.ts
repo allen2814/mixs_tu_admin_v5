@@ -3,10 +3,21 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 export const columns = [
   {
     cellRender: {
-      name: 'CellUserInfo',
+      name: 'CellInfoItems',
+      items: [
+        {
+          label: '姓名',
+          value: 'real.real_name',
+        },
+        {
+          label: '手机',
+          value: 'spread.mobile',
+        },
+      ],
     },
-    field: 'user_info',
+    field: 'spread.nickname',
     title: '达人信息',
+    width: 200,
   },
   {
     field: 'transaction_id',
