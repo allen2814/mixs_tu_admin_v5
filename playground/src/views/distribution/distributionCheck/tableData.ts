@@ -2,12 +2,27 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 export const columns = [
   {
+    cellRender: {
+      name: 'CellInfoItems',
+      items: [
+        {
+          label: '姓名',
+          value: 'real.real_name',
+        },
+        {
+          label: '手机',
+          value: 'spread.mobile',
+        },
+      ],
+    },
     field: 'spread.nickname',
     title: '达人信息',
+    width: 200,
   },
   {
     field: 'transaction_id',
     title: '交易流水号',
+    width: 200,
   },
   {
     field: 'account_type',
@@ -52,6 +67,7 @@ export const columns = [
   {
     field: 'reconciliation_time',
     title: '对账时间',
+    width: 180,
   },
   {
     field: 'reconciliation_remark',
