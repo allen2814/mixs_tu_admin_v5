@@ -24,7 +24,7 @@ const formOptions: VbenFormProps = {
 };
 
 const gridOptions: VxeGridProps<CommunityTopicComent> = {
-  columns,
+  columns: columns(init),
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -38,6 +38,10 @@ const gridOptions: VxeGridProps<CommunityTopicComent> = {
   },
 };
 const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+
+function init() {
+  query();
+}
 
 const handleRestore = async (row: CommunityTopicComent) => {
   const res = await restoreCommunityTopicComentApi(row.id);

@@ -23,7 +23,7 @@ export const columns = (init: () => void) =>
     {
       field: 'content',
       title: '内容',
-      width: '35%',
+      width: '30%',
     },
     {
       field: 'type_id',
@@ -41,14 +41,27 @@ export const columns = (init: () => void) =>
         },
       },
       title: '话题类型',
+      width: '10%',
     },
     {
-      field: 'sort_order',
-      title: '排序',
+      field: 'page_view',
+      title: '浏览量',
+      width: '10%',
+    },
+    {
+      field: 'stat.good_num',
+      title: '获赞量',
+      width: '10%',
+    },
+    {
+      field: 'stat.comment_num',
+      title: '评论量',
+      width: '10%',
     },
     {
       field: 'tags',
       title: '标签',
+      width: '10%',
     },
     {
       cellRender: {
@@ -64,10 +77,28 @@ export const columns = (init: () => void) =>
       },
       field: 'status',
       title: '状态',
+      width: '10%',
+    },
+    {
+      cellRender: {
+        authCode: ['social:topic:top'],
+        checkedChildren: '置顶',
+        checkedValue: 1,
+        id: 'social_topic_id',
+        name: 'CellStatusSwitch',
+        path: '/social/topic/topswitch',
+        reload: init,
+        unCheckedChildren: '不置顶',
+        unCheckedValue: 0,
+      },
+      field: 'is_top',
+      title: '置顶',
+      width: '10%',
     },
     {
       field: 'action',
       slots: { default: 'action' },
       title: '操作',
+      width: '10%',
     },
   ] as VxeGridProps['columns'];

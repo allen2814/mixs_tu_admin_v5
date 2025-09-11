@@ -764,6 +764,19 @@ setupVbenVxeTable({
                   },
                   type: 'link',
                 },
+                `id：${row?.stat?.social_topic_id}`,
+              ),
+              h(
+                'div',
+                {
+                  style: {
+                    color: '#7f8083',
+                    fontSize: '15px',
+                    fontWeight: '600',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
                 `是否草稿：${row?.is_draft === '1' ? '是' : '否'}`,
               ),
               h(
