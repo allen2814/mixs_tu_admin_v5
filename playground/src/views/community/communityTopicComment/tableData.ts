@@ -43,6 +43,11 @@ const convertToChineseNumber = (num: number): string => {
 export const columns = (init: () => void) =>
   [
     {
+      field: 'topic.title',
+      title: '标题',
+      width: '10%',
+    },
+    {
       cellRender: {
         name: 'CellUserInfo',
       },
@@ -53,12 +58,12 @@ export const columns = (init: () => void) =>
     {
       field: 'content',
       title: '内容',
-      width: '15%',
+      width: '20%',
     },
     {
       field: 'original_content',
       title: '原文',
-      width: '15%',
+      width: '20%',
     },
 
     {
@@ -70,12 +75,12 @@ export const columns = (init: () => void) =>
         return `${chineseLevel}级评论`;
       },
       title: '评论层级',
-      width: '9%',
+      width: '10%',
     },
     {
       field: 'floor_no',
       title: '楼层号',
-      width: '9%',
+      width: '10%',
     },
     {
       field: 'status',
@@ -91,7 +96,7 @@ export const columns = (init: () => void) =>
         },
       },
       title: '状态',
-      width: '5%',
+      width: '10%',
     },
     {
       field: 'created_at',
