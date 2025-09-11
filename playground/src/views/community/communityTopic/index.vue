@@ -6,7 +6,9 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed } from 'vue';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Page } from '@vben/common-ui';
+
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteCommunityTopicApi, getCommunityTopicListApi } from '#/api';
@@ -27,6 +29,7 @@ const gridColumns = computed(() => {
 
 const gridOptions: VxeGridProps<CommunityTopic> = {
   columns: gridColumns.value,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -60,7 +63,7 @@ const deleteTopic = async (item: CommunityTopic) => {
 
 <template>
   <div class="p-2">
-    <Card title="话题列表">
+    <Page auto-content-height>
       <Grid>
         <template #action="{ row }">
           <Popconfirm
@@ -82,7 +85,7 @@ const deleteTopic = async (item: CommunityTopic) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
   </div>
 </template>
 
