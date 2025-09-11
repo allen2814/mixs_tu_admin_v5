@@ -4,7 +4,9 @@ import type { CommunityTopicComent } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { Button, Card, message } from 'ant-design-vue';
+import { Page } from '@vben/common-ui';
+
+import { Button, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -25,6 +27,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<CommunityTopicComent> = {
   columns: columns(init),
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -66,7 +69,7 @@ const deleteTopicComment = async (item: CommunityTopicComent) => {
 
 <template>
   <div class="p-2">
-    <Card title="话题评论列表">
+    <Page auto-content-height>
       <Grid>
         <template #action="{ row }">
           <Button
@@ -98,7 +101,7 @@ const deleteTopicComment = async (item: CommunityTopicComent) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
   </div>
 </template>
 
