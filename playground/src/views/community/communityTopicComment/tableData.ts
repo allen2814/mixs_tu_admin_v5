@@ -123,7 +123,6 @@ export const columns = (init: () => void) =>
         checkedValue: 1,
         fieldValue: 'review',
         id: 'id',
-        isString: true,
         name: 'CellStatusSwitch',
         path: '/social/topic/reply/review',
         reload: init,
