@@ -3,9 +3,9 @@ import type { AlbumCvtheaterInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -19,6 +19,7 @@ import { columns } from './tableData';
 
 const gridOptions: VxeGridProps<AlbumCvtheaterInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
@@ -60,7 +61,7 @@ const deleteCvtheater = async (item: AlbumCvtheaterInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="CV剧场列表">
+    <Page auto-content-height>
       <template #extra>
         <Button
           type="primary"
@@ -110,7 +111,7 @@ const deleteCvtheater = async (item: AlbumCvtheaterInfo) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
     <Modal />
   </div>
 </template>
