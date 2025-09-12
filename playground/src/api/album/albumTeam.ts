@@ -15,6 +15,12 @@ export async function getAlbumTeamListApi(params: BaseListApiParams) {
     params,
   });
 }
+/**
+ * 获取制作组绑定
+ */
+export async function getAlbumTeamBindListApi(id: number) {
+  return requestClient.get<{ team_id: number }>(`/album/team/bind/${id}`);
+}
 
 /**
  * 创建制作组
