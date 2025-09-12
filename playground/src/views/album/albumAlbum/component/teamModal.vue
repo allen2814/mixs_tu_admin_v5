@@ -10,13 +10,17 @@ import { useDebounceFn } from '@vueuse/core';
 import { message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { albumTeamBindApi, getAlbumTeamListApi } from '#/api';
+import {
+  albumTeamBindApi,
+  getAlbumTeamBindListApi,
+  getAlbumTeamListApi,
+} from '#/api';
 
 const data = ref<any>({});
 const fetching = ref(false);
 const user_product_team_id = ref<string>('');
 
-const [BaseForm, { getValues, validate }] = useVbenForm({
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
       class: 'w-4/5',
@@ -92,6 +96,10 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
+      const res = await getAlbumTeamBindListApi(init.album_id);
+      setValues({
+        user_product_team_id: res?.team_id,
+      });
     }
   },
 });
