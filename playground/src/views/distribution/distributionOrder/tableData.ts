@@ -8,17 +8,22 @@ export const columns = [
       name: 'CellInfoItems',
       items: [
         {
-          label: '达人ID',
-          value: 'user_id',
+          label: '姓名',
+          value: 'real.real_name',
         },
         {
-          label: '达人昵称',
-          value: 'spread.nickname',
+          label: '手机',
+          value: 'spread.mobile',
+        },
+        {
+          label: '用户ID',
+          value: 'real.user_id',
         },
       ],
     },
-    field: 'user',
-    title: '用户',
+    field: 'spread.nickname',
+    title: '达人信息',
+    width: 200,
   },
   {
     field: 'income_date',

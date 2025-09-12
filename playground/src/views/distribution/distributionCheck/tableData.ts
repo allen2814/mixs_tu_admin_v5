@@ -50,7 +50,7 @@ export const columns = [
     formatter: ({ row }) => {
       return Number(row.withdrawal_amount / 100).toFixed(2);
     },
-    title: '已提现额',
+    title: '当前累计已提现额',
   },
   {
     field: 'reconciliation_status',
