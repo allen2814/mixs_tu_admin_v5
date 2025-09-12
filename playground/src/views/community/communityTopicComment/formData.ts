@@ -34,4 +34,9 @@ export const filterSchema = [
     fieldName: 'floor_no',
     label: '楼层',
   },
+  {
+    component: 'Input',
+    fieldName: 'original_content',
+    label: '评论原文',
+  },
 ];
