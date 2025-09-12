@@ -105,7 +105,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
-        authCode: ['social:topic:comment:update'],
+        authCode: ['social:topic:reply:review'],
         checkedChildren: '已审核',
         checkedValue: '1',
         fieldValue: 'review',

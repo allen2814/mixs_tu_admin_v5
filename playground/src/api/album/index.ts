@@ -8,6 +8,7 @@ export * from './albumDistribution';
 export * from './albumFeatured';
 export * from './albumGroup';
 export * from './albumHeat';
+export * from './albumLimittheater';
 export * from './albumRank';
 export * from './albumSort';
 export * from './albumSurge';
