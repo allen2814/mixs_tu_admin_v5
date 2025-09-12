@@ -43,26 +43,39 @@ const convertToChineseNumber = (num: number): string => {
 export const columns = (init: () => void) =>
   [
     {
-      field: 'topic.title',
-      title: '标题',
-      width: '10%',
-    },
-    {
       cellRender: {
         name: 'CellUserInfo',
       },
       field: 'user_info',
-      title: '作者',
+      title: '用户',
       width: '15%',
     },
     {
+      cellRender: {
+        name: 'CellInfoItems',
+        items: [
+          {
+            label: '标题',
+            value: 'topic.title',
+          },
+          {
+            label: 'ID',
+            value: 'topic.social_topic_id',
+          },
+        ],
+      },
+      field: 'topic.title',
+      title: '笔记标题',
+      width: '20%',
+    },
+    {
       field: 'content',
-      title: '内容',
+      title: '显示评论内容',
       width: '20%',
     },
     {
       field: 'original_content',
-      title: '原文',
+      title: '评论原文',
       width: '20%',
     },
 
