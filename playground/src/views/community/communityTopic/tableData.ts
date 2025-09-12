@@ -84,6 +84,7 @@ export const columns = (init: () => void) =>
         authCode: ['social:topic:top'],
         checkedChildren: '置顶',
         checkedValue: 1,
+        fieldValue: 'is_top',
         id: 'social_topic_id',
         name: 'CellStatusSwitch',
         path: '/social/topic/topswitch',
