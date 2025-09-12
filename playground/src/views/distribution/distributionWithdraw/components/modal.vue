@@ -184,6 +184,10 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
+      actualAmount.value =
+        Number(init.row.apply_amount) / 100 -
+        Number(init.row.fee) / 100 -
+        Number(init.row.tax) / 100;
       setValues({
         ...init.row?.account,
         ...init.row?.real,
