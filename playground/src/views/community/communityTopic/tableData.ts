@@ -86,7 +86,6 @@ export const columns = (init: () => void) =>
         checkedValue: 1,
         fieldValue: 'is_top',
         id: 'social_topic_id',
-        isString: true,
         name: 'CellStatusSwitch',
         path: '/social/topic/topswitch',
         reload: init,
