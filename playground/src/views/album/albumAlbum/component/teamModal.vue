@@ -61,7 +61,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           notFoundContent: fetching.value ? h(Spin) : undefined,
         };
       },
-      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -80,8 +79,8 @@ const [Modal, modalApi] = useVbenModal({
       const formData = (await getValues()) as AlbumTeamBind;
       try {
         await albumTeamBindApi({
-          ...formData,
           album_id: data.value?.album_id,
+          user_product_team_id: formData.user_product_team_id || 0,
         });
         message.success('操作成功');
         modalApi.close();
