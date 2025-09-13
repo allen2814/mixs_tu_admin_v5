@@ -59,8 +59,13 @@ export async function getPermissionRoleMenuListApi(
 /**
  * 获取用户角色
  */
-export async function getPermissionRoleUserApi(id: string) {
-  return requestClient.get<any>(`/system/role/getMenuByRole/${id}`);
+export async function getPermissionRoleUserApi(
+  id: string,
+  params?: { belong?: string },
+) {
+  return requestClient.get<any>(`/system/role/getMenuByRole/${id}`, {
+    params,
+  });
 }
 
 /**

@@ -21,7 +21,6 @@ const data = ref<any>();
 const permissionsRole = ref<DataNode[]>([]);
 const currentBelong = ref(API_VERSION_1);
 
-// 使用reactive存储不同归属的选择数据
 const selectKeysMap = reactive<Record<string, any[]>>({
   [API_VERSION_1]: [],
   [API_VERSION_2]: [],
@@ -29,9 +28,7 @@ const selectKeysMap = reactive<Record<string, any[]>>({
 
 const treeFetch = async (params: { belong: string }) => {
   const res = await getPermissionRoleMenuListApi(params);
-  // 转换为antd Tree组件需要的格式
   permissionsRole.value = convertToTreeData(res);
-
   // 如果当前归属还没有初始化选中状态，则初始化
   if (
     !selectKeysMap[params.belong] ||
@@ -41,9 +38,10 @@ const treeFetch = async (params: { belong: string }) => {
       // 使用保存的角色菜单ID来初始化选中状态
       if (data.value?.roleMenuIds) {
         const menuKeys = getAllMenuKeys(res);
-        selectKeysMap[params.belong] = menuKeys.filter((key: string) =>
+        const selectedKeys = menuKeys.filter((key: string) =>
           data.value.roleMenuIds.has(key),
         );
+        selectKeysMap[params.belong] = selectedKeys;
       }
     } catch (error) {
       console.error('Failed to initialize selection for', params.belong, error);
@@ -133,7 +131,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as PermissionRoleInfo;
-      // 合并两边的选择数据
       formData.menu_ids = [
         ...(selectKeysMap[API_VERSION_1] || []),
         ...(selectKeysMap[API_VERSION_2] || []),
@@ -157,26 +154,19 @@ const [Drawer, drawerApi] = useVbenDrawer({
       try {
         // 只获取角色权限数据，不获取菜单数据
         const keys = await getPermissionRoleUserApi(data.value.row?.id);
-
-        // 初始化选择状态为空，等待切换归属时再加载
-        selectKeysMap[API_VERSION_1] = [];
-        selectKeysMap[API_VERSION_2] = [];
-
         // 如果有角色权限数据，先保存起来，等加载菜单时再处理
         if (keys?.[0]?.menus) {
           const roleMenuIds = new Set(
             keys[0]!.menus.map((item: any) => item.id),
           );
-          // 将角色菜单ID保存到data中，供后续使用
           data.value.roleMenuIds = roleMenuIds;
         }
-
-        // 默认加载管理后台的菜单数据
         await treeFetch({ belong: API_VERSION_1 });
+        setValues(data.value.row);
       } catch (error) {
         console.error(error);
+        setValues(data.value.row);
       }
-      setValues(data.value.row);
     }
   },
 });
