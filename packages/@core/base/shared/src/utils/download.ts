@@ -21,23 +21,67 @@ export async function downloadFileFromUrl({
     throw new Error('Invalid URL.');
   }
 
-  const isChrome = window.navigator.userAgent.toLowerCase().includes('chrome');
-  const isSafari = window.navigator.userAgent.toLowerCase().includes('safari');
-
   if (/iP/.test(window.navigator.userAgent)) {
     console.error('Your browser does not support download!');
     return;
   }
 
-  if (isChrome || isSafari) {
-    triggerDownload(source, resolveFileName(source, fileName));
-    return;
-  }
-  if (!source.includes('?')) {
-    source += '?download';
-  }
+  try {
+    // 使用 fetch 获取文件内容，确保能正确处理跨域和认证
+    const response = await fetch(source, {
+      credentials: 'include', // 包含认证信息
+      method: 'GET',
+      mode: 'cors',
+    });
 
-  openWindow(source, { target });
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const blob = await response.blob();
+
+    if (blob.size === 0) {
+      throw new Error('Downloaded file is empty');
+    }
+
+    // 从响应头获取文件名
+    const contentDisposition = response.headers.get('content-disposition');
+    let finalFileName = fileName;
+
+    if (contentDisposition) {
+      const fileNameMatch = contentDisposition.match(
+        /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/,
+      );
+      if (fileNameMatch && fileNameMatch[1]) {
+        finalFileName = fileNameMatch[1].replaceAll(/['"]/g, '');
+      }
+    }
+
+    // 使用 Blob 下载
+    downloadFileFromBlob({
+      fileName: finalFileName || resolveFileName(source, fileName),
+      source: blob,
+    });
+  } catch (error) {
+    console.error('Download failed:', error);
+    // 如果 fetch 失败，回退到直接链接下载
+    const isChrome = window.navigator.userAgent
+      .toLowerCase()
+      .includes('chrome');
+    const isSafari = window.navigator.userAgent
+      .toLowerCase()
+      .includes('safari');
+
+    if (isChrome || isSafari) {
+      triggerDownload(source, resolveFileName(source, fileName));
+      return;
+    }
+    if (!source.includes('?')) {
+      source += '?download';
+    }
+
+    openWindow(source, { target });
+  }
 }
 
 /**
@@ -96,6 +140,37 @@ export function downloadFileFromBlobPart({
   triggerDownload(url, fileName);
 }
 
+export function downloadByOnlineUrl(url: string, filename: string) {
+  urlToBase64(url).then((base64) => {
+    downloadByBase64(base64, filename);
+  });
+}
+
+export function downloadByBase64(buf: string, filename: string) {
+  const base64Buf = dataURLtoBlob(buf);
+  downloadFileFromBlobPart({
+    fileName: filename,
+    source: base64Buf,
+  });
+}
+
+export function dataURLtoBlob(base64Buf: string): Blob {
+  const arr = base64Buf.split(',');
+  const typeItem = arr[0];
+  if (!typeItem) {
+    throw new Error('Invalid base64 data');
+  }
+  const mimeMatch = typeItem.match(/:(.*?);/);
+  const mime = mimeMatch?.[1] || 'application/octet-stream';
+  const bstr = window.atob(arr[1] || '');
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  while (n--) {
+    u8arr[n] = bstr.codePointAt(n) || 0;
+  }
+  return new Blob([u8arr], { type: mime });
+}
+
 /**
  * img url to base64
  * @param url
@@ -105,7 +180,8 @@ export function urlToBase64(url: string, mineType?: string): Promise<string> {
     let canvas = document.createElement('CANVAS') as HTMLCanvasElement | null;
     const ctx = canvas?.getContext('2d');
     const img = new Image();
-    img.crossOrigin = '';
+    // 设置跨域属性
+    img.crossOrigin = 'anonymous';
     img.addEventListener('load', () => {
       if (!canvas || !ctx) {
         return reject(new Error('Failed to create canvas.'));
@@ -117,6 +193,15 @@ export function urlToBase64(url: string, mineType?: string): Promise<string> {
       canvas = null;
       resolve(dataURL);
     });
+    img.addEventListener('error', (error) => {
+      console.error('Image load error:', error);
+      reject(
+        new Error(
+          'Failed to load image. This might be due to CORS restrictions.',
+        ),
+      );
+    });
+
     img.src = url;
   });
 }

@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import { downloadFileFromUrl } from '@vben/utils';
 
 import { Button, message, Popconfirm } from 'ant-design-vue';
 
@@ -16,6 +17,7 @@ import EditableSort from '#/views/components/editableSort.vue';
 import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import { soundColumns } from '../tableData';
+import QualityModal from './qualityModal.vue';
 import ReviewExtraModal from './reviewModal.vue';
 import ExtraModal from './soundModal.vue';
 
@@ -85,6 +87,10 @@ const [PreviewModal, previewModalApi] = useVbenModal({
   connectedComponent: PreviewExtraModal,
 });
 
+const [QualityModalComponent, qualityModalApi] = useVbenModal({
+  connectedComponent: QualityModal,
+});
+
 const openPreviewModal = (row: AlbumSound) => {
   previewModalApi.setData({
     field: 'lrc_url',
@@ -115,6 +121,47 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
 const platformComputed = computed(() => {
   return data.value.platformType === '2';
 });
+
+const downloadSound = (row: AlbumSound) => {
+  // 检查是否有可用的品质选项
+  const hasFlac = row.info?.url_flac;
+  const hasHigher = row.info?.url_mp3_higher;
+  const hasNormal = row.info?.url_mp3_normal;
+
+  if (!hasFlac && !hasHigher && !hasNormal) {
+    message.warning('暂无可下载的品质选项');
+    return;
+  }
+
+  // 如果只有一个品质选项，直接下载
+  const availableCount = [hasFlac, hasHigher, hasNormal].filter(Boolean).length;
+  if (availableCount === 1) {
+    const url = hasFlac || hasHigher || hasNormal;
+    downloadFileFromUrl({
+      fileName: row.info.name,
+      source: url!,
+    })
+      .then(() => {
+        message.success('下载成功');
+      })
+      .catch((error) => {
+        console.error('Download failed:', error);
+        message.error(`下载失败: ${(error as Error).message}`);
+      });
+    return;
+  }
+
+  // 多个品质选项，显示选择弹窗
+  qualityModalApi.setData({
+    fileName: row.info.name,
+    qualityUrls: {
+      url_flac: row.info?.url_flac,
+      url_mp3_higher: row.info?.url_mp3_higher,
+      url_mp3_normal: row.info?.url_mp3_normal,
+    },
+  });
+  qualityModalApi.open();
+};
 </script>
 <template>
   <Drawer title="音频管理" class="w-[85%]" destroy-on-close>
@@ -166,49 +213,63 @@ const platformComputed = computed(() => {
           />
         </template>
         <template #action="{ row }">
-          <Button
-            v-if="platformComputed"
-            key="list-album-review"
-            class="anticon"
-            type="text"
-            @click="openReviewModal(row)"
-            :disabled="row.review !== 3"
-            v-access:code="['album:album:review', 'album:album:update']"
-          >
-            {{ row.review === 3 ? '审核' : '已审核' }}
-          </Button>
-          <Button
-            key="list-album-sound-update"
-            class="anticon"
-            type="link"
-            @click="openModal(true, row)"
-            v-access:code="['album:audio:update']"
-          >
-            编辑
-          </Button>
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteSound(row)"
-          >
+          <div>
             <Button
-              key="list-album-sound-delete"
+              key="list-album-sound-download"
               class="anticon"
               type="link"
-              danger
-              v-access:code="['album:audio:delete']"
+              @click="downloadSound(row)"
+              v-access:code="['album:audio:download']"
             >
-              删除
+              下载
             </Button>
-          </Popconfirm>
+            <Button
+              v-if="platformComputed"
+              key="list-album-review"
+              class="anticon"
+              type="text"
+              @click="openReviewModal(row)"
+              :disabled="row.review !== 3"
+              v-access:code="['album:album:review', 'album:album:update']"
+            >
+              {{ row.review === 3 ? '审核' : '已审核' }}
+            </Button>
+          </div>
+          <div>
+            <Button
+              key="list-album-sound-update"
+              class="anticon"
+              type="link"
+              @click="openModal(true, row)"
+              v-access:code="['album:audio:update']"
+            >
+              编辑
+            </Button>
+            <Popconfirm
+              cancel-text="否"
+              ok-text="是"
+              title="确认删除吗？"
+              @cancel="() => {}"
+              @confirm="deleteSound(row)"
+            >
+              <Button
+                key="list-album-sound-delete"
+                class="anticon"
+                type="link"
+                danger
+                v-access:code="['album:audio:delete']"
+              >
+                删除
+              </Button>
+            </Popconfirm>
+          </div>
         </template>
       </Grid>
     </div>
   </Drawer>
   <ReviewModal />
   <PreviewModal />
+  <QualityModalComponent />
   <Modal />
 </template>
 <style scoped lang="less">
