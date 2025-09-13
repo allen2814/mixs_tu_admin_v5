@@ -29,6 +29,7 @@ export async function downloadFileFromUrl({
   try {
     // 使用 fetch 获取文件内容，确保能正确处理跨域和认证
     const response = await fetch(source, {
+      cache: 'no-cache',
       credentials: 'include', // 包含认证信息
       method: 'GET',
       mode: 'cors',
@@ -62,8 +63,7 @@ export async function downloadFileFromUrl({
       fileName: finalFileName || resolveFileName(source, fileName),
       source: blob,
     });
-  } catch (error) {
-    console.error('Download failed:', error);
+  } catch {
     // 如果 fetch 失败，回退到直接链接下载
     try {
       // 尝试添加下载参数
