@@ -14,6 +14,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteUserUserApi, getUserUserListApi } from '#/api';
 
 import ExtraModal from './component/modal.vue';
+import ExtraUpdateModal from './component/userInfoModal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -67,6 +68,19 @@ const openModal = (
   modalApi.open();
 };
 
+const [UpdateModal, updateModalApi] = useVbenModal({
+  connectedComponent: ExtraUpdateModal,
+});
+
+const openUpdateModal = (isUpdate?: boolean, row?: null | UserUserInfo) => {
+  updateModalApi.setData({
+    isUpdate,
+    reload: query,
+    row,
+  });
+  updateModalApi.open();
+};
+
 const deleteUser = async (item: UserUserInfo) => {
   const dele = await deleteUserUserApi({ ids: item?.user_id });
   if (dele) {
@@ -91,52 +105,66 @@ function init() {
         <template #toolbar-tools>
           <Button
             type="primary"
-            @click="openModal(false, null, 'create')"
+            @click="openUpdateModal(false, null)"
             v-access:code="['user:user:save']"
           >
             创建用户
           </Button>
         </template>
         <template #action="{ row }">
-          <Button
-            key="list-user-update"
-            class="anticon"
-            type="link"
-            @click="openModal(true, row, 'update')"
-            v-access:code="['user:user:update', 'user:user:golden']"
-          >
-            充值编辑
-          </Button>
-          <Button
-            key="list-user-update"
-            class="anticon"
-            type="link"
-            @click="openModal(true, row, 'member')"
-            v-access:code="['user:user:member']"
-          >
-            会员编辑
-          </Button>
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteUser(row)"
-            v-access:code="['user:user:delete']"
-          >
+          <div>
             <Button
-              key="list-user-delete"
+              key="list-user-update"
               class="anticon"
               type="link"
-              danger
+              @click="openUpdateModal(true, row)"
+              v-access:code="['user:user:update', 'user:user:golden']"
+            >
+              信息编辑
+            </Button>
+            <Button
+              key="list-user-update"
+              class="anticon"
+              type="link"
+              @click="openModal(true, row, 'update')"
+              v-access:code="['user:user:update', 'user:user:golden']"
+            >
+              充值编辑
+            </Button>
+          </div>
+          <div>
+            <Button
+              key="list-user-update"
+              class="anticon"
+              type="link"
+              @click="openModal(true, row, 'member')"
+              v-access:code="['user:user:member']"
+            >
+              会员编辑
+            </Button>
+            <Popconfirm
+              cancel-text="否"
+              ok-text="是"
+              title="确认删除吗？"
+              @cancel="() => {}"
+              @confirm="deleteUser(row)"
               v-access:code="['user:user:delete']"
             >
-              删除
-            </Button>
-          </Popconfirm>
+              <Button
+                key="list-user-delete"
+                class="anticon"
+                type="link"
+                danger
+                v-access:code="['user:user:delete']"
+              >
+                删除
+              </Button>
+            </Popconfirm>
+          </div>
         </template>
       </Grid>
       <Modal />
+      <UpdateModal />
     </Page>
   </div>
 </template>

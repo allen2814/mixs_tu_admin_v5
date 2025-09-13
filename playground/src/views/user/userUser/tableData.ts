@@ -113,6 +113,6 @@ export const columns = (init: () => void) =>
       field: 'action',
       slots: { default: 'action' },
       title: '操作',
-      width: '10%',
+      width: '15%',
     },
   ] as VxeGridProps['columns'];
