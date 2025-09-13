@@ -65,22 +65,20 @@ export async function downloadFileFromUrl({
   } catch (error) {
     console.error('Download failed:', error);
     // 如果 fetch 失败，回退到直接链接下载
-    const isChrome = window.navigator.userAgent
-      .toLowerCase()
-      .includes('chrome');
-    const isSafari = window.navigator.userAgent
-      .toLowerCase()
-      .includes('safari');
-
-    if (isChrome || isSafari) {
-      triggerDownload(source, resolveFileName(source, fileName));
-      return;
+    try {
+      // 尝试添加下载参数
+      const downloadUrl = source.includes('?')
+        ? `${source}&download=1`
+        : `${source}?download=1`;
+      triggerDownload(downloadUrl, resolveFileName(source, fileName));
+    } catch (fallbackError) {
+      console.error('Fallback download failed:', fallbackError);
+      // 最后的回退方案：在新窗口中打开，但添加下载提示
+      const finalUrl = source.includes('?')
+        ? `${source}&download=1`
+        : `${source}?download=1`;
+      openWindow(finalUrl, { target });
     }
-    if (!source.includes('?')) {
-      source += '?download';
-    }
-
-    openWindow(source, { target });
   }
 }
 
@@ -225,7 +223,14 @@ export function triggerDownload(
   link.download = finalFileName;
   link.style.display = 'none';
 
+  // 检查浏览器是否支持 download 属性
   if (link.download === undefined) {
+    // 对于不支持 download 属性的浏览器，尝试在新窗口中打开
+    // 但添加下载参数提示服务器这是一个下载请求
+    const downloadUrl = href.includes('?')
+      ? `${href}&download=1`
+      : `${href}?download=1`;
+    link.href = downloadUrl;
     link.setAttribute('target', '_blank');
   }
 
@@ -233,8 +238,10 @@ export function triggerDownload(
   link.click();
   link.remove();
 
-  // 清理临时 URL 以释放内存
-  setTimeout(() => URL.revokeObjectURL(href), revokeDelay);
+  // 清理临时 URL 以释放内存（仅对 blob URL）
+  if (href.startsWith('blob:')) {
+    setTimeout(() => URL.revokeObjectURL(href), revokeDelay);
+  }
 }
 
 function resolveFileName(url: string, fileName?: string): string {
