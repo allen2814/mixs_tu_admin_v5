@@ -35,3 +35,10 @@ export async function updateAppVersionApi(
 export async function deleteAppVersionApi(data: { ids: number }) {
   return requestClient.delete('/app/copyright/delete', { data });
 }
+
+/**
+ * 获取最新版本号
+ */
+export async function getLatestVersionApi() {
+  return requestClient.get<{ version: string }>('/app/copyright/version');
+}

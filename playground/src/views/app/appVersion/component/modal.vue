@@ -7,12 +7,19 @@ import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
-import { useVbenForm } from '#/adapter/form';
-import { createAppVersionApi, updateAppVersionApi } from '#/api';
+import { useVbenForm, z } from '#/adapter/form';
+import {
+  createAppVersionApi,
+  getLatestVersionApi,
+  updateAppVersionApi,
+} from '#/api';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
 import { computeFileMD5 } from '#/views/common/upload/uploadHelper';
 
 const data = ref<any>({});
+const latestVersion = ref<string>('');
+const parts = ref<number[]>([]);
+
 const fileList = computed(() => {
   const { row } = data.value;
   if (!data.value.isUpdate) {
@@ -26,6 +33,42 @@ const fileList = computed(() => {
 const isUpdate = computed(() => {
   return data.value.isUpdate;
 });
+
+// 生成下一个版本号
+const generateNextVersion = (lastVersion: string) => {
+  const versionParts = lastVersion.split('.').map(Number);
+  // 取出最后一部分并加1
+  if (
+    versionParts.length > 0 &&
+    versionParts[versionParts.length - 1] !== undefined
+  ) {
+    versionParts[versionParts.length - 1]! += 1;
+  }
+  // 将数组转换回版本号字符串
+  return versionParts.join('.');
+};
+
+// 版本号校验规则
+const getVersionRules = () => {
+  return z
+    .string()
+    .nonempty('请输入版本号')
+    .regex(/^(\d+\.){2}\d+$/, '版本号格式不正确')
+    .refine(
+      (value) => {
+        if (parts.value.length > 0) {
+          const currentParts = value.split('.').map(Number);
+          const currentVersion = currentParts.join('');
+          const latestVersionStr = parts.value.join('');
+          return currentVersion >= latestVersionStr;
+        }
+        return true;
+      },
+      {
+        message: `版本号不能低于${latestVersion.value}`,
+      },
+    );
+};
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -46,6 +89,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       fieldName: 'version',
       help: '版本号格式为x.x.x,且只能为数字',
       label: '版本号',
+      rules: getVersionRules(),
     },
     {
       component: 'Textarea',
@@ -143,10 +187,22 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-        parent_id: init.row?.parent_id || undefined,
-      });
+
+      // 获取最新版本号
+      try {
+        const latest = await getLatestVersionApi();
+        latestVersion.value = latest.version;
+        parts.value = latest.version.split('.').map(Number);
+        if (init.isUpdate) {
+          setValues(init.row);
+        } else {
+          const nextVersion = generateNextVersion(latest.version);
+          setValues({ ...init.row, version: nextVersion });
+        }
+      } catch (error) {
+        console.error('获取最新版本号失败:', error);
+        setValues(init.row);
+      }
     }
   },
 });
