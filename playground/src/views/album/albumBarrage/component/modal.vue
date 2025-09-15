@@ -3,7 +3,7 @@ import type { BatchAlbumBarrageFormData } from '../typings';
 
 import type { AlbumInfo, AlbumSound } from '#/views/album/albumAlbum/typings';
 
-import { h, ref } from 'vue';
+import { h, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -14,13 +14,16 @@ import { useVbenForm } from '#/adapter/form';
 import {
   createBatchAlbumBarrageApi,
   getAlbumListApi,
+  getAlbumSoundDurationApi,
   getAlbumSoundListApi,
 } from '#/api';
+import { formatSecondsToHMS } from '#/utils';
+import UploadFile from '#/views/common/upload/uploadFile.vue';
 
 const data = ref<any>({});
 const fetching = ref(false);
 const album_id = ref<string>('');
-
+const max_duration = ref<string>('');
 const [BaseForm, { getValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
@@ -96,6 +99,10 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
           filterOption: false,
           immediate: false,
           notFoundContent: fetching.value ? undefined : null,
+          onChange: async (value: number) => {
+            const res = await getAlbumSoundDurationApi(value);
+            max_duration.value = formatSecondsToHMS(res.seconds);
+          },
           params: { album_id: formModel.album_id },
           showSearch: true,
         };
@@ -109,10 +116,17 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       },
     },
     {
+      component: 'Input',
+      componentProps: {
+        disabled: true,
+      },
+      fieldName: 'max_duration',
+      label: '最大时长',
+    },
+    {
       component: 'TimeRangePicker',
       componentProps: {
-        allowClear: false,
-        showNow: false,
+        format: 'HH:mm:ss',
         valueFormat: 'HH:mm:ss',
       },
       fieldName: 'position',
@@ -120,12 +134,17 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: 'Textarea',
+      component: markRaw(UploadFile),
       componentProps: {
-        autoSize: { maxRows: 8, minRows: 3 },
-        maxlength: 200,
-        showCount: true,
+        accept: ['.xlsx'],
+        filed: 'content',
+        params: {
+          storage_mode: '1',
+        },
+        path: '/system/uploadFile',
+        service: true,
       },
+      disabledOnChangeListener: false,
       fieldName: 'content',
       label: '弹幕内容',
       rules: 'required',
@@ -173,6 +192,12 @@ const [Modal, modalApi] = useVbenModal({
         的弹幕
       </div>
     </div>
-    <BaseForm class="mt-2 pt-4" />
+    <BaseForm class="mt-2 pt-4">
+      <template #max_duration>
+        <div class="text-sm text-gray-500">
+          {{ max_duration }}
+        </div>
+      </template>
+    </BaseForm>
   </Modal>
 </template>

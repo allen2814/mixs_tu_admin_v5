@@ -45,3 +45,10 @@ export async function deleteAlbumBarrageApi(data: { ids: number }) {
 export async function recoverAlbumBarrageApi(id: number) {
   return requestClient.put(`/album/barrage/recover/${id}`);
 }
+
+/**
+ * 章节时长
+ */
+export async function getAlbumSoundDurationApi(id: number) {
+  return requestClient.get(`/album/audio/duration/${id}`);
+}
