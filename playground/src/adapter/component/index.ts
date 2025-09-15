@@ -35,6 +35,7 @@ import {
   Switch,
   Textarea,
   TimePicker,
+  TimeRangePicker,
   TreeSelect,
   Upload,
 } from 'ant-design-vue';
@@ -95,6 +96,7 @@ export type ComponentType =
   | 'Switch'
   | 'Textarea'
   | 'TimePicker'
+  | 'TimeRangePicker'
   | 'TreeSelect'
   | 'Upload'
   | BaseFormComponentType;
@@ -177,6 +179,7 @@ async function initComponentAdapter() {
     Switch,
     Textarea: withDefaultPlaceholder(Textarea, 'input'),
     TimePicker,
+    TimeRangePicker,
     TreeSelect: withDefaultPlaceholder(TreeSelect, 'select'),
     Upload,
   };

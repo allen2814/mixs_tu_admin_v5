@@ -152,6 +152,9 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       componentProps: {
         accept: ['.xlsx'],
         filed: 'content',
+        params: {
+          storage_mode: '1',
+        },
         path: '/system/uploadFile',
         service: true,
       },

@@ -48,6 +48,6 @@ export async function getCoverColorApi(url: string) {
 /**
  * 上传文件
  */
-export async function uploadFileApi(params: any, path: string) {
-  return requestClient.upload(path, params);
+export async function uploadFileApi(data: any, path: string) {
+  return requestClient.upload(path, data);
 }

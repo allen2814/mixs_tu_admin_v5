@@ -63,7 +63,10 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       component: markRaw(UploadFile),
       componentProps: {
         accept: ['.xlsx'],
-        filed: 'content',
+        filed: 'content_file',
+        params: {
+          storage_mode: '1',
+        },
         path: '/system/uploadFile',
         service: true,
       },
@@ -74,7 +77,7 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
         triggerFields: ['type'],
       },
       disabledOnChangeListener: false,
-      fieldName: 'content',
+      fieldName: 'content_file',
       label: '评论内容',
       rules: 'required',
     },
