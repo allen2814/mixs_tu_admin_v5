@@ -764,7 +764,7 @@ setupVbenVxeTable({
                   },
                   type: 'link',
                 },
-                `id：${row?.stat?.social_topic_id}`,
+                `id：${row?.stat?.social_topic_id || row?.social_topic_id}`,
               ),
               h(
                 'div',
