@@ -113,11 +113,11 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         options: [
           {
             label: 'push',
-            value: 1,
+            value: 2,
           },
           {
             label: '站内信',
-            value: 2,
+            value: 1,
           },
         ],
       },
