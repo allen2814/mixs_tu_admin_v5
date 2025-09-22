@@ -52,6 +52,7 @@
     "@wangeditor/editor-for-vue": "5.1.12",
     "ali-oss": "^6.22.0",
     "ant-design-vue": "catalog:",
+    "cropperjs": "~1.6.0",
     "dayjs": "catalog:",
     "js-cookie": "^3.0.5",
     "lodash-es": "^4.17.21",

@@ -46,7 +46,6 @@ const [BaseForm, { setValues }] = useVbenForm({
         path: '/album/cv/import',
         service: true,
       },
-
       fieldName: 'file',
       label: '文件',
     },
