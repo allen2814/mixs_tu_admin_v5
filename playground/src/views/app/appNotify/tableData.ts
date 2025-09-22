@@ -1,10 +1,4 @@
-import type { AppNotifyInfo } from './typings';
-
 import type { VxeGridProps } from '#/adapter/vxe-table';
-
-import { h } from 'vue';
-
-import dayjs from 'dayjs';
 
 import { renderTag } from '#/views/common/tag';
 
@@ -14,58 +8,89 @@ export const columns: VxeGridProps['columns'] = [
     title: '标题',
   },
   {
-    field: 'message_content',
+    field: 'content',
     title: '内容',
   },
   {
-    field: 'status',
+    field: 'send_type',
+    formatter: ({ row }) => {
+      return row.send_type === 'now' ? '立即发送' : '定时发送';
+    },
+    title: '发送类型',
+  },
+  {
+    field: 'send_time',
+    title: '定时发送时间',
+  },
+  {
+    field: 'send_channel',
+    formatter: ({ row }) => {
+      return row.send_channel === 1 ? '站内信' : 'push';
+    },
+    title: '发送渠道',
+  },
+  {
+    field: 'expire_time',
+    title: '定时下架时间',
+  },
+  {
+    field: 'message_type',
+    formatter: ({ row }) => {
+      return row.message_type === 'system' ? '系统通知' : '用户通知';
+    },
     slots: {
-      default: ({ row: { cron_time, status } }: { row: AppNotifyInfo }) => {
+      default: ({ row }) => {
         const colorMap = {
-          0: '#cd5e3c',
-          1: '#38b48b',
-          3: '#e60033',
-          8: '#dccb18',
+          album_player: '#38b48b',
+          h5: '#cd5e3c',
+          home: '#dccb18',
+          novel_details: '#e60033',
+          work_detail: '#dccb18',
         };
         const textMap = {
-          0: '草稿',
-          1: '已发送',
-          3: '发送失败',
-          8: '定时发送',
+          album_player: '播放页',
+          h5: 'H5页面',
+          home: '首页',
+          novel_details: '小说阅读页',
+          work_detail: '剧集详情',
         };
-        return h('div', {}, [
-          renderTag(status, textMap, colorMap),
-          status === 8
-            ? h('div', {}, dayjs.unix(cron_time).format('YYYY-MM-DD HH:mm:ss'))
-            : null,
-        ]);
+        return renderTag(row.message_type, textMap, colorMap);
       },
     },
-    title: '状态',
-  },
-  {
-    field: 'view_count',
-    title: '发送人数',
-  },
-  {
-    field: 'receiver_count',
-    title: '送达人数',
-  },
-  {
-    field: 'click_count',
-    title: '点击人数',
-  },
-  {
-    field: 'created_at',
-    title: '创建时间',
-  },
-  {
-    field: 'updated_at',
-    title: '更新时间',
+    title: '消息类型',
   },
   {
     field: 'action',
     slots: { default: 'action' },
     title: '操作',
+  },
+];
+
+export const treeColumns: VxeGridProps['columns'] = [
+  {
+    field: 'channel_id',
+    formatter: ({ row }) => {
+      return row.channel_id === 1 ? '站内信' : 'push';
+    },
+    title: '类型',
+  },
+  {
+    field: 'is_all_user',
+    formatter: ({ row }) => {
+      return row.is_all_user === 1 ? '是' : '否';
+    },
+    title: '是否全部用户',
+  },
+  {
+    field: 'total_user_count',
+    title: '预估接收用户数',
+  },
+  {
+    field: 'success_count',
+    title: '成功发送用户数',
+  },
+  {
+    field: 'fail_count',
+    title: '失败发送用户数',
   },
 ];

@@ -6,7 +6,7 @@ interface AppNotifyInfo {
   is_subscription?: number;
   jump_url: string;
   message_content: string;
-  message_type: number;
+  message_type: number | number[];
   receiver_count: number;
   status: number;
   system_messages_id: number;
@@ -15,12 +15,4 @@ interface AppNotifyInfo {
   view_count: number;
 }
 
-interface AppNotifyFormData extends AppNotifyInfo {
-  id?: number;
-  rules?: {
-    is_read?: number;
-    is_subscription?: number;
-  };
-}
-
-export type { AppNotifyFormData, AppNotifyInfo };
+export type { AppNotifyInfo };

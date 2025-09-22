@@ -81,6 +81,7 @@ export const createDateRangePickerProps = (
         defaultRange?: keyof typeof dateRangesConfig;
         maxDays?: number;
         placeholder?: string[];
+        showTime?: boolean;
       } = 190,
 ) => {
   // 处理参数：支持数字或对象
@@ -89,7 +90,7 @@ export const createDateRangePickerProps = (
       ? { maxDays: options }
       : { maxDays: 190, ...options };
 
-  const { defaultRange, maxDays, placeholder } = config;
+  const { defaultRange, maxDays, placeholder, showTime } = config;
 
   return {
     // 限制最大日期跨度为指定天数
@@ -107,7 +108,9 @@ export const createDateRangePickerProps = (
       }
       return false;
     },
-    format: 'YYYY-MM-DD',
+    format: showTime ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD',
+    // 确保日期对象正确序列化
+    getPopupContainer: (trigger: any) => trigger.parentNode,
     // 添加日期跨度验证
     onChange: (dates: any, _dateStrings: string[]) => {
       if (dates && dates.length === 2) {
@@ -121,9 +124,15 @@ export const createDateRangePickerProps = (
       return true;
     },
     ranges: dateRanges,
-    valueFormat: 'YYYY-MM-DD',
+    valueFormat: showTime ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD',
     // 如果有默认范围，设置默认值
-    ...(defaultRange && { defaultValue: getDateRange(defaultRange) }),
+    ...(defaultRange && {
+      defaultValue: getDateRange(defaultRange)?.map((date) =>
+        showTime
+          ? date.format('YYYY-MM-DD HH:mm:ss')
+          : date.format('YYYY-MM-DD'),
+      ),
+    }),
     // 如果有占位符，设置占位符
     ...(placeholder && { placeholder }),
   };

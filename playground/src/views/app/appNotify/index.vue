@@ -5,18 +5,19 @@ import type { AppNotifyInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  deleteAppNotifyApi,
   getAppNotifyListApi,
+  putDownAppNotifyApi,
   refreshAppNotifyApi,
 } from '#/api';
 
+import ExtraTypeDrawer from './component/drawer.vue';
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
@@ -30,11 +31,12 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<AppNotifyInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getAppNotifyListApi({
-          orderBy: ['updated_at', 'system_messages_id'],
+          orderBy: ['updated_at', 'id'],
           orderType: ['desc', 'desc'],
           page: page.currentPage,
           pageSize: page.pageSize,
@@ -50,9 +52,11 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
-const openModal = () => {
+const openModal = (row?: AppNotifyInfo) => {
   modalApi.setData({
+    isUpdate: !!row,
     reload: query,
+    row,
   });
   modalApi.open();
 };
@@ -64,66 +68,110 @@ const refreshNotify = async (item: AppNotifyInfo) => {
   }
   query();
 };
-const deleteNotify = async (item: AppNotifyInfo) => {
-  const dele = await deleteAppNotifyApi({ ids: item?.system_messages_id });
-  if (dele) {
-    message.success('删除成功');
+const putDownNotify = async (item: AppNotifyInfo) => {
+  const putDown = await putDownAppNotifyApi(item?.id);
+  if (putDown) {
+    message.success('下架成功');
   } else {
     message.warning({
-      content: '删除失败',
+      content: '下架失败',
     });
   }
   query();
+};
+
+const [Drawer, drawerApi] = useVbenDrawer({
+  connectedComponent: ExtraTypeDrawer,
+});
+const openDrawer = (row: AppNotifyInfo) => {
+  drawerApi.setData({
+    reload: query,
+    row,
+  });
+  drawerApi.open();
 };
 </script>
 
 <template>
   <div class="p-2">
-    <Card title="系统通知">
-      <template #extra>
-        <Button
-          type="primary"
-          @click="openModal()"
-          v-access:code="['app:notify:save']"
-        >
-          创建通知
-        </Button>
-      </template>
+    <Page auto-content-height>
       <Grid>
-        <template #action="{ row }">
+        <template #toolbar-tools>
           <Button
-            key="list-app-notify-refresh"
-            class="anticon"
-            type="link"
-            @click="refreshNotify(row)"
-            :disabled="
-              !(dayjs().diff(row.updated_at, 'day') <= 5 && row.status === 1)
-            "
-            v-access:code="['app:notify:update']"
+            type="primary"
+            @click="openModal()"
+            v-access:code="['app:notify:save']"
           >
-            更新数据
+            创建通知
           </Button>
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteNotify(row)"
-          >
+        </template>
+        <template #action="{ row }">
+          <div>
             <Button
-              key="list-app-notify-delete"
+              key="list-app-notify-refresh"
               class="anticon"
               type="link"
-              danger
-              v-access:code="['app:notify:delete']"
+              @click="openDrawer(row)"
             >
-              删除
+              类型
             </Button>
-          </Popconfirm>
+            <Button
+              key="list-app-notify-refresh"
+              class="anticon"
+              type="link"
+              @click="openModal(row)"
+            >
+              查看通知
+            </Button>
+            <Button
+              key="list-app-notify-refresh"
+              class="anticon"
+              type="link"
+              @click="refreshNotify(row)"
+              :disabled="
+                !(dayjs().diff(row.updated_at, 'day') <= 5 && row.status === 1)
+              "
+              v-access:code="['app:notify:update']"
+            >
+              更新数据
+            </Button>
+          </div>
+          <div>
+            <Popconfirm
+              v-if="row.online_status === 'online'"
+              cancel-text="取消"
+              ok-text="确认"
+              @cancel="() => {}"
+              @confirm="putDownNotify(row)"
+              v-access:code="['app:notify:offline']"
+            >
+              <template #title>
+                <div>
+                  <div>是否确认下架此条站内信？</div>
+                  <span style="margin-top: 4px; color: #ff4d4f">
+                    <span class="ml-1">下架后无法恢复</span>
+                  </span>
+                  <span style="margin-top: 4px">，确认吗？ </span>
+                </div>
+              </template>
+              <Button
+                key="list-app-notify-putDown"
+                class="anticon"
+                type="link"
+                danger
+              >
+                下架
+              </Button>
+            </Popconfirm>
+            <Button v-else class="anticon" type="link" disabled>
+              已下架
+            </Button>
+          </div>
         </template>
       </Grid>
-    </Card>
+    </Page>
     <Modal />
+    <Drawer />
   </div>
 </template>
 

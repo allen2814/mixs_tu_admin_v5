@@ -1,12 +1,11 @@
 <script lang="ts" setup>
-import type { AppNotifyFormData } from '../typings';
-
 import type { AlbumInfo, AlbumSound } from '#/views/album/albumAlbum/typings';
 import type { StoryInfo } from '#/views/story/storyStory/typings';
 
-import { h, ref } from 'vue';
+import { h, markRaw, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenModal, z } from '@vben/common-ui';
+import { triggerDownload } from '@vben/utils';
 
 import { useDebounceFn } from '@vueuse/core';
 import { message, Spin } from 'ant-design-vue';
@@ -19,8 +18,10 @@ import {
   getAlbumSoundListApi,
   getAppNotifyUserNumberApi,
   getStoryListApi,
-  pushAppNotifyApi,
+  postAppNotifyUserNumberApi,
+  testAppNotifyApi,
 } from '#/api';
+import UploadFile from '#/views/common/upload/uploadFile.vue';
 
 const data = ref<any>({});
 const fetching = ref(false);
@@ -66,16 +67,16 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         options: [
           {
             label: '立即发送',
-            value: 1,
+            value: 'now',
           },
           {
             label: '定时发送',
-            value: 8,
+            value: 'cron',
           },
         ],
       },
-      defaultValue: 1,
-      fieldName: 'status',
+      defaultValue: 'now',
+      fieldName: 'send_type',
       label: '发送状态',
       rules: 'required',
     },
@@ -97,13 +98,75 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show(values) {
-          return values.status === 8;
+          return values.send_type === 'cron';
         },
-        triggerFields: ['status'],
+        triggerFields: ['send_type'],
       },
       fieldName: 'cron_time',
       label: '发送时间',
       rules: 'required',
+    },
+    {
+      component: 'CheckboxGroup',
+      componentProps: {
+        options: [
+          {
+            label: 'push',
+            value: 1,
+          },
+          {
+            label: '站内信',
+            value: 2,
+          },
+        ],
+      },
+      defaultValue: [1],
+      fieldName: 'send_channel',
+      label: '发送形式',
+      rules: 'required',
+    },
+    {
+      component: 'DatePicker',
+      componentProps: () => {
+        const currentValue = dayjs().add(1, 'hour').format('HH:mm');
+        return {
+          disabledDate: (current: Dayjs) => {
+            return current && current < dayjs().startOf('hour');
+          },
+          showNow: false,
+          showTime: {
+            defaultValue: dayjs(currentValue, 'HH:mm'),
+            format: 'HH:mm',
+          },
+          valueFormat: 'YYYY-MM-DD HH:mm',
+        };
+      },
+      dependencies: {
+        show(values) {
+          return (
+            Array.isArray(values.send_channel) &&
+            values.send_channel.includes(2)
+          );
+        },
+        triggerFields: ['send_channel'],
+      },
+      fieldName: 'expire_time',
+      label: '站内信下架时间',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      dependencies: {
+        show(values) {
+          return (
+            Array.isArray(values.send_channel) &&
+            values.send_channel.includes(2)
+          );
+        },
+        triggerFields: ['send_channel'],
+      },
+      fieldName: 'message_type_time_help',
+      label: '',
     },
     {
       component: 'Divider',
@@ -131,13 +194,34 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
               label: '小说详情页',
               value: 'novel_details',
             },
+            {
+              label: 'H5',
+              value: 'h5',
+            },
           ],
         };
       },
       defaultValue: 'home',
-      fieldName: 'path',
+      fieldName: 'message_type',
       label: '跳转页面',
       rules: 'required',
+    },
+    {
+      component: 'Input',
+      dependencies: {
+        show(values) {
+          return values.message_type === 'h5';
+        },
+        triggerFields: ['message_type'],
+      },
+      fieldName: 'h5_url',
+      label: '链接',
+      rules: z
+        .string()
+        .nonempty('请输入H5 URL')
+        .refine((value) => /^(?:http|https):\/\/[^ "]+$/.test(value), {
+          message: '请输入正确的H5 URL',
+        }),
     },
     {
       component: 'ApiSelect',
@@ -167,9 +251,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show(values) {
-          return values.path === 'work_detail';
+          return values.message_type === 'work_detail';
         },
-        triggerFields: ['path'],
+        triggerFields: ['message_type'],
       },
       fieldName: 'work_detail_id',
       label: '剧集',
@@ -208,9 +292,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show(values) {
-          return values.path === 'album_player';
+          return values.message_type === 'album_player';
         },
-        triggerFields: ['path'],
+        triggerFields: ['message_type'],
       },
       fieldName: 'album_id',
       label: '剧集',
@@ -248,9 +332,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show(values) {
-          return values.path === 'album_player' && values.album_id;
+          return values.message_type === 'album_player' && values.album_id;
         },
-        triggerFields: ['path', 'album_id'],
+        triggerFields: ['message_type', 'album_id'],
       },
       fieldName: 'sound_id',
       label: '章节',
@@ -289,9 +373,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show(values) {
-          return values.path === 'novel_details';
+          return values.message_type === 'novel_details';
         },
-        triggerFields: ['path'],
+        triggerFields: ['message_type'],
       },
       fieldName: 'novel_id',
       label: '小说',
@@ -321,9 +405,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
               value: 'user',
             },
             {
-              disabled: formModel.path === 'home',
+              disabled: formModel.message_type === 'home',
               label: '条件用户',
               value: 'condition',
+            },
+            {
+              label: '列表上传',
+              value: 'file',
             },
           ],
         };
@@ -395,13 +483,78 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
+      component: 'Input',
+      dependencies: {
+        show(values) {
+          return values.receiver_type === 'file';
+        },
+        triggerFields: ['receiver_type'],
+      },
+      fieldName: 'download_button',
+      label: '下载模板文件',
+    },
+    {
+      component: markRaw(UploadFile),
+      componentProps: {
+        accept: ['.xlsx'],
+        path: '/system/uploadFile',
+        service: true,
+      },
+      dependencies: {
+        show(values) {
+          return values.receiver_type === 'file';
+        },
+        triggerFields: ['receiver_type'],
+      },
+      disabledOnChangeListener: false,
+      fieldName: 'file',
+      label: '文件',
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        if (!formModel.file) {
+          return {
+            afterFetch: () => {
+              return [];
+            },
+            disabled: true,
+          };
+        }
+        return {
+          afterFetch: (data: { count: number }) => {
+            setValues({ user_number_list: data?.count });
+            return [{ label: data?.count, value: data?.count }];
+          },
+          api: postAppNotifyUserNumberApi,
+          disabled: true,
+          filterOption: false,
+          immediate: false,
+          notFoundContent: fetching.value ? undefined : null,
+          params: {
+            file: formModel.file,
+          },
+        };
+      },
+      defaultValue: 0,
+      dependencies: {
+        show(values) {
+          return values.receiver_type === 'file' && values.file;
+        },
+        triggerFields: ['receiver_type', 'file'],
+      },
+      fieldName: 'user_number_list',
+      label: '预估接收用户数',
+    },
+    {
       component: 'ApiSelect',
       componentProps: (formModel: Partial<Record<string, any>>) => {
         if (
           (!formModel.album_id &&
             !formModel.novel_id &&
             !formModel.work_detail_id) ||
-          formModel.path === 'home' ||
+          formModel.message_type === 'home' ||
           !formModel.is_read ||
           !formModel.is_subscription ||
           formModel.receiver_type !== 'condition'
@@ -415,7 +568,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         }
         return {
           afterFetch: (data: { count: number }) => {
-            return [{ label: data?.count, value: 1 }];
+            setValues({ user_number: data?.count });
+            return [{ label: data?.count, value: data?.count }];
           },
           api: getAppNotifyUserNumberApi,
           disabled: true,
@@ -423,7 +577,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           immediate: false,
           notFoundContent: fetching.value ? undefined : null,
           params: {
-            path: formModel.path,
+            path: formModel.message_type,
             path_id:
               formModel.work_detail_id ||
               formModel.album_id ||
@@ -436,17 +590,22 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           showSearch: true,
         };
       },
-      defaultValue: 1,
+      defaultValue: 0,
       dependencies: {
         show(values) {
           return (
             values.is_read &&
             values.is_subscription &&
             values.receiver_type === 'condition' &&
-            values.path !== 'home'
+            values.message_type !== 'home'
           );
         },
-        triggerFields: ['is_read', 'is_subscription', 'receiver_type', 'path'],
+        triggerFields: [
+          'is_read',
+          'is_subscription',
+          'receiver_type',
+          'message_type',
+        ],
       },
       fieldName: 'user_number',
       label: '预估接收用户数',
@@ -466,7 +625,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         triggerFields: ['receiver_type'],
       },
-      fieldName: 'receiver_ids',
+      fieldName: 'user_ids',
       label: '用户ID',
       rules: 'required',
     },
@@ -486,6 +645,55 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   wrapperClass: 'grid-cols-1',
 });
 
+const params = (value: any, isTest: boolean) => {
+  let message_user_params = {} as any;
+  switch (value.receiver_type) {
+    case 'all': {
+      message_user_params = {
+        receiver_type: value.receiver_type,
+        type_value: undefined,
+      };
+      break;
+    }
+    case 'condition': {
+      message_user_params = {
+        receiver_type: value.receiver_type,
+        type_value: {
+          is_read: value.is_read,
+          is_subscription: value.is_subscription,
+        },
+      };
+      break;
+    }
+    case 'file': {
+      message_user_params = {
+        receiver_type: value.receiver_type,
+        type_value: value.file,
+      };
+      break;
+    }
+    case 'user': {
+      message_user_params = {
+        receiver_type: value.receiver_type,
+        type_value: value.user_ids,
+      };
+      break;
+    }
+  }
+  if (isTest) {
+    message_user_params.receiver_type = 'user';
+    message_user_params.type_value = value.test_uid;
+    value.is_dev = isTest;
+  }
+  return {
+    ...value,
+    message_type_params: {
+      ...value,
+    },
+    message_user_params,
+  } as any;
+};
+
 async function handleTest(e: string) {
   try {
     const uIds = e;
@@ -495,21 +703,11 @@ async function handleTest(e: string) {
     }
     const isValid = await validate();
     if (isValid.valid) {
-      const value = (await getValues()) as AppNotifyFormData;
+      const value = (await getValues()) as any;
       try {
         loadingTest.value = true;
-        const data = {
-          ...value,
-          is_test: true,
-          receiver_type: undefined,
-          rules: {
-            is_read: value.is_read,
-            is_subscription: value.is_subscription,
-          },
-          uid: uIds,
-        } as unknown as AppNotifyFormData;
-        await pushAppNotifyApi(data, true);
-        await pushAppNotifyApi(data, false);
+        const data = params(value, true);
+        await testAppNotifyApi(data);
         message.success('推送成功');
       } catch (error) {
         console.error(error);
@@ -529,13 +727,10 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = (await getValues()) as AppNotifyFormData;
-      formData.rules = {
-        is_read: formData.is_read,
-        is_subscription: formData.is_subscription,
-      };
+      const formData = (await getValues()) as any;
+      const data = params(formData, false);
       try {
-        await createAppNotifyApi(formData);
+        await createAppNotifyApi(data);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -549,15 +744,38 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      setValues({
-        ...init.row,
-      });
+      if (init.isUpdate) {
+        setValues({
+          ...init.row,
+          ...init.row.message_user_params,
+          ...init.row.message_type_params,
+        });
+      }
     }
   },
 });
+
+const downloadFile = () => {
+  triggerDownload(
+    'http://rabbit-u.oss-cn-hangzhou.aliyuncs.com/common/example.xlsx',
+    '模板文件.xlsx',
+    100,
+  );
+};
 </script>
 <template>
   <Modal destroy-on-close title="创建通知" class="w-1/3">
-    <BaseForm class="mt-2" />
+    <BaseForm class="mt-2">
+      <template #message_type_time_help>
+        <div class="text-sm text-gray-500" @click="downloadFile">
+          注意：站内信会发布至APP内用户【消息-官方通知】，下架后消失
+        </div>
+      </template>
+      <template #download_button>
+        <a class="cursor-pointer text-blue-500" @click="downloadFile">
+          下载模板文件
+        </a>
+      </template>
+    </BaseForm>
   </Modal>
 </template>
