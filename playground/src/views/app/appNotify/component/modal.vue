@@ -28,6 +28,7 @@ const fetching = ref(false);
 const album_id = ref<string>('');
 const novel_id = ref<string>('');
 const loadingTest = ref(false);
+const isUpdate = ref(false);
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -744,6 +745,8 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
+      isUpdate.value = !!init.isUpdate;
+      modalApi.setState({ showConfirmButton: !isUpdate.value });
       if (init.isUpdate) {
         setValues({
           ...init.row,
@@ -753,6 +756,7 @@ const [Modal, modalApi] = useVbenModal({
       }
     }
   },
+  showConfirmButton: true,
 });
 
 const downloadFile = () => {
