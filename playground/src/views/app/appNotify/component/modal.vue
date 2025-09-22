@@ -146,7 +146,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         show(values) {
           return (
             Array.isArray(values.send_channel) &&
-            values.send_channel.includes(2)
+            values.send_channel.includes(1)
           );
         },
         triggerFields: ['send_channel'],
@@ -161,7 +161,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         show(values) {
           return (
             Array.isArray(values.send_channel) &&
-            values.send_channel.includes(2)
+            values.send_channel.includes(1)
           );
         },
         triggerFields: ['send_channel'],
