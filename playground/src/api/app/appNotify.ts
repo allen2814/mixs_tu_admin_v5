@@ -15,7 +15,7 @@ interface PushAppNotifyParams extends AppNotifyFormData {
  * 获取系统通知列表
  */
 export async function getAppNotifyListApi(params: BaseListApiParams) {
-  return requestClient.get<AppNotifyInfo[]>('/app/message/index', {
+  return requestClient.get<AppNotifyInfo[]>('/app/message/list', {
     params,
   });
 }
@@ -24,14 +24,14 @@ export async function getAppNotifyListApi(params: BaseListApiParams) {
  * 创建系统通知
  */
 export async function createAppNotifyApi(params: AppNotifyFormData) {
-  return requestClient.post(`/app/message/save`, params);
+  return requestClient.post(`/behavior/app/message`, params);
 }
 
 /**
- * 删除系统通知
+ * 下架系统通知
  */
-export async function deleteAppNotifyApi(data: { ids: number }) {
-  return requestClient.delete('/app/message/delete', { data });
+export async function putDownAppNotifyApi(ids: number) {
+  return requestClient.put(`/app/message/offline/${ids}`);
 }
 
 /**
@@ -42,7 +42,7 @@ export async function refreshAppNotifyApi(ids: number) {
 }
 
 /**
- * 获取系统通知用户数量
+ * 获取系统通知用户数量-条件用户
  */
 export async function getAppNotifyUserNumberApi(params: {
   path: string;
@@ -56,12 +56,15 @@ export async function getAppNotifyUserNumberApi(params: {
 }
 
 /**
+ * 获取系统通知用户数量-用户列表
+ */
+export async function postAppNotifyUserNumberApi(params: { file: string }) {
+  return requestClient.post('/app/message/usersByFile', params);
+}
+
+/**
  * 测试发送系统通知
  */
-export async function pushAppNotifyApi(
-  data: PushAppNotifyParams,
-  is_dev: boolean,
-) {
-  const params = { ...data, is_dev };
-  return requestClient.post('/app/message/push', params);
+export async function testAppNotifyApi(params: PushAppNotifyParams) {
+  return requestClient.post('/behavior/app/message/send', params);
 }
