@@ -84,17 +84,17 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'DatePicker',
       componentProps: () => {
-        const currentValue = dayjs().add(1, 'hour').format('HH:mm');
+        const currentValue = dayjs().add(1, 'hour').format('HH:mm:ss');
         return {
           disabledDate: (current: Dayjs) => {
             return current && current < dayjs().startOf('hour');
           },
           showNow: false,
           showTime: {
-            defaultValue: dayjs(currentValue, 'HH:mm'),
-            format: 'HH:mm',
+            defaultValue: dayjs(currentValue, 'HH:mm:ss'),
+            format: 'HH:mm:ss',
           },
-          valueFormat: 'YYYY-MM-DD HH:mm',
+          valueFormat: 'YYYY-MM-DD HH:mm:ss',
         };
       },
       dependencies: {
@@ -103,7 +103,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         triggerFields: ['send_type'],
       },
-      fieldName: 'cron_time',
+      fieldName: 'send_time',
       label: '发送时间',
       rules: 'required',
     },
@@ -129,17 +129,17 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'DatePicker',
       componentProps: () => {
-        const currentValue = dayjs().add(1, 'hour').format('HH:mm');
+        const currentValue = dayjs().add(1, 'hour').format('HH:mm:ss');
         return {
           disabledDate: (current: Dayjs) => {
             return current && current < dayjs().startOf('hour');
           },
           showNow: false,
           showTime: {
-            defaultValue: dayjs(currentValue, 'HH:mm'),
-            format: 'HH:mm',
+            defaultValue: dayjs(currentValue, 'HH:mm:ss'),
+            format: 'HH:mm:ss',
           },
-          valueFormat: 'YYYY-MM-DD HH:mm',
+          valueFormat: 'YYYY-MM-DD HH:mm:ss',
         };
       },
       dependencies: {
