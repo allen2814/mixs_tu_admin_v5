@@ -121,7 +121,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           },
         ],
       },
-      defaultValue: [1],
+      defaultValue: [2],
       fieldName: 'send_channel',
       label: '发送形式',
       rules: 'required',
