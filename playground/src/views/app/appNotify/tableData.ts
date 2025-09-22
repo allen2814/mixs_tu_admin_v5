@@ -25,7 +25,17 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'send_channel',
     formatter: ({ row }) => {
-      return row.send_channel === 1 ? '站内信' : 'push';
+      const arr = row.channels?.map((item: any) => item.channel_id);
+      if (arr.includes(1) && arr.includes(2)) {
+        return '站内信,push';
+      }
+      if (arr.includes(1)) {
+        return '站内信';
+      }
+      if (arr.includes(2)) {
+        return 'push';
+      }
+      return '';
     },
     title: '发送渠道',
   },
