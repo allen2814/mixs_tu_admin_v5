@@ -58,7 +58,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         maxlength: 100,
         showCount: true,
       },
-      fieldName: 'alert',
+      fieldName: 'content',
       label: '内容',
       rules: 'required',
     },
