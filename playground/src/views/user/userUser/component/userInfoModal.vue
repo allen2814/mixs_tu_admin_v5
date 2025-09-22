@@ -9,6 +9,7 @@ import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createUserUserApi, updateUserUserApi } from '#/api';
+import Cropper from '#/components/Cropper/index.vue';
 
 const data = ref<any>({});
 
@@ -62,7 +63,7 @@ const schema = computed(() => {
     },
     {
       component: 'Input',
-      fieldName: 'info.avatar',
+      fieldName: 'avatar',
       label: '头像',
     },
   ];
@@ -132,7 +133,11 @@ const titleMap = computed(() => {
 });
 </script>
 <template>
-  <Modal destroy-on-close :title="titleMap">
-    <BaseForm class="mt-2" />
+  <Modal destroy-on-close :title="titleMap" class="w-1/2">
+    <BaseForm class="mt-2">
+      <template #avatar>
+        <Cropper />
+      </template>
+    </BaseForm>
   </Modal>
 </template>
