@@ -520,7 +520,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             afterFetch: () => {
               return [];
             },
-            disabled: true,®
+            disabled: true,
           };
         }
         return {
