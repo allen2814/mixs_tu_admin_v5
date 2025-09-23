@@ -1,52 +1,34 @@
 <script lang="ts" setup>
-import type { Dayjs } from 'dayjs';
+import type { AlbumInfo, AlbumSound } from '#/views/album/albumAlbum/typings';
+import type { StoryInfo } from '#/views/story/storyStory/typings';
 
-import type { AlbumSound, AlbumSoundFormData } from '../typings';
+import { h, markRaw, ref } from 'vue';
 
-import { computed, markRaw, ref } from 'vue';
+import { useVbenModal, z } from '@vben/common-ui';
+import { triggerDownload } from '@vben/utils';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useDebounceFn } from '@vueuse/core';
+import { message, Spin } from 'ant-design-vue';
+import dayjs, { Dayjs } from 'dayjs';
 
-import { message } from 'ant-design-vue';
-import dayjs from 'dayjs';
-
-import { useVbenForm, z } from '#/adapter/form';
+import { useVbenForm } from '#/adapter/form';
 import {
-  createAlbumSoundApi,
-  getCoverColorApi,
-  updateAlbumSoundApi,
+  createAppNotifyApi,
+  getAlbumListApi,
+  getAlbumSoundListApi,
+  getAppNotifyUserNumberApi,
+  getStoryListApi,
+  postAppNotifyUserNumberApi,
+  testAppNotifyApi,
 } from '#/api';
-import {
-  extractRgbValues,
-  formatRgbString,
-} from '#/views/common/colorpicker/utils';
-import { urlHash } from '#/views/common/regx';
-import { formatDuration } from '#/views/common/upload/upload-utils';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
-import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
-
-const fileImageList = computed(() => {
-  const { row } = data.value;
-  return row?.info?.cover ? [{ url: row?.info?.cover }] : [];
-});
-
-const isUpdate = computed(() => {
-  return data.value.isUpdate;
-});
-
-const fileUrlList = computed(() => {
-  const { row = {} } = data.value;
-  return row?.info?.url ? [{ url: row?.info?.url }] : [];
-});
-
-const fileLrcList = computed(() => {
-  const { row } = data.value;
-  return row?.info?.lrc_url
-    ? [{ name: urlHash(row?.info?.lrc_url).filename, url: row?.info?.lrc_url }]
-    : [];
-});
+const fetching = ref(false);
+const album_id = ref<string>('');
+const novel_id = ref<string>('');
+const loadingTest = ref(false);
+const isUpdate = ref(false);
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -59,388 +41,697 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'Input',
       componentProps: {
-        allowClear: true,
+        maxlength: 32,
+        showCount: true,
       },
-      fieldName: 'name',
-      label: '简洁名称',
+      fieldName: 'title',
+      label: '标题',
+      rules: 'required',
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        autosize: {
+          maxRows: 8,
+          minRows: 4,
+        },
+        maxlength: 100,
+        showCount: true,
+      },
+      fieldName: 'content',
+      label: '内容',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          {
+            label: '立即发送',
+            value: 'now',
+          },
+          {
+            label: '定时发送',
+            value: 'cron',
+          },
+        ],
+      },
+      defaultValue: 'now',
+      fieldName: 'send_type',
+      label: '发送状态',
+      rules: 'required',
+    },
+    {
+      component: 'DatePicker',
+      componentProps: () => {
+        const currentValue = dayjs().add(1, 'hour').format('HH:mm:ss');
+        return {
+          disabledDate: (current: Dayjs) => {
+            return current && current < dayjs().startOf('hour');
+          },
+          showNow: false,
+          showTime: {
+            defaultValue: dayjs(currentValue, 'HH:mm:ss'),
+            format: 'HH:mm:ss',
+          },
+          valueFormat: 'YYYY-MM-DD HH:mm:ss',
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.send_type === 'cron';
+        },
+        triggerFields: ['send_type'],
+      },
+      fieldName: 'send_time',
+      label: '发送时间',
+      rules: 'required',
+    },
+    {
+      component: 'CheckboxGroup',
+      componentProps: {
+        options: [
+          {
+            label: 'push',
+            value: 2,
+          },
+          {
+            label: '站内信',
+            value: 1,
+          },
+        ],
+      },
+      defaultValue: [2],
+      fieldName: 'send_channel',
+      label: '发送形式',
+      rules: 'required',
+    },
+    {
+      component: 'DatePicker',
+      componentProps: () => {
+        const currentValue = dayjs().add(1, 'hour').format('HH:mm:ss');
+        return {
+          disabledDate: (current: Dayjs) => {
+            return current && current < dayjs().startOf('hour');
+          },
+          showNow: false,
+          showTime: {
+            defaultValue: dayjs(currentValue, 'HH:mm:ss'),
+            format: 'HH:mm:ss',
+          },
+          valueFormat: 'YYYY-MM-DD HH:mm:ss',
+        };
+      },
+      dependencies: {
+        show(values) {
+          return (
+            Array.isArray(values.send_channel) &&
+            values.send_channel.includes(1)
+          );
+        },
+        triggerFields: ['send_channel'],
+      },
+      fieldName: 'expire_time',
+      label: '站内信下架时间',
       rules: 'required',
     },
     {
       component: 'Input',
-      componentProps: {
-        allowClear: true,
-      },
-      fieldName: 'full_name',
-      label: '完整名称',
-      rules: 'required',
-    },
-    {
-      component: markRaw(UploadImage),
-      componentProps: {
-        aspectRatio: '1/1',
-        filed: 'cover',
-        fileList: fileImageList,
-        onChange: async (res: string) => {
-          try {
-            const color = await getCoverColorApi(res);
-            const rgbColor = formatRgbString(color.rgb);
-            setValues({
-              cover: res,
-              cover_color: rgbColor,
-            });
-          } catch {
-            message.error('获取封面颜色失败');
-          }
-        },
-        path: 'manage/album/sound/cover',
-        size: 5,
-        title: '标准图，正方形，尺寸为：1：1',
-      },
-      disabledOnChangeListener: false,
-      fieldName: 'cover',
-      label: '封面',
-      rules: 'required',
-    },
-    {
-      component: 'ColorPicker',
-      disabledOnChangeListener: false,
-      fieldName: 'cover_color',
-      label: '颜色',
-      rules: 'required',
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          { label: '音频', value: 1 },
-          { label: '视频', value: 2 },
-        ],
-      },
-      defaultValue: 1,
-      fieldName: 'sound_type',
-      label: '文件类型',
-      rules: 'required',
-    },
-    {
-      component: markRaw(UploadFile),
-      componentProps: {
-        accept: ['audio/*'],
-        filed: 'url',
-        fileList: fileUrlList,
-        isUpdate,
-        onChange: (info: any) => formatDuration(info, setValues, 'url'),
-        path: 'manage/album/sound/url',
-      },
       dependencies: {
-        show: (e: Partial<AlbumSound>) => {
-          return e.sound_type === 1;
+        show(values) {
+          return (
+            Array.isArray(values.send_channel) &&
+            values.send_channel.includes(1)
+          );
         },
-        triggerFields: ['sound_type'],
+        triggerFields: ['send_channel'],
       },
-      disabledOnChangeListener: false,
+      fieldName: 'message_type_time_help',
+      label: '',
+    },
+    {
+      component: 'Divider',
+      fieldName: 'divider',
+      label: '跳转页面信息',
+    },
+    {
+      component: 'Select',
+      componentProps: () => {
+        return {
+          options: [
+            {
+              label: '首页',
+              value: 'home',
+            },
+            {
+              label: '剧集详情页',
+              value: 'work_detail',
+            },
+            {
+              label: '播放页',
+              value: 'album_player',
+            },
+            {
+              label: '小说详情页',
+              value: 'novel_details',
+            },
+            {
+              label: 'H5',
+              value: 'h5',
+            },
+          ],
+        };
+      },
+      defaultValue: 'home',
+      fieldName: 'message_type',
+      label: '跳转页面',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      dependencies: {
+        show(values) {
+          return values.message_type === 'h5';
+        },
+        triggerFields: ['message_type'],
+      },
       fieldName: 'url',
-      label: '音频文件',
+      label: '链接',
+      rules: z
+        .string()
+        .nonempty('请输入H5 URL')
+        .refine((value) => /^(?:http|https):\/\/[^ "]+$/.test(value), {
+          message: '请输入正确的H5 URL',
+        }),
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: `${item?.info?.name}${item?.info?.series_name}`,
+              value: item?.info?.album_id,
+            }));
+          },
+          allowClear: true,
+          api: getAlbumListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            album_id.value = '';
+          }, 500),
+          onSearch: useDebounceFn((value: string) => {
+            album_id.value = value;
+          }, 500),
+          params: {
+            keyword: album_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.message_type === 'work_detail';
+        },
+        triggerFields: ['message_type'],
+      },
+      fieldName: 'work_detail_id',
+      label: '剧集',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
       rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: AlbumInfo[] }) => {
+            return data.items?.map((item: AlbumInfo) => ({
+              label: `${item?.info?.name}${item?.info?.series_name}`,
+              value: item?.info?.album_id,
+            }));
+          },
+          allowClear: true,
+          api: getAlbumListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            album_id.value = '';
+          }, 500),
+          onSearch: useDebounceFn((value: string) => {
+            album_id.value = value;
+          }, 500),
+          params: {
+            keyword: album_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.message_type === 'album_player';
+        },
+        triggerFields: ['message_type'],
+      },
+      fieldName: 'album_id',
+      label: '剧集',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        if (!formModel.album_id) {
+          return {
+            afterFetch: () => {
+              return [];
+            },
+          };
+        }
+        return {
+          afterFetch: (data: AlbumSound[]) => {
+            return data.map((item: AlbumSound) => ({
+              label: item.info?.name,
+              value: item.info?.album_sound_id,
+            }));
+          },
+          api: getAlbumSoundListApi,
+          filterOption: false,
+          immediate: false,
+          notFoundContent: fetching.value ? undefined : null,
+          params: { album_id: formModel.album_id },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.message_type === 'album_player' && values.album_id;
+        },
+        triggerFields: ['message_type', 'album_id'],
+      },
+      fieldName: 'sound_id',
+      label: '章节',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: StoryInfo[] }) => {
+            return data.items?.map((item: StoryInfo) => ({
+              label: item?.title,
+              value: item?.user_story_id,
+            }));
+          },
+          allowClear: true,
+          api: getStoryListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            novel_id.value = '';
+          }, 500),
+          onSearch: useDebounceFn((value: string) => {
+            novel_id.value = value;
+          }, 500),
+          params: {
+            search_key: novel_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.message_type === 'novel_details';
+        },
+        triggerFields: ['message_type'],
+      },
+      fieldName: 'novel_id',
+      label: '小说',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'Divider',
+      fieldName: 'divider',
+      label: '接收用户信息',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        return {
+          options: [
+            {
+              label: '全部用户',
+              value: 'all',
+            },
+            {
+              label: '指定用户',
+              value: 'user',
+            },
+            {
+              disabled: formModel.message_type === 'home',
+              label: '条件用户',
+              value: 'condition',
+            },
+            {
+              label: '列表上传',
+              value: 'file',
+            },
+          ],
+        };
+      },
+      defaultValue: 'all',
+      fieldName: 'receiver_type',
+      label: '接收用户群',
+      labelWidth: 120,
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: () => {
+        return {
+          options: [
+            {
+              label: '不限制',
+              value: '0',
+            },
+            {
+              label: '是',
+              value: 1,
+            },
+            {
+              label: '否',
+              value: 2,
+            },
+          ],
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.receiver_type === 'condition';
+        },
+        triggerFields: ['receiver_type'],
+      },
+      fieldName: 'is_subscription',
+      label: '是否收藏',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: () => {
+        return {
+          options: [
+            {
+              label: '不限制',
+              value: '0',
+            },
+            {
+              label: '是',
+              value: 1,
+            },
+            {
+              label: '否',
+              value: 2,
+            },
+          ],
+        };
+      },
+      dependencies: {
+        show(values) {
+          return values.receiver_type === 'condition';
+        },
+        triggerFields: ['receiver_type'],
+      },
+      fieldName: 'is_read',
+      label: '是否收听',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      dependencies: {
+        show(values) {
+          return values.receiver_type === 'file';
+        },
+        triggerFields: ['receiver_type'],
+      },
+      fieldName: 'download_button',
+      label: '下载模板文件',
     },
     {
       component: markRaw(UploadFile),
       componentProps: {
-        accept: ['video/*'],
-        filed: 'video_url',
-        fileList: fileUrlList,
-        isUpdate,
-        onChange: (info: any) => formatDuration(info, setValues, 'video_url'),
-        path: 'manage/album/sound/video_url',
+        filed: 'file',
+        accept: ['.xlsx'],
+        path: '/app/notify/file',
       },
       dependencies: {
-        show: (e: Partial<AlbumSound>) => {
-          return e.sound_type === 2;
+        show(values) {
+          return values.receiver_type === 'file';
         },
-        triggerFields: ['sound_type'],
+        triggerFields: ['receiver_type'],
       },
       disabledOnChangeListener: false,
-      fieldName: 'video_url',
-      label: '视频文件',
+      fieldName: 'file',
+      label: '文件',
       rules: 'required',
     },
     {
-      component: markRaw(UploadFile),
-      componentProps: {
-        accept: ['.lrc'],
-        filed: 'lrc_url',
-        fileList: fileLrcList,
-        isUpdate,
-        path: 'manage/album/sound/lrc_url',
-      },
-      disabledOnChangeListener: false,
-      fieldName: 'lrc_url',
-      label: '字幕文件',
-    },
-    {
-      component: 'TimePicker',
-      componentProps: {
-        allowClear: false,
-        showNow: false,
-        valueFormat: 'HH:mm:ss',
-      },
-      dependencies: {
-        disabled(e: Partial<AlbumSound>) {
-          return !!e.duration;
-        },
-        triggerFields: ['duration'],
-      },
-      fieldName: 'duration',
-      label: '时长',
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      defaultValue: 1,
-      fieldName: 'sort_order',
-      label: '排序',
-      rules: 'required',
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '否',
-            value: 0,
-          },
-          {
-            label: '是',
-            value: 1,
-          },
-        ],
-      },
-      defaultValue: 0,
-      fieldName: 'is_free',
-      label: '是否收费',
-      rules: 'required',
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          { label: 'VIP', value: 1 },
-          { label: 'SVIP', value: 2 },
-        ],
-      },
-      defaultValue: 1,
-      dependencies: {
-        show: (e: Partial<AlbumSound>) => {
-          return e.is_free === 1;
-        },
-        triggerFields: ['is_free'],
-      },
-      fieldName: 'vip_type',
-      label: '会员类型',
-      rules: 'required',
-    },
-    {
-      component: 'DatePicker',
-      componentProps: () => {
-        const currentValue = dayjs().add(1, 'hour').format('HH:mm');
+      component: 'ApiSelect',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        if (!formModel.file) {
+          return {
+            afterFetch: () => {
+              return [];
+            },
+            disabled: true,
+          };
+        }
         return {
-          disabledDate: (current: Dayjs) => {
-            return current && current < dayjs().startOf('day');
+          afterFetch: (data: { count: number }) => {
+            setValues({ user_number_list: data?.count });
+            return [{ label: data?.count, value: data?.count }];
           },
-          showNow: false,
-          showTime: {
-            defaultValue: dayjs(currentValue, 'HH:mm'),
-            format: 'HH:mm',
+          api: postAppNotifyUserNumberApi,
+          disabled: true,
+          filterOption: false,
+          immediate: false,
+          notFoundContent: fetching.value ? undefined : null,
+          params: {
+            file: formModel.file,
           },
-          valueFormat: 'YYYY-MM-DD HH:mm',
         };
       },
-      dependencies: {
-        show: (e: Partial<AlbumSound>) => {
-          return e.vip_type === 2;
-        },
-        triggerFields: ['vip_type'],
-      },
-      fieldName: 'svip_expiration',
-      label: 'SVIP截止时间',
-      rules: z.string({ required_error: '请选择SVIP截止时间' }).refine(
-        (value) => {
-          return dayjs(value).isAfter(dayjs());
-        },
-        {
-          message: '时间必须大于当前时间',
-        },
-      ),
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-      },
       defaultValue: 0,
       dependencies: {
-        show: (e: Partial<AlbumSound>) => {
-          return e.is_free === 1;
+        show(values) {
+          return values.receiver_type === 'file' && values.file;
         },
-        triggerFields: ['is_free'],
+        triggerFields: ['receiver_type', 'file'],
       },
-      fieldName: 'free_duration',
-      label: '免费时长',
-      rules: 'required',
+      fieldName: 'user_number_list',
+      label: '预估接收用户数',
     },
     {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '花絮',
-            value: 0,
-          },
-          {
-            label: '正剧',
-            value: 1,
-          },
-        ],
-      },
-      defaultValue: 0,
-      fieldName: 'type_id',
-      label: '音频类型',
-      rules: 'required',
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '待发布',
-            value: 0,
-          },
-          {
-            label: '发布',
-            value: 1,
-          },
-          {
-            label: '定时发布',
-            value: 2,
-          },
-        ],
-      },
-      defaultValue: 0,
-      fieldName: 'status',
-      label: '状态',
-      rules: 'required',
-    },
-    {
-      component: 'DatePicker',
-      componentProps: () => {
-        const currentValue = dayjs().add(1, 'hour').format('HH:mm');
+      component: 'ApiSelect',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        if (
+          (!formModel.album_id &&
+            !formModel.novel_id &&
+            !formModel.work_detail_id) ||
+          formModel.message_type === 'home' ||
+          !formModel.is_read ||
+          !formModel.is_subscription ||
+          formModel.receiver_type !== 'condition'
+        ) {
+          return {
+            afterFetch: () => {
+              return [];
+            },
+            disabled: true,
+          };
+        }
         return {
-          disabledDate: (current: Dayjs) => {
-            return current && current < dayjs().startOf('day');
+          afterFetch: (data: { count: number }) => {
+            setValues({ user_number: data?.count });
+            return [{ label: data?.count, value: data?.count }];
           },
-          showNow: false,
-          showTime: {
-            defaultValue: dayjs(currentValue, 'HH:mm'),
-            format: 'HH:mm',
+          api: getAppNotifyUserNumberApi,
+          disabled: true,
+          filterOption: false,
+          immediate: false,
+          notFoundContent: fetching.value ? undefined : null,
+          params: {
+            path: formModel.message_type,
+            path_id:
+              formModel.work_detail_id ||
+              formModel.album_id ||
+              formModel.novel_id,
+            rules: {
+              is_read: formModel.is_read,
+              is_subscription: formModel.is_subscription,
+            },
           },
-          valueFormat: 'YYYY-MM-DD HH:mm',
+          showSearch: true,
         };
       },
+      defaultValue: 0,
       dependencies: {
-        show: (e: Partial<AlbumSound>) => {
-          return e.status === 2;
+        show(values) {
+          return (
+            values.is_read &&
+            values.is_subscription &&
+            values.receiver_type === 'condition' &&
+            values.message_type !== 'home'
+          );
         },
-        triggerFields: ['status'],
-      },
-      fieldName: 'cron_rule',
-      label: '发布时间',
-      rules: z.string({ required_error: '请选择发布时间' }).refine(
-        (value) => {
-          return dayjs(value).isAfter(dayjs());
-        },
-        {
-          message: '时间必须大于当前时间',
-        },
-      ),
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '禁止',
-            value: 0,
-          },
-          {
-            label: '允许',
-            value: 1,
-          },
+        triggerFields: [
+          'is_read',
+          'is_subscription',
+          'receiver_type',
+          'message_type',
         ],
       },
-      defaultValue: 0,
-      fieldName: 'is_download',
-      label: '可否下载',
+      fieldName: 'user_number',
+      label: '预估接收用户数',
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        autosize: {
+          maxRows: 8,
+          minRows: 4,
+        },
+        placeholder: '请输入用户ID，多个用户ID用英文逗号分隔,最多1000个',
+      },
+      dependencies: {
+        show(values) {
+          return values.receiver_type === 'user';
+        },
+        triggerFields: ['receiver_type'],
+      },
+      fieldName: 'user_ids',
+      label: '用户ID',
       rules: 'required',
+    },
+    {
+      component: 'InputSearch',
+      componentProps: {
+        enterButton: '发送测试',
+        loading: loadingTest.value,
+        onSearch: useDebounceFn((e) => handleTest(e),3000),
+        placeholder: '最多发送5个用户,用户ID用英文逗号分隔',
+      },
+      fieldName: 'test_uid',
+      label: '测试用户ID',
     },
   ],
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
 
-const [
-  IntroBaseForm,
-  { getValues: getIntroValues, setValues: setIntroValues },
-] = useVbenForm({
-  commonConfig: {
-    componentProps: {
-      class: 'w-full',
+const params = (value: any, isTest: boolean) => {
+  let message_user_params = {} as any;
+  switch (value.receiver_type) {
+    case 'all': {
+      message_user_params = {
+        receiver_type: value.receiver_type,
+        type_value: undefined,
+      };
+      break;
+    }
+    case 'condition': {
+      message_user_params = {
+        receiver_type: value.receiver_type,
+        type_value: {
+          is_read: value.is_read,
+          is_subscription: value.is_subscription,
+        },
+      };
+      break;
+    }
+    case 'file': {
+      message_user_params = {
+        receiver_type: value.receiver_type,
+        type_value: value.file,
+      };
+      break;
+    }
+    case 'user': {
+      message_user_params = {
+        receiver_type: value.receiver_type,
+        type_value: value.user_ids,
+      };
+      break;
+    }
+  }
+  if (isTest) {
+    message_user_params.receiver_type = 'user';
+    message_user_params.type_value = value.test_uid;
+    value.is_dev = isTest;
+  }
+  return {
+    ...value,
+    message_type_params: {
+      ...value,
     },
-  },
-  layout: 'horizontal',
-  schema: [
-    {
-      component: 'Textarea',
-      componentProps: {
-        allowClear: true,
-        autoSize: { maxRows: 28, minRows: 25 },
-        showCount: true,
-      },
-      fieldName: 'intro',
-      label: '简介',
-    },
-  ],
-  showDefaultActions: false,
-  wrapperClass: 'grid-cols-1',
-});
+    message_user_params,
+  } as any;
+};
+
+async function handleTest(e: string) {
+  try {
+    const uIds = e;
+    if (!uIds) {
+      message.error('请输入测试用户ID');
+      return;
+    }
+    const isValid = await validate();
+    if (isValid.valid) {
+      const value = (await getValues()) as any;
+      try {
+        loadingTest.value = true;
+        const data = params(value, true);
+        await testAppNotifyApi(data);
+        message.success('推送成功');
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  } finally {
+    loadingTest.value = false;
+  }
+}
+
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
   onCancel() {
     data.value.reload?.();
     modalApi.close();
   },
-  onConfirm: async () => {
+  onConfirm: async useDebounceFn(() => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = await getValues();
-      const introData = await getIntroValues();
+      const formData = (await getValues()) as any;
+      const data = params(formData, false);
       try {
-        const color = extractRgbValues(formData.cover_color);
-        formData.cover_color = color;
-        const params = {
-          ...formData,
-          album_id: data.value?.album_id,
-          album_sound_id: data.value?.row?.album_sound_id,
-          cron: { rule: formData.cron_rule },
-          info: {
-            ...formData,
-            intro: introData.intro,
-          },
-        } as unknown as AlbumSoundFormData;
-        if (formData.sound_type === 2) {
-          params.info.url = formData.video_url;
-        }
-        await (isUpdate.value
-          ? updateAlbumSoundApi(params, data.value?.row?.album_sound_id)
-          : createAlbumSoundApi(params));
+        await createAppNotifyApi(data);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -449,56 +740,46 @@ const [Modal, modalApi] = useVbenModal({
         data.value.reload?.();
       }
     }
-  },
+  }, 3000),
   onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      const color = formatRgbString(init.row?.info?.cover_color);
-      const values = {
-        ...init.row?.info,
-        ...init.row,
-        cover_color: color,
-        cron_rule: init.row?.cron?.rule,
-      };
+      isUpdate.value = !!init.isUpdate;
+      modalApi.setState({ showConfirmButton: !isUpdate.value });
       if (init.isUpdate) {
         setValues({
-          ...values,
-          ...(init.row?.sound_type === 2
-            ? { video_url: init.row?.info?.url }
-            : {}),
-        });
-        setIntroValues({
-          intro: init.row?.info?.intro,
+          ...init.row,
+          ...init.row.message_user_params,
+          ...init.row.message_type_params,
         });
       }
     }
   },
+  showConfirmButton: true,
 });
 
-const titleMap = computed(() => {
-  const { isUpdate } = data.value;
-  return isUpdate ? '编辑音频' : '创建音频';
-});
-const updatePureColor = (newColor: string) => {
-  setValues({ cover_color: newColor });
+const downloadFile = () => {
+  triggerDownload(
+    'http://rabbit-u.oss-cn-hangzhou.aliyuncs.com/common/example.xlsx',
+    '模板文件.xlsx',
+    100,
+  );
 };
 </script>
 <template>
-  <Modal destroy-on-close :title="titleMap" class="w-[60%]">
-    <div class="flex">
-      <BaseForm class="mt-2 w-[40%]">
-        <template #cover_color="slotProps">
-          <color-picker
-            v-model:pure-color="slotProps.modelValue"
-            picker-type="chrome"
-            format="rgb"
-            :debounce="200"
-            @update:pure-color="updatePureColor"
-          />
-        </template>
-      </BaseForm>
-      <IntroBaseForm class="mt-2 w-[60%]" />
-    </div>
+  <Modal destroy-on-close title="创建通知" class="w-1/3">
+    <BaseForm class="mt-2">
+      <template #message_type_time_help>
+        <div class="text-sm text-gray-500" @click="downloadFile">
+          注意：站内信会发布至APP内用户【消息-官方通知】，下架后消失
+        </div>
+      </template>
+      <template #download_button>
+        <a class="cursor-pointer text-blue-500" @click="downloadFile">
+          下载模板文件
+        </a>
+      </template>
+    </BaseForm>
   </Modal>
 </template>
