@@ -50,11 +50,13 @@ export const columns = (init: () => void) =>
     },
     {
       field: 'stat.good_num',
+      sortable: true,
       title: '获赞量',
       width: '10%',
     },
     {
       field: 'stat.comment_num',
+      sortable: true,
       title: '评论量',
       width: '10%',
     },
