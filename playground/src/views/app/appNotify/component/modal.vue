@@ -215,7 +215,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         },
         triggerFields: ['message_type'],
       },
-      fieldName: 'h5_url',
+      fieldName: 'url',
       label: '链接',
       rules: z
         .string()
