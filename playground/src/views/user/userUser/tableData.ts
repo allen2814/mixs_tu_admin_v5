@@ -97,6 +97,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['user:user:recover'],
         checkedChildren: '是',
         checkedValue: 1,
         fieldValue: 'is_recover',
@@ -113,6 +114,7 @@ export const columns = (init: () => void) =>
     },
     {
       cellRender: {
+        authCode: ['user:user:lock'],
         checkedChildren: '是',
         checkedValue: -3,
         fieldValue: 'status',
