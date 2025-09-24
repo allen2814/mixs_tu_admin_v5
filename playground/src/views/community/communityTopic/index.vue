@@ -40,7 +40,7 @@ const gridOptions: VxeGridProps<CommunityTopic> = {
       query: async ({ page, sort }, formValues) => {
         formRef.value = formValues;
         return await getCommunityTopicListApi({
-          orderBy: sort.field ?? 'id',
+          orderBy: sort.field ?? 'social_topic_id',
           orderType: sort.order ?? 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
@@ -51,7 +51,7 @@ const gridOptions: VxeGridProps<CommunityTopic> = {
     sort: true,
   },
   sortConfig: {
-    defaultSort: { field: 'id', order: 'desc' },
+    defaultSort: { field: 'social_topic_id', order: 'desc' },
     remote: true,
   },
 };
