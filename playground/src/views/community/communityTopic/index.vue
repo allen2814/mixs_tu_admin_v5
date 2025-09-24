@@ -3,13 +3,14 @@ import type { CommunityTopic } from './typings';
 
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
 
 import { computed, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
 import { Button, message, Popconfirm } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteCommunityTopicApi,
   ExportCommunityTopicApi,

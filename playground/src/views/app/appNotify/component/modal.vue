@@ -497,8 +497,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadFile),
       componentProps: {
-        filed: 'file',
         accept: ['.xlsx'],
+        filed: 'file',
         path: '/app/notify/file',
       },
       dependencies: {

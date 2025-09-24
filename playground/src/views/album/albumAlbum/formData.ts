@@ -13,6 +13,15 @@ export const filterSchema = [
     label: '剧集名',
   },
   {
+    component: 'Input',
+    componentProps: {
+      allowClear: true,
+      placeholder: '请输入剧集ID',
+    },
+    fieldName: 'album_id',
+    label: '剧集ID',
+  },
+  {
     component: 'Select',
     componentProps: {
       allowClear: true,
