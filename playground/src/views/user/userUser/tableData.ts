@@ -66,10 +66,11 @@ export const columns = (init: () => void) =>
       width: '10%',
     },
     {
-      field: 'status',
+      field: '_status',
       slots: {
         default: ({ row: { status } }: { row: UserUserInfo }) => {
           const textMap = {
+            '-3': '禁言',
             '-2': '注销',
             '-1': '封禁',
             '0': '待审核',
@@ -77,6 +78,7 @@ export const columns = (init: () => void) =>
           };
 
           const colorMap = {
+            '-3': '#ff4d4f',
             '-2': '#e60033',
             '-1': '#e6b422',
             '0': '#bc64a4',
@@ -98,7 +100,7 @@ export const columns = (init: () => void) =>
         checkedChildren: '是',
         checkedValue: 1,
         fieldValue: 'is_recover',
-        id: 'album_id',
+        id: 'user_id',
         name: 'CellStatusSwitch',
         path: '/user/user/recover',
         reload: init,
@@ -107,6 +109,22 @@ export const columns = (init: () => void) =>
       },
       field: 'is_recover',
       title: '恢复昵称',
+      width: '10%',
+    },
+    {
+      cellRender: {
+        checkedChildren: '是',
+        checkedValue: -3,
+        fieldValue: 'status',
+        id: 'user_id',
+        name: 'CellStatusSwitch',
+        path: '/user/user/comment/ban',
+        reload: init,
+        unCheckedChildren: '否',
+        unCheckedValue: 1,
+      },
+      field: 'status',
+      title: '禁言',
       width: '10%',
     },
     {
