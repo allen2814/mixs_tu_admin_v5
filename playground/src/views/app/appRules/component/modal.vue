@@ -250,6 +250,11 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '赠送SVIP天数',
     },
     {
+      component: 'InputNumber',
+      fieldName: 'give_novel_vip_days',
+      label: '赠送小说VIP天数',
+    },
+    {
       component: 'Textarea',
       componentProps: {
         autosize: {
