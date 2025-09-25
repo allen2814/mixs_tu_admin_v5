@@ -23,4 +23,15 @@ export const filterSchema = [
     fieldName: 'name',
     label: '手机号',
   },
+  {
+    component: 'Select',
+    componentProps: {
+      options: [
+        { label: '正常', value: 1 },
+        { label: '禁言', value: -3 },
+      ],
+    },
+    fieldName: 'status',
+    label: '是否禁言',
+  },
 ];

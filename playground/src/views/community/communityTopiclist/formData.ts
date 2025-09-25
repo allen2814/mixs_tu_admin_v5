@@ -27,7 +27,7 @@ export const filterSchema = [
         { label: '否', value: 0 },
       ],
     },
-    fieldName: 'status',
+    fieldName: 'is_top',
     label: '是否置顶',
   },
   {
