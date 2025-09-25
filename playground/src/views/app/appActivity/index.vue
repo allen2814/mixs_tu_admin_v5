@@ -3,9 +3,9 @@ import type { AppActivityInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAppActivityApi, getAppActivityListApi } from '#/api';
@@ -15,6 +15,7 @@ import { columns } from './tableData';
 
 const gridOptions: VxeGridProps<AppActivityInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
@@ -58,17 +59,17 @@ const deleteActivity = async (item: AppActivityInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="活动位列表">
-      <template #extra>
-        <Button
-          type="primary"
-          @click="openModal()"
-          v-access:code="['featured:activity:save']"
-        >
-          创建活动位
-        </Button>
-      </template>
+    <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Button
+            type="primary"
+            @click="openModal()"
+            v-access:code="['featured:activity:save']"
+          >
+            创建活动位
+          </Button>
+        </template>
         <template #action="{ row }">
           <Button
             key="list-app-activity-update"
@@ -98,7 +99,7 @@ const deleteActivity = async (item: AppActivityInfo) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
     <Modal />
   </div>
 </template>
