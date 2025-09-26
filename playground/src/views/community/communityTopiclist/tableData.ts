@@ -46,7 +46,7 @@ export const columns: VxeGridProps['columns'] = [
           h(
             'span',
             { class: 'text-sm text-gray-500' },
-            row.sort_order === 1 ? '置顶' : '未置顶',
+            row.is_top === 1 ? '置顶' : '未置顶',
           ),
           h(
             'span',
