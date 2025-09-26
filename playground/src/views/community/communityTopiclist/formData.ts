@@ -31,7 +31,7 @@ export const filterSchema = [
     label: '是否置顶',
   },
   {
-    component: 'DatePicker',
+    component: 'RangePicker',
     componentProps: {
       format: 'YYYY-MM-DD HH:mm:ss',
       showTime: true,

@@ -40,6 +40,22 @@ export const columns: VxeGridProps['columns'] = [
   },
   {
     field: 'sort_order',
+    slots: {
+      default: ({ row }) => {
+        return h('div', { class: 'flex flex-col justify-around pl-5' }, [
+          h(
+            'span',
+            { class: 'text-sm text-gray-500' },
+            row.sort_order === 1 ? '置顶' : '未置顶',
+          ),
+          h(
+            'span',
+            { class: 'text-sm text-gray-500' },
+            `置顶排序: ${row.sort_order}`,
+          ),
+        ]);
+      },
+    },
     sortable: true,
     title: '置顶信息',
   },
