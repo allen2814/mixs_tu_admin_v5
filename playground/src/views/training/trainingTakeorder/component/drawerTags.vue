@@ -74,7 +74,7 @@ const openModal = (row?: TrainingTakeorderInfo, isUpdate?: boolean) => {
 };
 
 const deleteTags = async (item: TrainingTakeorderInfo) => {
-  const dele = await deleteTrainingTagsApi({ ids: item?.id });
+  const dele = await deleteTrainingTagsApi({ id: item?.id });
   if (dele) {
     message.success('删除成功');
   } else {
@@ -90,11 +90,7 @@ const deleteTags = async (item: TrainingTakeorderInfo) => {
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
-          <Button
-            type="primary"
-            @click="openModal(undefined, false)"
-            v-access:code="['training:takeorder:tags:save']"
-          >
+          <Button type="primary" @click="openModal(undefined, false)">
             创建标签
           </Button>
         </template>
@@ -122,7 +118,6 @@ const deleteTags = async (item: TrainingTakeorderInfo) => {
               class="anticon"
               type="link"
               danger
-              v-access:code="['training:takeorder:tags:delete']"
             >
               删除
             </Button>

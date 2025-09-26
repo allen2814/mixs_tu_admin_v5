@@ -85,9 +85,8 @@ export const tagsColumns: VxeGridProps['columns'] = [
   },
   {
     field: 'audio_url',
-    slots: {
-      default: 'audio_url',
-    },
+    formatter: ({ row }) => (row.status === 1 ? '是' : '否'),
+    title: '是否显示',
   },
   {
     field: 'action',
@@ -108,13 +107,8 @@ export const soundColumns: VxeGridProps['columns'] = [
   {
     field: 'audio_url',
     slots: {
-      default: ({ row }: { row: TrainingTakeorderInfo }) => {
-        return h(
-          'audio',
-          { key: `audio_url-${row.id}`, line: 3 },
-          row.audio_url,
-        );
-      },
+      default: 'audio_url',
     },
+    title: '音频',
   },
 ];
