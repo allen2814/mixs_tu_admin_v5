@@ -47,6 +47,17 @@ export async function refreshTokenApi() {
  */
 export async function logoutApi() {
   Cookies.remove('accessToken', { domain: 'mixs.cn' });
+  // 触发跨标签页同步
+  const syncData = {
+    timestamp: Date.now(),
+    token: null,
+    type: 'TOKEN_CHANGE',
+  };
+  localStorage.setItem('vben_token_sync', JSON.stringify(syncData));
+  setTimeout(() => {
+    localStorage.removeItem('vben_token_sync');
+  }, 100);
+
   return baseRequestClient.post('/system/logout', {
     withCredentials: true,
   });

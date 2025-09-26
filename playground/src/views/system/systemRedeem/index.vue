@@ -1,112 +1,30 @@
 <script setup lang="ts">
-import type { StorySortInfo } from './typings';
+import { ref } from 'vue';
 
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import { Card } from 'ant-design-vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import TableItem from './component/tableItem.vue';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
-
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStorySortApi, getStorySortListApi } from '#/api';
-
-import ExtraModal from './component/modal.vue';
-import { filterSchema } from './formData';
-import { columns } from './tableData';
-
-const formOptions: VbenFormProps = {
-  collapsed: false,
-  schema: filterSchema,
-  showCollapseButton: true,
-  submitOnEnter: true,
-};
-
-const gridOptions: VxeGridProps<StorySortInfo> = {
-  columns,
-  proxyConfig: {
-    ajax: {
-      query: async ({ page }, formValues) => {
-        return await getStorySortListApi({
-          orderBy: 'sort_order',
-          orderType: 'desc',
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          ...formValues,
-        });
-      },
-    },
+const key = ref('2');
+const tabList = [
+  {
+    key: '2',
+    tab: '实体卡',
   },
-};
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
-
-const [Modal, modalApi] = useVbenModal({
-  connectedComponent: ExtraModal,
-});
-
-const openModal = (isUpdate?: boolean, row?: StorySortInfo) => {
-  modalApi.setData({
-    isUpdate,
-    reload: query,
-    row,
-  });
-  modalApi.open();
-};
-
-const deleteSort = async (item: StorySortInfo) => {
-  const dele = await deleteStorySortApi({ ids: item?.id });
-  if (dele) {
-    message.success('删除成功');
-  } else {
-    message.warning({
-      content: '删除失败',
-    });
-  }
-  query();
+  {
+    key: '1',
+    tab: '虚拟卡',
+  },
+];
+const onTabChange = (value: string) => {
+  key.value = value;
 };
 </script>
 
 <template>
   <div class="p-2">
-    <Card title="用户列表">
-      <template #extra>
-        <Button type="primary" @click="openModal()"> 创建分类 </Button>
-      </template>
-      <Grid>
-        <template #action="{ row }">
-          <Button
-            key="list-system-redeem-update"
-            class="anticon"
-            type="link"
-            @click="openModal(true, row)"
-          >
-            编辑
-          </Button>
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteSort(row)"
-          >
-            <Button
-              key="list-system-redeem-delete"
-              class="anticon"
-              type="link"
-              danger
-            >
-              删除
-            </Button>
-          </Popconfirm>
-        </template>
-      </Grid>
+    <Card :tab-list="tabList" :active-tab-key="key" @tab-change="onTabChange">
+      <component :is="TableItem" :key="key" :active-key="key" />
     </Card>
-    <Modal />
   </div>
 </template>
-
-<style scoped lang="less">
-.anticon {
-  font-weight: 550;
-  font-size: 15px;
-}
-</style>

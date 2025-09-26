@@ -4,14 +4,18 @@ import type { CommunityTopic } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
 import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteCommunityTopicApi, getCommunityTopicListApi } from '#/api';
+import {
+  deleteCommunityTopicApi,
+  ExportCommunityTopicApi,
+  getCommunityTopicListApi,
+} from '#/api';
 
 import { filterSchema } from './formData';
 import { columns } from './tableData';
@@ -22,6 +26,7 @@ const formOptions: VbenFormProps = {
   showCollapseButton: true,
   submitOnEnter: true,
 };
+const formRef = ref<Record<string, any>>();
 
 const gridColumns = computed(() => {
   return columns(init);
@@ -32,14 +37,22 @@ const gridOptions: VxeGridProps<CommunityTopic> = {
   height: 'auto',
   proxyConfig: {
     ajax: {
-      query: async ({ page }, formValues) => {
+      query: async ({ page, sort }, formValues) => {
+        formRef.value = formValues;
         return await getCommunityTopicListApi({
+          orderBy: sort.field ?? 'social_topic_id',
+          orderType: sort.order ?? 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
         });
       },
     },
+    sort: true,
+  },
+  sortConfig: {
+    defaultSort: { field: 'social_topic_id', order: 'desc' },
+    remote: true,
   },
 };
 const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
@@ -59,12 +72,21 @@ const deleteTopic = async (item: CommunityTopic) => {
   }
   init();
 };
+
+async function exportData() {
+  await ExportCommunityTopicApi(formRef.value);
+}
 </script>
 
 <template>
   <div class="p-2">
     <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Button class="mr-2" type="primary" @click="exportData">
+            导出
+          </Button>
+        </template>
         <template #action="{ row }">
           <Popconfirm
             cancel-text="否"

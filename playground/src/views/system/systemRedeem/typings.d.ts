@@ -1,16 +1,14 @@
-interface StorySortInfo {
+interface SystemRedeemInfo {
   [x: string]: any;
-  intro: null | string;
+  card_type: number;
+  created_at: string;
+  end_time: string;
+  exchage_code: string;
+  money: number;
   name: string;
-  parent_id: number;
-  sort_order: number;
+  status: number;
+  updated_at: string;
+  user_card_exchange_code_id: number;
 }
 
-interface StorySortModalData {
-  [x: string]: any;
-  isUpdate: boolean | undefined;
-  reload: (params?: Record<string, any>) => Promise<void>;
-  row: AlbumSortInfo;
-}
-
-export type { StorySortInfo, StorySortModalData };
+export type { SystemRedeemInfo };

@@ -202,6 +202,20 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       suffix: '天',
     },
     {
+      component: 'Textarea',
+      componentProps: {
+        autosize: {
+          maxRows: 8,
+          minRows: 4,
+        },
+        maxlength: 50,
+        showCount: true,
+      },
+      fieldName: 'desc',
+      label: '描述',
+      rules: 'required',
+    },
+    {
       component: 'InputNumber',
       componentProps: {
         precision: 2,
@@ -236,17 +250,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '赠送SVIP天数',
     },
     {
-      component: 'Textarea',
-      componentProps: {
-        autosize: {
-          maxRows: 8,
-          minRows: 4,
-        },
-        maxlength: 50,
-        showCount: true,
-      },
-      fieldName: 'desc',
-      label: '描述',
+      component: 'InputNumber',
+      fieldName: 'give_novel_vip_days',
+      label: '赠送小说VIP天数',
     },
     {
       component: 'Textarea',

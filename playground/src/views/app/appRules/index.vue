@@ -5,7 +5,7 @@ import type { AppRulesInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
@@ -25,6 +25,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<AppRulesInfo> = {
   columns: columns(init),
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {

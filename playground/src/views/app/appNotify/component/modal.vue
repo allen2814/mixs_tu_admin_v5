@@ -498,8 +498,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: markRaw(UploadFile),
       componentProps: {
         accept: ['.xlsx'],
-        path: '/system/uploadFile',
-        service: true,
+        filed: 'file',
+        path: '/app/notify/file',
       },
       dependencies: {
         show(values) {
@@ -635,7 +635,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         enterButton: '发送测试',
         loading: loadingTest.value,
-        onSearch: handleTest,
+        onSearch: useDebounceFn((e) => handleTest(e), 3000),
         placeholder: '最多发送5个用户,用户ID用英文逗号分隔',
       },
       fieldName: 'test_uid',
@@ -725,7 +725,7 @@ const [Modal, modalApi] = useVbenModal({
     data.value.reload?.();
     modalApi.close();
   },
-  onConfirm: async () => {
+  onConfirm: useDebounceFn(async () => {
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as any;
@@ -740,7 +740,7 @@ const [Modal, modalApi] = useVbenModal({
         data.value.reload?.();
       }
     }
-  },
+  }, 3000),
   onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();

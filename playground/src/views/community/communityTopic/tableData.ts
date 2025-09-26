@@ -1,6 +1,10 @@
+import type { CommunityTopic } from './typings';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
+
+import { EllipsisText } from '@vben/common-ui';
 
 export const columns = (init: () => void) =>
   [
@@ -22,6 +26,19 @@ export const columns = (init: () => void) =>
     },
     {
       field: 'content',
+      slots: {
+        default: ({
+          row: { content, social_topic_id },
+        }: {
+          row: CommunityTopic;
+        }) => {
+          return h(
+            EllipsisText,
+            { key: `content-${social_topic_id}`, line: 3 },
+            content,
+          );
+        },
+      },
       title: '内容',
       width: '30%',
     },
@@ -50,11 +67,13 @@ export const columns = (init: () => void) =>
     },
     {
       field: 'stat.good_num',
+      sortable: true,
       title: '获赞量',
       width: '10%',
     },
     {
       field: 'stat.comment_num',
+      sortable: true,
       title: '评论量',
       width: '10%',
     },

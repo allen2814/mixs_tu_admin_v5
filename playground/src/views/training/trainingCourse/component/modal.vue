@@ -225,7 +225,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         };
       },
       fieldName: 'class_start_time',
-      label: '开始时间',
+      label: '开课时间',
       rules: 'required',
     },
     {

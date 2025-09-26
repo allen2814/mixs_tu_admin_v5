@@ -109,8 +109,6 @@ export const createDateRangePickerProps = (
       return false;
     },
     format: showTime ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD',
-    // 确保日期对象正确序列化
-    getPopupContainer: (trigger: any) => trigger.parentNode,
     // 添加日期跨度验证
     onChange: (dates: any, _dateStrings: string[]) => {
       if (dates && dates.length === 2) {

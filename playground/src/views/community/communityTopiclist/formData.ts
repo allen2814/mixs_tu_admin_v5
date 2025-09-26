@@ -31,13 +31,13 @@ export const filterSchema = [
     label: '是否置顶',
   },
   {
-    component: 'DatePicker',
+    component: 'RangePicker',
     componentProps: {
       format: 'YYYY-MM-DD HH:mm:ss',
       showTime: true,
       valueFormat: 'YYYY-MM-DD HH:mm:ss',
     },
-    fieldName: 'update_at',
+    fieldName: 'latest_post_at',
     label: '最新发帖时间',
   },
   {
@@ -50,5 +50,13 @@ export const filterSchema = [
     },
     fieldName: 'create_source',
     label: '创建来源',
+  },
+  {
+    component: 'Input',
+    componentProps: {
+      allowClear: true,
+    },
+    fieldName: 'name',
+    label: '话题',
   },
 ];

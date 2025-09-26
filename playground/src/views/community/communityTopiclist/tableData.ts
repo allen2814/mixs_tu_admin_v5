@@ -34,12 +34,29 @@ export const columns: VxeGridProps['columns'] = [
     title: '创建时间',
   },
   {
-    field: 'update_at',
+    field: 'latest_post_at',
     sortable: true,
     title: '最新发帖时间',
   },
   {
     field: 'sort_order',
+    slots: {
+      default: ({ row }) => {
+        return h('div', { class: 'flex flex-col justify-around pl-5' }, [
+          h(
+            'span',
+            { class: 'text-sm text-gray-500' },
+            row.is_top === 1 ? '置顶' : '未置顶',
+          ),
+          !!row.is_top &&
+            h(
+              'span',
+              { class: 'text-sm text-gray-500' },
+              `置顶排序: ${row.sort_order}`,
+            ),
+        ]);
+      },
+    },
     sortable: true,
     title: '置顶信息',
   },
