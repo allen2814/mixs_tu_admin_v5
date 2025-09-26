@@ -42,7 +42,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'content',
       label: '话题描述',
-      rules: 'required',
     },
     {
       component: 'Switch',
