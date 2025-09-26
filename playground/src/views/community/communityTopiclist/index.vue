@@ -30,7 +30,7 @@ const gridOptions: VxeGridProps<CommunityTopicInfo> = {
     ajax: {
       query: async ({ page, sort }, formValues) => {
         return await getCommunityTopiclistListApi({
-          orderBy: sort.field ?? 'id',
+          orderBy: sort.field === 'created_at' ? 'id' : sort.field,
           orderType: sort.order ?? 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
