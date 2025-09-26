@@ -51,4 +51,12 @@ export const filterSchema = [
     fieldName: 'create_source',
     label: '创建来源',
   },
+  {
+    component: 'Input',
+    componentProps: {
+      allowClear: true,
+    },
+    fieldName: 'name',
+    label: '话题',
+  },
 ];
