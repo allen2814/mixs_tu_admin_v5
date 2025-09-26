@@ -37,7 +37,7 @@ export const filterSchema = [
       showTime: true,
       valueFormat: 'YYYY-MM-DD HH:mm:ss',
     },
-    fieldName: 'update_at',
+    fieldName: 'latest_post_at',
     label: '最新发帖时间',
   },
   {
