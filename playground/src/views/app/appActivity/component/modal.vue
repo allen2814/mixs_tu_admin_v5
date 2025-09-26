@@ -51,8 +51,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             value: 4,
           },
           {
-            label: '广场活动位',
+            label: '接单活动位',
             value: 5,
+          },
+          {
+            label: '广场活动位',
+            value: 6,
           },
         ],
       },
