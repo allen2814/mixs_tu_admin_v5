@@ -42,7 +42,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'content',
       label: '话题描述',
-      rules: 'required',
     },
     {
       component: 'Switch',
@@ -59,7 +58,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'InputNumber',
-      defaultValue: 1,
+      componentProps: {
+        min: 2,
+      },
+      defaultValue: 2,
       dependencies: {
         show: (e: Partial<CommunityTopicInfo>) => {
           return e.is_top === 1;
