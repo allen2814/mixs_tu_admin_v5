@@ -89,11 +89,7 @@ const openDrawerSound = (row: TrainingTakeorderInfo) => {
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
-          <Button
-            type="primary"
-            @click="openModal(undefined, false)"
-            v-access:code="['training:takeorder:save']"
-          >
+          <Button type="primary" @click="openModal(undefined, false)">
             创建接单
           </Button>
         </template>

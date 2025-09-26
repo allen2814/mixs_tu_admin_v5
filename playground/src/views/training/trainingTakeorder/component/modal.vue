@@ -163,7 +163,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'created_by',
       label: '创建者',
-      rules: 'required',
     },
     {
       component: 'Input',
@@ -172,7 +171,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'updated_by',
       label: '更新者',
-      rules: 'required',
     },
   ],
   showDefaultActions: false,

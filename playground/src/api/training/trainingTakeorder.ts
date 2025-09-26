@@ -66,7 +66,7 @@ export async function updateTrainingTagsApi(params: TrainingTakeorderInfo) {
 /**
  * 删除配音任务标签
  */
-export async function deleteTrainingTagsApi(data: { ids: number }) {
+export async function deleteTrainingTagsApi(data: { id: number }) {
   return requestClient.delete(`/behavior/dubbing/tag/delete`, {
     data,
   });
