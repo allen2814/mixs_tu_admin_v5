@@ -4,19 +4,25 @@ import type { CommunityTopicComent } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { ref } from 'vue';
+
 import { Page } from '@vben/common-ui';
 
-import { Button, message } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteCommunityTopicComentApi,
   getCommunityTopicComentListApi,
+  putAllDeleteCommunityTopicComentApi,
   restoreCommunityTopicComentApi,
 } from '#/api';
 
 import { filterSchema } from './formData';
 import { columns } from './tableData';
+
+const delFormRef = ref<Record<string, any>>();
+const count = ref(0);
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -31,6 +37,7 @@ const gridOptions: VxeGridProps<CommunityTopicComent> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        delFormRef.value = formValues;
         return await getCommunityTopicComentListApi({
           page: page.currentPage,
           pageSize: page.pageSize,
@@ -65,12 +72,44 @@ const deleteTopicComment = async (item: CommunityTopicComent) => {
   }
   query();
 };
+
+const deleteAll = async (is_delete: boolean) => {
+  const dele = await putAllDeleteCommunityTopicComentApi({
+    ...delFormRef.value,
+    is_delete,
+  });
+  count.value = dele?.count;
+  if (dele && is_delete) {
+    message.success('删除成功');
+    query();
+  }
+};
 </script>
 
 <template>
   <div class="p-2">
     <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="你确认要删除所选评论吗？"
+            @cancel="() => {}"
+            @confirm="deleteAll(true)"
+            @visible-change="(visible: boolean) => visible && deleteAll(false)"
+            v-access:code="['social:topic:reply:batchdelete']"
+          >
+            <template #description>
+              <span>
+                本次删除共
+                <span class="text-red-500">{{ count || 0 }}</span>
+                条评论
+              </span>
+            </template>
+            <Button type="primary"> 一键删除 </Button>
+          </Popconfirm>
+        </template>
         <template #action="{ row }">
           <Button
             key="list-community-topic-comment-restore"

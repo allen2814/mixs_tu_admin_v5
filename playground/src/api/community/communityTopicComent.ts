@@ -30,3 +30,10 @@ export async function restoreCommunityTopicComentApi(id: number) {
 export async function deleteCommunityTopicComentApi(data: { ids: number }) {
   return requestClient.delete('/social/topic/reply/delete', { data });
 }
+
+/**
+ * 一键删除话题评论
+ */
+export async function putAllDeleteCommunityTopicComentApi(data: any) {
+  return requestClient.put('/social/topic/reply/batchDelete', data);
+}
