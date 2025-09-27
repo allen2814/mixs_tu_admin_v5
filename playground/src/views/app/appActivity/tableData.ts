@@ -18,6 +18,12 @@ export const columns: VxeGridProps['columns'] = [
         case 3: {
           return '小说活动位';
         }
+        case 5: {
+          return '接单活动位';
+        }
+        case 6: {
+          return '广场活动位';
+        }
         default: {
           return '其他';
         }
