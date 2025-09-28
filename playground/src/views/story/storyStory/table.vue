@@ -69,8 +69,8 @@ const gridOptions: VxeGridProps<StoryInfo> = {
   },
   sortConfig: {
     defaultSort: {
-      field: ['sort_order', 'user_story_id'],
-      order: ['asc', 'desc'],
+      field: '',
+      order: '',
     },
     remote: true,
   },
