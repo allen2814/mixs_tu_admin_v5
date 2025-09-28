@@ -13,6 +13,7 @@ export const columns = (init: () => void) =>
     {
       cellRender: { name: 'CellStoryInfo' },
       field: 'info',
+      fixed: 'left',
       title: '小说详情',
       width: '20%',
     },
@@ -32,7 +33,7 @@ export const columns = (init: () => void) =>
         },
       },
       title: '推荐标语',
-      width: '10%',
+      width: '20%',
     },
     {
       field: 'summary',
@@ -46,7 +47,7 @@ export const columns = (init: () => void) =>
         },
       },
       title: '简介',
-      width: '13%',
+      width: '15%',
     },
     {
       field: 'keywords',
@@ -54,6 +55,7 @@ export const columns = (init: () => void) =>
         default: 'keywords',
       },
       title: '关键词',
+      width: '15%',
     },
     {
       field: 'source',
@@ -62,6 +64,7 @@ export const columns = (init: () => void) =>
         return source?.name;
       },
       title: '来源',
+      width: '15%',
     },
     {
       field: 'preview',
@@ -81,11 +84,13 @@ export const columns = (init: () => void) =>
         },
       },
       title: '审核状态',
+      width: '15%',
     },
     {
       cellRender: { name: 'CellBasicParagraphs' },
       field: 'contract',
       title: '签约类型',
+      width: '15%',
     },
     // {
     //   cellRender: {
@@ -116,6 +121,12 @@ export const columns = (init: () => void) =>
       width: '10%',
     },
     {
+      field: 'created_at',
+      sortable: true,
+      title: '创建时间',
+      width: '15%',
+    },
+    {
       cellRender: {
         authCode: ['social:story:update', 'social:story:status'],
         checkedChildren: '上架',
@@ -130,6 +141,7 @@ export const columns = (init: () => void) =>
       },
       field: 'status',
       title: '是否上架',
+      width: '15%',
     },
     // {
     //   cellRender: {
@@ -162,11 +174,12 @@ export const columns = (init: () => void) =>
       },
       field: 'value',
       title: '仅书架',
+      width: '15%',
     },
     {
       field: 'action',
       slots: { default: 'action' },
       title: '操作',
-      width: '15%',
+      width: '20%',
     },
   ] as VxeGridProps['columns'];

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { Card } from 'ant-design-vue';
-
 import { getAlbumDistributionApi } from '#/api';
 import TableItem from '#/views/album/albumDistribution/components/tableItem.vue';
 
@@ -16,15 +14,13 @@ const auth = {
 
 <template>
   <div class="p-2">
-    <Card>
-      <TableItem
-        :filter-schema="filterSchema"
-        :api="getAlbumDistributionApi"
-        :auth="auth"
-        :spread-type="2"
-        :column="columns"
-        row-key="user_story_id"
-      />
-    </Card>
+    <TableItem
+      :filter-schema="filterSchema"
+      :api="getAlbumDistributionApi"
+      :auth="auth"
+      :spread-type="2"
+      :column="columns"
+      row-key="user_story_id"
+    />
   </div>
 </template>

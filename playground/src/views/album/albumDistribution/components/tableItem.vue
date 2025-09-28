@@ -7,7 +7,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed } from 'vue';
 
-import { useVbenDrawer } from '@vben/common-ui';
+import { Page, useVbenDrawer } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 
@@ -48,6 +48,7 @@ const columnComputed = computed(() => {
 });
 const gridOptions: VxeGridProps<AlbumDistributionInfo> = {
   columns: columnComputed.value,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -82,25 +83,27 @@ const openDrawer = (row?: AlbumDistributionInfo, is_use?: number) => {
 </script>
 
 <template>
-  <Grid>
-    <template #spread_count="{ row }">
-      <a class="text-lg text-blue-500" @click="openDrawer(row)">
-        {{ row.spread_count }}
-      </a>
-    </template>
-    <template #spread_unUse_count="{ row }">
-      <a
-        class="cursor-pointer text-lg text-blue-500"
-        @click="openDrawer(row, 2)"
-      >
-        {{ row.spread_unUse_count }}
-      </a>
-    </template>
-    <template #spread_use_count="{ row }">
-      <a class="text-lg text-blue-500" @click="openDrawer(row, 1)">
-        {{ row.spread_use_count }}
-      </a>
-    </template>
-  </Grid>
+  <Page auto-content-height>
+    <Grid>
+      <template #spread_count="{ row }">
+        <a class="text-lg text-blue-500" @click="openDrawer(row)">
+          {{ row.spread_count }}
+        </a>
+      </template>
+      <template #spread_unUse_count="{ row }">
+        <a
+          class="cursor-pointer text-lg text-blue-500"
+          @click="openDrawer(row, 2)"
+        >
+          {{ row.spread_unUse_count }}
+        </a>
+      </template>
+      <template #spread_use_count="{ row }">
+        <a class="text-lg text-blue-500" @click="openDrawer(row, 1)">
+          {{ row.spread_use_count }}
+        </a>
+      </template>
+    </Grid>
+  </Page>
   <Drawer />
 </template>
