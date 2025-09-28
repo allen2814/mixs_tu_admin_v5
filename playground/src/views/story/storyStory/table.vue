@@ -7,7 +7,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
@@ -51,12 +51,13 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<StoryInfo> = {
   columns: gridColumns.value,
+  height: 'auto',
   proxyConfig: {
     ajax: {
-      query: async ({ page }, formValues) => {
+      query: async ({ page, sort }, formValues) => {
         return await getStoryListApi({
-          orderBy: ['sort_order', 'user_story_id'],
-          orderType: ['asc', 'desc'],
+          orderBy: sort.field || ['sort_order', 'user_story_id'],
+          orderType: sort.order || ['asc', 'desc'],
           page: page.currentPage,
           pageSize: page.pageSize,
           platformType,
@@ -64,6 +65,14 @@ const gridOptions: VxeGridProps<StoryInfo> = {
         });
       },
     },
+    sort: true,
+  },
+  sortConfig: {
+    defaultSort: {
+      field: ['sort_order', 'user_story_id'],
+      order: ['asc', 'desc'],
+    },
+    remote: true,
   },
 };
 
@@ -177,142 +186,144 @@ const handleCreator = (row: any) => {
 
 <template>
   <div>
-    <Grid>
-      <template #toolbar-tools>
-        <Button
-          type="primary"
-          @click="openNotice(false, null)"
-          v-access:code="['social:story:update']"
-          v-if="platformType === '2'"
-        >
-          多用户发送消息
-        </Button>
-      </template>
-      <template #edit_num="{ row }">
-        <EditableSort
-          :access-code="['social:story:update']"
-          :id="row.user_story_id"
-          path="/social/story/update"
-          field="sort_order"
-          :query="query"
-          :row="row"
-        />
-      </template>
-      <template #keywords="{ row }">
-        <div v-if="row.keywords" class="whitespace-pre-wrap">
-          <Tag
-            v-for="(name, index) in row?.keywords?.split(',')"
-            :key="index"
-            color="#f9778e"
-            class="!mr-2 mt-1"
-          >
-            {{ name }}
-          </Tag>
-        </div>
-      </template>
-      <template #action="{ row }">
-        <div>
+    <Page auto-content-height>
+      <Grid>
+        <template #toolbar-tools>
           <Button
-            key="list-menu-edit"
-            class="anticon"
-            type="text"
+            type="primary"
+            @click="openNotice(false, null)"
             v-access:code="['social:story:update']"
-            @click="handleMenu(row)"
-          >
-            目录
-          </Button>
-          <Button
-            key="list-story-update"
-            class="anticon"
-            type="text"
-            @click="emit('openModal', true, row)"
-            v-access:code="['social:story:update']"
-          >
-            编辑
-          </Button>
-        </div>
-        <div>
-          <Button
             v-if="platformType === '2'"
-            key="list-story-review"
-            class="anticon"
-            type="text"
-            @click="openReviewModal(row)"
-            :disabled="row.review !== 3"
-            v-access:code="['social:story:review', 'social:story:update']"
           >
-            {{ row.review === 3 ? '审核' : '已审核' }}
+            多用户发送消息
           </Button>
-          <Button
-            v-if="platformType === '2'"
-            key="list-story-notice"
-            class="anticon"
-            type="text"
-            v-access:code="['social:story:update']"
-            @click="openNotice(true, row)"
+        </template>
+        <template #edit_num="{ row }">
+          <EditableSort
+            :access-code="['social:story:update']"
+            :id="row.user_story_id"
+            path="/social/story/update"
+            field="sort_order"
+            :query="query"
+            :row="row"
+          />
+        </template>
+        <template #keywords="{ row }">
+          <div v-if="row.keywords" class="whitespace-pre-wrap">
+            <Tag
+              v-for="(name, index) in row?.keywords?.split(',')"
+              :key="index"
+              color="#f9778e"
+              class="!mr-2 mt-1"
+            >
+              {{ name }}
+            </Tag>
+          </div>
+        </template>
+        <template #action="{ row }">
+          <div>
+            <Button
+              key="list-menu-edit"
+              class="anticon"
+              type="text"
+              v-access:code="['social:story:update']"
+              @click="handleMenu(row)"
+            >
+              目录
+            </Button>
+            <Button
+              key="list-story-update"
+              class="anticon"
+              type="text"
+              @click="emit('openModal', true, row)"
+              v-access:code="['social:story:update']"
+            >
+              编辑
+            </Button>
+          </div>
+          <div>
+            <Button
+              v-if="platformType === '2'"
+              key="list-story-review"
+              class="anticon"
+              type="text"
+              @click="openReviewModal(row)"
+              :disabled="row.review !== 3"
+              v-access:code="['social:story:review', 'social:story:update']"
+            >
+              {{ row.review === 3 ? '审核' : '已审核' }}
+            </Button>
+            <Button
+              v-if="platformType === '2'"
+              key="list-story-notice"
+              class="anticon"
+              type="text"
+              v-access:code="['social:story:update']"
+              @click="openNotice(true, row)"
+            >
+              发送消息
+            </Button>
+          </div>
+          <div>
+            <Button
+              key="list-story-pay"
+              class="anticon"
+              type="text"
+              @click="openPayModal(row)"
+              v-access:code="['novel:remittance:save']"
+            >
+              打款编辑
+            </Button>
+            <Button
+              key="list-story-fee"
+              class="anticon"
+              type="text"
+              @click="openFeeModal(row)"
+              v-access:code="['novel:manuscript:save']"
+            >
+              稿费编辑
+            </Button>
+          </div>
+          <div>
+            <Button
+              key="list-story-saving"
+              class="anticon"
+              type="text"
+              @click="handleSaving(row)"
+              v-access:code="['novel:manuscript:index']"
+            >
+              稿费明细
+            </Button>
+            <Button
+              key="list-story-pay"
+              class="anticon"
+              type="text"
+              @click="handleCreator(row)"
+              v-access:code="['novel:manuscript:index']"
+            >
+              前往创作者
+            </Button>
+          </div>
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="确认删除吗？"
+            @cancel="() => {}"
+            @confirm="deleteStory(row)"
           >
-            发送消息
-          </Button>
-        </div>
-        <div>
-          <Button
-            key="list-story-pay"
-            class="anticon"
-            type="text"
-            @click="openPayModal(row)"
-            v-access:code="['novel:remittance:save']"
-          >
-            打款编辑
-          </Button>
-          <Button
-            key="list-story-fee"
-            class="anticon"
-            type="text"
-            @click="openFeeModal(row)"
-            v-access:code="['novel:manuscript:save']"
-          >
-            稿费编辑
-          </Button>
-        </div>
-        <div>
-          <Button
-            key="list-story-saving"
-            class="anticon"
-            type="text"
-            @click="handleSaving(row)"
-            v-access:code="['novel:manuscript:index']"
-          >
-            稿费明细
-          </Button>
-          <Button
-            key="list-story-pay"
-            class="anticon"
-            type="text"
-            @click="handleCreator(row)"
-            v-access:code="['novel:manuscript:index']"
-          >
-            前往创作者
-          </Button>
-        </div>
-        <Popconfirm
-          cancel-text="否"
-          ok-text="是"
-          title="确认删除吗？"
-          @cancel="() => {}"
-          @confirm="deleteStory(row)"
-        >
-          <Button
-            key="list-story-delete"
-            class="anticon"
-            type="text"
-            danger
-            v-access:code="['social:story:delete']"
-          >
-            删除
-          </Button>
-        </Popconfirm>
-      </template>
-    </Grid>
+            <Button
+              key="list-story-delete"
+              class="anticon"
+              type="text"
+              danger
+              v-access:code="['social:story:delete']"
+            >
+              删除
+            </Button>
+          </Popconfirm>
+        </template>
+      </Grid>
+    </Page>
     <ReviewModal />
     <NoticeModal />
     <FeeModal />
