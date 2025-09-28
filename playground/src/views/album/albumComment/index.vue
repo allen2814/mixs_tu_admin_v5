@@ -7,9 +7,9 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { computed } from 'vue';
 
 import { useAccess } from '@vben/access';
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -43,6 +43,7 @@ const gridColumns = computed(() => {
 
 const gridOptions: VxeGridProps<AlbumCommentInfo> = {
   columns: gridColumns.value,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -117,30 +118,29 @@ const recoverComment = async (item: AlbumCommentInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="评论列表">
-      <template #extra>
-        <Button
-          type="primary"
-          @click="openModal()"
-          v-access:code="['album:comment:save']"
-        >
-          新增评论
-        </Button>
-        <Button
-          class="ml-2"
-          @click="openBatchModal()"
-          v-access:code="['album:comment:save']"
-        >
-          批量新增
-        </Button>
-      </template>
+    <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Button
+            type="primary"
+            @click="openModal()"
+            v-access:code="['album:comment:save']"
+          >
+            新增评论
+          </Button>
+          <Button
+            class="ml-2"
+            @click="openBatchModal()"
+            v-access:code="['album:comment:save']"
+          >
+            批量新增
+          </Button>
+        </template>
         <template #action="{ row }">
           <Button
             key="list-album-recover"
             class="anticon"
             type="link"
-            v-access:code="['album:comment:recover']"
             @click="recoverComment(row)"
             v-if="row.is_recover === 1"
           >
@@ -165,7 +165,7 @@ const recoverComment = async (item: AlbumCommentInfo) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
     <BatchModal />
     <Modal />
   </div>

@@ -119,7 +119,6 @@ const recoverBarrage = async (item: AlbumBarrageInfo) => {
             key="list-album-update"
             class="anticon"
             type="link"
-            v-access:code="['album:barrage:update']"
             @click="recoverBarrage(row)"
             v-if="row.original_content"
           >
