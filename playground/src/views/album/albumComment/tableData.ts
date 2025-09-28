@@ -1,5 +1,9 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { h } from 'vue';
+
+import { EllipsisText } from '@vben/common-ui';
+
 export const columns = (init: () => void) =>
   [
     {
@@ -25,11 +29,29 @@ export const columns = (init: () => void) =>
     },
     {
       field: 'content',
+      slots: {
+        default: ({ row }) => {
+          return h(
+            EllipsisText,
+            { key: `content-${row.comment_id}`, line: 3 },
+            row.content,
+          );
+        },
+      },
       title: '内容',
       width: 200,
     },
     {
       field: 'original_content',
+      slots: {
+        default: ({ row }) => {
+          return h(
+            EllipsisText,
+            { key: `original_content-${row.comment_id}`, line: 3 },
+            row.original_content,
+          );
+        },
+      },
       title: '原文',
       width: 200,
     },
