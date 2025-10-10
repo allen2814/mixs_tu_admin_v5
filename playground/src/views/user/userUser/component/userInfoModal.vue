@@ -57,7 +57,7 @@ const schema = computed(() => {
         autosize: { maxRows: 6, minRows: 4 },
         showCount: true,
       },
-      fieldName: 'sign',
+      fieldName: 'info.sign',
       label: '签名',
     },
     {
@@ -120,7 +120,6 @@ const [Modal, modalApi] = useVbenModal({
           avatar: init.row.info.avatar,
           mobile: init.row.info.mobile,
           nickname: init.row.info.nickname,
-          sign: init.row.info.sign,
         });
       }
     }
