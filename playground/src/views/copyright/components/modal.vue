@@ -37,13 +37,30 @@ const update = computed(() => {
 const schemas = computed(() => {
   return [
     {
+      component: 'RadioGroup',
+      componentProps: {
+        disabled: update.value,
+        options: [
+          { label: '广播剧', value: 1 },
+          { label: '有声书', value: 2 },
+          { label: '有声剧', value: 3 },
+          { label: '音乐', value: 4 },
+          { label: '疗愈', value: 5 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'album_type',
+      label: '作品类型',
+      rules: 'required',
+    },
+    {
       component: 'Input',
       componentProps: {
         disabled: update.value,
-        placeholder: '请输入剧集名称',
+        placeholder: '请输入作品名称',
       },
       fieldName: 'name',
-      label: '剧集名称',
+      label: '作品名称',
       rules: 'required',
     },
     {
@@ -271,7 +288,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal destroy-on-close title="版权信息填写">
+  <Modal destroy-on-close title="版权信息填写" class="w-1/3">
     <BaseForm class="mt-2" />
   </Modal>
 </template>
