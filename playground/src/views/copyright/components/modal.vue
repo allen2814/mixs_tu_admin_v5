@@ -265,7 +265,7 @@ const [Modal, modalApi] = useVbenModal({
       if (init.isUpdate) {
         setValues({
           ...init.row,
-          contract_desc: init.row?.period_year === 100 ? '0' : '1',
+          contract_desc: init.row?.period_year > 99 ? '0' : '1',
           period: init.row?.period_year
             ? [init.row.period_year, init.row.period_month]
             : [undefined, undefined],
