@@ -84,7 +84,7 @@ const del = async (item: CommunityTopicInfo) => {
           <Button
             type="primary"
             @click="openModal()"
-            v-access:code="['social:topic:save']"
+            v-access:code="['social:tag:save']"
           >
             创建话题
           </Button>
@@ -95,7 +95,7 @@ const del = async (item: CommunityTopicInfo) => {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
-            v-access:code="['social:topic:update']"
+            v-access:code="['social:tag:update']"
           >
             编辑
           </Button>
@@ -107,11 +107,11 @@ const del = async (item: CommunityTopicInfo) => {
             @confirm="del(row)"
           >
             <Button
-              key="list-community-topic-delete"
+              key="list-community-tag-delete"
               class="anticon"
               type="link"
               danger
-              v-access:code="['social:topic:delete']"
+              v-access:code="['social:tag:delete']"
             >
               删除
             </Button>
