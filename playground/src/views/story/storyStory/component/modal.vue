@@ -94,6 +94,25 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
+      component: 'Select',
+      componentProps: {
+        options: [
+          { label: '字数比例', value: 1 },
+          { label: '段落文字', value: 2 },
+          // { label: '内容章节', value: 3 },
+        ],
+      },
+      dependencies: {
+        show: (e: Partial<StoryInfo>) => {
+          return e.is_vip === 1;
+        },
+        triggerFields: ['is_vip'],
+      },
+      fieldName: 'free_type',
+      label: '截断类型',
+      rules: 'required',
+    },
+    {
       component: 'InputNumber',
       componentProps: {
         addonAfter: '%',
@@ -105,14 +124,45 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       defaultValue: 20,
       dependencies: {
         show: (e: Partial<StoryInfo>) => {
-          return e.is_vip === 1;
+          return e.free_type === 1;
         },
-        triggerFields: ['is_vip'],
+        triggerFields: ['free_type'],
       },
       fieldName: 'free_length',
       label: '免费比',
       rules: 'required',
     },
+    {
+      component: 'Textarea',
+      componentProps: {
+        allowClear: true,
+        autoSize: { maxRows: 4, minRows: 3 },
+        placeholder:
+          '请粘贴小说中的段落文字，注意避免重复，如重复取第1次出现位置截断',
+        showCount: true,
+      },
+      dependencies: {
+        show: (e: Partial<StoryInfo>) => {
+          return e.free_type === 2;
+        },
+        triggerFields: ['free_type'],
+      },
+      fieldName: 'free_text',
+      label: '截断段落',
+      rules: 'required',
+    },
+    // {
+    //   component: 'InputNumber',
+    //   componentProps: {
+    //     allowClear: true,
+    //     max: 100,
+    //     min: 1,
+    //     placeholder: '请输入章节序号数字',
+    //   },
+    //   fieldName: 'free_chapter',
+    //   label: '截断章节',
+    //   rules: 'required',
+    // },
     {
       component: 'RadioGroup',
       componentProps: {
