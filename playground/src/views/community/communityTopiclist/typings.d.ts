@@ -1,22 +1,12 @@
-interface AppActivityInfo {
-  album_id: null | number;
+interface CommunityTopiclistInfo {
+  content: string;
   created_at: string;
-  end_time: string;
   id: number;
-  image: string;
-  link_type: number;
-  link_url: string;
-  position_id: number;
+  is_top: number;
+  name: string;
+  social_topic_id: null | number;
   sort_order: number;
-  sound_id: number;
-  start_time: string;
-  status: number;
-  title: string;
   updated_at: string;
 }
 
-interface AppActivityFormData extends AppActivityInfo {
-  id: number;
-}
-
-export type { AppActivityFormData, AppActivityInfo };
+export type { CommunityTopiclistInfo };
