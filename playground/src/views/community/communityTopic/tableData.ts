@@ -79,7 +79,7 @@ export const columns = (init: () => void) =>
     },
     {
       field: 'tags',
-      title: '标签',
+      title: '话题',
       width: '10%',
     },
     {
