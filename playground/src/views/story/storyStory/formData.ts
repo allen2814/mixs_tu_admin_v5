@@ -111,4 +111,15 @@ export const filterSchema = [
     fieldName: 'is_fee_fill',
     label: '稿费',
   },
+  {
+    component: 'RangePicker',
+    componentProps: {
+      format: 'YYYY-MM-DD HH:mm:ss',
+      placeholder: ['开始日期', '结束日期'],
+      showTime: true,
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+    },
+    fieldName: 'date',
+    label: '添加日期',
+  },
 ];
