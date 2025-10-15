@@ -4,7 +4,7 @@ import type { StoryInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
@@ -12,7 +12,7 @@ import { Page, useVbenModal } from '@vben/common-ui';
 import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteStoryApi, getStoryListApi } from '#/api';
+import { deleteStoryApi, ExportStoryApi, getStoryListApi } from '#/api';
 import EditableSort from '#/views/components/editableSort.vue';
 
 import FeeExtraModal from './component/feeModal.vue';
@@ -48,6 +48,7 @@ const formOptions: VbenFormProps = {
   showCollapseButton: true,
   submitOnEnter: true,
 };
+const formRef = ref<Record<string, any>>();
 
 const gridOptions: VxeGridProps<StoryInfo> = {
   columns: gridColumns.value,
@@ -55,6 +56,7 @@ const gridOptions: VxeGridProps<StoryInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page, sort }, formValues) => {
+        formRef.value = formValues;
         return await getStoryListApi({
           orderBy: sort.field || ['sort_order', 'user_story_id'],
           orderType: sort.order || ['asc', 'desc'],
@@ -182,6 +184,10 @@ const handleCreator = (row: any) => {
     '_blank',
   );
 };
+
+async function exportData() {
+  await ExportStoryApi(formRef.value);
+}
 </script>
 
 <template>
@@ -189,6 +195,7 @@ const handleCreator = (row: any) => {
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
+          <Button class="mr-2" @click="exportData"> 导出 </Button>
           <Button
             type="primary"
             @click="openNotice(false, null)"

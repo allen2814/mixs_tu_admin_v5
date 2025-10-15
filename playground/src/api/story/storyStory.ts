@@ -2,6 +2,8 @@ import type { BaseListApiParams } from '../typings';
 
 import type { StoryInfo } from '#/views/story/storyStory/typings';
 
+import { downloadFileFromBlobPart } from '@vben/utils';
+
 import { requestClient } from '../request';
 
 interface DeleteStoryParams {
@@ -128,4 +130,24 @@ export function updateStoryFeeApi(params: any) {
  */
 export function updateStoryPayApi(params: any) {
   return requestClient.post('/novel/remittance/save', params);
+}
+
+/**
+ * 导出小说
+ */
+export function ExportStoryApi(data: any) {
+  return requestClient.post('/social/story/export', data, {
+    headers: {
+      'content-description': 'download',
+      'Content-Transfer-Encoding': 'binary',
+    },
+    responseReturn: 'raw',
+    responseType: 'blob',
+    transformResponse: (data) => {
+      downloadFileFromBlobPart({
+        fileName: '小说.xlsx',
+        source: data,
+      });
+    },
+  });
 }
