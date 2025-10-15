@@ -16,6 +16,7 @@ import { deleteStoryApi, ExportStoryApi, getStoryListApi } from '#/api';
 import EditableSort from '#/views/components/editableSort.vue';
 
 import FeeExtraModal from './component/feeModal.vue';
+import ExtraModal from './component/modal.vue';
 import NoticeExtraModal from './component/noticeModal.vue';
 import PayExtraModal from './component/payModal.vue';
 // import ExtraContentModal from './component/contentModal.vue';
@@ -25,10 +26,6 @@ import { columns } from './tableData';
 
 const { platformType } = defineProps<{
   platformType: string;
-}>();
-
-const emit = defineEmits<{
-  (e: 'openModal', isUpdate: boolean, row?: StoryInfo): void;
 }>();
 
 const router = useRouter();
@@ -120,6 +117,18 @@ const openReviewModal = (row: StoryInfo) => {
   reviewModalApi.open();
 };
 
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: ExtraModal,
+});
+const openModal = (isUpdate?: boolean, row?: StoryInfo) => {
+  modalApi.setData({
+    isUpdate,
+    reload: query,
+    row,
+  });
+  modalApi.open();
+};
+
 defineExpose({
   init,
 });
@@ -195,15 +204,24 @@ async function exportData() {
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
-          <Button class="mr-2" @click="exportData"> 导出 </Button>
-          <Button
-            type="primary"
-            @click="openNotice(false, null)"
-            v-access:code="['social:story:update']"
-            v-if="platformType === '2'"
-          >
-            多用户发送消息
-          </Button>
+          <div class="flex gap-2">
+            <Button @click="exportData"> 导出 </Button>
+            <Button
+              type="primary"
+              @click="openNotice(false, null)"
+              v-access:code="['social:story:update']"
+              v-if="platformType === '2'"
+            >
+              多用户发送消息
+            </Button>
+            <Button
+              type="primary"
+              @click="openModal()"
+              v-access:code="['social:story:save']"
+            >
+              创建小说
+            </Button>
+          </div>
         </template>
         <template #edit_num="{ row }">
           <EditableSort
@@ -242,7 +260,7 @@ async function exportData() {
               key="list-story-update"
               class="anticon"
               type="text"
-              @click="emit('openModal', true, row)"
+              @click="openModal(true, row)"
               v-access:code="['social:story:update']"
             >
               编辑
@@ -335,6 +353,7 @@ async function exportData() {
     <NoticeModal />
     <FeeModal />
     <PayModal />
+    <Modal />
   </div>
 </template>
 
