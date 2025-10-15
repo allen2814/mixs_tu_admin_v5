@@ -119,7 +119,7 @@ export const filterSchema = [
       showTime: true,
       valueFormat: 'YYYY-MM-DD HH:mm:ss',
     },
-    fieldName: 'date',
+    fieldName: 'create_at',
     label: '添加日期',
   },
 ];
