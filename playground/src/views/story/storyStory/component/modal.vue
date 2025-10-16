@@ -124,9 +124,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       defaultValue: 20,
       dependencies: {
         show: (e: Partial<StoryInfo>) => {
-          return e.free_type === 1;
+          return e.is_vip === 1 && e.free_type === 1;
         },
-        triggerFields: ['free_type'],
+        triggerFields: ['free_type', 'is_vip'],
       },
       fieldName: 'free_length',
       label: '免费比',
@@ -143,9 +143,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show: (e: Partial<StoryInfo>) => {
-          return e.free_type === 2;
+          return e.is_vip === 1 && e.free_type === 2;
         },
-        triggerFields: ['free_type'],
+        triggerFields: ['free_type', 'is_vip'],
       },
       fieldName: 'free_text',
       label: '截断段落',
