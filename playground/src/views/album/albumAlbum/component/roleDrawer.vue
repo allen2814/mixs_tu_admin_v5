@@ -57,7 +57,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 });
 const deleteRole = async (row: AlbumRoleInfo) => {
-  const res = await deleteAlbumRoleApi({ ids: row.role_id });
+  const res = await deleteAlbumRoleApi({
+    album_id: data.value.album_id,
+    role_id: row.role_id,
+  });
   if (res) {
     message.success('删除成功');
   } else {
