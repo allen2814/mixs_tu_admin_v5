@@ -163,7 +163,10 @@ export async function getAlbumRoleSelectListApi(params: AlbumRoleListParams) {
 /**
  * 删除角色组
  */
-export async function deleteAlbumRoleApi(params: { ids: number }) {
+export async function deleteAlbumRoleApi(params: {
+  album_id: number;
+  role_id: number;
+}) {
   return requestClient.delete('/album/role/album/delete', { params });
 }
 

@@ -20,7 +20,7 @@ const data = ref<any>({});
 const role_id = ref<string>('');
 const fetching = ref(false);
 
-const [BaseForm, { getValues, validate }] = useVbenForm({
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
       class: 'w-4/5',
@@ -185,6 +185,10 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
+      setValues({
+        ...init.row,
+        ...init.row.role,
+      });
     }
   },
 });
