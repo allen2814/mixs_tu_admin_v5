@@ -117,9 +117,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       fieldName: 'series',
       label: '关联剧集',
       rules: z.tuple([
-        z.number({
-          required_error: '请选择剧集',
-        }),
+        z.number().optional(),
         z
           .string({
             required_error: '请输入季数',
