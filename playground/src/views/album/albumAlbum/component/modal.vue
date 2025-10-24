@@ -256,11 +256,31 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '待发布', value: 0 },
+          { label: '上架', value: 1 },
+          { label: '定时上架', value: 2 },
+        ],
+      },
+      defaultValue: 0,
+      fieldName: 'status',
+      label: '发布',
+      rules: 'required',
+    },
+    {
       component: 'DatePicker',
       componentProps: {
         class: 'w-[180px]',
         showTime: true,
         valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      },
+      dependencies: {
+        show: (e: Partial<AlbumFormData>) => {
+          return e.status === 2;
+        },
+        triggerFields: ['status'],
       },
       fieldName: 'publish_at',
       label: '发布时间',

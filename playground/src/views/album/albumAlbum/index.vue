@@ -1,13 +1,8 @@
 <script setup lang="ts">
-import type { AlbumInfo } from './typings';
-
 import { ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Card } from 'ant-design-vue';
 
-import { Button, Card } from 'ant-design-vue';
-
-import ExtraModal from './component/modal.vue';
 import Table from './table.vue';
 
 const activeKey = ref<string>('1');
@@ -25,24 +20,6 @@ const tabList = [
     tab: '创作者',
   },
 ];
-
-const [Modal, modalApi] = useVbenModal({
-  connectedComponent: ExtraModal,
-});
-
-const reload = () => {
-  if (tableRef.value) {
-    tableRef.value.reload();
-  }
-};
-const openModal = (isUpdate?: boolean, row?: AlbumInfo) => {
-  modalApi.setData({
-    isUpdate,
-    reload,
-    row,
-  });
-  modalApi.open();
-};
 </script>
 
 <template>
@@ -52,21 +29,11 @@ const openModal = (isUpdate?: boolean, row?: AlbumInfo) => {
       :active-tab-key="activeKey"
       @tab-change="handleTabChange"
     >
-      <template #extra>
-        <Button
-          type="primary"
-          @click="openModal()"
-          v-access:code="['album:album:save']"
-        >
-          创建广播剧
-        </Button>
-      </template>
       <component
         :is="Table"
         :key="activeKey"
         :platform-type="activeKey"
         ref="tableRef"
-        @open-modal="openModal"
       />
     </Card>
     <Modal />

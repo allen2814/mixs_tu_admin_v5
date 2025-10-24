@@ -19,6 +19,7 @@ import CopyrightExtraModal from './component/copyrightModal.vue';
 import CvExtraDrawer from './component/cvDrawer.vue';
 import ExtraDrawer from './component/drawer.vue';
 import FeeExtraModal from './component/feeModal.vue';
+import ExtraModal from './component/modal.vue';
 import PayExtraModal from './component/payModal.vue';
 import ReviewExtraModal from './component/reviewModal.vue';
 import RoleExtraDrawer from './component/roleDrawer.vue';
@@ -29,10 +30,6 @@ import { columns } from './tableData';
 
 const { platformType } = defineProps<{
   platformType: string;
-}>();
-
-const emit = defineEmits<{
-  (e: 'openModal', isUpdate: boolean, row?: AlbumInfo): void;
 }>();
 
 const router = useRouter();
@@ -73,6 +70,18 @@ const gridOptions: VxeGridProps<AlbumInfo> = {
 };
 
 const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: ExtraModal,
+});
+const openModal = (isUpdate?: boolean, row?: AlbumInfo) => {
+  modalApi.setData({
+    isUpdate,
+    reload: query,
+    row,
+  });
+  modalApi.open();
+};
 
 const [SoundDrawer, soundDrawerApi] = useVbenDrawer({
   connectedComponent: ExtraDrawer,
@@ -227,6 +236,15 @@ defineExpose({
 <template>
   <div>
     <Grid>
+      <template #toolbar-tools>
+        <Button
+          type="primary"
+          @click="openModal()"
+          v-access:code="['album:album:save']"
+        >
+          创建广播剧
+        </Button>
+      </template>
       <template #cv_info="{ row }">
         <div v-if="Array.isArray(row.cv_info)" class="whitespace-pre-wrap">
           <Tag
@@ -267,7 +285,7 @@ defineExpose({
             class="anticon"
             type="text"
             v-access:code="['album:album:update']"
-            @click="emit('openModal', true, row)"
+            @click="openModal(true, row)"
           >
             编辑
           </Button>
@@ -404,6 +422,7 @@ defineExpose({
     <RoleDrawer />
     <CvDrawer />
     <SpreadDrawer />
+    <Modal />
     <TeamModal />
     <ReviewModal />
     <SpreadModal />
