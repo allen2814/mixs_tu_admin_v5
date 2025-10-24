@@ -183,12 +183,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         showNow: false,
         valueFormat: 'HH:mm:ss',
       },
-      dependencies: {
-        disabled(e: Partial<AlbumSound>) {
-          return !!e.duration;
-        },
-        triggerFields: ['duration'],
-      },
       fieldName: 'duration',
       label: '时长',
       rules: 'required',
