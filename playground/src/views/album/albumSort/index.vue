@@ -3,9 +3,9 @@ import type { AlbumSortInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumSortApi, getAlbumSortListApi } from '#/api';
@@ -15,6 +15,7 @@ import { columns } from './tableData';
 
 const gridOptions: VxeGridProps<AlbumSortInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
@@ -57,17 +58,17 @@ const deleteSort = async (item: AlbumSortInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="分类列表">
-      <template #extra>
-        <Button
-          type="primary"
-          @click="openModal()"
-          v-access:code="['album:sort:save']"
-        >
-          创建分类
-        </Button>
-      </template>
+    <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Button
+            type="primary"
+            @click="openModal()"
+            v-access:code="['album:sort:save']"
+          >
+            创建分类
+          </Button>
+        </template>
         <template #action="{ row }">
           <Button
             key="list-album-sort-update"
@@ -97,7 +98,7 @@ const deleteSort = async (item: AlbumSortInfo) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
     <Modal />
   </div>
 </template>

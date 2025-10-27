@@ -4,9 +4,9 @@ import type { AlbumGroupInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumGroupApi, getAlbumGroupListApi } from '#/api';
@@ -24,6 +24,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<AlbumGroupInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -68,17 +69,17 @@ const deleteGroup = async (item: AlbumGroupInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="团体列表">
-      <template #extra>
-        <Button
-          type="primary"
-          @click="openModal()"
-          v-access:code="['album:group:save']"
-        >
-          新增团体
-        </Button>
-      </template>
+    <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Button
+            type="primary"
+            @click="openModal()"
+            v-access:code="['album:group:save']"
+          >
+            新增团体
+          </Button>
+        </template>
         <template #action="{ row }">
           <Button
             key="list-album-group-update"
@@ -108,7 +109,7 @@ const deleteGroup = async (item: AlbumGroupInfo) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
     <Modal />
   </div>
 </template>

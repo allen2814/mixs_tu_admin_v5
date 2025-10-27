@@ -1,4 +1,10 @@
+import type { AlbumGroupInfo } from './typings';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { h } from 'vue';
+
+import { EllipsisText } from '@vben/common-ui';
 
 export const columns = [
   {
@@ -17,6 +23,10 @@ export const columns = [
   },
   {
     field: 'intro',
+    slots: {
+      default: ({ row }: { row: AlbumGroupInfo }) =>
+        h(EllipsisText, { line: 3 }, row.intro),
+    },
     title: '简介',
   },
   {
