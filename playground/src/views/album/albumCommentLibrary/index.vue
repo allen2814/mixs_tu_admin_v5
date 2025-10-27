@@ -3,9 +3,9 @@ import type { AlbumCommentLibraryInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -18,6 +18,7 @@ import { columns } from './tableData';
 
 const gridOptions: VxeGridProps<AlbumCommentLibraryInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
@@ -63,17 +64,17 @@ const deleteCommentLibrary = async (item: AlbumCommentLibraryInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="通用评论库">
-      <template #extra>
-        <Button
-          type="primary"
-          @click="openModal()"
-          v-access:code="['album:comment:library:save']"
-        >
-          新增评论
-        </Button>
-      </template>
+    <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Button
+            type="primary"
+            @click="openModal()"
+            v-access:code="['album:comment:library:save']"
+          >
+            新增评论
+          </Button>
+        </template>
         <template #action="{ row }">
           <Popconfirm
             cancel-text="否"
@@ -94,7 +95,7 @@ const deleteCommentLibrary = async (item: AlbumCommentLibraryInfo) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
     <Modal />
   </div>
 </template>

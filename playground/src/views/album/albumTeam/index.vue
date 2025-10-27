@@ -4,9 +4,9 @@ import type { AlbumTeamInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumTeamApi, getAlbumTeamListApi } from '#/api';
@@ -24,6 +24,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<AlbumTeamInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -68,17 +69,17 @@ const deleteTeam = async (item: AlbumTeamInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="制作组列表">
-      <template #extra>
-        <Button
-          type="primary"
-          @click="openModal()"
-          v-access:code="['album:team:save']"
-        >
-          新增制作组
-        </Button>
-      </template>
+    <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Button
+            type="primary"
+            @click="openModal()"
+            v-access:code="['album:team:save']"
+          >
+            新增制作组
+          </Button>
+        </template>
         <template #action="{ row }">
           <Button
             key="list-album-team-update"
@@ -108,7 +109,7 @@ const deleteTeam = async (item: AlbumTeamInfo) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
     <Modal />
   </div>
 </template>

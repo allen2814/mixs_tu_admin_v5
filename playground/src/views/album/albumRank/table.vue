@@ -3,7 +3,7 @@ import type { UnifiedSearchHotInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button, message, Popconfirm } from 'ant-design-vue';
 
@@ -17,6 +17,7 @@ const { item } = defineProps<{ item: any }>();
 
 const gridOptions: VxeGridProps<UnifiedSearchHotInfo> = {
   columns: item?.columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
@@ -70,54 +71,63 @@ const deleteAlbumRank = async (row: UnifiedSearchHotInfo) => {
   }
   query();
 };
-
-defineExpose({
-  reload: query,
-});
 </script>
 
 <template>
-  <Grid>
-    <template #edit_num="{ row }">
-      <EditableSort
-        :access-code="['album:rank:update']"
-        :id="row[item?.rowKey]"
-        :path="item?.editUrl"
-        field="sort_order"
-        :query="query"
-        :row="row"
-      />
-    </template>
-    <template #action="{ row }">
-      <Button
-        key="list-album-rank-update"
-        class="anticon"
-        type="link"
-        @click="openModal(true, row)"
-        v-access:code="['album:rank:update']"
-      >
-        编辑
-      </Button>
-      <Popconfirm
-        cancel-text="否"
-        ok-text="是"
-        title="确认删除吗？"
-        @cancel="() => {}"
-        @confirm="deleteAlbumRank(row)"
-      >
-        <Button
-          key="list-album-rank-delete"
-          class="anticon"
-          type="link"
-          danger
-          v-access:code="['album:rank:delete']"
-        >
-          删除
-        </Button>
-      </Popconfirm>
-    </template>
-  </Grid>
-  <Modal />
+  <div class="p-2">
+    <Page auto-content-height>
+      <Grid>
+        <template #toolbar-tools>
+          <Button
+            type="primary"
+            @click="openModal()"
+            v-access:code="['album:rank:save']"
+          >
+            创建
+          </Button>
+        </template>
+        <template #edit_num="{ row }">
+          <EditableSort
+            :access-code="['album:rank:update']"
+            :id="row[item?.rowKey]"
+            :path="item?.editUrl"
+            field="sort_order"
+            :query="query"
+            :row="row"
+          />
+        </template>
+        <template #action="{ row }">
+          <Button
+            key="list-album-rank-update"
+            class="anticon"
+            type="link"
+            @click="openModal(true, row)"
+            v-access:code="['album:rank:update']"
+          >
+            编辑
+          </Button>
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="确认删除吗？"
+            @cancel="() => {}"
+            @confirm="deleteAlbumRank(row)"
+          >
+            <Button
+              key="list-album-rank-delete"
+              class="anticon"
+              type="link"
+              danger
+              v-access:code="['album:rank:delete']"
+            >
+              删除
+            </Button>
+          </Popconfirm>
+        </template>
+      </Grid>
+    </Page>
+    <Modal />
+  </div>
 </template>
 
 <style scoped lang="less">

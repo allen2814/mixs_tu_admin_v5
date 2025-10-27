@@ -4,9 +4,9 @@ import type { AlbumSurgeInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -27,6 +27,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<AlbumSurgeInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -79,11 +80,11 @@ const deleteSurge = async (item: AlbumSurgeInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="飙升榜">
-      <template #extra>
-        <Button type="primary" @click="openModal()"> 创建飙升榜 </Button>
-      </template>
+    <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Button type="primary" @click="openModal()"> 创建飙升榜 </Button>
+        </template>
         <template #action="{ row }">
           <Button
             key="list-album-surge-update"
@@ -111,7 +112,7 @@ const deleteSurge = async (item: AlbumSurgeInfo) => {
           </Popconfirm>
         </template>
       </Grid>
-    </Card>
+    </Page>
     <Modal />
   </div>
 </template>

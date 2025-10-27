@@ -4,7 +4,7 @@ import type { AlbumHeatInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button, Popover } from 'ant-design-vue';
 
@@ -28,6 +28,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<AlbumHeatInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -61,30 +62,32 @@ const openModal = (isUpdate?: boolean, row?: AlbumHeatInfo) => {
 </script>
 
 <template>
-  <div>
-    <Grid>
-      <template #heatValue="{ row = {} }">
-        <Popover trigger="hover">
-          <template #content>
-            <p>初始值：{{ row.initial_value ?? '--' }}</p>
-            <p>最低值：{{ row.minimum_value ?? '--' }}</p>
-            <p>衰减系数：{{ row.decay_coefficient?.toFixed?.(4) ?? '--' }}</p>
-          </template>
-          <a class="font-medium">{{ row.heat_value?.toFixed?.(2) }}w</a>
-        </Popover>
-      </template>
-      <template #action="{ row }">
-        <Button
-          key="list-story-update"
-          class="anticon"
-          type="link"
-          @click="openModal(true, row)"
-          v-access:code="['rank:album:update']"
-        >
-          编辑热度值
-        </Button>
-      </template>
-    </Grid>
+  <div class="p-2">
+    <Page auto-content-height>
+      <Grid>
+        <template #heatValue="{ row = {} }">
+          <Popover trigger="hover">
+            <template #content>
+              <p>初始值：{{ row.initial_value ?? '--' }}</p>
+              <p>最低值：{{ row.minimum_value ?? '--' }}</p>
+              <p>衰减系数：{{ row.decay_coefficient?.toFixed?.(4) ?? '--' }}</p>
+            </template>
+            <a class="font-medium">{{ row.heat_value?.toFixed?.(2) }}w</a>
+          </Popover>
+        </template>
+        <template #action="{ row }">
+          <Button
+            key="list-story-update"
+            class="anticon"
+            type="link"
+            @click="openModal(true, row)"
+            v-access:code="['rank:album:update']"
+          >
+            编辑热度值
+          </Button>
+        </template>
+      </Grid>
+    </Page>
     <Modal />
   </div>
 </template>

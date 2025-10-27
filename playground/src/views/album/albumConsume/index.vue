@@ -5,9 +5,9 @@ import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { useAccess } from '@vben/access';
-import { useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, Card } from 'ant-design-vue';
+import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getAlbumConsumeListApi } from '#/api/album/albumConsume';
@@ -32,6 +32,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<AlbumConsumeInfo> = {
   columns,
+  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -65,18 +66,19 @@ const openModal = (isUpdate?: boolean, row?: AlbumConsumeInfo) => {
 
 <template>
   <div class="p-2">
-    <Card title="音频投喂列表">
-      <template #extra>
-        <Button
-          type="primary"
-          @click="openModal()"
-          v-access:code="['order:consume:save']"
-        >
-          批量新增
-        </Button>
-      </template>
-      <Grid />
-    </Card>
+    <Page auto-content-height>
+      <Grid>
+        <template #toolbar-tools>
+          <Button
+            type="primary"
+            @click="openModal()"
+            v-access:code="['order:consume:save']"
+          >
+            批量新增
+          </Button>
+        </template>
+      </Grid>
+    </Page>
     <Modal />
   </div>
 </template>
