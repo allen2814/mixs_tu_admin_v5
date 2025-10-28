@@ -1,3 +1,5 @@
+import { downloadFileFromBlobPart } from '@vben/utils';
+
 import { requestClient } from '../request';
 
 interface Params {
@@ -50,4 +52,24 @@ export async function getCoverColorApi(url: string) {
  */
 export async function uploadFileApi(data: any, path: string) {
   return requestClient.upload(path, data);
+}
+
+/**
+ * 导出文件
+ */
+export function ExportFileApi(data: any, fileName: string, url: string) {
+  return requestClient.post(url, data, {
+    headers: {
+      'content-description': 'download',
+      'Content-Transfer-Encoding': 'binary',
+    },
+    responseReturn: 'raw',
+    responseType: 'blob',
+    transformResponse: (data) => {
+      downloadFileFromBlobPart({
+        fileName,
+        source: data,
+      });
+    },
+  });
 }

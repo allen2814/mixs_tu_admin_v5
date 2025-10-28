@@ -13,6 +13,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteCommunityTopicComentApi,
+  ExportFileApi,
   getCommunityTopicComentListApi,
   putAllDeleteCommunityTopicComentApi,
   restoreCommunityTopicComentApi,
@@ -84,6 +85,13 @@ const deleteAll = async (is_delete: boolean) => {
     query();
   }
 };
+const exportData = async () => {
+  await ExportFileApi(
+    delFormRef.value,
+    '话题评论.xlsx',
+    '/social/topic/reply/export',
+  );
+};
 </script>
 
 <template>
@@ -91,6 +99,13 @@ const deleteAll = async (is_delete: boolean) => {
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
+          <Button
+            @click="exportData"
+            class="mr-2"
+            v-access:code="['social:topic:reply:export']"
+          >
+            导出
+          </Button>
           <Popconfirm
             cancel-text="否"
             ok-text="是"
