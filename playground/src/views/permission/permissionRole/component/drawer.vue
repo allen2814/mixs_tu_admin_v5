@@ -124,7 +124,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
 
 const [Drawer, drawerApi] = useVbenDrawer({
   onCancel() {
-    data.value.reload?.();
+    data.value?.reload?.();
     drawerApi.close();
   },
   onConfirm: async () => {
@@ -150,6 +150,14 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
   async onOpenChange(isOpen: boolean) {
     if (isOpen) {
+      // 重置所有状态
+      data.value = undefined;
+      permissionsRole.value = [];
+      currentBelong.value = API_VERSION_1;
+      selectKeysMap[API_VERSION_1] = [];
+      selectKeysMap[API_VERSION_2] = [];
+
+      // 获取新数据
       data.value = drawerApi.getData<Record<string, any>>();
       try {
         // 只获取角色权限数据，不获取菜单数据
@@ -167,6 +175,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
         console.error(error);
         setValues(data.value.row);
       }
+    } else {
+      // 关闭时清理所有状态
+      data.value = undefined;
+      permissionsRole.value = [];
+      currentBelong.value = API_VERSION_1;
+      selectKeysMap[API_VERSION_1] = [];
+      selectKeysMap[API_VERSION_2] = [];
     }
   },
 });
