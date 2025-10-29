@@ -10,8 +10,8 @@ import { getAlbumSeriesListApi } from '#/api';
 
 const emit = defineEmits(['blur', 'change']);
 
-const modelValue = defineModel<[string, string]>({
-  default: () => [undefined, undefined],
+const modelValue = defineModel<[number | string | undefined, string]>({
+  default: () => [undefined, ''],
 });
 const series = ref<SelectOption[]>([]);
 const searchKeyword = ref<string>('');
@@ -19,9 +19,11 @@ const searchKeyword = ref<string>('');
 // 防抖搜索函数，500毫秒延迟
 const debouncedSearch = useDebounceFn(async (keyword: string) => {
   try {
-    series.value = await getAlbumSeriesListApi({ keyword });
+    const result = await getAlbumSeriesListApi({ keyword });
+    series.value = Array.isArray(result) ? result : [];
   } catch (error) {
     console.error('搜索剧集失败:', error);
+    series.value = [];
   }
 }, 500);
 
@@ -32,7 +34,13 @@ function handleSearch(value: string) {
 }
 
 onMounted(async () => {
-  series.value = await getAlbumSeriesListApi({});
+  try {
+    const result = await getAlbumSeriesListApi({});
+    series.value = Array.isArray(result) ? result : [];
+  } catch (error) {
+    console.error('获取剧集列表失败:', error);
+    series.value = [];
+  }
 });
 
 function onChange() {

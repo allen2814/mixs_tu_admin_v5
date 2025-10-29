@@ -3,7 +3,7 @@ import { Select, TimePicker } from 'ant-design-vue';
 
 const emit = defineEmits(['blur', 'change']);
 
-const modelValue = defineModel<[string, string]>({
+const modelValue = defineModel<[string | undefined, string | undefined]>({
   default: () => [undefined, undefined],
 });
 const weekOption = [

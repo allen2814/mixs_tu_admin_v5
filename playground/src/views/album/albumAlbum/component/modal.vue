@@ -13,7 +13,16 @@ import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
-import { createAlbumApi, getAlbumSortListApi, updateAlbumApi } from '#/api';
+import {
+  createAlbumApi,
+  getAlbumSortListApi,
+  getCoverColorApi,
+  updateAlbumApi,
+} from '#/api';
+import {
+  extractRgbValues,
+  formatRgbString,
+} from '#/views/common/colorpicker/utils';
 import TagsFields from '#/views/common/tag/modules/tagsFields.vue';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
@@ -59,6 +68,18 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         aspectRatio: '1/1',
         filed: 'cover',
         fileList,
+        onChange: async (res: string) => {
+          try {
+            const color = await getCoverColorApi(res);
+            const rgbColor = formatRgbString(color.rgb);
+            setValues({
+              cover: res,
+              cover_color: rgbColor,
+            });
+          } catch {
+            message.error('获取封面颜色失败');
+          }
+        },
         path: 'manage/album/cover',
         size: 5,
         title: '标准图，正方形，尺寸为：1：1',
@@ -67,6 +88,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       fieldName: 'cover',
       formItemClass: 'col-span-1',
       label: '封面',
+      rules: 'required',
+    },
+    {
+      component: 'ColorPicker',
+      disabledOnChangeListener: false,
+      fieldName: 'cover_color',
+      label: '颜色',
       rules: 'required',
     },
     {
@@ -348,6 +376,8 @@ const [Modal, modalApi] = useVbenModal({
         ? formData.tags.join(',')
         : formData.tags;
       try {
+        const color = extractRgbValues(formData.cover_color);
+        formData.cover_color = color;
         const params = {
           album: { status: 0 },
           info: formData,
@@ -377,15 +407,18 @@ const [Modal, modalApi] = useVbenModal({
         series = [],
       } = init.row ?? {};
       if (init.isUpdate) {
+        const color = formatRgbString(info.cover_color);
         setValues({
           ...init.row,
           ...info,
+          cover_color: color,
           cron: cron_rule_date
             ? [cron_rule_date, cron_rule_time]
             : [undefined, undefined],
-          series: series
-            ? [series.parent_album_id, series.alias]
-            : [undefined, ''],
+          series:
+            series && typeof series === 'object' && series.parent_album_id
+              ? [series.parent_album_id, series.alias || '']
+              : [undefined, ''],
         });
       }
     }
@@ -396,9 +429,23 @@ const titleMap = computed(() => {
   const { isUpdate } = data.value;
   return isUpdate ? '编辑广播剧' : '创建广播剧';
 });
+
+const updatePureColor = (newColor: string) => {
+  setValues({ cover_color: newColor });
+};
 </script>
 <template>
   <Modal destroy-on-close :title="titleMap" class="w-[35%]">
-    <BaseForm class="mt-2" />
+    <BaseForm class="mt-2">
+      <template #cover_color="slotProps">
+        <color-picker
+          v-model:pure-color="slotProps.modelValue"
+          picker-type="chrome"
+          format="rgb"
+          :debounce="200"
+          @update:pure-color="updatePureColor"
+        />
+      </template>
+    </BaseForm>
   </Modal>
 </template>
