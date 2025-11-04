@@ -1,19 +1,25 @@
 <script lang="ts" setup>
 import type { AppActivityFormData } from '../typings';
 
-import { computed, markRaw, ref } from 'vue';
+import { computed, h, markRaw, ref } from 'vue';
 
 import { useVbenModal, z } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { useDebounceFn } from '@vueuse/core';
+import { message, Spin } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
-import { createAppActivityApi, updateAppActivityApi } from '#/api';
+import {
+  createAppActivityApi,
+  getTrainingCourseListApi,
+  updateAppActivityApi,
+} from '#/api';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
-
+const fetching = ref(false);
+const course_id = ref('');
 const fileImageList = computed(() => {
   const { row } = data.value;
   return row?.image ? [{ url: row?.image }] : [];
@@ -70,7 +76,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         options: [
           {
-            disabled: true,
+            // disabled: true,
             label: '站内',
             value: 1,
           },
@@ -83,6 +89,47 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       defaultValue: 2,
       fieldName: 'link_type',
       label: '链接类型',
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items: { id: number; title: string }[] }) => {
+            return data.items?.map((item: { id: number; title: string }) => ({
+              label: item.title,
+              value: item.id,
+            }));
+          },
+          allowClear: true,
+          api: getTrainingCourseListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            course_id.value = '';
+          }, 500),
+          onSearch: useDebounceFn((value: string) => {
+            course_id.value = value;
+          }, 500),
+          params: {
+            title: course_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show: (e: Partial<AppActivityFormData>) => {
+          return e.link_type === 1;
+        },
+        triggerFields: ['link_type'],
+      },
+      fieldName: 'course_id',
+      label: '课程',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
       rules: 'required',
     },
     {
