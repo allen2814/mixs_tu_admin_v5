@@ -54,8 +54,16 @@ interface TrainingCourseBatchInfo {
   remark: string;
   title: string;
 }
+interface TrainingCourseTeacherInfo {
+  contact_type: number; // 0=微信号, 1=微信链接
+  course_id: number;
+  id?: number;
+  wechat_link: string; // 微信链接
+  wechat_number: string; // 微信号
+}
 export type {
   TrainingCourseBatchInfo,
   TrainingCourseChapterInfo,
   TrainingCourseInfo,
+  TrainingCourseTeacherInfo,
 };
