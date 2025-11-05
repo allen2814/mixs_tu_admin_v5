@@ -293,7 +293,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         ],
       },
       defaultValue: 0,
-      fieldName: 'status',
+      fieldName: 'publish_status',
       label: '发布',
       rules: 'required',
     },
@@ -306,9 +306,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show: (e: Partial<AlbumFormData>) => {
-          return e.status === 2;
+          return e.publish_status === 2;
         },
-        triggerFields: ['status'],
+        triggerFields: ['publish_status'],
       },
       fieldName: 'publish_at',
       label: '发布时间',
@@ -382,7 +382,7 @@ const [Modal, modalApi] = useVbenModal({
           album: { status: 0 },
           info: formData,
           ...formData,
-          status: undefined,
+          status: formData.publish_status,
         } as unknown as AlbumFormData;
         await (data.value.isUpdate
           ? updateAlbumApi(params, data.value.row?.album_id)
@@ -415,6 +415,7 @@ const [Modal, modalApi] = useVbenModal({
           cron: cron_rule_date
             ? [cron_rule_date, cron_rule_time]
             : [undefined, undefined],
+          publish_status: init.row?.status,
           series:
             series && typeof series === 'object' && series.parent_album_id
               ? [series.parent_album_id, series.alias || '']
