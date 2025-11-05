@@ -17,6 +17,7 @@ import { deleteTrainingCourseApi, getTrainingCourseListApi } from '#/api';
 import ExtraBatchDrawer from './component/batchDrawer.vue';
 import ExtraDrawer from './component/drawer.vue';
 import ExtraModal from './component/modal.vue';
+import TeacherDrawer from './component/teacherDrawer.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -106,6 +107,18 @@ const openBatchDrawer = (row: TrainingCourseInfo) => {
   });
   batchDrawerApi.open();
 };
+
+const [TeacherDrawerComponent, teacherDrawerApi] = useVbenDrawer({
+  connectedComponent: TeacherDrawer,
+});
+
+const openTeacherDrawer = (row: TrainingCourseInfo) => {
+  teacherDrawerApi.setData({
+    reload: init,
+    row,
+  });
+  teacherDrawerApi.open();
+};
 </script>
 
 <template>
@@ -133,6 +146,14 @@ const openBatchDrawer = (row: TrainingCourseInfo) => {
             @click="openDrawer(row)"
           >
             章节
+          </Button>
+          <Button
+            key="list-training-course-teacher"
+            class="anticon"
+            type="link"
+            @click="openTeacherDrawer(row)"
+          >
+            老师配置
           </Button>
           <Button
             key="list-training-course-update"
@@ -164,6 +185,7 @@ const openBatchDrawer = (row: TrainingCourseInfo) => {
     <Modal />
     <BatchDrawer />
     <Drawer />
+    <TeacherDrawerComponent />
   </div>
 </template>
 

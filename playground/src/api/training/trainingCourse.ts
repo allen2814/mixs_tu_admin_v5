@@ -3,6 +3,7 @@ import type { BaseListApiParams } from '../typings';
 import type {
   TrainingCourseBatchInfo,
   TrainingCourseInfo,
+  TrainingCourseTeacherInfo,
 } from '#/views/training/trainingCourse/typings';
 
 import { requestClient } from '../request';
@@ -117,4 +118,43 @@ export async function createTrainingCourseBatchStudentApi(
   params: TrainingCourseBatchInfo,
 ) {
   return requestClient.post('/course/purchased/save', params);
+}
+
+interface TrainingCourseTeacherListParams {
+  course_id: number;
+}
+
+/**
+ * 获取课程联系方式列表
+ */
+export async function getTrainingCourseTeacherListApi(
+  params: TrainingCourseTeacherListParams,
+) {
+  return requestClient.get('/course/teacher/index', { params });
+}
+
+/**
+ * 创建课程联系方式
+ */
+export async function createTrainingCourseTeacherApi(
+  params: TrainingCourseTeacherInfo,
+) {
+  return requestClient.post('/course/teacher/save', params);
+}
+
+/**
+ * 更新课程联系方式
+ */
+export async function updateTrainingCourseTeacherApi(
+  params: TrainingCourseTeacherInfo,
+  id: number,
+) {
+  return requestClient.put(`/course/teacher/update/${id}`, params);
+}
+
+/**
+ * 删除课程联系方式
+ */
+export async function deleteTrainingCourseTeacherApi(data: { ids: number }) {
+  return requestClient.delete('/course/teacher/delete', { data });
 }
