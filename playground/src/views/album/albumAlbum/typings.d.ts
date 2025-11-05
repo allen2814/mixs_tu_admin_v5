@@ -72,6 +72,7 @@ interface AlbumFormData extends AlbumFormInfoData {
     status: number;
   };
   info: AlbumFormInfoData;
+  publish_status: number;
 }
 
 interface AlbumSoundInfo {
