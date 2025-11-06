@@ -22,7 +22,9 @@ const user_id = ref<string>('');
 
 const fileList = computed(() => {
   const { row } = data.value;
-  return row?.avatar ? [{ url: row?.avatar }] : [];
+  return row?.avatar
+    ? [{ url: row?.avatar }]
+    : [{ url: 'https://oss-api-user.zuidie.net/default-avatar.png' }];
 });
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
@@ -100,6 +102,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         maxlength: 100,
         showCount: true,
       },
+      defaultValue: '暂无简介',
       fieldName: 'intro',
       label: '简介',
       rules: 'required',
@@ -138,6 +141,10 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       setValues({
         ...init.row,
+        avatar:
+          init.row?.avatar ||
+          'https://oss-api-user.zuidie.net/default-avatar.png',
+        intro: init.row?.intro || '暂无简介',
       });
     }
   },
