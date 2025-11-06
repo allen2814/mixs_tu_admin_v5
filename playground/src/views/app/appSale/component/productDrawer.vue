@@ -11,7 +11,6 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteFlashSaleProductApi, getFlashSaleProductListApi } from '#/api';
-import EditableSort from '#/views/components/editableSort.vue';
 
 import ProductModal from './productModal.vue';
 import { productColumns } from './productTableData';
@@ -122,16 +121,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
           >
             新增
           </Button>
-        </template>
-        <template #edit_sort="{ row }">
-          <EditableSort
-            :access-code="[]"
-            :id="row.id"
-            path="/flashsale/product/update"
-            field="sort"
-            :query="query"
-            :row="row"
-          />
         </template>
         <template #action="{ row }">
           <Button

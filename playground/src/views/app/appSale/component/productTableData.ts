@@ -44,12 +44,11 @@ export const productColumns: VxeGridProps['columns'] = [
     title: '剧集状态',
   },
   {
-    field: 'album_price ',
+    field: 'album_price',
     title: '买断价',
   },
   {
     field: 'sort',
-    slots: { default: 'edit_sort' },
     title: '排序',
   },
   {
