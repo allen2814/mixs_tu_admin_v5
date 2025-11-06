@@ -8,6 +8,7 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'id',
     title: '活动ID',
+    width: 100,
   },
   {
     field: 'title',
@@ -58,7 +59,7 @@ export const columns: VxeGridProps['columns'] = [
       },
     },
     title: '展示时间',
-    width: 200,
+    width: 260,
   },
   {
     field: 'sale_time',
@@ -71,7 +72,7 @@ export const columns: VxeGridProps['columns'] = [
       },
     },
     title: '秒杀时间',
-    width: 200,
+    width: 260,
   },
   {
     field: 'discount',
