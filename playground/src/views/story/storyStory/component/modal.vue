@@ -375,7 +375,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             keyword.value = e;
           }, 500),
           params: {
-            keyword: keyword.value,
+            name: keyword.value,
           },
           renderComponentContent: () => {
             return {
