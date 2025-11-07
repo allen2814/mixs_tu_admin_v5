@@ -6,7 +6,6 @@ import { computed, markRaw, ref } from 'vue';
 import { useVbenModal, z } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
-import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
 import { createFlashSaleActivityApi, updateFlashSaleActivityApi } from '#/api';
@@ -141,14 +140,8 @@ const [Modal, modalApi] = useVbenModal({
       if (init.isUpdate) {
         setValues({
           ...init.row,
-          display_time: [
-            dayjs(init.row.display_start_time),
-            dayjs(init.row.display_end_time),
-          ],
-          sale_time: [
-            dayjs(init.row.sale_start_time),
-            dayjs(init.row.sale_end_time),
-          ],
+          display_time: [init.row.display_start, init.row.display_end],
+          sale_time: [init.row.sale_start, init.row.sale_end],
         });
       }
     }
