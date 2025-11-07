@@ -2,6 +2,8 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
 
+import { EllipsisText } from '@vben/common-ui';
+
 import { Tag, Tooltip } from 'ant-design-vue';
 
 export const columns: VxeGridProps['columns'] = [
@@ -37,13 +39,7 @@ export const columns: VxeGridProps['columns'] = [
     slots: {
       default: ({ row }) => {
         const text = row.remark || '';
-        return h(
-          Tooltip,
-          { title: text },
-          {
-            default: () => text,
-          },
-        );
+        return h(EllipsisText, { line: 3 }, text);
       },
     },
     title: '活动备注',
