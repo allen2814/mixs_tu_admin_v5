@@ -417,6 +417,7 @@ defineExpose({
             class="anticon"
             type="text"
             @click="openBaiduModal(row)"
+            v-access:code="['album:promotion:update']"
           >
             推广网盘编辑
           </Button>
