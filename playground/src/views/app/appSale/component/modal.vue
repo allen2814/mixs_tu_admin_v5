@@ -140,6 +140,7 @@ const [Modal, modalApi] = useVbenModal({
       if (init.isUpdate) {
         setValues({
           ...init.row,
+          discount: Number(init.row.discount),
           display_time: [init.row.display_start, init.row.display_end],
           sale_time: [init.row.sale_start, init.row.sale_end],
         });
