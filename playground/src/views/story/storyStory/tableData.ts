@@ -121,6 +121,11 @@ export const columns = (init: () => void) =>
       width: '10%',
     },
     {
+      field: 'album_name',
+      title: '关联剧集',
+      width: '15%',
+    },
+    {
       field: 'created_at',
       sortable: true,
       title: '创建时间',

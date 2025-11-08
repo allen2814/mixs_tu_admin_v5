@@ -122,4 +122,15 @@ export const filterSchema = [
     fieldName: 'created_at',
     label: '添加日期',
   },
+  {
+    component: 'Select',
+    componentProps: {
+      options: [
+        { label: '是', value: 1 },
+        { label: '否', value: 2 },
+      ],
+    },
+    fieldName: 'is_bind',
+    label: '关联剧集',
+  },
 ];
