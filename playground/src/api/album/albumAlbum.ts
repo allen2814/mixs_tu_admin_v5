@@ -297,3 +297,24 @@ export function postSpreadSoundCancelApi(data: { sound_id: number }) {
 export function getAlbumCopyrightApi(album_id: number) {
   return requestClient.get(`/album/album/copyright/${album_id}`);
 }
+
+/**
+ * 获取推广网盘详情
+ */
+export function getAlbumBaiduDetailApi(album_id: number) {
+  return requestClient.get(`/album/promotion/detail/${album_id}`);
+}
+
+/**
+ * 更新推广网盘
+ */
+export function updateAlbumBaiduApi(
+  params: {
+    code?: string;
+    requirement?: string;
+    url: string;
+  },
+  album_id: number,
+) {
+  return requestClient.put<any>(`/album/promotion/update/${album_id}`, params);
+}

@@ -14,6 +14,7 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getAlbumListApi } from '#/api';
 
+import BaiduExtraModal from './component/baiduModal.vue';
 import BuyoutExtraModal from './component/buyoutModal.vue';
 import CopyrightExtraModal from './component/copyrightModal.vue';
 import CvExtraDrawer from './component/cvDrawer.vue';
@@ -194,6 +195,17 @@ const openPayModal = (row?: AlbumInfo | null) => {
     row,
   });
   payModalApi.open();
+};
+
+const [BaiduModal, baiduModalApi] = useVbenModal({
+  connectedComponent: BaiduExtraModal,
+});
+const openBaiduModal = (row: AlbumInfo) => {
+  baiduModalApi.setData({
+    album_id: row.album_id,
+    reload: query,
+  });
+  baiduModalApi.open();
 };
 
 const handleSaving = (row: any) => {
@@ -399,6 +411,16 @@ defineExpose({
             前往创作者
           </Button>
         </div>
+        <div>
+          <Button
+            key="list-album-preview"
+            class="anticon"
+            type="text"
+            @click="openBaiduModal(row)"
+          >
+            推广网盘编辑
+          </Button>
+        </div>
         <Popconfirm
           cancel-text="否"
           ok-text="是"
@@ -430,6 +452,7 @@ defineExpose({
     <CopyrightModal />
     <FeeModal />
     <PayModal />
+    <BaiduModal />
   </div>
 </template>
 
