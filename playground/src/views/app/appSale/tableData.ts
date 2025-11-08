@@ -86,6 +86,7 @@ export const columns: VxeGridProps['columns'] = [
           2: { color: 'blue', text: '展示中' },
           3: { color: 'green', text: '售卖中' },
           4: { color: 'red', text: '已过期' },
+          5: { color: 'orange', text: '待展示' },
         };
         const status = statusMap[row.status];
         return h(
