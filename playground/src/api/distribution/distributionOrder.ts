@@ -24,3 +24,10 @@ export async function getDistributionOrderDrawerApi(
 ) {
   return requestClient.get<any>('/distribution/order/index', { params });
 }
+
+/**
+ * 创建订单
+ */
+export async function createDistributionOrderApi(params: any) {
+  return requestClient.post<any>('/distribution/order/save', params);
+}

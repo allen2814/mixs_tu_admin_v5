@@ -4,6 +4,8 @@ import type { DistributionUserInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { computed } from 'vue';
+
 import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
@@ -11,6 +13,7 @@ import { Button } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionUserListApi } from '#/api';
 
+import CreateOrderModal from './components/createOrderModal.vue';
 import EditModal from './components/editModal.vue';
 import ExtraModal from './components/modal.vue';
 import { filterSchema } from './formData';
@@ -56,6 +59,10 @@ const [EditModalComponent, editModalApi] = useVbenModal({
   connectedComponent: EditModal,
 });
 
+const [CreateOrderModalComponent, createOrderModalApi] = useVbenModal({
+  connectedComponent: CreateOrderModal,
+});
+
 const openModal = (row?: DistributionUserInfo) => {
   modalApi.setData({
     reload: query,
@@ -71,6 +78,19 @@ const openEditModal = (row?: DistributionUserInfo) => {
   });
   editModalApi.open();
 };
+
+const openCreateOrderModal = (row?: DistributionUserInfo) => {
+  createOrderModalApi.setData({
+    reload: query,
+    row,
+    type,
+  });
+  createOrderModalApi.open();
+};
+
+const isShowCreateOrderButton = computed(() => {
+  return ['2', '3'].includes(type);
+});
 </script>
 
 <template>
@@ -80,6 +100,14 @@ const openEditModal = (row?: DistributionUserInfo) => {
         <Button type="link" @click="openModal(row)"> 查看 </Button>
       </template>
       <template #action="{ row }">
+        <Button
+          v-if="isShowCreateOrderButton"
+          type="link"
+          @click="openCreateOrderModal(row)"
+          v-access:code="['distribution:order:save']"
+        >
+          创建订单
+        </Button>
         <Button
           type="link"
           @click="openEditModal(row)"
@@ -91,5 +119,6 @@ const openEditModal = (row?: DistributionUserInfo) => {
     </Grid>
     <Modal />
     <EditModalComponent />
+    <CreateOrderModalComponent />
   </Page>
 </template>
