@@ -16,12 +16,14 @@ export const columns = [
       ],
     },
     field: 'spread.nickname',
+    fixed: 'left',
     title: '达人信息',
     width: 200,
   },
   {
     field: 'transaction_id',
     title: '交易流水号',
+    width: 200,
   },
   {
     field: 'account_type',
@@ -29,6 +31,18 @@ export const columns = [
       return row.account_type === 1 ? '支付宝' : '银行卡';
     },
     title: '到账方式',
+    width: 200,
+  },
+  {
+    field: 'fake_money',
+    formatter: ({ row }) => {
+      if (!row.fake_money) {
+        return '';
+      }
+      return Number(row.fake_money / 100).toFixed(2);
+    },
+    title: '虚拟订单金额',
+    width: 200,
   },
   {
     field: 'status',
@@ -42,6 +56,7 @@ export const columns = [
       return statusMap[row.status as keyof typeof statusMap];
     },
     title: '状态',
+    width: 200,
   },
   {
     field: 'apply_amount',
@@ -49,6 +64,7 @@ export const columns = [
       return Number(row.apply_amount / 100).toFixed(2);
     },
     title: '申请提现金额',
+    width: 200,
   },
   {
     field: 'actual_amount',
@@ -56,6 +72,7 @@ export const columns = [
       return Number(row.actual_amount / 100).toFixed(2);
     },
     title: '实际到账金额',
+    width: 200,
   },
   {
     field: 'fee',
@@ -63,6 +80,7 @@ export const columns = [
       return Number(row.fee / 100).toFixed(2);
     },
     title: '手续费',
+    width: 200,
   },
   {
     field: 'tax',
@@ -70,14 +88,17 @@ export const columns = [
       return Number(row.tax / 100).toFixed(2);
     },
     title: '个人扣税',
+    width: 200,
   },
   {
     field: 'review_time',
     title: '审核时间',
+    width: 200,
   },
   {
     field: 'review_remark',
     title: '审核备注',
+    width: 200,
   },
   // {
   //   field: 'complete_time',
@@ -94,20 +115,25 @@ export const columns = [
       return statusMap[row.reconciliation_status as keyof typeof statusMap];
     },
     title: '对账状态',
+    width: 200,
   },
   {
     field: 'reconciliation_time',
     title: '对账时间',
+    width: 200,
   },
   {
     field: 'reconciliation_remark',
     title: '对账备注',
+    width: 200,
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: {
       default: 'action',
     },
     title: '操作',
+    width: 200,
   },
 ] as VxeGridProps['columns'];
