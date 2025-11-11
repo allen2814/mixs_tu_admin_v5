@@ -12,6 +12,8 @@ import dayjs from 'dayjs';
 import { useVbenForm } from '#/adapter/form';
 import {
   createAppActivityApi,
+  getAlbumListApi,
+  getCommunityTopicListApi,
   getTrainingCourseListApi,
   updateAppActivityApi,
 } from '#/api';
@@ -20,6 +22,8 @@ import UploadImage from '#/views/common/upload/uploadImage.vue';
 const data = ref<any>({});
 const fetching = ref(false);
 const course_id = ref('');
+const social_topic_id = ref('');
+const album_id = ref('');
 const fileImageList = computed(() => {
   const { row } = data.value;
   return row?.image ? [{ url: row?.image }] : [];
@@ -92,6 +96,35 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
+      component: 'Select',
+      componentProps: {
+        options: [
+          {
+            label: '剧集',
+            value: 1,
+          },
+          {
+            label: '课程',
+            value: 2,
+          },
+          {
+            label: '社区帖子',
+            value: 3,
+          },
+        ],
+      },
+      defaultValue: 1,
+      dependencies: {
+        show: (e: { link_type?: number }) => {
+          return e.link_type === 1;
+        },
+        triggerFields: ['link_type'],
+      },
+      fieldName: 'type',
+      label: '跳转位置',
+      rules: 'required',
+    },
+    {
       component: 'ApiSelect',
       componentProps: () => {
         return {
@@ -118,13 +151,103 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         };
       },
       dependencies: {
-        show: (e: Partial<AppActivityFormData>) => {
-          return e.link_type === 1;
+        show: (e: { link_type?: number; type?: number }) => {
+          return e?.link_type === 1 && e?.type === 2;
         },
-        triggerFields: ['link_type'],
+        triggerFields: ['link_type', 'type'],
       },
       fieldName: 'course_id',
       label: '课程',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: {
+            items: { social_topic_id: number; title: string }[];
+          }) => {
+            return data.items?.map(
+              (item: { social_topic_id: number; title: string }) => ({
+                label: item.title,
+                value: item.social_topic_id,
+              }),
+            );
+          },
+          allowClear: true,
+          api: getCommunityTopicListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            social_topic_id.value = '';
+          }, 500),
+          onSearch: useDebounceFn((value: string) => {
+            social_topic_id.value = value;
+          }, 500),
+          params: {
+            title: social_topic_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show: (e: { link_type?: number; type?: number }) => {
+          return e?.link_type === 1 && e?.type === 3;
+        },
+        triggerFields: ['link_type', 'type'],
+      },
+      fieldName: 'social_topic_id',
+      label: '帖子ID',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: {
+            items: { album_id: number; info: { name: string } }[];
+          }) => {
+            return data.items?.map(
+              (item: { album_id: number; info: { name: string } }) => ({
+                label: item?.info?.name,
+                value: item.album_id,
+              }),
+            );
+          },
+          allowClear: true,
+          api: getAlbumListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            album_id.value = '';
+          }, 500),
+          onSearch: useDebounceFn((value: string) => {
+            album_id.value = value;
+          }, 500),
+          params: {
+            keyword: album_id.value,
+          },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show: (e: { link_type?: number; type?: number }) => {
+          return e?.link_type === 1 && e?.type === 1;
+        },
+        triggerFields: ['link_type', 'type'],
+      },
+      fieldName: 'album_id',
+      label: '剧集',
       renderComponentContent: () => {
         return {
           notFoundContent: fetching.value ? h(Spin) : undefined,
