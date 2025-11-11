@@ -190,7 +190,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             social_topic_id.value = value;
           }, 500),
           params: {
-            title: social_topic_id.value,
+            social_topic_id: social_topic_id.value,
           },
           showSearch: true,
         };
