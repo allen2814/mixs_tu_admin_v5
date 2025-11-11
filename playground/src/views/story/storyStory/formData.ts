@@ -119,8 +119,8 @@ export const filterSchema = [
       showTime: true,
       valueFormat: 'YYYY-MM-DD HH:mm:ss',
     },
-    fieldName: 'created_at',
-    label: '添加日期',
+    fieldName: 'published_at',
+    label: '发布日期',
   },
   {
     component: 'Select',
