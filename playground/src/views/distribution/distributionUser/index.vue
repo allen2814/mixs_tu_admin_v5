@@ -1,68 +1,44 @@
 <script setup lang="ts">
-import type { DistributionUserInfo } from './typings';
+import { ref } from 'vue';
 
-import type { VbenFormProps } from '#/adapter/form';
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import { Card } from 'ant-design-vue';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import Table from './table.vue';
 
-import { Button } from 'ant-design-vue';
-
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getDistributionUserListApi } from '#/api';
-
-import ExtraModal from './components/modal.vue';
-import { filterSchema } from './formData';
-import { columns } from './tableData';
-
-const formOptions: VbenFormProps = {
-  collapsed: false,
-  schema: filterSchema,
-  showCollapseButton: true,
-  submitOnEnter: true,
-};
-
-const gridOptions: VxeGridProps<DistributionUserInfo> = {
-  columns,
-  height: 'auto',
-  proxyConfig: {
-    ajax: {
-      query: async ({ page }, formValues) => {
-        const params = {
-          page: page.currentPage,
-          pageSize: page.pageSize,
-          ...formValues,
-        };
-        const res = await getDistributionUserListApi(params);
-        return res;
-      },
-    },
-    sort: true,
+const activeKey = ref<string>('1');
+const tableRef = ref<InstanceType<typeof Table> | null>(null);
+function handleTabChange(e: string) {
+  activeKey.value = e;
+}
+const tabList = [
+  {
+    key: '1',
+    tab: '真实',
   },
-};
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
-
-const [Modal, modalApi] = useVbenModal({
-  connectedComponent: ExtraModal,
-});
-
-const openModal = (row?: DistributionUserInfo) => {
-  modalApi.setData({
-    reload: query,
-    row,
-  });
-  modalApi.open();
-};
+  {
+    key: '2',
+    tab: '目标学员',
+  },
+  {
+    key: '3',
+    tab: '企业内部',
+  },
+];
 </script>
 
 <template>
-  <Page auto-content-height>
-    <Grid>
-      <template #info="{ row }">
-        <Button type="link" @click="openModal(row)"> 查看 </Button>
-      </template>
-    </Grid>
-    <Modal />
-    <ModalBank />
-  </Page>
+  <div class="p-2">
+    <Card
+      :tab-list="tabList"
+      :active-tab-key="activeKey"
+      @tab-change="handleTabChange"
+    >
+      <component
+        :is="Table"
+        :key="activeKey"
+        :type="activeKey"
+        ref="tableRef"
+      />
+    </Card>
+  </div>
 </template>

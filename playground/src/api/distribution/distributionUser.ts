@@ -24,3 +24,13 @@ export async function getDistributionUserInfoApi(id: string) {
 export async function getDistributionBankInfoApi(id: string) {
   return requestClient.get<any>(`/distribution/user/bankaccount/${id}`);
 }
+
+/**
+ * 更新达人推广-达人类型
+ */
+export async function updateDistributionUserTypeApi(
+  data: { type: string },
+  id: number,
+) {
+  return requestClient.put<any>(`distribution/user/update/${id}`, data);
+}

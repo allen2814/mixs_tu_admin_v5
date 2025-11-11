@@ -38,4 +38,11 @@ export const columns = [
     },
     title: '实名信息',
   },
+  {
+    field: 'action',
+    slots: {
+      default: 'action',
+    },
+    title: '操作',
+  },
 ] as VxeGridProps['columns'];
