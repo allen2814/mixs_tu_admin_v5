@@ -47,6 +47,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'code',
       label: '提取码',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
