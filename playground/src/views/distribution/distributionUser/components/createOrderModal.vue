@@ -72,8 +72,7 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
                   (rule) => String(rule.id) === value,
                 );
                 if (selectedRule && selectedRule.money) {
-                  const amountInYuan = selectedRule.money / 100;
-                  setFieldValue('money', amountInYuan);
+                  setFieldValue('money', selectedRule.money);
                 }
               } else {
                 setFieldValue('money', undefined);
@@ -196,7 +195,6 @@ const [Modal, modalApi] = useVbenModal({
       try {
         await createDistributionOrderApi({
           ...formData,
-          money: formData.money * 100,
         });
         message.success('创建订单成功');
         modalApi.close();
