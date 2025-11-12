@@ -116,6 +116,15 @@ export const orderColumns = [
     title: '充值时间',
   },
   {
+    field: 'is_fake',
+    slots: {
+      default: ({ row: { is_fake } }: { row: any }) => {
+        return is_fake === 1 ? '否' : '是';
+      },
+    },
+    title: '是否虚拟订单',
+  },
+  {
     field: 'order.sn',
     title: '订单号',
     width: '20%',
