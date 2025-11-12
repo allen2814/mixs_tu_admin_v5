@@ -3,6 +3,7 @@ interface DistributionUsedInfo {
     alias_name: string;
     id: number;
     product_id: number;
+    product_name: string;
     spread_type: number;
     type_name: string;
   };

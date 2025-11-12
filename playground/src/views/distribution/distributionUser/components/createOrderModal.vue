@@ -34,7 +34,8 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
       {
         component: 'Input',
         componentProps: {
-          placeholder: '不填写时系统自动生成',
+          disabled: true,
+          placeholder: '系统自动生成',
         },
         fieldName: 'user_id',
         label: '下单用户ID',
@@ -57,7 +58,7 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
               // 保存完整的规则列表数据
               ruleList.value = data?.items || [];
               return data?.items?.map((item: AppRuleInfo) => ({
-                label: item.name,
+                label: item.description,
                 value: String(item.id),
               }));
             },
@@ -84,7 +85,6 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
             }, 500),
             params: {
               os: 1, // 默认使用 Android，可以根据需要调整
-              recharge_type: 2, // 默认使用包月
             },
           };
         },
@@ -101,6 +101,7 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
         component: 'InputNumber',
         componentProps: {
           addonAfter: '元',
+          disabled: true,
           min: 0,
           placeholder: '请输入金额',
           precision: 2,
@@ -148,7 +149,7 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
           return {
             afterFetch: (data: { items: DistributionUsedInfo[] }) => {
               return data?.items?.map((item: DistributionUsedInfo) => ({
-                label: item.alias.alias_name,
+                label: `${item.alias.alias_name} - ${item.alias.product_name} - ${item.alias.type_name}`,
                 value: item.alias_id,
               }));
             },
