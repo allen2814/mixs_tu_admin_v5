@@ -13,7 +13,7 @@ import { message, Spin } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import {
   createDistributionOrderApi,
-  getAppRuleListApi,
+  getAppRulesListApi,
   getDistributionUsedListApi,
 } from '#/api';
 
@@ -58,12 +58,12 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
               // 保存完整的规则列表数据
               ruleList.value = data?.items || [];
               return data?.items?.map((item: AppRuleInfo) => ({
-                label: item.description,
+                label: item.desc,
                 value: String(item.id),
               }));
             },
             allowClear: true,
-            api: getAppRuleListApi,
+            api: getAppRulesListApi,
             filterOption: false,
             notFoundContent: fetching.value ? undefined : null,
             onChange: (value: string) => {
