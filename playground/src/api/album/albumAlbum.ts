@@ -310,9 +310,8 @@ export function getAlbumBaiduDetailApi(album_id: number) {
  */
 export function updateAlbumBaiduApi(
   params: {
-    code?: string;
+    items: Array<{ code: string; key: number; url: string }>;
     requirement?: string;
-    url: string;
   },
   album_id: number,
 ) {

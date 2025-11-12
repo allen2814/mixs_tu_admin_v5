@@ -3,12 +3,49 @@ import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { Card, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { getAlbumBaiduDetailApi, updateAlbumBaiduApi } from '#/api';
+import DiskInputFields from '#/views/common/tag/modules/diskInputFields.vue';
 
-const data = ref<any>({});
+// 网盘配置映射
+const DISK_CONFIG = [
+  { codeKey: 'baidu_code', key: 1, name: '百度网盘', urlKey: 'baidu_url' },
+  { codeKey: 'quark_code', key: 2, name: '夸克网盘', urlKey: 'quark_url' },
+  { codeKey: 'xunlei_code', key: 3, name: '迅雷网盘', urlKey: 'xunlei_url' },
+  { codeKey: 'mobile_code', key: 4, name: '移动网盘', urlKey: 'mobile_url' },
+  { codeKey: 'wukong_code', key: 5, name: '悟空网盘', urlKey: 'wukong_url' },
+] as const;
+
+type DiskData = {
+  album_id?: number;
+  baidu_code?: string;
+  baidu_url?: string;
+  content?: string;
+  mobile_code?: string;
+  mobile_url?: string;
+  quark_code?: string;
+  quark_url?: string;
+  reload?: () => void;
+  wukong_code?: string;
+  wukong_url?: string;
+  xunlei_code?: string;
+  xunlei_url?: string;
+};
+
+const data = ref<DiskData>({});
+
+// URL 合法性验证函数
+function isValidUrl(url: string): boolean {
+  if (!url || !url.trim()) return false;
+  try {
+    const urlObj = new URL(url);
+    return ['http:', 'https:'].includes(urlObj.protocol);
+  } catch {
+    return false;
+  }
+}
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -16,7 +53,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       class: 'w-4/5',
     },
   },
-  layout: 'horizontal',
+  layout: 'vertical',
   schema: [
     {
       component: 'Textarea',
@@ -28,26 +65,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'content',
       label: '要求文案',
-    },
-    {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入网盘地址',
-      },
-      fieldName: 'url',
-      label: '网盘地址',
-      rules: 'required',
-    },
-    {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入提取码',
-      },
-      fieldName: 'code',
-      label: '提取码',
-      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -62,30 +79,98 @@ const [Modal, modalApi] = useVbenModal({
   },
   onConfirm: async () => {
     const isValid = await validate();
-    if (isValid.valid) {
-      const formData = (await getValues()) as {
-        code?: string;
-        content?: string;
-        url: string;
-      };
-      try {
-        await updateAlbumBaiduApi(formData, data.value.album_id);
-        message.success('操作成功');
-        modalApi.close();
-      } catch (error) {
-        console.error(error);
-      } finally {
-        data.value.reload?.();
-      }
+    if (!isValid.valid) return;
+
+    const formData = await getValues();
+    const content = (formData.content as string) || data.value.content || '';
+
+    // 使用 map 和 filter 构建 items 数组
+    const items = DISK_CONFIG.map((config) => {
+      const url = (data.value[config.urlKey] as string)?.trim() || '';
+      const code = (data.value[config.codeKey] as string)?.trim() || '';
+      return { code, key: config.key, url };
+    }).filter((item) => item.url && item.code); // 只保留 url 和 code 都有的项
+
+    // 验证：至少有一项
+    if (items.length === 0) {
+      message.error('请至少填写一个网盘的地址和提取码');
+      return;
+    }
+
+    // 验证：每项的 url 和 code 都必须填
+    const invalidItems = items.filter((item) => !item.url || !item.code);
+    if (invalidItems.length > 0) {
+      message.error('所有填写的网盘地址和提取码都必须完整');
+      return;
+    }
+
+    // 验证：URL 地址合法性
+    const invalidUrlItems = items.filter((item) => !isValidUrl(item.url));
+    if (invalidUrlItems.length > 0) {
+      const invalidNames = invalidUrlItems
+        .map((item) => {
+          const config = DISK_CONFIG.find((c) => c.key === item.key);
+          return config?.name;
+        })
+        .filter(Boolean)
+        .join('、');
+      message.error(`${invalidNames}的地址格式不正确，请输入有效的 URL 地址`);
+      return;
+    }
+
+    const submitData = {
+      content,
+      items,
+    };
+
+    try {
+      await updateAlbumBaiduApi(submitData, data.value.album_id!);
+      message.success('操作成功');
+      modalApi.close();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      data.value.reload?.();
     }
   },
   onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
-      data.value = init;
+      data.value = {
+        album_id: init.album_id,
+        reload: init.reload,
+      };
       try {
         const res = await getAlbumBaiduDetailApi(init.album_id);
-        setValues(res);
+
+        // 设置要求文案
+        if (res.content) {
+          setValues({ content: res.content });
+        }
+
+        // 如果后端返回的是 items 数组格式，需要转换为各个网盘类型的字段
+        const items = res.items || res.url || [];
+        if (Array.isArray(items) && items.length > 0) {
+          // 使用 map 和 find 优化数据回显
+          DISK_CONFIG.forEach((config) => {
+            const item = items.find(
+              (it: {
+                code?: string;
+                key: number;
+                url?: string;
+                value?: string;
+              }) => it.key === config.key,
+            );
+            if (item) {
+              const url = item.url || item.value || '';
+              const code = item.code || '';
+              if (url) {
+                (data.value as any)[config.urlKey] = url;
+                (data.value as any)[config.codeKey] = code;
+              }
+            }
+          });
+        }
       } catch (error) {
         console.error(error);
         message.error('获取详情失败');
@@ -95,7 +180,30 @@ const [Modal, modalApi] = useVbenModal({
 });
 </script>
 <template>
-  <Modal destroy-on-close title="推广网盘编辑">
+  <Modal destroy-on-close title="推广网盘编辑" class="w-[50%]">
     <BaseForm class="mt-2" />
+    <div class="mt-4 space-y-3">
+      <Card
+        v-for="config in DISK_CONFIG"
+        :key="config.key"
+        :class="
+          [
+            '!border-blue-200',
+            '!border-purple-200',
+            '!border-orange-200',
+            '!border-green-200',
+            '!border-red-200',
+          ][config.key - 1]
+        "
+        size="small"
+        :title="config.name"
+      >
+        <DiskInputFields
+          v-model:code="(data as any)[config.codeKey]"
+          v-model:url="(data as any)[config.urlKey]"
+          :label="config.name"
+        />
+      </Card>
+    </div>
   </Modal>
 </template>
