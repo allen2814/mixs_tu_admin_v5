@@ -14,8 +14,8 @@ export const columns = [
           value: 'mobile',
         },
         {
-          label: '用户ID',
-          value: 'real.user_id',
+          label: '达人ID',
+          value: 'id',
         },
       ],
     },
