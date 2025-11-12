@@ -6,7 +6,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed } from 'vue';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
@@ -14,6 +14,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionUserListApi } from '#/api';
 
 import CreateOrderModal from './components/createOrderModal.vue';
+import ExtraDrawer from './components/drawer.vue';
 import EditModal from './components/editModal.vue';
 import ExtraModal from './components/modal.vue';
 import { filterSchema } from './formData';
@@ -63,6 +64,10 @@ const [CreateOrderModalComponent, createOrderModalApi] = useVbenModal({
   connectedComponent: CreateOrderModal,
 });
 
+const [Drawer, drawerApi] = useVbenDrawer({
+  connectedComponent: ExtraDrawer,
+});
+
 const openModal = (row?: DistributionUserInfo) => {
   modalApi.setData({
     reload: query,
@@ -86,6 +91,14 @@ const openCreateOrderModal = (row?: DistributionUserInfo) => {
     type,
   });
   createOrderModalApi.open();
+};
+
+const openDrawer = (row?: DistributionUserInfo) => {
+  drawerApi.setData({
+    reload: query,
+    row,
+  });
+  drawerApi.open();
 };
 
 const isShowCreateOrderButton = computed(() => {
@@ -115,10 +128,12 @@ const isShowCreateOrderButton = computed(() => {
         >
           编辑
         </Button>
+        <Button type="link" @click="openDrawer(row)"> 查看订单 </Button>
       </template>
     </Grid>
     <Modal />
     <EditModalComponent />
     <CreateOrderModalComponent />
+    <Drawer />
   </Page>
 </template>
