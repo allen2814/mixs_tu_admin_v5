@@ -195,6 +195,7 @@ const [Modal, modalApi] = useVbenModal({
       try {
         await createDistributionOrderApi({
           ...formData,
+          money: Number(formData.money) * 100,
         });
         message.success('创建订单成功');
         modalApi.close();
