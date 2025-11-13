@@ -9,6 +9,7 @@ import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createUserUserApi, updateUserUserApi } from '#/api';
+import { phoneRegex } from '#/views/common/regx';
 
 const data = ref<any>({});
 
@@ -25,12 +26,16 @@ const schema = computed(() => {
       rules: z.string().max(30, '昵称长度不能超过30个字符'),
     },
     {
-      component: 'InputNumber',
+      component: 'Input',
       componentProps: {
         allowClear: true,
       },
       fieldName: 'info.mobile',
       label: '手机号',
+      rules: z
+        .string()
+        .min(1, '手机号不能为空')
+        .regex(phoneRegex, '手机号格式不正确'),
     },
     {
       component: 'Select',
