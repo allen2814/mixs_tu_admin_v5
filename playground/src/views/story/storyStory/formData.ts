@@ -87,7 +87,7 @@ export const filterSchema = [
           source_id.value = value;
         }, 500),
         params: {
-          keyword: source_id.value,
+          name: source_id.value,
         },
         showSearch: true,
       };
