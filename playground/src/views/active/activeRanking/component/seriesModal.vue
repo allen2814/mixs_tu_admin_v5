@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FlashSaleProductFormData } from '../typings';
+import type { AppointmentRankingSeriesFormData } from '../typings';
 
 import { computed, h, ref } from 'vue';
 
@@ -10,9 +10,9 @@ import { message, Spin } from 'ant-design-vue';
 
 import { useVbenForm, z } from '#/adapter/form';
 import {
-  createFlashSaleProductApi,
+  createAppointmentRankingSeriesApi,
   getAlbumListApi,
-  updateFlashSaleProductSortApi,
+  updateAppointmentRankingSeriesSortApi,
 } from '#/api';
 
 const data = ref<any>({});
@@ -51,10 +51,11 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             keyword: album_id.value,
             status: 1, // 只查询上架的
           },
+          placeholder: '请选择',
           showSearch: true,
         };
       },
-      fieldName: 'album_id',
+      fieldName: 'series_id',
       label: '关联剧集',
       renderComponentContent: () => {
         return {
@@ -70,9 +71,31 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         min: 1,
         placeholder: '请输入',
       },
-      fieldName: 'sort',
+      fieldName: 'sort_order',
       label: '排序值',
       rules: z.number().min(1, '排序值不能小于1'),
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        allowClear: true,
+        autoSize: { maxRows: 3, minRows: 2 },
+        placeholder: '请输入',
+      },
+      fieldName: 'cv_intro',
+      label: 'CV简介',
+      rules: 'required',
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        allowClear: true,
+        autoSize: { maxRows: 3, minRows: 2 },
+        placeholder: '请输入',
+      },
+      fieldName: 'series_intro',
+      label: '剧集简介',
+      rules: 'required',
     },
   ],
   showDefaultActions: false,
@@ -88,14 +111,17 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = (await getValues()) as FlashSaleProductFormData;
+      const formData = (await getValues()) as AppointmentRankingSeriesFormData;
       try {
         data.value.isUpdate
-          ? await updateFlashSaleProductSortApi(data.value.row?.id, formData)
-          : await createFlashSaleProductApi({
+          ? await updateAppointmentRankingSeriesSortApi(
+              data.value.row?.id,
+              formData,
+            )
+          : await createAppointmentRankingSeriesApi({
               ...formData,
-              flash_sale_id: data.value?.flash_sale_id,
               id: data.value.row?.id,
+              ranking_id: data.value?.ranking_id,
             });
 
         message.success('操作成功');
@@ -123,7 +149,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 const titleMap = computed(() => {
-  return data.value.isUpdate ? '编辑商品' : '新增商品';
+  return data.value.isUpdate ? '编辑剧集' : '新增剧集';
 });
 </script>
 <template>

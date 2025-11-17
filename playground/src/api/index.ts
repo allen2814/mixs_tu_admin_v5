@@ -1,3 +1,4 @@
+export * from './active';
 export * from './album';
 export * from './app';
 export * from './community';
