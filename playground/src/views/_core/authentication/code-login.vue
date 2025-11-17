@@ -2,36 +2,22 @@
 import type { VbenFormSchema } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, markRaw, ref, useTemplateRef } from 'vue';
 
-import { AuthenticationCodeLogin, z } from '@vben/common-ui';
+import { AuthenticationCodeLogin, SliderCaptcha, z } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { message } from 'ant-design-vue';
+import { smsSendApi } from '#/api';
+import { useAuthStore } from '#/store';
 
 defineOptions({ name: 'CodeLogin' });
 
+const authStore = useAuthStore();
 const loading = ref(false);
 const CODE_LENGTH = 6;
 const loginRef =
   useTemplateRef<InstanceType<typeof AuthenticationCodeLogin>>('loginRef');
-function sendCodeApi(phoneNumber: string) {
-  message.loading({
-    content: $t('page.auth.sendingCode'),
-    duration: 0,
-    key: 'sending-code',
-  });
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      message.success({
-        content: $t('page.auth.codeSentTo', [phoneNumber]),
-        duration: 3,
-        key: 'sending-code',
-      });
-      resolve({ code: '123456', phoneNumber });
-    }, 3000);
-  });
-}
+
 const formSchema = computed((): VbenFormSchema[] => {
   return [
     {
@@ -39,7 +25,7 @@ const formSchema = computed((): VbenFormSchema[] => {
       componentProps: {
         placeholder: $t('authentication.mobile'),
       },
-      fieldName: 'phoneNumber',
+      fieldName: 'mobile',
       label: $t('authentication.mobile'),
       rules: z
         .string()
@@ -47,6 +33,13 @@ const formSchema = computed((): VbenFormSchema[] => {
         .refine((v) => /^\d{11}$/.test(v), {
           message: $t('authentication.mobileErrortip'),
         }),
+    },
+    {
+      component: markRaw(SliderCaptcha),
+      fieldName: 'captcha',
+      rules: z.boolean().refine((value) => value, {
+        message: $t('authentication.verifyRequiredTip'),
+      }),
     },
     {
       component: 'VbenPinInput',
@@ -60,23 +53,35 @@ const formSchema = computed((): VbenFormSchema[] => {
           return text;
         },
         handleSendCode: async () => {
-          // 模拟发送验证码
-          // Simulate sending verification code
           loading.value = true;
           const formApi = loginRef.value?.getFormApi();
           if (!formApi) {
             loading.value = false;
             throw new Error('formApi is not ready');
           }
-          await formApi.validateField('phoneNumber');
-          const isPhoneReady = await formApi.isFieldValid('phoneNumber');
-          if (!isPhoneReady) {
+          // 先验证手机号和滑动验证码
+          await formApi.validateField('mobile');
+          await formApi.validateField('captcha');
+          const isPhoneReady = await formApi.isFieldValid('mobile');
+          const isCaptchaReady = await formApi.isFieldValid('captcha');
+          if (!isPhoneReady || !isCaptchaReady) {
             loading.value = false;
-            throw new Error('Phone number is not Ready');
+            throw new Error('Phone number or captcha is not Ready');
           }
-          const { phoneNumber } = await formApi.getValues();
-          await sendCodeApi(phoneNumber);
-          loading.value = false;
+          const { mobile } = await formApi.getValues();
+          try {
+            await smsSendApi({ mobile });
+          } catch {
+            formApi
+              ?.getFieldComponentRef<
+                InstanceType<typeof SliderCaptcha>
+              >('captcha')
+              ?.resume();
+            formApi.setFieldValue('captcha', false);
+            throw new Error('Send code failed');
+          } finally {
+            loading.value = false;
+          }
         },
         placeholder: $t('authentication.code'),
       },
@@ -94,8 +99,22 @@ const formSchema = computed((): VbenFormSchema[] => {
  * @param values 登录表单数据
  */
 async function handleLogin(values: Recordable<any>) {
-  // eslint-disable-next-line no-console
-  console.log(values);
+  loading.value = true;
+  try {
+    await authStore.authLogin({
+      captcha: values.captcha,
+      code: Number(values.code),
+      mobile: values.mobile,
+    });
+  } catch {
+    loginRef.value
+      ?.getFormApi()
+      ?.getFieldComponentRef<InstanceType<typeof SliderCaptcha>>('captcha')
+      ?.resume();
+    loginRef.value?.getFormApi()?.setFieldValue('captcha', false);
+  } finally {
+    loading.value = false;
+  }
 }
 </script>
 

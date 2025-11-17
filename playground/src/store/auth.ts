@@ -34,7 +34,10 @@ export const useAuthStore = defineStore('auth', () => {
     let userInfo: null | UserInfo = null;
     try {
       loginLoading.value = true;
-      const { token: accessToken } = await loginApi(params);
+      // 判断是否为验证码登录（包含 code 和 mobile 参数）
+      const isSmsLogin = params.code && params.mobile;
+      const loginUrl = isSmsLogin ? '/system/sms_login' : '/system/login';
+      const { token: accessToken } = await loginApi(params, loginUrl);
 
       // 如果成功获取到 accessToken
       if (accessToken) {
