@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DistributionCodeInfo } from './typings';
 
+import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { Page, useVbenModal } from '@vben/common-ui';
@@ -11,25 +12,34 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionCodeListApi } from '#/api';
 
 import ExtraModal from './component/modal.vue';
+import { filterSchema } from './formData';
 import { columns } from './tableData';
+
+const formOptions: VbenFormProps = {
+  collapsed: false,
+  schema: filterSchema,
+  showCollapseButton: true,
+  submitOnEnter: true,
+};
 
 const gridOptions: VxeGridProps<DistributionCodeInfo> = {
   columns,
   height: 'auto',
   proxyConfig: {
     ajax: {
-      query: async ({ page }) => {
+      query: async ({ page }, formValues) => {
         return await getDistributionCodeListApi({
           orderBy: 'id',
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
+          ...formValues,
         });
       },
     },
   },
 };
-const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
