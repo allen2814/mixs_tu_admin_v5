@@ -35,8 +35,11 @@ interface FlashSaleProductInfo {
 }
 
 interface FlashSaleProductFormData {
-  album_id: number;
+  album_id?: number;
+  goods_id: number;
+  goods_type: number;
   sort_order: number;
+  story_id?: number;
 }
 
 export type {

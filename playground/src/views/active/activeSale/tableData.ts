@@ -30,6 +30,15 @@ export const columns: VxeGridProps['columns'] = [
     title: '活动标题',
   },
   {
+    field: 'type',
+    slots: {
+      default: ({ row }) => {
+        return h('div', row.type === 1 ? '广播剧' : '小说');
+      },
+    },
+    title: '商品类型',
+  },
+  {
     cellRender: { name: 'CellImage' },
     field: 'image',
     title: '活动配图',

@@ -6,6 +6,5 @@ export * from './appPayment';
 export * from './appRule';
 export * from './appRules';
 export * from './appRulesConfig';
-export * from './appSale';
 export * from './appSensitive';
 export * from './appVersion';

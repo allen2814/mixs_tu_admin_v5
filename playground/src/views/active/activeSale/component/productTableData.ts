@@ -25,12 +25,12 @@ export const productColumns: VxeGridProps['columns'] = [
         return h(EllipsisText, { line: 3 }, text);
       },
     },
-    title: '关联剧集',
+    title: '关联内容',
   },
   {
     cellRender: { name: 'CellImage' },
     field: 'album_cover',
-    title: '剧集封面',
+    title: '封面',
   },
   {
     field: 'album_status',
@@ -41,7 +41,7 @@ export const productColumns: VxeGridProps['columns'] = [
         return h(Tag, { color }, { default: () => status });
       },
     },
-    title: '剧集状态',
+    title: '状态',
   },
   {
     field: 'album_price',
