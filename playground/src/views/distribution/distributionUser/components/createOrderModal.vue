@@ -7,7 +7,7 @@ import { h, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { useDebounceFn } from '@vueuse/core';
+import { useDebounceFn, useThrottleFn } from '@vueuse/core';
 import { message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
@@ -183,29 +183,35 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
     wrapperClass: 'grid-cols-1',
   });
 
+// 确认按钮处理函数
+const handleConfirm = async () => {
+  const isValid = await validate();
+  if (isValid.valid) {
+    const formData = await getValues();
+    try {
+      await createDistributionOrderApi({
+        ...formData,
+        money: Number(formData.money) * 100,
+      });
+      message.success('创建订单成功');
+      modalApi.close();
+      data.value.reload?.();
+    } catch (error) {
+      console.error(error);
+      message.error('创建订单失败');
+    }
+  }
+};
+
+// 使用节流函数，5秒内只能点击一次
+const throttledHandleConfirm = useThrottleFn(handleConfirm, 5000);
+
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
   onCancel() {
     modalApi.close();
   },
-  onConfirm: async () => {
-    const isValid = await validate();
-    if (isValid.valid) {
-      const formData = await getValues();
-      try {
-        await createDistributionOrderApi({
-          ...formData,
-          money: Number(formData.money) * 100,
-        });
-        message.success('创建订单成功');
-        modalApi.close();
-        data.value.reload?.();
-      } catch (error) {
-        console.error(error);
-        message.error('创建订单失败');
-      }
-    }
-  },
+  onConfirm: throttledHandleConfirm,
   onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
