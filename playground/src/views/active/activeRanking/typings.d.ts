@@ -1,42 +1,41 @@
 interface AppointmentRankingActivityInfo {
-  appointment_end_time: string;
-  appointment_start_time: string;
-  appointment_user_count?: number; // 预约用户数
-  created_at: string;
-  id: number;
-  image: string;
-  remark: string;
-  status: string;
-  title: string;
-  updated_at: string;
+  created_at?: string;
+  id?: number;
+  image?: string;
+  remark?: null | string; // 备注
+  schedule_end?: string; // 结束时间
+  schedule_num?: string; // 预约用户数
+  schedule_start?: string; // 开始时间
+  status?: number; // 状态:1=未生效,2=未开始,3=预约中,4=已结算
+  title?: string;
+  updated_at?: string;
 }
 
 interface AppointmentRankingActivityFormData {
-  appointment_time: [string, string];
   image?: string;
-  remark?: string;
-  title: string;
+  remark?: null | string;
+  schedule_time?: [string, string]; // 时间范围
+  title?: string;
 }
 
 interface AppointmentRankingSeriesInfo {
-  activity_title: string;
-  appointment_user_count: number;
-  cv_intro: string;
-  id: number;
-  ranking_id: number;
-  series_cover: string;
-  series_id: number;
-  series_intro: string;
-  series_name: string;
-  series_status: number;
-  sort_order: number;
+  album_desc?: string; // 剧集描述
+  album_id?: number; // 剧集ID
+  created_at?: string;
+  cv_desc?: string; // CV描述
+  id?: number;
+  schedule_num?: number; // 预约用户数
+  schedule_ranking_id?: number; // 预约打榜活动ID
+  sort?: number; // 排序值
+  updated_at?: string;
 }
 
 interface AppointmentRankingSeriesFormData {
-  cv_intro: string;
-  series_id: number;
-  series_intro: string;
-  sort_order: number;
+  album_desc?: string; // 剧集描述
+  album_id?: number; // 剧集ID
+  cv_desc?: string; // CV描述
+  schedule_ranking_id?: number; // 预约打榜活动ID
+  sort?: number; // 排序值
 }
 
 export type {

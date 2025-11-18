@@ -45,12 +45,12 @@ export const columns: VxeGridProps['columns'] = [
     title: '活动备注',
   },
   {
-    field: 'appointment_time',
+    field: 'schedule_time',
     slots: {
       default: ({ row }) => {
         return h('div', [
-          h('div', `开始: ${row.appointment_start_time || ''}`),
-          h('div', `结束: ${row.appointment_end_time || ''}`),
+          h('div', `开始: ${row.schedule_start || ''}`),
+          h('div', `结束: ${row.schedule_end || ''}`),
         ]);
       },
     },
@@ -61,11 +61,11 @@ export const columns: VxeGridProps['columns'] = [
     field: 'status',
     slots: {
       default: ({ row }) => {
-        const statusMap: Record<string, { color: string; text: string }> = {
-          1: { color: 'default', text: '未生效-无剧集' },
+        const statusMap: Record<number, { color: string; text: string }> = {
+          1: { color: 'default', text: '未生效' },
           2: { color: 'blue', text: '未开始' },
           3: { color: 'green', text: '预约中' },
-          4: { color: 'red', text: '已结束' },
+          4: { color: 'red', text: '已结算' },
         };
         const status = statusMap[row.status];
         return h(
@@ -78,7 +78,7 @@ export const columns: VxeGridProps['columns'] = [
     title: '状态',
   },
   {
-    field: 'appointment_user_count',
+    field: 'schedule_num',
     title: '预约用户数',
     width: 120,
   },

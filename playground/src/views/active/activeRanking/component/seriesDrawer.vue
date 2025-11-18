@@ -14,8 +14,8 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  deleteAppointmentRankingSeriesApi,
-  getAppointmentRankingSeriesListApi,
+  deleteActiveRankingSeriesApi,
+  getActiveRankingSeriesListApi,
 } from '#/api';
 
 import SeriesModal from './seriesModal.vue';
@@ -38,10 +38,10 @@ const gridOptions = ref<VxeGridProps<AppointmentRankingSeriesInfo>>({
             items: [],
           };
         }
-        const result = (await getAppointmentRankingSeriesListApi({
+        const result = (await getActiveRankingSeriesListApi({
           page: page.currentPage,
           pageSize: page.pageSize,
-          ranking_id: data.value.row.id,
+          schedule_ranking_id: data.value.row.id,
         })) as any;
         return result;
       },
@@ -64,17 +64,18 @@ const openSeriesModal = (
 ) => {
   seriesModalApi.setData({
     isUpdate,
-    ranking_id: data.value?.row?.id,
     reload: async () => {
       await query();
     },
     row,
+    schedule_ranking_id: data.value?.row?.id,
   });
   seriesModalApi.open();
 };
 
 const deleteSeries = async (item: AppointmentRankingSeriesInfo) => {
-  const del = await deleteAppointmentRankingSeriesApi({ ids: item?.id });
+  if (!item?.id) return;
+  const del = await deleteActiveRankingSeriesApi({ ids: item.id });
   if (del) {
     message.success('删除成功');
     await query();
@@ -105,14 +106,14 @@ const [Drawer, drawerApi] = useVbenDrawer({
 });
 </script>
 <template>
-  <Drawer destroy-on-close title="预约管理" class="w-1/2">
+  <Drawer destroy-on-close title="预约管理" class="w-2/3">
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
           <Button
             type="primary"
             @click="openSeriesModal()"
-            v-access:code="['activity:ranking:series']"
+            v-access:code="['activity:rank:album']"
           >
             新增剧集
           </Button>
@@ -123,7 +124,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
             class="anticon"
             type="link"
             @click="openSeriesModal(true, row)"
-            v-access:code="['activity:ranking:series']"
+            v-access:code="['activity:rank:album']"
           >
             编辑
           </Button>
@@ -133,14 +134,14 @@ const [Drawer, drawerApi] = useVbenDrawer({
             title="确认删除吗？"
             @cancel="() => {}"
             @confirm="deleteSeries(row)"
-            v-access:code="['activity:ranking:series']"
+            v-access:code="['activity:rank:album']"
           >
             <Button
               key="list-series-delete"
               class="anticon"
               type="link"
               danger
-              v-access:code="['activity:ranking:series']"
+              v-access:code="['activity:rank:album']"
             >
               删除
             </Button>

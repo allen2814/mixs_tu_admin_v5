@@ -12,15 +12,15 @@ import { requestClient } from '../request';
 /**
  * 获取预约打榜活动列表
  */
-export async function getAppointmentRankingActivityListApi(
+export async function getActiveRankingListApi(
   params: BaseListApiParams & {
-    appointment_time?: [string, string];
-    status?: string;
+    schedule_time?: [string, string];
+    status?: number | string;
     title?: string;
   },
 ) {
   return requestClient.get<AppointmentRankingActivityInfo[]>(
-    '/activity/ranking/index',
+    '/activity/rank/index',
     {
       params,
     },
@@ -30,39 +30,37 @@ export async function getAppointmentRankingActivityListApi(
 /**
  * 创建预约打榜活动
  */
-export async function createAppointmentRankingActivityApi(
+export async function createActiveRankingActivityApi(
   params: AppointmentRankingActivityFormData,
 ) {
-  return requestClient.post(`/activity/ranking/save`, params);
+  return requestClient.post(`/activity/rank/save`, params);
 }
 
 /**
  * 编辑预约打榜活动
  */
-export async function updateAppointmentRankingActivityApi(
+export async function updateActiveRankingActivityApi(
   params: AppointmentRankingActivityFormData,
   id: number,
 ) {
-  return requestClient.put(`/activity/ranking/update/${id}`, params);
+  return requestClient.put(`/activity/rank/update/${id}`, params);
 }
 
 /**
  * 删除预约打榜活动
  */
-export async function deleteAppointmentRankingActivityApi(data: {
-  ids: number;
-}) {
-  return requestClient.delete('/activity/ranking/delete', { data });
+export async function deleteActiveRankingActivityApi(data: { ids: number }) {
+  return requestClient.delete('/activity/rank/delete', { data });
 }
 
 /**
  * 获取预约打榜活动剧集列表
  */
-export async function getAppointmentRankingSeriesListApi(
-  params: BaseListApiParams & { ranking_id: number },
+export async function getActiveRankingSeriesListApi(
+  params: BaseListApiParams & { schedule_ranking_id: number },
 ) {
   return requestClient.get<AppointmentRankingSeriesInfo[]>(
-    `/activity/ranking/series/index`,
+    `/activity/rank/album/index`,
     {
       params,
     },
@@ -72,28 +70,27 @@ export async function getAppointmentRankingSeriesListApi(
 /**
  * 创建预约打榜活动剧集
  */
-export async function createAppointmentRankingSeriesApi(
+export async function createActiveRankingSeriesApi(
   params: AppointmentRankingSeriesFormData & {
-    id?: number;
-    ranking_id: number;
+    schedule_ranking_id?: number;
   },
 ) {
-  return requestClient.post(`/activity/ranking/series/save`, params);
+  return requestClient.post(`/activity/rank/album/save`, params);
 }
 
 /**
  * 编辑预约打榜活动剧集排序
  */
-export async function updateAppointmentRankingSeriesSortApi(
+export async function updateActiveRankingSeriesApi(
   id: number,
-  params: { cv_intro: string; series_intro: string; sort_order: number },
+  params: AppointmentRankingSeriesFormData,
 ) {
-  return requestClient.put(`/activity/ranking/series/update/${id}`, params);
+  return requestClient.put(`/activity/rank/album/update/${id}`, params);
 }
 
 /**
  * 删除预约打榜活动剧集
  */
-export async function deleteAppointmentRankingSeriesApi(data: { ids: number }) {
-  return requestClient.delete('/activity/ranking/series/delete', { data });
+export async function deleteActiveRankingSeriesApi(data: { ids: number }) {
+  return requestClient.delete('/activity/rank/album/delete', { data });
 }

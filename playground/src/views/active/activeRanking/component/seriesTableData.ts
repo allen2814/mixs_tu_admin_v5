@@ -4,73 +4,51 @@ import { h } from 'vue';
 
 import { EllipsisText } from '@vben/common-ui';
 
-import { Tag } from 'ant-design-vue';
-
 export const seriesColumns: VxeGridProps['columns'] = [
   {
-    field: 'activity_title',
+    field: 'album_id',
+    title: '剧集ID',
+    width: 100,
+  },
+  {
+    field: 'album_desc',
     slots: {
       default: ({ row }) => {
-        const text = row.activity_title || '';
+        const text = row.album_desc || '';
         return h(EllipsisText, { line: 3 }, text);
       },
     },
-    title: '所属活动',
+    title: '剧集描述',
   },
   {
-    field: 'series_name',
+    field: 'cv_desc',
     slots: {
       default: ({ row }) => {
-        const text = row.series_name || '';
+        const text = row.cv_desc || '';
         return h(EllipsisText, { line: 3 }, text);
       },
     },
-    title: '关联剧集',
+    title: 'CV描述',
   },
   {
-    cellRender: { name: 'CellImage' },
-    field: 'series_cover',
-    title: '剧集封面',
-  },
-  {
-    field: 'series_status',
-    slots: {
-      default: ({ row }) => {
-        const status = row.series_status === 1 ? '上架' : '下架';
-        const color = row.series_status === 1 ? 'green' : 'red';
-        return h(Tag, { color }, { default: () => status });
-      },
-    },
-    title: '剧集状态',
-  },
-  {
-    field: 'cv_intro',
-    slots: {
-      default: ({ row }) => {
-        const text = row.cv_intro || '';
-        return h(EllipsisText, { line: 3 }, text);
-      },
-    },
-    title: 'CV简介',
-  },
-  {
-    field: 'series_intro',
-    slots: {
-      default: ({ row }) => {
-        const text = row.series_intro || '';
-        return h(EllipsisText, { line: 3 }, text);
-      },
-    },
-    title: '剧集简介',
-  },
-  {
-    field: 'sort_order',
+    field: 'sort',
     title: '排序',
+    width: 100,
   },
   {
-    field: 'appointment_user_count',
+    field: 'schedule_num',
     title: '预约用户数',
     width: 120,
+  },
+  {
+    field: 'created_at',
+    title: '创建时间',
+    width: 180,
+  },
+  {
+    field: 'updated_at',
+    title: '更新时间',
+    width: 180,
   },
   {
     field: 'action',

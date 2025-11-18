@@ -9,8 +9,8 @@ import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
-  createAppointmentRankingActivityApi,
-  updateAppointmentRankingActivityApi,
+  createActiveRankingActivityApi,
+  updateActiveRankingActivityApi,
 } from '#/api';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
@@ -29,8 +29,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   },
   fieldMappingTime: [
     [
-      'appointment_time',
-      ['appointment_start', 'appointment_end'],
+      'schedule_time',
+      ['schedule_start', 'schedule_end'],
       'YYYY-MM-DD HH:mm:ss',
     ],
   ],
@@ -66,7 +66,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         showTime: true,
         valueFormat: 'YYYY-MM-DD HH:mm:ss',
       },
-      fieldName: 'appointment_time',
+      fieldName: 'schedule_time',
       label: '预约时间',
       rules: 'required',
     },
@@ -98,8 +98,8 @@ const [Modal, modalApi] = useVbenModal({
         (await getValues()) as AppointmentRankingActivityFormData;
       try {
         await (data.value.isUpdate
-          ? updateAppointmentRankingActivityApi(formData, data.value.row?.id)
-          : createAppointmentRankingActivityApi(formData));
+          ? updateActiveRankingActivityApi(formData, data.value.row?.id)
+          : createActiveRankingActivityApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch {
@@ -116,10 +116,7 @@ const [Modal, modalApi] = useVbenModal({
       if (init.isUpdate) {
         setValues({
           ...init.row,
-          appointment_time: [
-            init.row.appointment_start_time,
-            init.row.appointment_end_time,
-          ],
+          schedule_time: [init.row.schedule_start, init.row.schedule_end],
         });
       }
     }

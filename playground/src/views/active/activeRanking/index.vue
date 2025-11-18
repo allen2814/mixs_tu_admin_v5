@@ -10,10 +10,7 @@ import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import {
-  deleteAppointmentRankingActivityApi,
-  getAppointmentRankingActivityListApi,
-} from '#/api';
+import { deleteActiveRankingActivityApi, getActiveRankingListApi } from '#/api';
 
 import ActivityModal from './component/modal.vue';
 import SeriesDrawer from './component/seriesDrawer.vue';
@@ -40,7 +37,7 @@ const gridOptions: VxeGridProps<AppointmentRankingActivityInfo> = {
           pageSize: page.pageSize,
           ...formValues,
         };
-        return await getAppointmentRankingActivityListApi(params);
+        return await getActiveRankingListApi(params);
       },
     },
   },
@@ -78,7 +75,7 @@ const openSeriesDrawer = (row: AppointmentRankingActivityInfo) => {
 };
 
 const deleteActivity = async (item: AppointmentRankingActivityInfo) => {
-  const del = await deleteAppointmentRankingActivityApi({ ids: item?.id });
+  const del = await deleteActiveRankingActivityApi({ ids: item?.id });
   if (del) {
     message.success('删除成功');
   } else {
@@ -98,7 +95,7 @@ const deleteActivity = async (item: AppointmentRankingActivityInfo) => {
           <Button
             type="primary"
             @click="openActivityModal()"
-            v-access:code="['activity:ranking:save']"
+            v-access:code="['activity:rank:add']"
           >
             新建活动
           </Button>
@@ -109,7 +106,7 @@ const deleteActivity = async (item: AppointmentRankingActivityInfo) => {
             class="anticon"
             type="link"
             @click="openActivityModal(true, row)"
-            v-access:code="['activity:ranking:update']"
+            v-access:code="['activity:rank:edit']"
           >
             活动编辑
           </Button>
@@ -118,7 +115,7 @@ const deleteActivity = async (item: AppointmentRankingActivityInfo) => {
             class="anticon"
             type="link"
             @click="openSeriesDrawer(row)"
-            v-access:code="['activity:ranking:series']"
+            v-access:code="['activity:rank:album']"
           >
             预约管理
           </Button>
@@ -128,14 +125,14 @@ const deleteActivity = async (item: AppointmentRankingActivityInfo) => {
             title="确认删除吗？"
             @cancel="() => {}"
             @confirm="deleteActivity(row)"
-            v-access:code="['activity:ranking:delete']"
+            v-access:code="['activity:rank:delete']"
           >
             <Button
               key="list-activity-delete"
               class="anticon"
               type="link"
               danger
-              v-access:code="['activity:ranking:delete']"
+              v-access:code="['activity:rank:delete']"
             >
               删除
             </Button>

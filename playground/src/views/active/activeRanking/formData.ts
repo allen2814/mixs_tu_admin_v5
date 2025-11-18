@@ -16,7 +16,7 @@ export const filterSchema = [
     defaultValue: getDateRange('last180Days')?.map((date) =>
       date.format('YYYY-MM-DD HH:mm:ss'),
     ),
-    fieldName: 'appointment_time',
+    fieldName: 'schedule_time',
     label: '展示时间区间',
   },
   {
@@ -34,7 +34,7 @@ export const filterSchema = [
       allowClear: true,
       options: [
         {
-          label: '未生效-无剧集',
+          label: '未生效',
           value: '1',
         },
         {
@@ -46,7 +46,7 @@ export const filterSchema = [
           value: '3',
         },
         {
-          label: '已结束',
+          label: '已结算',
           value: '4',
         },
       ],
