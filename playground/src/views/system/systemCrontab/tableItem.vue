@@ -106,7 +106,7 @@ const handleRun = async (row: SystemCrontabInfo) => {
       content: '执行失败',
     });
   }
-  query();
+  gridApi.query();
 };
 </script>
 
