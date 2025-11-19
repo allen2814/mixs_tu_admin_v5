@@ -8,6 +8,10 @@ export const columns = [
       name: 'CellInfoItems',
       items: [
         {
+          label: 'ID',
+          value: 'real.user_id',
+        },
+        {
           label: '姓名',
           value: 'real.real_name',
         },

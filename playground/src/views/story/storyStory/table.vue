@@ -75,11 +75,17 @@ const gridOptions: VxeGridProps<StoryInfo> = {
   },
 };
 
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 async function init() {
-  query();
+  gridApi.query();
 }
+
+// 暴露 formApi 和 reload 方法给父组件
+defineExpose({
+  formApi: gridApi.formApi,
+  reload: gridApi.reload,
+});
 
 // const [ContentModal, modalApi] = useVbenModal({
 //   connectedComponent: ExtraContentModal,

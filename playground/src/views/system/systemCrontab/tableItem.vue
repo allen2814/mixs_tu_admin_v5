@@ -53,7 +53,7 @@ const gridOptions: VxeGridProps<SystemCrontabInfo> = {
     },
   },
 };
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -63,11 +63,17 @@ const openModal = (isUpdate?: boolean, row?: SystemCrontabInfo) => {
   modalApi.setData({
     crontab_type: activeKey,
     isUpdate,
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   modalApi.open();
 };
+
+// 暴露 formApi 和 reload 方法给父组件
+defineExpose({
+  formApi: gridApi.formApi,
+  reload: gridApi.reload,
+});
 
 const [Drawer, drawerApi] = useVbenDrawer({
   connectedComponent: ExtraDrawer,

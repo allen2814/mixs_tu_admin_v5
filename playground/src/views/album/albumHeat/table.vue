@@ -45,7 +45,7 @@ const gridOptions: VxeGridProps<AlbumHeatInfo> = {
   },
 };
 
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -54,11 +54,17 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: AlbumHeatInfo) => {
   modalApi.setData({
     isUpdate,
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   modalApi.open();
 };
+
+// 暴露 formApi 和 reload 方法给父组件
+defineExpose({
+  formApi: gridApi.formApi,
+  reload: gridApi.reload,
+});
 </script>
 
 <template>
