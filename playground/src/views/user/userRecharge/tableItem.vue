@@ -10,6 +10,7 @@ import { Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getRechargeListApi } from '#/api';
+import { useActivatedReload } from '#/utils';
 
 import { filterSchema } from './formData';
 import { columns } from './tableData';
@@ -57,11 +58,8 @@ const gridOptions: VxeGridProps<UserRechargeInfo> = {
 };
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-// 暴露 formApi 和 reload 方法给父组件
-defineExpose({
-  formApi: gridApi.formApi,
-  reload: gridApi.reload,
-});
+// 组件激活时（keep-alive 切换回来时）重新请求数据
+useActivatedReload(gridApi);
 
 const sumTotal = computed(() => {
   return Number((sumTotalRef.value / 100).toFixed(2));

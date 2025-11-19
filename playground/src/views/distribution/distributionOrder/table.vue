@@ -10,6 +10,7 @@ import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionOrderListApi } from '#/api';
+import { useActivatedReload } from '#/utils';
 
 import ExtraDrawer from './components/drawer.vue';
 import { filterSchema } from './formData';
@@ -33,6 +34,8 @@ const gridOptions: VxeGridProps<DistributionOrderInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        // eslint-disable-next-line no-console
+        console.log(formValues, 'formValues');
         const params = {
           page: page.currentPage,
           pageSize: page.pageSize,
@@ -60,11 +63,8 @@ const openModal = (row?: DistributionOrderInfo) => {
   drawerApi.open();
 };
 
-// 暴露 formApi 和 reload 方法给父组件
-defineExpose({
-  formApi: gridApi.formApi,
-  reload: gridApi.reload,
-});
+// 组件激活时（keep-alive 切换回来时）重新请求数据
+useActivatedReload(gridApi);
 </script>
 
 <template>

@@ -11,6 +11,7 @@ import { Button, Card } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSystemRedeemListApi } from '#/api';
+import { useActivatedReload } from '#/utils';
 
 import { filterSchema } from '../formData';
 import { columns } from '../tableData';
@@ -59,11 +60,8 @@ const openModal = (isUpdate?: boolean, row?: SystemRedeemInfo) => {
   modalApi.open();
 };
 
-// 暴露 formApi 和 reload 方法给父组件
-defineExpose({
-  formApi: gridApi.formApi,
-  reload: gridApi.reload,
-});
+// 组件激活时（keep-alive 切换回来时）重新请求数据
+useActivatedReload(gridApi);
 </script>
 
 <template>

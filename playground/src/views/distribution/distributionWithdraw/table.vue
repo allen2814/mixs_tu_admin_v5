@@ -6,10 +6,11 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button } from 'ant-design-vue';
+import { Alert, Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionWithdrawListApi } from '#/api';
+import { useActivatedReload } from '#/utils';
 
 import ExtraModal from './components/modal.vue';
 import { filterSchema } from './formData';
@@ -59,21 +60,25 @@ const openModal = (row?: DistributionWithdrawInfo) => {
   modalApi.open();
 };
 
-// 暴露 formApi 和 reload 方法给父组件
-defineExpose({
-  formApi: gridApi.formApi,
-  reload: gridApi.reload,
-});
+// 组件激活时（keep-alive 切换回来时）重新请求数据
+useActivatedReload(gridApi);
 </script>
 
 <template>
   <Page auto-content-height>
+    <Alert
+      message="注意！"
+      description="企业内部打款仅需计算个税，无须真实打款操作！！！"
+      type="error"
+      show-icon
+      v-if="type === '3'"
+    />
     <Grid>
       <template #action="{ row }">
         <Button
           type="link"
           class="anticon"
-          :disabled="row.status === 1 || type === '3'"
+          :disabled="row.status === 1"
           @click="openModal(row)"
         >
           {{ row.status === 1 ? '已打款' : '打款' }}
