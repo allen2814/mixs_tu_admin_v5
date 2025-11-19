@@ -55,7 +55,13 @@ const gridOptions: VxeGridProps<UserRechargeInfo> = {
     remote: true,
   },
 };
-const [Grid] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
+
+// 暴露 formApi 和 reload 方法给父组件
+defineExpose({
+  formApi: gridApi.formApi,
+  reload: gridApi.reload,
+});
 
 const sumTotal = computed(() => {
   return Number((sumTotalRef.value / 100).toFixed(2));

@@ -50,7 +50,7 @@ const gridOptions: VxeGridProps<DistributionUserInfo> = {
     sort: true,
   },
 };
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -70,7 +70,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 const openModal = (row?: DistributionUserInfo) => {
   modalApi.setData({
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   modalApi.open();
@@ -78,7 +78,7 @@ const openModal = (row?: DistributionUserInfo) => {
 
 const openEditModal = (row?: DistributionUserInfo) => {
   editModalApi.setData({
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   editModalApi.open();
@@ -86,7 +86,7 @@ const openEditModal = (row?: DistributionUserInfo) => {
 
 const openCreateOrderModal = (row?: DistributionUserInfo) => {
   createOrderModalApi.setData({
-    reload: query,
+    reload: gridApi.query,
     row,
     type,
   });
@@ -95,11 +95,17 @@ const openCreateOrderModal = (row?: DistributionUserInfo) => {
 
 const openDrawer = (row?: DistributionUserInfo) => {
   drawerApi.setData({
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   drawerApi.open();
 };
+
+// 暴露 formApi 和 reload 方法给父组件
+defineExpose({
+  formApi: gridApi.formApi,
+  reload: gridApi.reload,
+});
 
 const isShowCreateOrderButton = computed(() => {
   return ['2', '3'].includes(type);

@@ -50,7 +50,7 @@ const gridOptions: VxeGridProps<PermissionMenuInfo> = {
     childrenField: 'children',
   },
 };
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Drawer, drawerApi] = useVbenDrawer({
   connectedComponent: ExtraDrawer,
@@ -60,11 +60,17 @@ const openDrawer = (isUpdate?: boolean, row?: PermissionMenuInfo) => {
   drawerApi.setData({
     belong,
     isUpdate,
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   drawerApi.open();
 };
+
+// 暴露 formApi 和 reload 方法给父组件
+defineExpose({
+  formApi: gridApi.formApi,
+  reload: gridApi.reload,
+});
 
 const deleteMenu = async (item: PermissionMenuInfo) => {
   const dele = await deletePermissionMenuApi({ ids: item?.id });

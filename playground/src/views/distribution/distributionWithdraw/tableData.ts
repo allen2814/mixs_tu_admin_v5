@@ -13,6 +13,10 @@ export const columns = [
           label: '手机',
           value: 'spread.mobile',
         },
+        {
+          label: 'ID',
+          value: 'real.user_id',
+        },
       ],
     },
     field: 'spread.nickname',

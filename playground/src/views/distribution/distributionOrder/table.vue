@@ -46,7 +46,7 @@ const gridOptions: VxeGridProps<DistributionOrderInfo> = {
     sort: true,
   },
 };
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [Drawer, drawerApi] = useVbenDrawer({
   connectedComponent: ExtraDrawer,
@@ -54,11 +54,17 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 const openModal = (row?: DistributionOrderInfo) => {
   drawerApi.setData({
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   drawerApi.open();
 };
+
+// 暴露 formApi 和 reload 方法给父组件
+defineExpose({
+  formApi: gridApi.formApi,
+  reload: gridApi.reload,
+});
 </script>
 
 <template>
