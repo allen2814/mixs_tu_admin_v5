@@ -95,7 +95,7 @@ const deleteCrontab = async (item: SystemCrontabInfo) => {
       content: '删除失败',
     });
   }
-  query();
+  gridApi.query();
 };
 const handleRun = async (row: SystemCrontabInfo) => {
   const res = await runSystemCrontabApi({ id: row.id });
