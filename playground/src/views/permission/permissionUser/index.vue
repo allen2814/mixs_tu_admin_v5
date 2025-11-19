@@ -12,6 +12,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { onMounted, reactive, ref, VueElement } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { ColPage, useVbenModal, VbenTree } from '@vben/common-ui';
 import { Ellipsis, IconifyIcon } from '@vben/icons';
 
@@ -35,6 +36,7 @@ import {
 } from '#/api';
 
 import ExtraModal from './component/modal.vue';
+import SimpleModals from './component/simpleModal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -105,6 +107,9 @@ const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
+const [SimpleModal, simpleModalApi] = useVbenModal({
+  connectedComponent: SimpleModals,
+});
 
 const openModal = (isUpdate?: boolean, row?: PermissionUserDept) => {
   modalApi.setData({
@@ -113,6 +118,10 @@ const openModal = (isUpdate?: boolean, row?: PermissionUserDept) => {
     row,
   });
   modalApi.open();
+};
+
+const openSimpleModal = () => {
+  simpleModalApi.open();
 };
 
 const deleteUser = async (item: PermissionUserDept) => {
@@ -164,6 +173,7 @@ const resetPassword = async (row: PermissionUserDept) => {
     message.success(`重置密码成功, 密码改为: ${res.password}`);
   }
 };
+const { hasAccessByRoles } = useAccess();
 </script>
 
 <template>
@@ -227,6 +237,13 @@ const resetPassword = async (row: PermissionUserDept) => {
           >
             创建账号
           </Button>
+          <Button
+            type="primary"
+            @click="openSimpleModal()"
+            v-if="hasAccessByRoles(['appMo'])"
+          >
+            添加班主任账号
+          </Button>
         </template>
         <div class="h-[calc(100vh-280px)] overflow-auto">
           <Grid>
@@ -279,6 +296,7 @@ const resetPassword = async (row: PermissionUserDept) => {
       </Card>
     </ColPage>
     <Modal />
+    <SimpleModal />
   </div>
 </template>
 
