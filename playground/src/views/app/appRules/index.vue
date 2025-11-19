@@ -66,7 +66,13 @@ function init() {
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
-          <Button type="primary" @click="openModal(false)"> 创建规则 </Button>
+          <Button
+            type="primary"
+            @click="openModal(false)"
+            v-access:code="['recharge:rule:save']"
+          >
+            创建规则
+          </Button>
         </template>
         <template #action="{ row }">
           <Button
@@ -74,7 +80,7 @@ function init() {
             class="anticon"
             type="link"
             @click="openModal(true, row)"
-            v-access:code="['featured:activity:update']"
+            v-access:code="['recharge:rule:update']"
           >
             编辑
           </Button>
