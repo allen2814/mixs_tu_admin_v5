@@ -4,13 +4,14 @@ import type { DistributionCheckInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionCheckListApi } from '#/api';
 
+import ExtraDrawer from './components/drawer.vue';
 import ExtraModal from './components/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
@@ -51,6 +52,10 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
 
+const [Drawer, drawerApi] = useVbenDrawer({
+  connectedComponent: ExtraDrawer,
+});
+
 const openModal = (row?: DistributionCheckInfo) => {
   modalApi.setData({
     reload: query,
@@ -58,12 +63,23 @@ const openModal = (row?: DistributionCheckInfo) => {
   });
   modalApi.open();
 };
+
+const openDrawer = (row?: DistributionCheckInfo) => {
+  drawerApi.setData({
+    reload: query,
+    row,
+  });
+  drawerApi.open();
+};
 </script>
 
 <template>
   <Page auto-content-height>
     <Grid>
       <template #action="{ row }">
+        <Button type="link" class="anticon" @click="openDrawer(row)">
+          订单查看
+        </Button>
         <Button
           type="link"
           class="anticon"
@@ -75,6 +91,7 @@ const openModal = (row?: DistributionCheckInfo) => {
       </template>
     </Grid>
     <Modal />
+    <Drawer />
   </Page>
 </template>
 
