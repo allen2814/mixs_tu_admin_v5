@@ -117,7 +117,7 @@ const openReviewModal = (row: StoryInfo) => {
   reviewModalApi.setData({
     id: row.user_story_id,
     path: '/social/story/review',
-    reload: query,
+    reload: init,
     row,
   });
   reviewModalApi.open();
@@ -129,7 +129,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: StoryInfo) => {
   modalApi.setData({
     isUpdate,
-    reload: query,
+    reload: init,
     row,
   });
   modalApi.open();
@@ -156,7 +156,7 @@ const openNotice = (isUpdate: boolean, row?: null | StoryInfo) => {
     id: row?.user_story_id,
     isUpdate,
     path: '/social/story/notice',
-    reload: query,
+    reload: init,
     row,
   });
   noticeModalApi.open();
@@ -167,7 +167,7 @@ const [FeeModal, feeModalApi] = useVbenModal({
 });
 const openFeeModal = (row?: null | StoryInfo) => {
   feeModalApi.setData({
-    reload: query,
+    reload: init,
     row,
   });
   feeModalApi.open();
@@ -178,7 +178,7 @@ const [PayModal, payModalApi] = useVbenModal({
 });
 const openPayModal = (row?: null | StoryInfo) => {
   payModalApi.setData({
-    reload: query,
+    reload: init,
     row,
   });
   payModalApi.open();
@@ -235,7 +235,7 @@ async function exportData() {
             :id="row.user_story_id"
             path="/social/story/update"
             field="sort_order"
-            :query="query"
+            :query="init"
             :row="row"
           />
         </template>
