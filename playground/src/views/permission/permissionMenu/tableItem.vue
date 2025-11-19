@@ -81,7 +81,7 @@ const deleteMenu = async (item: PermissionMenuInfo) => {
       content: '删除失败',
     });
   }
-  query();
+  gridApi.query();
 };
 </script>
 
