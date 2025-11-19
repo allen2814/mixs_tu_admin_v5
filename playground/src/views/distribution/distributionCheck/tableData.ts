@@ -1,5 +1,7 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { formatNumber } from '#/views/common/format';
+
 export const columns = [
   {
     cellRender: {
@@ -30,6 +32,7 @@ export const columns = [
       return row.account_type === 1 ? '支付宝' : '银行卡';
     },
     title: '到账方式',
+    width: 150,
   },
   {
     field: 'can_withdrawal_amount',
@@ -37,6 +40,7 @@ export const columns = [
       return Number(row.can_withdrawal_amount / 100).toFixed(2);
     },
     title: '可提现金额',
+    width: 200,
   },
   {
     field: 'apply_amount',
@@ -44,6 +48,7 @@ export const columns = [
       return Number(row.apply_amount / 100).toFixed(2);
     },
     title: '申请提现金额',
+    width: 200,
   },
   {
     field: 'withdrawal_amount',
@@ -51,6 +56,7 @@ export const columns = [
       return Number(row.withdrawal_amount / 100).toFixed(2);
     },
     title: '当前累计已提现额',
+    width: 200,
   },
   {
     field: 'reconciliation_status',
@@ -63,6 +69,7 @@ export const columns = [
       return statusMap[row.reconciliation_status as keyof typeof statusMap];
     },
     title: '对账状态',
+    width: 150,
   },
   {
     field: 'reconciliation_time',
@@ -72,10 +79,12 @@ export const columns = [
   {
     field: 'reconciliation_remark',
     title: '对账备注',
+    width: 200,
   },
   {
     field: 'rec_user.username',
     title: '对账人',
+    width: 150,
   },
   {
     field: 'action',
@@ -83,5 +92,64 @@ export const columns = [
       default: 'action',
     },
     title: '操作',
+    width: 200,
+  },
+] as VxeGridProps['columns'];
+
+export const orderColumns = [
+  {
+    cellRender: {
+      name: 'CellInfoItems',
+      items: [
+        {
+          label: '用户ID',
+          value: 'user_id',
+        },
+        {
+          label: '达人ID',
+          value: 'spread_user_id',
+        },
+        {
+          label: '达人昵称',
+          value: 'spread.nickname',
+        },
+      ],
+    },
+    title: '用户',
+  },
+  {
+    field: 'alias_name',
+    title: '别名',
+  },
+  {
+    field: 'order.rule.desc',
+    title: '充值类型',
+  },
+  {
+    field: 'money',
+    slots: {
+      default: ({ row: { order } }: { row: any }) => {
+        return formatNumber(order?.money, 100, 2);
+      },
+    },
+    title: '充值金额',
+  },
+  {
+    field: 'created_at',
+    title: '充值时间',
+  },
+  {
+    field: 'is_fake',
+    slots: {
+      default: ({ row: { is_fake } }: { row: any }) => {
+        return is_fake === 1 ? '否' : '是';
+      },
+    },
+    title: '是否虚拟订单',
+  },
+  {
+    field: 'order.sn',
+    title: '订单号',
+    width: '20%',
   },
 ] as VxeGridProps['columns'];
