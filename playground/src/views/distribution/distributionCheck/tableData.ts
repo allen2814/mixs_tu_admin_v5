@@ -18,6 +18,7 @@ export const columns = [
       ],
     },
     field: 'spread.nickname',
+    fixed: 'left',
     title: '达人信息',
     width: 200,
   },
@@ -40,7 +41,7 @@ export const columns = [
       return Number(row.can_withdrawal_amount / 100).toFixed(2);
     },
     title: '可提现金额',
-    width: 200,
+    width: 150,
   },
   {
     field: 'apply_amount',
@@ -48,7 +49,7 @@ export const columns = [
       return Number(row.apply_amount / 100).toFixed(2);
     },
     title: '申请提现金额',
-    width: 200,
+    width: 150,
   },
   {
     field: 'withdrawal_amount',
@@ -56,7 +57,7 @@ export const columns = [
       return Number(row.withdrawal_amount / 100).toFixed(2);
     },
     title: '当前累计已提现额',
-    width: 200,
+    width: 150,
   },
   {
     field: 'reconciliation_status',
@@ -79,7 +80,7 @@ export const columns = [
   {
     field: 'reconciliation_remark',
     title: '对账备注',
-    width: 200,
+    width: 150,
   },
   {
     field: 'rec_user.username',
