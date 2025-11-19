@@ -77,6 +77,7 @@ const openModel = (row: DistributionUsedInfo) => {
           class="anticon"
           type="link"
           @click="openDrawer(row)"
+          v-access:code="['distribution:backfill:index']"
         >
           查看回填
         </Button>
