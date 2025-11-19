@@ -13,6 +13,7 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, ExportStoryApi, getStoryListApi } from '#/api';
+import { useActivatedReload } from '#/utils';
 import EditableSort from '#/views/components/editableSort.vue';
 
 import FeeExtraModal from './component/feeModal.vue';
@@ -81,12 +82,8 @@ async function init() {
   gridApi.query();
 }
 
-// 暴露 formApi 和 reload 方法给父组件
-defineExpose({
-  formApi: gridApi.formApi,
-  init,
-  reload: gridApi.reload,
-});
+// 组件激活时（keep-alive 切换回来时）重新请求数据
+useActivatedReload(gridApi);
 
 // const [ContentModal, modalApi] = useVbenModal({
 //   connectedComponent: ExtraContentModal,
