@@ -84,6 +84,7 @@ async function init() {
 // 暴露 formApi 和 reload 方法给父组件
 defineExpose({
   formApi: gridApi.formApi,
+  init,
   reload: gridApi.reload,
 });
 
@@ -134,11 +135,6 @@ const openModal = (isUpdate?: boolean, row?: StoryInfo) => {
   });
   modalApi.open();
 };
-
-defineExpose({
-  init,
-});
-
 const handleMenu = (row: any) => {
   router.push({
     path: '/story/menu',
