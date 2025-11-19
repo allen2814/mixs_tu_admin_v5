@@ -73,7 +73,7 @@ defineExpose({
         <Button
           type="link"
           class="anticon"
-          :disabled="row.status === 1"
+          :disabled="row.status === 1 || type === '3'"
           @click="openModal(row)"
         >
           {{ row.status === 1 ? '已打款' : '打款' }}
