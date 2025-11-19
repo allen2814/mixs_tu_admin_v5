@@ -1,5 +1,7 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import dayjs from 'dayjs';
+
 import { formatNumber } from '#/views/common/format';
 
 export const columns = [
@@ -116,7 +118,10 @@ export const orderColumns = [
     title: '充值金额',
   },
   {
-    field: 'created_at',
+    field: 'pay_time',
+    formatter: ({ row }) => {
+      return dayjs.unix(row.order.pay_time).format('YYYY-MM-DD HH:mm:ss');
+    },
     title: '充值时间',
   },
   {

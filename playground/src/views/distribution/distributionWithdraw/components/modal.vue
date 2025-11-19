@@ -191,6 +191,7 @@ const [Modal, modalApi] = useVbenModal({
       setValues({
         ...init.row?.account,
         ...init.row?.real,
+        actual_amount: actualAmount.value,
         apply_amount: Number(init.row.apply_amount) / 100,
         fee: Number(init.row.fee) / 100,
         tax: Number(init.row.tax) / 100,
