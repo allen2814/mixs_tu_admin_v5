@@ -234,6 +234,7 @@ const { hasAccessByRoles } = useAccess();
             type="primary"
             @click="openModal()"
             v-access:code="['system:user:save']"
+            v-if="!hasAccessByRoles(['appMo'])"
           >
             创建账号
           </Button>
