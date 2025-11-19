@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
+
 import { Card } from 'ant-design-vue';
 
 import Table from './table.vue';
@@ -47,6 +49,8 @@ async function handleTabChange(e: string) {
   }
 }
 
+const { hasAccessByCodes } = useAccess();
+const hasAccess = hasAccessByCodes(['distribution:withdraw:payself']);
 const tabList = [
   {
     key: '1',
@@ -57,10 +61,11 @@ const tabList = [
     tab: '目标学员',
   },
   {
+    disabled: !hasAccess,
     key: '3',
     tab: '企业内部',
   },
-];
+].filter((item) => !item.disabled);
 </script>
 
 <template>
