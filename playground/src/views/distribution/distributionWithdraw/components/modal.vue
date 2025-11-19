@@ -110,6 +110,7 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
       {
         component: 'InputNumber',
         componentProps: {
+          disabled: true,
           min: 0,
         },
         fieldName: 'actual_amount',
@@ -203,9 +204,9 @@ const [Modal, modalApi] = useVbenModal({
 <template>
   <Modal destroy-on-close title="打款">
     <BaseForm class="mt-2">
-      <template #actual_amount>
+      <!-- <template #actual_amount>
         <span>{{ actualAmount || '' }}</span>
-      </template>
+      </template> -->
     </BaseForm>
   </Modal>
 </template>
