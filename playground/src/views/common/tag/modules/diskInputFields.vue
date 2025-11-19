@@ -40,10 +40,10 @@ const codeValue = computed({
         @change="emit('change', { code: codeValue, url: urlValue })"
       />
     </div>
-    <div class="w-36">
+    <div class="w-40">
       <Input
         v-model:value="codeValue"
-        placeholder="提取码（可选）"
+        placeholder="请输入提取码"
         allow-clear
         size="large"
         @change="emit('change', { code: codeValue, url: urlValue })"
