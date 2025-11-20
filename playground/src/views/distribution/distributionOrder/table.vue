@@ -34,8 +34,6 @@ const gridOptions: VxeGridProps<DistributionOrderInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        // eslint-disable-next-line no-console
-        console.log(formValues, 'formValues');
         const params = {
           page: page.currentPage,
           pageSize: page.pageSize,

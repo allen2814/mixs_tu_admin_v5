@@ -3,6 +3,8 @@ import { ref } from 'vue';
 
 import { Card } from 'ant-design-vue';
 
+import { useDistributionTabs } from '#/utils';
+
 import Table from './table.vue';
 
 const activeKey = ref<string>('1');
@@ -11,20 +13,7 @@ function handleTabChange(e: string) {
   activeKey.value = e;
 }
 
-const tabList = [
-  {
-    key: '1',
-    tab: '真实',
-  },
-  {
-    key: '2',
-    tab: '目标学员',
-  },
-  {
-    key: '3',
-    tab: '企业内部',
-  },
-];
+const { tabList } = useDistributionTabs('distribution:withdraw');
 </script>
 
 <template>

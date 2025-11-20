@@ -22,9 +22,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: 'RadioGroup',
       componentProps: {
         options: [
-          { label: '真实', value: 1 },
-          { label: '目标学员', value: 2 },
-          { label: '企业内部', value: 3 },
+          { label: '推广达人', value: 1 },
+          { label: '培训学员', value: 2 },
+          { label: '往期学员', value: 3 },
         ],
       },
       fieldName: 'type',

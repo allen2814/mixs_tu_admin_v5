@@ -68,7 +68,7 @@ useActivatedReload(gridApi);
   <Page auto-content-height>
     <Alert
       message="注意！"
-      description="企业内部打款仅需计算个税，无须真实打款操作！！！"
+      description="往期学员打款仅需计算个税，无须真实打款操作！！！"
       type="error"
       show-icon
       v-if="type === '3'"
@@ -80,6 +80,7 @@ useActivatedReload(gridApi);
           class="anticon"
           :disabled="row.status === 1"
           @click="openModal(row)"
+          v-hasAccess="['distribution:withdraw:update']"
         >
           {{ row.status === 1 ? '已打款' : '打款' }}
         </Button>
