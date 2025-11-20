@@ -7,13 +7,12 @@ import { useDistributionTabs } from '#/utils';
 
 import Table from './table.vue';
 
-const activeKey = ref<string>('1');
+const { defaultActiveKey, tabList } = useDistributionTabs();
+const activeKey = ref<string>(defaultActiveKey.value);
 
 function handleTabChange(e: string) {
   activeKey.value = e;
 }
-
-const { tabList } = useDistributionTabs('distribution:withdraw');
 </script>
 
 <template>
