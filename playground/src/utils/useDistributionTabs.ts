@@ -7,7 +7,7 @@ import { useAccess } from '@vben/access';
  * @param prefix 权限码前缀，如 'distribution:withdraw', 'distribution:check', 'distribution:order'
  * @returns 过滤后的标签页列表
  */
-export function useDistributionTabs(prefix: string) {
+export function useDistributionTabs(prefix: string = 'distribution:withdraw') {
   const { hasAccessByCodes } = useAccess();
 
   const hasAccess = hasAccessByCodes([`${prefix}:payself`]);
@@ -34,7 +34,12 @@ export function useDistributionTabs(prefix: string) {
     ].filter((item) => !item.disabled);
   });
 
+  const defaultActiveKey = computed(() => {
+    return tabList.value[0]?.key || '1';
+  });
+
   return {
+    defaultActiveKey,
     tabList,
   };
 }
