@@ -142,40 +142,23 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
         label: '支付时间',
         rules: 'required',
       },
-      // {
-      //   component: 'ApiSelect',
-      //   componentProps: () => {
-      //     return {
-      //       afterFetch: (data: { items: DistributionUsedInfo[] }) => {
-      //         return data?.items?.map((item: DistributionUsedInfo) => ({
-      //           label: item.alias.alias_name,
-      //           value: String(item.alias_id),
-      //         }));
-      //       },
-      //       api: getDistributionUsedListApi,
-      //       params: {
-      //         spread_id: data.value.row?.id,
-      //       },
-      //     };
-      //   },
-      //   fieldName: 'alias_id',
-      //   label: '推广别名id',
-      // },
       {
         component: 'ApiSelect',
         componentProps: () => {
           return {
             afterFetch: (data: { items: DistributionUsedInfo[] }) => {
-              return data?.items?.map((item: DistributionUsedInfo) => ({
-                label: `${item.alias.alias_name} - ${item.alias.product_name} - ${item.alias.type_name}`,
-                value: item.alias_id,
-              }));
+              return data?.items
+                ?.filter((item: DistributionUsedInfo) => item.alias)
+                ?.map((item: DistributionUsedInfo) => ({
+                  label: `${item.alias?.alias_name} - ${item.alias?.product_name} - ${item.alias?.type_name}`,
+                  value: item.alias_id,
+                }));
             },
             api: getDistributionUsedListApi,
             filterOption: false,
             notFoundContent: fetching.value ? undefined : null,
             params: {
-              user_id: data.value.row?.id,
+              user_id: data.value?.row?.id,
             },
           };
         },
