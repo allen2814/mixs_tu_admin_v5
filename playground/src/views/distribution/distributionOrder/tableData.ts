@@ -19,7 +19,7 @@ export const columns = [
         },
         {
           label: '用户ID',
-          value: 'real.user_id',
+          value: 'user_id',
         },
       ],
     },
