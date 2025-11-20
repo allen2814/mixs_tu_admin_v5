@@ -42,6 +42,14 @@ export const columns = [
     width: 150,
   },
   {
+    field: 'account',
+    slots: {
+      default: 'accountInfo',
+    },
+    title: '到账信息',
+    width: 300,
+  },
+  {
     field: 'can_withdrawal_amount',
     formatter: ({ row }) => {
       return Number(row.can_withdrawal_amount / 100).toFixed(2);

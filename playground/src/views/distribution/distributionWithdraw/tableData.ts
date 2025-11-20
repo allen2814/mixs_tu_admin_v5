@@ -38,6 +38,14 @@ export const columns = [
     width: 200,
   },
   {
+    field: 'account',
+    slots: {
+      default: 'accountInfo',
+    },
+    title: '到账信息',
+    width: 300,
+  },
+  {
     field: 'fake_money',
     formatter: ({ row }) => {
       if (!row.fake_money) {
