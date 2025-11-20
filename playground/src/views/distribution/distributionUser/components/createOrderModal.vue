@@ -55,10 +55,29 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
         componentProps: () => {
           return {
             afterFetch: (data: { items: AppRuleInfo[] }) => {
+              // 定义排序顺序：3, 4, 2, 1, 5
+              const sortOrder = [3, 4, 2, 1, 5];
+              // 对数据进行排序
+              const sortedItems = (data?.items || []).sort((a, b) => {
+                const indexA = sortOrder.indexOf(a.children_type);
+                const indexB = sortOrder.indexOf(b.children_type);
+                // 如果找不到，排在最后
+                const finalIndexA = indexA === -1 ? sortOrder.length : indexA;
+                const finalIndexB = indexB === -1 ? sortOrder.length : indexB;
+                return finalIndexA - finalIndexB;
+              });
               // 保存完整的规则列表数据
-              ruleList.value = data?.items || [];
-              return data?.items?.map((item: AppRuleInfo) => ({
-                label: item.desc,
+              ruleList.value = sortedItems;
+              return sortedItems.map((item: AppRuleInfo) => ({
+                label: h('span', [
+                  item.desc,
+                  '————————',
+                  h(
+                    'span',
+                    { style: { color: '#000', fontWeight: 'bold' } },
+                    `${item.money}元`,
+                  ),
+                ]),
                 value: String(item.id),
               }));
             },
