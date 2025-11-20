@@ -52,10 +52,10 @@ export const columns = [
     field: 'status',
     formatter: ({ row }) => {
       const statusMap = {
-        0: '待审核',
         1: '提现成功',
         2: '提现失败',
         3: '已取消',
+        4: '审核成功-待打款',
       };
       return statusMap[row.status as keyof typeof statusMap];
     },
