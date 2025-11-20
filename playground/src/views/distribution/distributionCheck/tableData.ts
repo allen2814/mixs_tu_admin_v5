@@ -11,7 +11,7 @@ export const columns = [
       items: [
         {
           label: 'ID',
-          value: 'real.user_id',
+          value: 'user_id',
         },
         {
           label: '姓名',

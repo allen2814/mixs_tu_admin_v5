@@ -15,7 +15,7 @@ export const columns = [
         },
         {
           label: 'ID',
-          value: 'real.user_id',
+          value: 'user_id',
         },
       ],
     },
