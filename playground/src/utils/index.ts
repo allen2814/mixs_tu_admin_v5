@@ -153,3 +153,4 @@ export const createHeaderWithTooltip = (title: string, tooltip: string) => {
 };
 
 export { useActivatedReload } from './use-activated-reload';
+export { useDistributionTabs } from './useDistributionTabs';

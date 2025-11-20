@@ -14,15 +14,15 @@ function handleTabChange(e: string) {
 const tabList = [
   {
     key: '1',
-    tab: '真实',
+    tab: '推广达人',
   },
   {
     key: '2',
-    tab: '目标学员',
+    tab: '培训学员',
   },
   {
     key: '3',
-    tab: '企业内部',
+    tab: '往期学员',
   },
 ];
 </script>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { useAccess } from '@vben/access';
-
 import { Card } from 'ant-design-vue';
+
+import { useDistributionTabs } from '#/utils';
 
 import Table from './table.vue';
 
@@ -13,23 +13,7 @@ function handleTabChange(e: string) {
   activeKey.value = e;
 }
 
-const { hasAccessByCodes } = useAccess();
-const hasAccess = hasAccessByCodes(['distribution:withdraw:payself']);
-const tabList = [
-  {
-    key: '1',
-    tab: '真实',
-  },
-  {
-    key: '2',
-    tab: '目标学员',
-  },
-  {
-    disabled: !hasAccess,
-    key: '3',
-    tab: '企业内部',
-  },
-].filter((item) => !item.disabled);
+const { tabList } = useDistributionTabs('distribution:withdraw');
 </script>
 
 <template>

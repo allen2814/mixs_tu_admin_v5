@@ -89,6 +89,7 @@ useActivatedReload(gridApi);
           class="anticon"
           :disabled="row.reconciliation_status !== 0"
           @click="openModal(row)"
+          v-hasAccess="['distribution:withdrawCheck:check']"
         >
           {{ row.reconciliation_status === 0 ? '审核' : '已审核' }}
         </Button>
