@@ -32,7 +32,7 @@ export const columns = [
   {
     field: 'account_type',
     formatter: ({ row }) => {
-      if (!row.account) {
+      if (!row.account_type) {
         return '';
       }
       return row.account_type === 1 ? '支付宝' : '银行卡';
