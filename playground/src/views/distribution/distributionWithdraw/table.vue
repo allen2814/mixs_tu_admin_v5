@@ -4,6 +4,8 @@ import type { DistributionWithdrawInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { h } from 'vue';
+
 import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Alert, Button } from 'ant-design-vue';
@@ -19,6 +21,78 @@ import { columns } from './tableData';
 const { type } = defineProps<{
   type: string;
 }>();
+
+function getDeepValue(row: any, field: string) {
+  const arr = field.split('.');
+  if (Array.isArray(arr)) {
+    let lastAcc = row;
+    for (const key of arr) {
+      if (lastAcc && key in lastAcc) {
+        lastAcc = lastAcc[key];
+      } else {
+        return { value: '' };
+      }
+    }
+    return { value: lastAcc };
+  }
+  return { value: row[field] };
+}
+
+function renderAccountInfo(
+  row: DistributionWithdrawInfo & { account?: any; account_type?: number },
+) {
+  if (!row.account) {
+    return h('div', { class: 'text-center' }, '');
+  }
+
+  const items: Array<{ label: string; value: string }> = [];
+
+  if (row.account_type === 1) {
+    // 支付宝
+    items.push({
+      label: '支付宝',
+      value: 'account.alipay',
+    });
+  } else {
+    // 银行卡
+    if (row.account.bank_account_number) {
+      items.push({
+        label: '卡号',
+        value: 'account.bank_account_number',
+      });
+    }
+    if (row.account.bank_name) {
+      items.push({
+        label: '银行',
+        value: 'account.bank_name',
+      });
+    }
+    if (row.account.real_name) {
+      items.push({
+        label: '姓名',
+        value: 'account.real_name',
+      });
+    }
+    if (row.account.sub_bank_name) {
+      items.push({
+        label: '支行',
+        value: 'account.sub_bank_name',
+      });
+    }
+  }
+
+  return h(
+    'div',
+    { class: 'text-center' },
+    items.map((item) => {
+      const deepValue = getDeepValue(row, item.value);
+      return h('div', {}, [
+        h('span', { class: 'text-gray-400' }, `${item.label}: `),
+        h('span', { class: 'whitespace-pre-wrap' }, deepValue.value || ''),
+      ]);
+    }),
+  );
+}
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -74,13 +148,16 @@ useActivatedReload(gridApi);
       v-if="type === '3'"
     />
     <Grid>
+      <template #accountInfo="{ row }">
+        <component :is="() => renderAccountInfo(row)" />
+      </template>
       <template #action="{ row }">
         <Button
           type="link"
           class="anticon"
           :disabled="row.status === 1"
           @click="openModal(row)"
-          v-hasAccess="['distribution:withdraw:update']"
+          v-access:code="['distribution:withdraw:update']"
         >
           {{ row.status === 1 ? '已打款' : '打款' }}
         </Button>
