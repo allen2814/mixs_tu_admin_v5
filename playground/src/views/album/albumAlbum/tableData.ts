@@ -20,6 +20,12 @@ export const columns = (init: () => void) =>
       width: '25%',
     },
     {
+      field: 'type',
+      formatter: ({ cellValue }) => getAlbumTypeLabel(cellValue),
+      title: '作品类型',
+      width: '5%',
+    },
+    {
       field: 'cv_info',
       slots: { default: 'cv_info' },
       title: '主役',
@@ -36,12 +42,6 @@ export const columns = (init: () => void) =>
         },
       },
       title: '剧集状态',
-      width: '5%',
-    },
-    {
-      field: 'album_type',
-      formatter: ({ cellValue }) => getAlbumTypeLabel(cellValue),
-      title: '作品类型',
       width: '5%',
     },
     {
