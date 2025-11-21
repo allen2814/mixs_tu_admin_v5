@@ -123,6 +123,18 @@ const openModal = (isUpdate: boolean, row: CopyrightInfo) => {
   });
   modalApi.open();
 };
+
+const openCopyModal = (row: CopyrightInfo) => {
+  modalApi.setData({
+    createUrl,
+    isUpdate: false,
+    reload: query,
+    row,
+    type,
+    updateUrl,
+  });
+  modalApi.open();
+};
 const openNameModal = (row: CopyrightInfo) => {
   nameModalApi.setData({
     reload: query,
@@ -192,6 +204,16 @@ const deleteCopyright = async (row: CopyrightInfo) => {
           style="color: #7546c9"
         >
           修改剧集名
+        </Button>
+        <Button
+          key="list-copyright-review"
+          class="anticon"
+          type="link"
+          @click="openCopyModal(row)"
+          v-access:code="auth?.[0]"
+          style="color: #ff7f00"
+        >
+          复制版权
         </Button>
         <Button
           key="list-copyright-creator"

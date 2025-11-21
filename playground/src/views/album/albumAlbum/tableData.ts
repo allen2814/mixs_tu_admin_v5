@@ -7,6 +7,7 @@ import { h } from 'vue';
 import { Avatar, Button, message, Tag } from 'ant-design-vue';
 
 import { postSpreadSoundApi, postSpreadSoundCancelApi } from '#/api';
+import { getAlbumTypeLabel } from '#/utils';
 import { spreadOptions } from '#/views/common/const';
 import { renderTag } from '#/views/common/tag';
 
@@ -35,6 +36,12 @@ export const columns = (init: () => void) =>
         },
       },
       title: '剧集状态',
+      width: '5%',
+    },
+    {
+      field: 'album_type',
+      formatter: ({ cellValue }) => getAlbumTypeLabel(cellValue),
+      title: '作品类型',
       width: '5%',
     },
     {

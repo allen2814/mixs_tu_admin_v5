@@ -22,6 +22,7 @@ import {
   getTrainingCourseListApi,
   updateAlbumFeaturedItemApi,
 } from '#/api';
+import { ALBUM_TYPE_OPTIONS } from '#/utils';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
@@ -55,8 +56,17 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
     : {};
   schemas.value = [
     {
+      component: 'Select',
+      componentProps: {
+        options: ALBUM_TYPE_OPTIONS,
+      },
+      fieldName: 'album_type',
+      label: '作品类型',
+      show: init.type === 1,
+    },
+    {
       component: 'ApiSelect',
-      componentProps: () => {
+      componentProps: (formModel: Partial<Record<string, any>>) => {
         return {
           afterFetch: (data: { items: AlbumInfo[] }) => {
             return data.items?.map((item: AlbumInfo) => ({
@@ -76,6 +86,7 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
           }, 500),
           params: {
             keyword: album_id.value,
+            type: formModel.album_type,
           },
           showSearch: true,
         };
@@ -305,7 +316,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     ['between_time', ['start_time', 'end_time'], 'YYYY-MM-DD HH:mm:ss'],
   ],
   layout: 'horizontal',
-  schema: schemas,
+  schema: schemas as any,
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });

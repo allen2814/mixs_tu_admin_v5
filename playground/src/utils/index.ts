@@ -152,5 +152,6 @@ export const createHeaderWithTooltip = (title: string, tooltip: string) => {
   ]);
 };
 
+export * from './const';
 export { useActivatedReload } from './use-activated-reload';
 export { useDistributionTabs } from './useDistributionTabs';
