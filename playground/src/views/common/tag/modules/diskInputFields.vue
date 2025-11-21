@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
-import { Input } from 'ant-design-vue';
+import { Input, message } from 'ant-design-vue';
 
 interface Props {
   code?: string;
@@ -13,11 +13,35 @@ const props = defineProps<Props>();
 
 const emit = defineEmits(['update:code', 'update:url', 'change']);
 
+// 检查 URL 是否包含 query 参数
+const hasQueryParams = (url: string): boolean => {
+  if (!url) return false;
+  return url.includes('?');
+};
+
+// 移除 URL 中的 query 参数（? 及其后面的内容）
+const removeQueryParams = (url: string): string => {
+  if (!url) return url;
+  const index = url.indexOf('?');
+  if (index !== -1) {
+    return url.slice(0, index);
+  }
+  return url;
+};
+
 const urlValue = computed({
   get: () => props.url || '',
   set: (val) => {
-    emit('update:url', val);
-    emit('change', { code: props.code, url: val });
+    // 检查是否包含 query 参数
+    if (hasQueryParams(val)) {
+      message.warning(
+        `${props.label}地址不能包含查询参数（?及后面的内容），已自动移除`,
+      );
+    }
+    // 自动移除 query 参数
+    const cleanedUrl = removeQueryParams(val);
+    emit('update:url', cleanedUrl);
+    emit('change', { code: props.code, url: cleanedUrl });
   },
 });
 
@@ -37,6 +61,21 @@ const codeValue = computed({
         :placeholder="`请输入${label}地址`"
         allow-clear
         size="large"
+        @blur="
+          () => {
+            // 确保在失焦时也清理 query 参数
+            if (hasQueryParams(urlValue)) {
+              message.warning(
+                `${props.label}地址不能包含查询参数（?及后面的内容），已自动移除`,
+              );
+            }
+            const cleanedUrl = removeQueryParams(urlValue);
+            if (cleanedUrl !== urlValue) {
+              emit('update:url', cleanedUrl);
+              emit('change', { code: codeValue, url: cleanedUrl });
+            }
+          }
+        "
         @change="emit('change', { code: codeValue, url: urlValue })"
       />
     </div>

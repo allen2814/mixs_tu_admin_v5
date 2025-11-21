@@ -12,10 +12,10 @@ import DiskInputFields from '#/views/common/tag/modules/diskInputFields.vue';
 // 网盘配置映射
 const DISK_CONFIG = [
   { codeKey: 'baidu_code', key: 1, name: '百度网盘', urlKey: 'baidu_url' },
-  { codeKey: 'quark_code', key: 2, name: '夸克网盘', urlKey: 'quark_url' },
-  { codeKey: 'xunlei_code', key: 3, name: '迅雷网盘', urlKey: 'xunlei_url' },
-  { codeKey: 'mobile_code', key: 4, name: '移动网盘', urlKey: 'mobile_url' },
-  { codeKey: 'wukong_code', key: 5, name: '悟空网盘', urlKey: 'wukong_url' },
+  // { codeKey: 'quark_code', key: 2, name: '夸克网盘', urlKey: 'quark_url' },
+  // { codeKey: 'xunlei_code', key: 3, name: '迅雷网盘', urlKey: 'xunlei_url' },
+  // { codeKey: 'mobile_code', key: 4, name: '移动网盘', urlKey: 'mobile_url' },
+  // { codeKey: 'wukong_code', key: 5, name: '悟空网盘', urlKey: 'wukong_url' },
 ] as const;
 
 type DiskData = {
@@ -35,6 +35,22 @@ type DiskData = {
 };
 
 const data = ref<DiskData>({});
+
+// 检查 URL 是否包含 query 参数
+function hasQueryParams(url: string): boolean {
+  if (!url) return false;
+  return url.includes('?');
+}
+
+// 移除 URL 中的 query 参数（? 及其后面的内容）
+function removeQueryParams(url: string): string {
+  if (!url) return url;
+  const index = url.indexOf('?');
+  if (index !== -1) {
+    return url.slice(0, index);
+  }
+  return url;
+}
 
 // URL 合法性验证函数
 function isValidUrl(url: string): boolean {
@@ -86,7 +102,15 @@ const [Modal, modalApi] = useVbenModal({
 
     // 使用 map 和 filter 构建 items 数组
     const items = DISK_CONFIG.map((config) => {
-      const url = (data.value[config.urlKey] as string)?.trim() || '';
+      let url = (data.value[config.urlKey] as string)?.trim() || '';
+      // 检查并移除 query 参数
+      if (hasQueryParams(url)) {
+        const configName = config.name;
+        message.warning(
+          `${configName}地址不能包含查询参数（?及后面的内容），已自动移除`,
+        );
+        url = removeQueryParams(url);
+      }
       const code = (data.value[config.codeKey] as string)?.trim() || '';
       return { code, key: config.key, url };
     }).filter((item) => item.url && item.code); // 只保留 url 和 code 都有的项
@@ -162,7 +186,9 @@ const [Modal, modalApi] = useVbenModal({
               }) => it.key === config.key,
             );
             if (item) {
-              const url = item.url || item.value || '';
+              let url = item.url || item.value || '';
+              // 从后端获取数据时也移除 query 参数
+              url = removeQueryParams(url);
               const code = item.code || '';
               if (url) {
                 (data.value as any)[config.urlKey] = url;

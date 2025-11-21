@@ -119,7 +119,7 @@ export const filterSchema = [
     componentProps: {
       options: ALBUM_TYPE_OPTIONS,
     },
-    fieldName: 'album_type',
+    fieldName: 'type',
     label: '作品类型',
   },
 ];
