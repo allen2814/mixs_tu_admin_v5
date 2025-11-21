@@ -14,6 +14,7 @@ import {
   createCopyrightApi,
   updateCopyrightApi,
 } from '#/api';
+import { ALBUM_TYPE_OPTIONS } from '#/utils/const';
 import { urlHash } from '#/views/common/regx';
 import UploadFile from '#/views/common/upload/uploadFile.vue';
 
@@ -39,14 +40,7 @@ const schemas = computed(() => {
     {
       component: 'RadioGroup',
       componentProps: {
-        disabled: update.value,
-        options: [
-          { label: '广播剧', value: 1 },
-          { label: '有声书', value: 2 },
-          { label: '有声剧', value: 3 },
-          { label: '音乐', value: 4 },
-          { label: '疗愈', value: 5 },
-        ],
+        options: ALBUM_TYPE_OPTIONS,
       },
       defaultValue: 1,
       fieldName: 'album_type',
@@ -56,7 +50,6 @@ const schemas = computed(() => {
     {
       component: 'Input',
       componentProps: {
-        disabled: update.value,
         placeholder: '请输入作品名称',
       },
       fieldName: 'name',
@@ -262,7 +255,7 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      if (init.isUpdate) {
+      if (init.row && Object.keys(init.row).length > 0) {
         setValues({
           ...init.row,
           contract_desc: init.row?.period_year > 99 ? '0' : '1',

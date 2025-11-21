@@ -1,3 +1,5 @@
+import { ALBUM_TYPE_OPTIONS } from '#/utils';
+
 export const filterSchema = [
   {
     component: 'Input',
@@ -20,5 +22,13 @@ export const filterSchema = [
     },
     fieldName: 'check_status',
     label: '是否可上架',
+  },
+  {
+    component: 'Select',
+    componentProps: {
+      options: ALBUM_TYPE_OPTIONS,
+    },
+    fieldName: 'album_type',
+    label: '作品类型',
   },
 ];

@@ -4,6 +4,8 @@ import { h } from 'vue';
 
 import dayjs from 'dayjs';
 
+import { getAlbumTypeLabel } from '#/utils';
+
 export const columns = (init: () => void) =>
   [
     {
@@ -14,6 +16,12 @@ export const columns = (init: () => void) =>
       fixed: 'left',
       title: '剧集详情',
       width: '30%',
+    },
+    {
+      field: 'album_type',
+      formatter: ({ cellValue }) => getAlbumTypeLabel(cellValue),
+      title: '作品类型',
+      width: '10%',
     },
     {
       field: 'sign_type',

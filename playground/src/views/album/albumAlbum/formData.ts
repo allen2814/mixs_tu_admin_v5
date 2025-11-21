@@ -1,6 +1,7 @@
 import type { BaseSelectMap } from '#/views/common/typings';
 
 import { getAlbumSortListApi } from '#/api';
+import { ALBUM_TYPE_OPTIONS } from '#/utils';
 
 export const filterSchema = [
   {
@@ -112,5 +113,13 @@ export const filterSchema = [
     },
     fieldName: 'series_type',
     label: '系列类型',
+  },
+  {
+    component: 'Select',
+    componentProps: {
+      options: ALBUM_TYPE_OPTIONS,
+    },
+    fieldName: 'album_type',
+    label: '作品类型',
   },
 ];
