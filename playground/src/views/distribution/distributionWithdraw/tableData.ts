@@ -48,17 +48,17 @@ export const columns = [
     title: '到账信息',
     width: 300,
   },
-  {
-    field: 'fake_money',
-    formatter: ({ row }) => {
-      if (!row.fake_money) {
-        return '';
-      }
-      return Number(row.fake_money / 100).toFixed(2);
-    },
-    title: '虚拟订单金额',
-    width: 200,
-  },
+  // {
+  //   field: 'fake_money',
+  //   formatter: ({ row }) => {
+  //     if (!row.fake_money) {
+  //       return '';
+  //     }
+  //     return Number(row.fake_money / 100).toFixed(2);
+  //   },
+  //   title: '虚拟订单金额',
+  //   width: 200,
+  // },
   {
     field: 'status',
     formatter: ({ row }) => {
