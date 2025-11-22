@@ -36,22 +36,6 @@ type DiskData = {
 
 const data = ref<DiskData>({});
 
-// 检查 URL 是否包含 query 参数
-function hasQueryParams(url: string): boolean {
-  if (!url) return false;
-  return url.includes('?');
-}
-
-// 移除 URL 中的 query 参数（? 及其后面的内容）
-function removeQueryParams(url: string): string {
-  if (!url) return url;
-  const index = url.indexOf('?');
-  if (index !== -1) {
-    return url.slice(0, index);
-  }
-  return url;
-}
-
 // URL 合法性验证函数
 function isValidUrl(url: string): boolean {
   if (!url || !url.trim()) return false;
@@ -102,15 +86,7 @@ const [Modal, modalApi] = useVbenModal({
 
     // 使用 map 和 filter 构建 items 数组
     const items = DISK_CONFIG.map((config) => {
-      let url = (data.value[config.urlKey] as string)?.trim() || '';
-      // 检查并移除 query 参数
-      if (hasQueryParams(url)) {
-        const configName = config.name;
-        message.warning(
-          `${configName}地址不能包含查询参数（?及后面的内容），已自动移除`,
-        );
-        url = removeQueryParams(url);
-      }
+      const url = (data.value[config.urlKey] as string)?.trim() || '';
       const code = (data.value[config.codeKey] as string)?.trim() || '';
       return { code, key: config.key, url };
     }).filter((item) => item.url && item.code); // 只保留 url 和 code 都有的项
@@ -186,9 +162,7 @@ const [Modal, modalApi] = useVbenModal({
               }) => it.key === config.key,
             );
             if (item) {
-              let url = item.url || item.value || '';
-              // 从后端获取数据时也移除 query 参数
-              url = removeQueryParams(url);
+              const url = item.url || item.value || '';
               const code = item.code || '';
               if (url) {
                 (data.value as any)[config.urlKey] = url;
