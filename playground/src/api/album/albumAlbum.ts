@@ -130,6 +130,16 @@ export async function createAlbumSoundApi(params: AlbumSoundFormData) {
 }
 
 /**
+ * 复制音频
+ */
+export async function copyAlbumSoundApi(params: {
+  album_id: number;
+  sound_ids: number[];
+}) {
+  return requestClient.post<[]>('/behavior/album/copy', params);
+}
+
+/**
  * 编辑音频
  */
 export async function updateAlbumSoundApi(
