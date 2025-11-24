@@ -18,6 +18,7 @@ import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import { soundColumns } from '../tableData';
 import QualityModal from './qualityModal.vue';
+import ReuseSoundModal from './reuseSoundModal.vue';
 import ReviewExtraModal from './reviewModal.vue';
 import ExtraModal from './soundModal.vue';
 
@@ -91,6 +92,10 @@ const [QualityModalComponent, qualityModalApi] = useVbenModal({
   connectedComponent: QualityModal,
 });
 
+const [ReuseSoundModalComponent, reuseSoundModalApi] = useVbenModal({
+  connectedComponent: ReuseSoundModal,
+});
+
 const openPreviewModal = (row: AlbumSound) => {
   previewModalApi.setData({
     field: 'lrc_url',
@@ -121,6 +126,14 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
 const platformComputed = computed(() => {
   return data.value.platformType === '2';
 });
+
+const openReuseSoundModal = () => {
+  reuseSoundModalApi.setData({
+    album_id: data.value.album_id,
+    reload: query,
+  });
+  reuseSoundModalApi.open();
+};
 
 const downloadSound = (row: AlbumSound) => {
   // 检查是否有可用的品质选项
@@ -165,18 +178,24 @@ const downloadSound = (row: AlbumSound) => {
 </script>
 <template>
   <Drawer title="音频管理" class="w-[85%]" destroy-on-close>
-    <template #extra>
-      <Button
-        style="margin-right: 40px"
-        type="primary"
-        @click="openModal()"
-        v-access:code="['album:audio:save']"
-      >
-        上传音频
-      </Button>
-    </template>
     <div>
       <Grid>
+        <template #toolbar-tools>
+          <Button
+            style="margin-right: 10px"
+            @click="openReuseSoundModal()"
+            v-access:code="['album:audio:save']"
+          >
+            复用音频
+          </Button>
+          <Button
+            type="primary"
+            @click="openModal()"
+            v-access:code="['album:audio:save']"
+          >
+            上传音频
+          </Button>
+        </template>
         <template #audio="{ row }">
           <div class="py-5">
             <audio
@@ -270,6 +289,7 @@ const downloadSound = (row: AlbumSound) => {
   <ReviewModal />
   <PreviewModal />
   <QualityModalComponent />
+  <ReuseSoundModalComponent />
   <Modal />
 </template>
 <style scoped lang="less">
