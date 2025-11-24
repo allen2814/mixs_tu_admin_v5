@@ -56,6 +56,14 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
         }),
       },
       {
+        component: h('span'),
+        fieldName: 'alipay',
+        label: '支付宝',
+        renderComponentContent: (formValues) => ({
+          default: () => formValues.alipay,
+        }),
+      },
+      {
         component: 'InputNumber',
         componentProps: (values: any) => ({
           disabled: true,
