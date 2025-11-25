@@ -164,7 +164,7 @@ const canShowDownloadReceipt = (
   }
   // 判断审核时间是否在2025-11-26之后（包含当天）
   const reviewDate = new Date(row.review_time);
-  const cutoffDate = new Date('2025-11-25');
+  const cutoffDate = new Date('2025-11-26');
   return reviewDate >= cutoffDate;
 };
 </script>
