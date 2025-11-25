@@ -389,6 +389,14 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '小说来源',
     },
     {
+      component: 'InputNumber',
+      componentProps: {
+        min: 0,
+      },
+      fieldName: 'base_collection_count',
+      label: '基础收藏人数',
+    },
+    {
       component: 'Textarea',
       componentProps: {
         allowClear: true,
