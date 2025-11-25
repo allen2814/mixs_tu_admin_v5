@@ -204,9 +204,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show: (e: Partial<StoryInfo>) => {
-          return e.type === 2;
+          return e.type === 2 && e.is_contract === 1;
         },
-        triggerFields: ['type'],
+        triggerFields: ['type', 'is_contract'],
       },
       fieldName: 'proportion',
       label: '分成比例',
