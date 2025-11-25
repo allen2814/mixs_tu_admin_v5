@@ -8,10 +8,14 @@ import { h } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
+import { useDebounceFn } from '@vueuse/core';
 import { Alert, Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getDistributionWithdrawListApi } from '#/api';
+import {
+  downloadDistributionWithdrawApi,
+  getDistributionWithdrawListApi,
+} from '#/api';
 import { useActivatedReload } from '#/utils';
 
 import ExtraModal from './components/modal.vue';
@@ -136,6 +140,33 @@ const openModal = (row?: DistributionWithdrawInfo) => {
 
 // 组件激活时（keep-alive 切换回来时）重新请求数据
 useActivatedReload(gridApi);
+
+const downloadReceipt = useDebounceFn(async (row: DistributionWithdrawInfo) => {
+  const res = await downloadDistributionWithdrawApi(row.apply_id);
+  window.open(res.url, '_blank');
+}, 1000);
+
+// 判断是否可以显示下载电子回单按钮
+const canShowDownloadReceipt = (
+  row: DistributionWithdrawInfo & {
+    account_type?: number;
+    review_time?: string;
+    status?: number;
+  },
+) => {
+  // 必须是支付宝且已打款
+  if (row.account_type !== 1 || row.status !== 1) {
+    return false;
+  }
+  // 如果没有审核时间，不显示
+  if (!row.review_time) {
+    return false;
+  }
+  // 判断审核时间是否在2025-11-26之后（包含当天）
+  const reviewDate = new Date(row.review_time);
+  const cutoffDate = new Date('2025-11-25');
+  return reviewDate >= cutoffDate;
+};
 </script>
 
 <template>
@@ -160,6 +191,14 @@ useActivatedReload(gridApi);
           v-access:code="['distribution:withdraw:update']"
         >
           {{ row.status === 1 ? '已打款' : '打款' }}
+        </Button>
+        <Button
+          v-if="canShowDownloadReceipt(row)"
+          type="link"
+          class="anticon"
+          @click="downloadReceipt(row)"
+        >
+          下载电子回单
         </Button>
       </template>
     </Grid>
