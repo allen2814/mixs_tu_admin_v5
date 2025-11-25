@@ -56,7 +56,7 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
         };
       },
       fieldName: 'selected_album_id',
-      label: '剧集ID',
+      label: '剧集名称',
       renderComponentContent: () => {
         return {
           notFoundContent: fetching.value ? h(Spin) : undefined,
