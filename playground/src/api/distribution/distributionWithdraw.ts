@@ -24,3 +24,12 @@ export async function updateDistributionWithdrawApi(
 ) {
   return requestClient.put<any>(`/distribution/withdrawal/update/${id}`, data);
 }
+
+/**
+ * 下载电子回单
+ */
+export function downloadDistributionWithdrawApi(apply_id: string) {
+  return requestClient.get<any>(
+    `/distribution/withdrawal/ereceipt/${apply_id}`,
+  );
+}
