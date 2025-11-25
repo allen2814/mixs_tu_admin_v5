@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { DistributionWithdrawInfo } from '../typings';
 
-import { h, ref } from 'vue';
+import { computed, h, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { updateDistributionWithdrawApi } from '#/api';
@@ -13,6 +13,13 @@ import { updateDistributionWithdrawApi } from '#/api';
 const data = ref<any>({});
 
 const actualAmount = ref(0);
+const accountType = ref<number | undefined>(undefined);
+const submitting = ref(false);
+
+// 根据打款方式动态计算标题
+const modalTitle = computed(() => {
+  return accountType.value === 1 ? '支付宝打款' : '银行卡打款';
+});
 
 const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
   useVbenForm({
@@ -24,7 +31,21 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
     layout: 'horizontal',
     schema: [
       {
+        component: h('span', { style: 'display: none' }),
+        dependencies: {
+          show: false,
+          triggerFields: [],
+        },
+        fieldName: '_account_type',
+      },
+      {
         component: h('span'),
+        dependencies: {
+          if(values) {
+            return values._account_type !== 1; // 银行卡显示
+          },
+          triggerFields: ['_account_type'],
+        },
         fieldName: 'bank_name',
         label: '银行',
         renderComponentContent: (formValues) => ({
@@ -33,6 +54,12 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
       },
       {
         component: h('span'),
+        dependencies: {
+          if(values) {
+            return values._account_type !== 1; // 银行卡显示
+          },
+          triggerFields: ['_account_type'],
+        },
         fieldName: 'bank_account_number',
         label: '银行卡',
         renderComponentContent: (formValues) => ({
@@ -41,6 +68,12 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
       },
       {
         component: h('span'),
+        dependencies: {
+          if(values) {
+            return values._account_type !== 1; // 银行卡显示
+          },
+          triggerFields: ['_account_type'],
+        },
         fieldName: 'id_card_number',
         label: '身份证',
         renderComponentContent: (formValues) => ({
@@ -57,6 +90,12 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
       },
       {
         component: h('span'),
+        dependencies: {
+          if(values) {
+            return values._account_type === 1; // 支付宝显示
+          },
+          triggerFields: ['_account_type'],
+        },
         fieldName: 'alipay',
         label: '支付宝',
         renderComponentContent: (formValues) => ({
@@ -118,6 +157,7 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
       {
         component: 'InputNumber',
         componentProps: {
+          disabled: true,
           min: 0,
         },
         fieldName: 'actual_amount',
@@ -164,42 +204,46 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
     wrapperClass: 'grid-cols-1',
   });
 
+// 确认打款的函数
+const handleConfirm = async () => {
+  const isValid = await validate();
+  if (isValid.valid) {
+    const formData = (await getValues()) as DistributionWithdrawInfo;
+    try {
+      submitting.value = true;
+      await updateDistributionWithdrawApi(formData, data.value?.row?.apply_id);
+      message.success('操作成功');
+      modalApi.close();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      submitting.value = false;
+      data.value.reload?.();
+    }
+  }
+};
+
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
   onCancel() {
     data.value.reload?.();
     modalApi.close();
   },
-  onConfirm: async () => {
-    const isValid = await validate();
-    if (isValid.valid) {
-      const formData = (await getValues()) as DistributionWithdrawInfo;
-      try {
-        await updateDistributionWithdrawApi(
-          formData,
-          data.value?.row?.apply_id,
-        );
-        message.success('操作成功');
-        modalApi.close();
-      } catch (error) {
-        console.error(error);
-      } finally {
-        data.value.reload?.();
-      }
-    }
-  },
+  onConfirm: handleConfirm,
   onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      actualAmount.value =
+      accountType.value = init.row?.account_type;
+      const actualAmount =
         Number(init.row.apply_amount) / 100 -
         Number(init.row.fee) / 100 -
         Number(init.row.tax) / 100;
       setValues({
         ...init.row?.account,
         ...init.row?.real,
-        actual_amount: actualAmount.value,
+        _account_type: init.row?.account_type,
+        actual_amount: actualAmount,
         apply_amount: Number(init.row.apply_amount) / 100,
         fee: Number(init.row.fee) / 100,
         tax: Number(init.row.tax) / 100,
@@ -209,11 +253,27 @@ const [Modal, modalApi] = useVbenModal({
 });
 </script>
 <template>
-  <Modal destroy-on-close title="打款">
-    <BaseForm class="mt-2">
-      <template #actual_amount>
-        <span>{{ actualAmount || '' }}</span>
-      </template>
-    </BaseForm>
+  <Modal destroy-on-close :title="modalTitle">
+    <BaseForm class="mt-2" />
+    <template #footer>
+      <Button :disabled="submitting" @click="modalApi.onCancel()">取消</Button>
+      <Popconfirm
+        v-if="accountType === 1"
+        cancel-text="取消"
+        ok-text="确认"
+        title="支付宝打款会直接进行系统汇款，无法取消和退款，请谨慎操作！"
+        @confirm="handleConfirm"
+      >
+        <Button :loading="submitting" type="primary">确认</Button>
+      </Popconfirm>
+      <Button
+        v-else
+        :loading="submitting"
+        type="primary"
+        @click="handleConfirm"
+      >
+        确认
+      </Button>
+    </template>
   </Modal>
 </template>
