@@ -13,6 +13,8 @@ import type {
   AlbumTeamBind,
 } from '#/views/album/albumAlbum/typings';
 
+import { downloadFileFromBlobPart } from '@vben/utils';
+
 import { requestClient } from '../request';
 
 interface AlbumSoundListParams extends BaseListApiParams {
@@ -263,6 +265,25 @@ export function uploadAlbumCvBatchApi(params: AlbumCvBatchFormData) {
   return requestClient.post('/album/cv/batch', params);
 }
 
+/**
+ * 导出CV
+ */
+export function exportAlbumCvApi(data: any) {
+  return requestClient.post('/album/cv/export', data, {
+    headers: {
+      'content-description': 'download',
+      'Content-Transfer-Encoding': 'binary',
+    },
+    responseReturn: 'raw',
+    responseType: 'blob',
+    transformResponse: (data) => {
+      downloadFileFromBlobPart({
+        fileName: 'CV.xlsx',
+        source: data,
+      });
+    },
+  });
+}
 /**
  * 创建买断设置
  */

@@ -16,6 +16,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   createAlbumAlbumCvApi,
   deleteAlbumAlbumCvApi,
+  exportAlbumCvApi,
   getAlbumAlbumCvListApi,
   getAlbumCvInfoListApi,
   getAlbumRoleInfoListApi,
@@ -312,6 +313,13 @@ const downloadTemplate = async () => {
   const url = `https://rabbit-u.oss-cn-hangzhou.aliyuncs.com/common/cv.xlsx`;
   window.open(url, '_self');
 };
+
+const exportCv = async () => {
+  const res = await exportAlbumCvApi({ album_id: data.value?.row?.album_id });
+  if (res) {
+    message.success('导出成功');
+  }
+};
 </script>
 
 <template>
@@ -321,18 +329,15 @@ const downloadTemplate = async () => {
       :active-tab-key="activeKey"
       @tab-change="handleTabChange"
     >
-      <template #extra>
-        <Button type="link" @click="downloadTemplate">下载上传模板</Button>
-        <Button @click="batchAddEvent"> 批量添加 </Button>
-        <Button
-          style="margin-right: 40px; margin-left: 20px"
-          type="primary"
-          @click="addEvent"
-        >
-          添加
-        </Button>
-      </template>
       <Grid :key="activeKey">
+        <template #toolbar-tools>
+          <Button type="link" @click="exportCv">导出CV</Button>
+          <Button type="link" @click="downloadTemplate">下载上传模板</Button>
+          <Button @click="batchAddEvent"> 批量添加 </Button>
+          <Button style="margin-left: 20px" type="primary" @click="addEvent">
+            添加
+          </Button>
+        </template>
         <template #cv_select="{ row }">
           <Select
             v-model:value="row.cv_id"
