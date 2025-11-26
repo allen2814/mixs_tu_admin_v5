@@ -158,6 +158,10 @@ const canShowDownloadReceipt = (
   if (row.account_type !== 1 || row.status !== 1) {
     return false;
   }
+  // 内部学员不显示
+  if (type === '3') {
+    return false;
+  }
   // 如果没有审核时间，不显示
   if (!row.review_time) {
     return false;
@@ -186,11 +190,11 @@ const canShowDownloadReceipt = (
         <Button
           type="link"
           class="anticon"
-          :disabled="row.status === 1"
+          :disabled="row.status !== 4"
           @click="openModal(row)"
           v-access:code="['distribution:withdraw:update']"
         >
-          {{ row.status === 1 ? '已打款' : '打款' }}
+          {{ row.status === 4 ? '打款' : '已打款' }}
         </Button>
         <Button
           v-if="canShowDownloadReceipt(row)"
