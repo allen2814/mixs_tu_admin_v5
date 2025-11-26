@@ -7,7 +7,7 @@ export const columns = [
       items: [
         {
           label: '姓名',
-          value: 'real.real_name',
+          value: 'account.real_name',
         },
         {
           label: '手机',
