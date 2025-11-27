@@ -121,6 +121,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         precision: 0,
         step: 1,
       },
+      defaultValue: 20,
       dependencies: {
         show: (e: Partial<StoryInfo>) => {
           return e.is_vip === 1 && e.free_type === 1 && e.story_type === 1;
