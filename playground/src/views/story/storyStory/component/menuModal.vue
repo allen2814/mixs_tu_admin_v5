@@ -76,7 +76,7 @@ const [Modal, modalApi] = useVbenModal({
       const formData = await getValues();
       const params = {
         ...formData,
-        content: '',
+        content: undefined,
         id: data.value.id,
         story_id: Number(data.value.user_story_id),
       };
