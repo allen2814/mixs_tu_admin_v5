@@ -121,12 +121,11 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         precision: 0,
         step: 1,
       },
-      defaultValue: 20,
       dependencies: {
         show: (e: Partial<StoryInfo>) => {
-          return e.is_vip === 1 && e.free_type === 1;
+          return e.is_vip === 1 && e.free_type === 1 && e.story_type === 1;
         },
-        triggerFields: ['free_type', 'is_vip'],
+        triggerFields: ['free_type', 'is_vip', 'story_type'],
       },
       fieldName: 'free_length',
       label: '免费比',
@@ -143,9 +142,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show: (e: Partial<StoryInfo>) => {
-          return e.is_vip === 1 && e.free_type === 2;
+          return e.is_vip === 1 && e.free_type === 2 && e.story_type === 1;
         },
-        triggerFields: ['free_type', 'is_vip'],
+        triggerFields: ['free_type', 'is_vip', 'story_type'],
       },
       fieldName: 'free_text',
       label: '截断段落',
@@ -204,9 +203,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show: (e: Partial<StoryInfo>) => {
-          return e.type === 2;
+          return e.type === 2 && e.is_contract === 1;
         },
-        triggerFields: ['type'],
+        triggerFields: ['type', 'is_contract'],
       },
       fieldName: 'proportion',
       label: '分成比例',
