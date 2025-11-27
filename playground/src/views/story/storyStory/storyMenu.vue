@@ -158,8 +158,8 @@ const saveContent = async () => {
     (item) => item.id === Number(menuState.selectedKeys[0]),
   );
   try {
-    if (editState.editContent.length < 1000) {
-      message.error('内容不能少于1000字');
+    if (editState.editContent.length === 0) {
+      message.error('内容不能为空');
       return;
     }
     await storyMenuUpdateApi(
