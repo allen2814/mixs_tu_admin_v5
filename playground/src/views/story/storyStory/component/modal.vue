@@ -104,9 +104,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show: (e: Partial<StoryInfo>) => {
-          return e.is_vip === 1;
+          return e.is_vip === 1 && e.story_type === 1;
         },
-        triggerFields: ['is_vip'],
+        triggerFields: ['is_vip', 'story_type'],
       },
       fieldName: 'free_type',
       label: '截断类型',
