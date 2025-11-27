@@ -215,6 +215,7 @@ const handleConfirm = async () => {
       message.success('操作成功');
       modalApi.close();
     } catch (error) {
+      message.error('操作失败');
       console.error(error);
     } finally {
       submitting.value = false;
