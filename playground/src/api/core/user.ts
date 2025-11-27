@@ -42,3 +42,10 @@ function triggerCrossTabSync(token: null | string) {
     localStorage.removeItem('vben_token_sync');
   }, 100);
 }
+
+/**
+ * 更新用户信息
+ */
+export async function updateUserInfoApi(data: Record<string, any>) {
+  return requestClient.post<UserInfo>('/system/user/updateInfo', data);
+}
