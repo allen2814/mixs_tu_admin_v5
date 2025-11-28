@@ -28,12 +28,12 @@ export const columns: VxeGridProps['columns'] = [
     cellRender: {
       name: 'CellInfoItems',
       items: [
-        { label: '使用达人', value: 'user.mobile' },
-        { label: 'ID', value: 'user.id' },
+        { label: '使用用户', value: 'user.nickname' },
+        { label: 'ID', value: 'user.user_id' },
       ],
     },
     field: 'user',
-    title: '使用达人',
+    title: '使用用户',
   },
   {
     field: 'created_at',
