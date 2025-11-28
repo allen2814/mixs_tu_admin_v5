@@ -1,5 +1,11 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { h } from 'vue';
+
+import { Tooltip } from 'ant-design-vue';
+
+import { renderTag } from '#/views/common/tag';
+
 export const columns = [
   {
     cellRender: {
@@ -48,27 +54,35 @@ export const columns = [
     title: '到账信息',
     width: 300,
   },
-  // {
-  //   field: 'fake_money',
-  //   formatter: ({ row }) => {
-  //     if (!row.fake_money) {
-  //       return '';
-  //     }
-  //     return Number(row.fake_money / 100).toFixed(2);
-  //   },
-  //   title: '虚拟订单金额',
-  //   width: 200,
-  // },
   {
     field: 'status',
-    formatter: ({ row }) => {
-      const statusMap = {
-        1: '提现成功',
-        2: '提现失败',
-        3: '已取消',
-        4: '审核成功-待打款',
-      };
-      return statusMap[row.status as keyof typeof statusMap];
+    slots: {
+      default: ({ row }) => {
+        const textMap = {
+          1: '提现成功',
+          2: '提现失败',
+          3: '已取消',
+          4: '审核成功-待打款',
+        };
+        const colorMap = {
+          1: 'success',
+          2: 'error',
+          3: 'default',
+          4: 'warning',
+        };
+        const tag = renderTag(row.status, textMap, colorMap);
+        // 如果是提现失败，用Tooltip包裹Tag显示原因
+        if (row.status === 2 && row.review_remark) {
+          return h(
+            Tooltip,
+            { title: row.review_remark },
+            {
+              default: () => tag,
+            },
+          );
+        }
+        return tag;
+      },
     },
     title: '状态',
     width: 200,
@@ -115,10 +129,6 @@ export const columns = [
     title: '审核备注',
     width: 200,
   },
-  // {
-  //   field: 'complete_time',
-  //   title: '完成时间',
-  // },
   {
     field: 'reconciliation_status',
     formatter: ({ row }) => {

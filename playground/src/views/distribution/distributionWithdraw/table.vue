@@ -171,6 +171,23 @@ const canShowDownloadReceipt = (
   const cutoffDate = new Date('2025-11-26');
   return reviewDate >= cutoffDate;
 };
+
+const statusText = (status: number) => {
+  switch (status) {
+    case 1: {
+      return '已打款';
+    }
+    case 2: {
+      return '审核不通过';
+    }
+    case 3: {
+      return '已取消';
+    }
+    case 4: {
+      return '打款';
+    }
+  }
+};
 </script>
 
 <template>
@@ -194,7 +211,7 @@ const canShowDownloadReceipt = (
           @click="openModal(row)"
           v-access:code="['distribution:withdraw:update']"
         >
-          {{ row.status === 4 ? '打款' : '已打款' }}
+          {{ statusText(row.status) }}
         </Button>
         <Button
           v-if="canShowDownloadReceipt(row)"
