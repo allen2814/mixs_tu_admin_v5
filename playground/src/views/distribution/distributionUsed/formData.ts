@@ -5,9 +5,9 @@ export const filterSchema = [
     label: '用户ID',
   },
   {
-    component: 'RangePicker',
-    fieldName: 'income_date',
-    label: '时间',
+    component: 'Input',
+    fieldName: 'name',
+    label: '别名',
   },
 ];
 

@@ -12,17 +12,26 @@ import { getDistributionUsedListApi } from '#/api';
 
 import ExtraDrawer from './components/drawer.vue';
 import ExtraModal from './components/modal.vue';
+import { filterSchema } from './formData';
 import { columns } from './tableData';
 
+const formOptions: VbenFormProps = {
+  collapsed: false,
+  schema: filterSchema,
+  showCollapseButton: true,
+  submitOnEnter: true,
+};
+
 const gridOptions: VxeGridProps<DistributionUsedInfo> = {
-  columns: columns(init),
+  columns: columns(),
   height: 'auto',
   proxyConfig: {
     ajax: {
-      query: async ({ page }) => {
+      query: async ({ page }, formValues) => {
         const params = {
           page: page.currentPage,
           pageSize: page.pageSize,
+          ...formValues,
         };
         const res = await getDistributionUsedListApi(params);
         return res;
@@ -30,7 +39,7 @@ const gridOptions: VxeGridProps<DistributionUsedInfo> = {
     },
   },
 };
-const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
+const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function init() {
   query();
