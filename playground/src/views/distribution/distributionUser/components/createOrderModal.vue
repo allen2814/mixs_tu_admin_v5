@@ -20,6 +20,7 @@ import {
 const data = ref<any>({});
 const fetching = ref(false);
 const rule_id = ref('');
+const alias_id = ref('');
 const ruleList = ref<AppRuleInfo[]>([]);
 
 const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
@@ -154,12 +155,18 @@ const [BaseForm, { getValues, setFieldValue, setValues, validate }] =
                   value: item.alias_id,
                 }));
             },
+            allowClear: true,
             api: getDistributionUsedListApi,
             filterOption: false,
             notFoundContent: fetching.value ? undefined : null,
+            onSearch: useDebounceFn((value: string) => {
+              alias_id.value = value;
+            }, 500),
             params: {
+              name: alias_id.value,
               user_id: data.value?.row?.id,
             },
+            showSearch: true,
           };
         },
         fieldName: 'alias_id',
