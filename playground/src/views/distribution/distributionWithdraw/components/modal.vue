@@ -246,8 +246,8 @@ const [Modal, modalApi] = useVbenModal({
         _account_type: init.row?.account_type,
         actual_amount: actualAmount,
         apply_amount: Number(init.row.apply_amount) / 100,
-        fee: Number(init.row.fee) / 100,
-        tax: Number(init.row.tax) / 100,
+        fee: init.row.fee ? Number(init.row.fee) / 100 : undefined,
+        tax: init.row.tax ? Number(init.row.tax) / 100 : undefined,
       });
     }
   },
