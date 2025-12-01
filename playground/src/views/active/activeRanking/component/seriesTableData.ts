@@ -4,10 +4,34 @@ import { h } from 'vue';
 
 import { EllipsisText } from '@vben/common-ui';
 
+import { Tag } from 'ant-design-vue';
+
 export const seriesColumns: VxeGridProps['columns'] = [
   {
-    field: 'album_id',
-    title: '剧集ID',
+    field: 'rank_title',
+    title: '所属活动',
+    width: 100,
+  },
+  {
+    field: 'album_name',
+    title: '关联剧集',
+    width: 100,
+  },
+  {
+    cellRender: { name: 'CellImage' },
+    field: 'album_cover',
+    title: '剧集封面',
+  },
+  {
+    field: 'album_status',
+    slots: {
+      default: ({ row }) => {
+        const status = row.album_status === 1 ? '上架' : '下架';
+        const color = row.album_status === 1 ? 'green' : 'red';
+        return h(Tag, { color }, { default: () => status });
+      },
+    },
+    title: '剧集状态',
     width: 100,
   },
   {
@@ -18,7 +42,7 @@ export const seriesColumns: VxeGridProps['columns'] = [
         return h(EllipsisText, { line: 3 }, text);
       },
     },
-    title: '剧集描述',
+    title: '剧集简介',
   },
   {
     field: 'cv_desc',
@@ -28,7 +52,7 @@ export const seriesColumns: VxeGridProps['columns'] = [
         return h(EllipsisText, { line: 3 }, text);
       },
     },
-    title: 'CV描述',
+    title: 'CV简介',
   },
   {
     field: 'sort',
@@ -39,16 +63,6 @@ export const seriesColumns: VxeGridProps['columns'] = [
     field: 'schedule_num',
     title: '预约用户数',
     width: 120,
-  },
-  {
-    field: 'created_at',
-    title: '创建时间',
-    width: 180,
-  },
-  {
-    field: 'updated_at',
-    title: '更新时间',
-    width: 180,
   },
   {
     field: 'action',
