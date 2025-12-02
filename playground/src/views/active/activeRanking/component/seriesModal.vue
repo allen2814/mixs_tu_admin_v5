@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ActiveRankingSeriesFormData } from '../typings';
+import type { AppointmentRankingSeriesFormData } from '../typings';
 
 import { computed, h, ref } from 'vue';
 
@@ -10,9 +10,9 @@ import { message, Spin } from 'ant-design-vue';
 
 import { useVbenForm, z } from '#/adapter/form';
 import {
-  createActiveRankingSeriesApi,
+  createAppointmentRankingSeriesApi,
   getAlbumListApi,
-  updateActiveRankingSeriesSortApi,
+  updateAppointmentRankingSeriesSortApi,
 } from '#/api';
 
 const data = ref<any>({});
@@ -111,11 +111,14 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = (await getValues()) as ActiveRankingSeriesFormData;
+      const formData = (await getValues()) as AppointmentRankingSeriesFormData;
       try {
         data.value.isUpdate
-          ? await updateActiveRankingSeriesSortApi(data.value.row?.id, formData)
-          : await createActiveRankingSeriesApi({
+          ? await updateAppointmentRankingSeriesSortApi(
+              data.value.row?.id,
+              formData,
+            )
+          : await createAppointmentRankingSeriesApi({
               ...formData,
               id: data.value.row?.id,
               ranking_id: data.value?.ranking_id,

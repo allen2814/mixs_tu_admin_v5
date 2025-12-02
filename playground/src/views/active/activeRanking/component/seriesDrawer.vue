@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ActiveRankingInfo, ActiveRankingSeriesInfo } from '../typings';
+import type {
+  AppointmentRankingActivityInfo,
+  AppointmentRankingSeriesInfo,
+} from '../typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -11,8 +14,8 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  deleteActiveRankingSeriesApi,
-  getActiveRankingSeriesListApi,
+  deleteAppointmentRankingSeriesApi,
+  getAppointmentRankingSeriesListApi,
 } from '#/api';
 
 import SeriesModal from './seriesModal.vue';
@@ -20,10 +23,10 @@ import { seriesColumns } from './seriesTableData';
 
 const data = ref<{
   reload?: () => void;
-  row?: ActiveRankingInfo;
+  row?: AppointmentRankingActivityInfo;
 }>({});
 
-const gridOptions = ref<VxeGridProps<ActiveRankingSeriesInfo>>({
+const gridOptions = ref<VxeGridProps<AppointmentRankingSeriesInfo>>({
   columns: seriesColumns,
   height: 'auto',
   proxyConfig: {
@@ -35,7 +38,7 @@ const gridOptions = ref<VxeGridProps<ActiveRankingSeriesInfo>>({
             items: [],
           };
         }
-        const result = (await getActiveRankingSeriesListApi({
+        const result = (await getAppointmentRankingSeriesListApi({
           page: page.currentPage,
           pageSize: page.pageSize,
           ranking_id: data.value.row.id,
@@ -48,14 +51,17 @@ const gridOptions = ref<VxeGridProps<ActiveRankingSeriesInfo>>({
 });
 
 const [Grid, { query }] = useVbenVxeGrid({
-  gridOptions: gridOptions as VxeGridProps<ActiveRankingSeriesInfo>,
+  gridOptions: gridOptions as VxeGridProps<AppointmentRankingSeriesInfo>,
 });
 
 const [SeriesModalComponent, seriesModalApi] = useVbenModal({
   connectedComponent: SeriesModal,
 });
 
-const openSeriesModal = (isUpdate?: boolean, row?: ActiveRankingSeriesInfo) => {
+const openSeriesModal = (
+  isUpdate?: boolean,
+  row?: AppointmentRankingSeriesInfo,
+) => {
   seriesModalApi.setData({
     isUpdate,
     ranking_id: data.value?.row?.id,
@@ -67,8 +73,8 @@ const openSeriesModal = (isUpdate?: boolean, row?: ActiveRankingSeriesInfo) => {
   seriesModalApi.open();
 };
 
-const deleteSeries = async (item: ActiveRankingSeriesInfo) => {
-  const del = await deleteActiveRankingSeriesApi({ ids: item?.id });
+const deleteSeries = async (item: AppointmentRankingSeriesInfo) => {
+  const del = await deleteAppointmentRankingSeriesApi({ ids: item?.id });
   if (del) {
     message.success('删除成功');
     await query();

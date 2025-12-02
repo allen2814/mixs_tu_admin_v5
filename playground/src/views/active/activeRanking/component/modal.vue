@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ActiveRankingFormData } from '../typings';
+import type { AppointmentRankingActivityFormData } from '../typings';
 
 import { computed, markRaw, ref } from 'vue';
 
@@ -8,7 +8,10 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { createActiveRankingApi, updateActiveRankingApi } from '#/api';
+import {
+  createAppointmentRankingActivityApi,
+  updateAppointmentRankingActivityApi,
+} from '#/api';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
@@ -91,11 +94,12 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = (await getValues()) as ActiveRankingFormData;
+      const formData =
+        (await getValues()) as AppointmentRankingActivityFormData;
       try {
         await (data.value.isUpdate
-          ? updateActiveRankingApi(formData, data.value.row?.id)
-          : createActiveRankingApi(formData));
+          ? updateAppointmentRankingActivityApi(formData, data.value.row?.id)
+          : createAppointmentRankingActivityApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch {

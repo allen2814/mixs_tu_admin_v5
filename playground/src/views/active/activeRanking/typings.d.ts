@@ -1,4 +1,4 @@
-interface ActiveRankingInfo {
+interface AppointmentRankingActivityInfo {
   appointment_end_time: string;
   appointment_start_time: string;
   appointment_user_count?: number; // 预约用户数
@@ -11,14 +11,14 @@ interface ActiveRankingInfo {
   updated_at: string;
 }
 
-interface ActiveRankingFormData {
+interface AppointmentRankingActivityFormData {
   appointment_time: [string, string];
   image?: string;
   remark?: string;
   title: string;
 }
 
-interface ActiveRankingSeriesInfo {
+interface AppointmentRankingSeriesInfo {
   activity_title: string;
   appointment_user_count: number;
   cv_intro: string;
@@ -32,7 +32,7 @@ interface ActiveRankingSeriesInfo {
   sort_order: number;
 }
 
-interface ActiveRankingSeriesFormData {
+interface AppointmentRankingSeriesFormData {
   cv_intro: string;
   series_id: number;
   series_intro: string;
@@ -40,8 +40,8 @@ interface ActiveRankingSeriesFormData {
 }
 
 export type {
-  ActiveRankingFormData,
-  ActiveRankingInfo,
-  ActiveRankingSeriesFormData,
-  ActiveRankingSeriesInfo,
+  AppointmentRankingActivityFormData,
+  AppointmentRankingActivityInfo,
+  AppointmentRankingSeriesFormData,
+  AppointmentRankingSeriesInfo,
 };

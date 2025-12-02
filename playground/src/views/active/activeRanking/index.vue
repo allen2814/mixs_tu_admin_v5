@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
 
-import type { ActiveRankingInfo } from './typings';
+import type { AppointmentRankingActivityInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -10,7 +10,10 @@ import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteActiveRankingApi, getActiveSaleListApi } from '#/api';
+import {
+  deleteAppointmentRankingActivityApi,
+  getAppointmentRankingActivityListApi,
+} from '#/api';
 
 import ActivityModal from './component/modal.vue';
 import SeriesDrawer from './component/seriesDrawer.vue';
@@ -24,7 +27,7 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<ActiveRankingInfo> = {
+const gridOptions: VxeGridProps<AppointmentRankingActivityInfo> = {
   columns,
   height: 'auto',
   proxyConfig: {
@@ -37,7 +40,7 @@ const gridOptions: VxeGridProps<ActiveRankingInfo> = {
           pageSize: page.pageSize,
           ...formValues,
         };
-        return await getActiveSaleListApi(params);
+        return await getAppointmentRankingActivityListApi(params);
       },
     },
   },
@@ -49,7 +52,10 @@ const [ActivityModalComponent, activityModalApi] = useVbenModal({
   connectedComponent: ActivityModal,
 });
 
-const openActivityModal = (isUpdate?: boolean, row?: ActiveRankingInfo) => {
+const openActivityModal = (
+  isUpdate?: boolean,
+  row?: AppointmentRankingActivityInfo,
+) => {
   activityModalApi.setData({
     isUpdate,
     reload: query,
@@ -62,7 +68,7 @@ const [SeriesDrawerComponent, seriesDrawerApi] = useVbenDrawer({
   connectedComponent: SeriesDrawer,
 });
 
-const openSeriesDrawer = (row: ActiveRankingInfo) => {
+const openSeriesDrawer = (row: AppointmentRankingActivityInfo) => {
   seriesDrawerApi.setData({
     ranking_id: row.id,
     reload: query,
@@ -71,8 +77,8 @@ const openSeriesDrawer = (row: ActiveRankingInfo) => {
   seriesDrawerApi.open();
 };
 
-const deleteActiveRanking = async (item: ActiveRankingInfo) => {
-  const del = await deleteActiveRankingApi({ ids: item?.id });
+const deleteActivity = async (item: AppointmentRankingActivityInfo) => {
+  const del = await deleteAppointmentRankingActivityApi({ ids: item?.id });
   if (del) {
     message.success('删除成功');
   } else {
@@ -121,7 +127,7 @@ const deleteActiveRanking = async (item: ActiveRankingInfo) => {
             ok-text="是"
             title="确认删除吗？"
             @cancel="() => {}"
-            @confirm="deleteActiveRanking(row)"
+            @confirm="deleteActivity(row)"
             v-access:code="['activity:ranking:delete']"
           >
             <Button
