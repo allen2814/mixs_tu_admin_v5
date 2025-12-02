@@ -8,67 +8,59 @@ import { Tag } from 'ant-design-vue';
 
 export const seriesColumns: VxeGridProps['columns'] = [
   {
-    field: 'activity_title',
-    slots: {
-      default: ({ row }) => {
-        const text = row.activity_title || '';
-        return h(EllipsisText, { line: 3 }, text);
-      },
-    },
+    field: 'rank_title',
     title: '所属活动',
+    width: 100,
   },
   {
-    field: 'series_name',
-    slots: {
-      default: ({ row }) => {
-        const text = row.series_name || '';
-        return h(EllipsisText, { line: 3 }, text);
-      },
-    },
+    field: 'album_name',
     title: '关联剧集',
+    width: 100,
   },
   {
     cellRender: { name: 'CellImage' },
-    field: 'series_cover',
+    field: 'album_cover',
     title: '剧集封面',
   },
   {
-    field: 'series_status',
+    field: 'album_status',
     slots: {
       default: ({ row }) => {
-        const status = row.series_status === 1 ? '上架' : '下架';
-        const color = row.series_status === 1 ? 'green' : 'red';
+        const status = row.album_status === 1 ? '上架' : '下架';
+        const color = row.album_status === 1 ? 'green' : 'red';
         return h(Tag, { color }, { default: () => status });
       },
     },
     title: '剧集状态',
+    width: 100,
   },
   {
-    field: 'cv_intro',
+    field: 'album_desc',
     slots: {
       default: ({ row }) => {
-        const text = row.cv_intro || '';
-        return h(EllipsisText, { line: 3 }, text);
-      },
-    },
-    title: 'CV简介',
-  },
-  {
-    field: 'series_intro',
-    slots: {
-      default: ({ row }) => {
-        const text = row.series_intro || '';
+        const text = row.album_desc || '';
         return h(EllipsisText, { line: 3 }, text);
       },
     },
     title: '剧集简介',
   },
   {
-    field: 'sort_order',
-    title: '排序',
+    field: 'cv_desc',
+    slots: {
+      default: ({ row }) => {
+        const text = row.cv_desc || '';
+        return h(EllipsisText, { line: 3 }, text);
+      },
+    },
+    title: 'CV简介',
   },
   {
-    field: 'appointment_user_count',
+    field: 'sort',
+    title: '排序',
+    width: 100,
+  },
+  {
+    field: 'schedule_num',
     title: '预约用户数',
     width: 120,
   },
