@@ -1,10 +1,10 @@
 import type { BaseListApiParams } from '../typings';
 
 import type {
-  ActiveSaleFormData,
-  ActiveSaleInfo,
-  ActiveSaleProductFormData,
-  ActiveSaleProductInfo,
+  FlashSaleActivityFormData,
+  FlashSaleActivityInfo,
+  FlashSaleProductFormData,
+  FlashSaleProductInfo,
 } from '#/views/active/activeSale/typings';
 
 import { requestClient } from '../request';
@@ -12,7 +12,7 @@ import { requestClient } from '../request';
 /**
  * 获取秒杀活动列表
  */
-export async function getActiveSaleListApi(
+export async function getFlashSaleActivityListApi(
   params: BaseListApiParams & {
     discount?: number;
     display_time?: [string, string];
@@ -20,7 +20,7 @@ export async function getActiveSaleListApi(
     title?: string;
   },
 ) {
-  return requestClient.get<ActiveSaleInfo[]>('/activity/sale/index', {
+  return requestClient.get<FlashSaleActivityInfo[]>('/activity/sale/index', {
     params,
   });
 }
@@ -28,15 +28,17 @@ export async function getActiveSaleListApi(
 /**
  * 创建秒杀活动
  */
-export async function createActiveSaleApi(params: ActiveSaleFormData) {
+export async function createFlashSaleActivityApi(
+  params: FlashSaleActivityFormData,
+) {
   return requestClient.post(`/activity/sale/save`, params);
 }
 
 /**
  * 编辑秒杀活动
  */
-export async function updateActiveSaleApi(
-  params: ActiveSaleFormData,
+export async function updateFlashSaleActivityApi(
+  params: FlashSaleActivityFormData,
   id: number,
 ) {
   return requestClient.put(`/activity/sale/update/${id}`, params);
@@ -45,17 +47,17 @@ export async function updateActiveSaleApi(
 /**
  * 删除秒杀活动
  */
-export async function deleteActiveSaleApi(data: { ids: number }) {
+export async function deleteFlashSaleActivityApi(data: { ids: number }) {
   return requestClient.delete('/activity/sale/delete', { data });
 }
 
 /**
  * 获取秒杀活动商品列表
  */
-export async function getActiveSaleProductListApi(
+export async function getFlashSaleProductListApi(
   params: BaseListApiParams & { flash_sale_id: number },
 ) {
-  return requestClient.get<ActiveSaleProductInfo[]>(
+  return requestClient.get<FlashSaleProductInfo[]>(
     `/activity/sale/album/index`,
     {
       params,
@@ -66,8 +68,8 @@ export async function getActiveSaleProductListApi(
 /**
  * 创建秒杀活动商品
  */
-export async function createActiveSaleProductApi(
-  params: ActiveSaleProductFormData & { flash_sale_id: number; id?: number },
+export async function createFlashSaleProductApi(
+  params: FlashSaleProductFormData & { flash_sale_id: number; id?: number },
 ) {
   return requestClient.post(`/activity/sale/album/save`, params);
 }
@@ -75,7 +77,7 @@ export async function createActiveSaleProductApi(
 /**
  * 编辑秒杀活动商品排序
  */
-export async function updateActiveSaleProductSortApi(
+export async function updateFlashSaleProductSortApi(
   id: number,
   params: { sort_order: number },
 ) {
@@ -85,6 +87,6 @@ export async function updateActiveSaleProductSortApi(
 /**
  * 删除秒杀活动商品
  */
-export async function deleteActiveSaleProductApi(data: { ids: number }) {
+export async function deleteFlashSaleProductApi(data: { ids: number }) {
   return requestClient.delete('/activity/sale/album/delete', { data });
 }

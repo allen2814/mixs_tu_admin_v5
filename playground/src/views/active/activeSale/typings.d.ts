@@ -1,4 +1,4 @@
-interface ActiveSaleInfo {
+interface FlashSaleActivityInfo {
   created_at: string;
   discount: number;
   display_end_time: string;
@@ -13,7 +13,7 @@ interface ActiveSaleInfo {
   updated_at: string;
 }
 
-interface ActiveSaleFormData {
+interface FlashSaleActivityFormData {
   discount: number;
   display_time: [string, string];
   image: string;
@@ -22,7 +22,7 @@ interface ActiveSaleFormData {
   title: string;
 }
 
-interface ActiveSaleProductInfo {
+interface FlashSaleProductInfo {
   activity_title: string;
   album_cover: string;
   album_id: number;
@@ -34,7 +34,7 @@ interface ActiveSaleProductInfo {
   sort_order: number;
 }
 
-interface ActiveSaleProductFormData {
+interface FlashSaleProductFormData {
   album_id?: number;
   goods_id: number;
   goods_type: number;
@@ -43,8 +43,8 @@ interface ActiveSaleProductFormData {
 }
 
 export type {
-  ActiveSaleFormData,
-  ActiveSaleInfo,
-  ActiveSaleProductFormData,
-  ActiveSaleProductInfo,
+  FlashSaleActivityFormData,
+  FlashSaleActivityInfo,
+  FlashSaleProductFormData,
+  FlashSaleProductInfo,
 };
