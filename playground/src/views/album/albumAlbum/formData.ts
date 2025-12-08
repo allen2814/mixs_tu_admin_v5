@@ -50,6 +50,7 @@ export const filterSchema = [
           value: item.id,
         }));
       },
+      allowClear: true,
       api: getAlbumSortListApi,
     },
     fieldName: 'album_sort_id',
@@ -96,6 +97,7 @@ export const filterSchema = [
   {
     component: 'Select',
     componentProps: {
+      allowClear: true,
       options: [
         {
           label: '全一季',
@@ -117,6 +119,7 @@ export const filterSchema = [
   {
     component: 'Select',
     componentProps: {
+      allowClear: true,
       options: ALBUM_TYPE_OPTIONS,
     },
     fieldName: 'type',
@@ -125,10 +128,8 @@ export const filterSchema = [
   {
     component: 'Select',
     componentProps: {
-      options: [
-        { label: '否', value: 2 },
-        { label: '是', value: 1 },
-      ],
+      allowClear: true,
+      options: [{ label: '是', value: 1 }],
     },
     fieldName: 'is_play',
     label: '待开播',

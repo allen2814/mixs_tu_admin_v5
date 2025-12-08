@@ -156,6 +156,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: 'DatePicker',
       componentProps: {
         picker: 'month',
+        valueFormat: 'YYYY-MM',
       },
       dependencies: {
         show: (e: Partial<AlbumFormData>) => {
