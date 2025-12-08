@@ -109,6 +109,68 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: 'RadioGroup',
       componentProps: {
         options: [
+          { label: '否', value: 2 },
+          { label: '是', value: 1 },
+        ],
+      },
+      defaultValue: 2,
+      fieldName: 'play_status',
+      label: '待开播',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '准确', value: 1 },
+          { label: '模糊', value: 2 },
+        ],
+      },
+      defaultValue: 1,
+      dependencies: {
+        show: (e: Partial<AlbumFormData>) => {
+          return e.play_status === 1;
+        },
+        triggerFields: ['play_status'],
+      },
+      fieldName: 'date_type',
+      label: '开播时间类型',
+      rules: 'required',
+    },
+    {
+      component: 'DatePicker',
+      componentProps: {
+        valueFormat: 'YYYY-MM-DD',
+      },
+      dependencies: {
+        show: (e: Partial<AlbumFormData>) => {
+          return e.play_status === 1 && e.date_type === 1;
+        },
+        triggerFields: ['play_status', 'date_type'],
+      },
+      fieldName: 'play_time',
+      label: '准确开播时间',
+      rules: 'required',
+    },
+    {
+      component: 'DatePicker',
+      componentProps: {
+        picker: 'month',
+      },
+      dependencies: {
+        show: (e: Partial<AlbumFormData>) => {
+          return e.play_status === 1 && e.date_type === 2;
+        },
+        triggerFields: ['play_status', 'date_type'],
+      },
+      fieldName: 'play_time',
+      label: '模糊开播时间',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
           { label: '连载中', value: 2 },
           { label: '已完结', value: 1 },
         ],
@@ -381,6 +443,11 @@ const [Modal, modalApi] = useVbenModal({
         const params = {
           album: { status: 0 },
           info: formData,
+          play: {
+            date_type: formData.date_type,
+            play_status: formData.play_status,
+            play_time: formData.play_time,
+          },
           ...formData,
           status: formData.publish_status,
         } as unknown as AlbumFormData;
@@ -404,6 +471,7 @@ const [Modal, modalApi] = useVbenModal({
         cron_rule_date,
         cron_rule_time,
         info = {},
+        play = {},
         series = [],
       } = init.row ?? {};
       if (init.isUpdate) {
@@ -411,6 +479,7 @@ const [Modal, modalApi] = useVbenModal({
         setValues({
           ...init.row,
           ...info,
+          ...play,
           cover_color: color,
           cron: cron_rule_date
             ? [cron_rule_date, cron_rule_time]

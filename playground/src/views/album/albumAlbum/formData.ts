@@ -122,4 +122,15 @@ export const filterSchema = [
     fieldName: 'type',
     label: '作品类型',
   },
+  {
+    component: 'Select',
+    componentProps: {
+      options: [
+        { label: '否', value: 2 },
+        { label: '是', value: 1 },
+      ],
+    },
+    fieldName: 'is_play',
+    label: '待开播',
+  },
 ];

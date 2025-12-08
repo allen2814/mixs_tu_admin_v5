@@ -71,7 +71,10 @@ interface AlbumFormData extends AlbumFormInfoData {
   album: {
     status: number;
   };
+  date_type: 1 | 2; // 1: 准确, 2: 模糊
   info: AlbumFormInfoData;
+  play_status: 0 | 1; // 0: 否, 1: 是
+  play_time: string; // 开播时间
   publish_status: number;
 }
 
