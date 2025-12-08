@@ -393,6 +393,15 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         min: 0,
       },
+      fieldName: 'base_read_count',
+      label: '基础阅读人数',
+      rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      componentProps: {
+        min: 0,
+      },
       fieldName: 'base_collection_count',
       label: '基础收藏人数',
     },
