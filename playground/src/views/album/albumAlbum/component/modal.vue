@@ -124,6 +124,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         options: [
           { label: '准确', value: 1 },
           { label: '模糊', value: 2 },
+          { label: '无', value: 3 },
         ],
       },
       defaultValue: 1,
