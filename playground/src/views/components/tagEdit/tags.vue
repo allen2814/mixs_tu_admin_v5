@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import { defineEmits, defineProps, nextTick, reactive, ref, watch } from 'vue';
+import { nextTick, reactive, ref, watch } from 'vue';
 
-import { Button, Card, Input, Space, Tag } from 'ant-design-vue';
+import {
+  Button,
+  Card,
+  Input,
+  Pagination,
+  Select,
+  Space,
+  Tag,
+} from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 
@@ -15,6 +23,11 @@ const props = defineProps({
     default: '+ 新增',
     type: String,
   },
+  // 分页相关属性
+  currentPage: {
+    default: 1,
+    type: Number,
+  },
   deleteAccessCode: {
     default: '',
     type: String,
@@ -26,6 +39,10 @@ const props = defineProps({
   loading: {
     default: false,
     type: Boolean,
+  },
+  pageSize: {
+    default: 100,
+    type: Number,
   },
   searchLabel: {
     default: '搜索',
@@ -43,9 +60,19 @@ const props = defineProps({
     default: '敏感词管理',
     type: String,
   },
+  total: {
+    default: 0,
+    type: Number,
+  },
 });
 
-const emit = defineEmits(['add', 'delete', 'search']);
+const emit = defineEmits([
+  'add',
+  'delete',
+  'search',
+  'pageChange',
+  'pageSizeChange',
+]);
 
 const inputRef = ref();
 const state = reactive({
@@ -117,13 +144,56 @@ watch(
   },
   { immediate: true },
 );
+
+// 分页变化处理
+const handlePageChange = (page: number) => {
+  emit('pageChange', page);
+};
+
+// 每页数量变化处理
+const handlePageSizeChange = (size: number) => {
+  emit('pageSizeChange', size);
+};
+
+// 每页数量选项
+const pageSizeOptions = [100, 300, 500, 1000];
 </script>
 
 <template>
   <div class="p-2">
-    <Card :title="`${title}（${props.tags?.length}）`" :loading="loading">
+    <Card :title="`${title || '总：'}（${props.total}）`" :loading="loading">
       <div class="w-1/3">
         <QueryForm />
+      </div>
+      <div
+        style="
+          display: flex;
+          gap: 12px;
+          align-items: center;
+          margin-bottom: 10px;
+        "
+      >
+        <span>每页显示：</span>
+        <Select
+          :value="pageSize"
+          :options="
+            pageSizeOptions.map((size) => ({
+              label: size.toString(),
+              value: size,
+            }))
+          "
+          style="width: 100px"
+          @change="(value) => handlePageSizeChange(value as number)"
+        />
+        <Pagination
+          :current="currentPage"
+          :page-size="pageSize"
+          :total="total"
+          :show-size-changer="false"
+          :show-total="(total: number) => `共 ${total} 条`"
+          simple
+          @change="handlePageChange"
+        />
       </div>
       <div style="margin-bottom: 10px">
         <Input
