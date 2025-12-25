@@ -156,6 +156,22 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'DatePicker',
       componentProps: {
+        showTime: true,
+        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      },
+      dependencies: {
+        show: (e: Partial<AlbumFormData>) => {
+          return e.play_status === 1 && e.date_type !== 3;
+        },
+        triggerFields: ['play_status', 'date_type'],
+      },
+      fieldName: 'close_time',
+      label: '停播时间',
+      rules: 'required',
+    },
+    {
+      component: 'DatePicker',
+      componentProps: {
         picker: 'month',
         valueFormat: 'YYYY-MM',
       },
