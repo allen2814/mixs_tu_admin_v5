@@ -5,18 +5,22 @@ import type { NewYearOrderInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { ref } from 'vue';
+
 import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getNewYearOrderListApi } from '#/api';
+import { ExportFileApi, getNewYearOrderListApi } from '#/api';
 
 import DescModal from './component/descModal.vue';
 import RefundModal from './component/refundModal.vue';
 import ShipModal from './component/shipModal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
+
+const formRef = ref<Record<string, any>>();
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -31,6 +35,7 @@ const gridOptions: VxeGridProps<NewYearOrderInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        formRef.value = formValues;
         const params: any = {
           page: page.currentPage,
           pageSize: page.pageSize,
@@ -80,15 +85,33 @@ const openDescModal = (row: NewYearOrderInfo) => {
   });
   descModalApi.open();
 };
+
+const exportData = async () => {
+  await ExportFileApi(
+    formRef.value,
+    '新年活动订单.xlsx',
+    '/activity/order/export',
+  );
+};
 </script>
 
 <template>
   <div class="p-2">
     <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Button
+            key="list-active-newyear-export"
+            type="primary"
+            class="mr-2"
+            @click="exportData()"
+          >
+            导出订单
+          </Button>
+        </template>
         <template #action="{ row }">
           <Button
-            key="list-order-ship"
+            key="list-active-newyear-ship"
             class="anticon"
             :disabled="row.status !== 1"
             type="link"
@@ -98,7 +121,7 @@ const openDescModal = (row: NewYearOrderInfo) => {
             发货
           </Button>
           <Button
-            key="list-order-refund"
+            key="list-active-newyear-refund"
             class="anticon"
             :disabled="row.status === 0"
             type="link"
@@ -108,7 +131,7 @@ const openDescModal = (row: NewYearOrderInfo) => {
             {{ row.status === 3 ? '撤销退款' : '退款' }}
           </Button>
           <Button
-            key="list-order-note"
+            key="list-active-newyear-note"
             class="anticon"
             type="link"
             @click="openDescModal(row)"
