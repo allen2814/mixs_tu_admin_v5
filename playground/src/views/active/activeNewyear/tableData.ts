@@ -6,7 +6,7 @@ import { h } from 'vue';
 
 import { EllipsisText } from '@vben/common-ui';
 
-import { Tag, Tooltip } from 'ant-design-vue';
+import { Tag } from 'ant-design-vue';
 
 export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
   {
@@ -153,13 +153,7 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
     slots: {
       default: ({ row }) => {
         const text = row.remark || '';
-        return h(
-          Tooltip,
-          { title: text },
-          {
-            default: () => h(EllipsisText, { line: 2 }, text || '-'),
-          },
-        );
+        return h(EllipsisText, { line: 2, maxWidth: '100%' }, text || '-');
       },
     },
     title: '备注',
