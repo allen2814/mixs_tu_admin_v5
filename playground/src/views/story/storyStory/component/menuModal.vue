@@ -36,7 +36,7 @@ const isAllowDelete = computed(() => {
           { label: '上架', value: 1 },
           { label: '下架', value: 2 },
         ].filter((item) => {
-          return data.value.isAllowDelete || item.value === 2;
+          return data.value.isAllowDelete || item.value === 1;
         }),
       },
       fieldName: 'status',
