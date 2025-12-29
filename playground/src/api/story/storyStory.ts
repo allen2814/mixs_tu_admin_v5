@@ -151,3 +151,13 @@ export function ExportStoryApi(data: any) {
     },
   });
 }
+
+/**
+ * 批量上传章节
+ */
+export function importChaptersApi(file: File, story_id?: number) {
+  return requestClient.upload('/novel/chapter/import/chapters', {
+    file,
+    story_id,
+  });
+}
