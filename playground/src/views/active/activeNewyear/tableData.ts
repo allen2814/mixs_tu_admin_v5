@@ -62,14 +62,14 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
           h('div', `¥${row.order_total_amount || '0.00'}`),
           h(
             'div',
-            { style: { color: '#999', fontSize: '12px' } },
+            { style: { color: '#999', fontSize: '14px' } },
             '(用户实际支付的金额)',
           ),
         ]);
       },
     },
     title: '订单金额',
-    width: 150,
+    width: 180,
   },
   {
     field: 'pay_type',
@@ -94,7 +94,7 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
       },
     },
     title: '商户订单号',
-    width: 200,
+    width: 240,
   },
   {
     field: 'pay_time',
@@ -116,7 +116,7 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
           h('div', timeStr),
           h(
             'div',
-            { style: { color: '#999', fontSize: '12px' } },
+            { style: { color: '#999', fontSize: '14px' } },
             '(订单支付时间)',
           ),
         ]);
@@ -139,15 +139,29 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
           3: { color: 'red', text: '已退款' },
         };
         const status = statusMap[row.status];
-        return h(
+        const tagElement = h(
           Tag,
           { color: status?.color },
           { default: () => status?.text || `未知状态(${row.status})` },
         );
+
+        // 如果是已发货状态，显示订单号和快递单号
+        if (row.status === 2) {
+          return h('div', [
+            tagElement,
+            h(
+              'div',
+              { style: { color: '#999', fontSize: '14px' } },
+              `(快递单号: ${row.logistics_sn || '-'})`,
+            ),
+          ]);
+        }
+
+        return tagElement;
       },
     },
     title: '状态',
-    width: 100,
+    width: 260,
   },
   {
     field: 'remark',
@@ -158,13 +172,13 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
       },
     },
     title: '备注',
-    width: 140,
+    width: 200,
   },
   {
     field: 'action',
     fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
-    width: 160,
+    width: 200,
   },
 ];
