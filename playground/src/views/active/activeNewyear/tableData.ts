@@ -76,10 +76,10 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
     slots: {
       default: ({ row }) => {
         const channelMap: Record<number, string> = {
-          1: '支付宝',
-          2: '微信',
+          1: '微信',
+          2: '支付宝',
         };
-        return h('div', channelMap[row.pay_type] || `类型${row.pay_type}`);
+        return h('div', channelMap[row.pay_type] || '未知方式');
       },
     },
     title: '支付方式',
