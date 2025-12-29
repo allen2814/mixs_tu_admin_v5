@@ -15,6 +15,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, ExportStoryApi, getStoryListApi } from '#/api';
 import EditableSort from '#/views/components/editableSort.vue';
 
+import BatchUploadExtraModal from './component/batchUploadModal.vue';
 import FeeExtraModal from './component/feeModal.vue';
 import ExtraModal from './component/modal.vue';
 import NoticeExtraModal from './component/noticeModal.vue';
@@ -189,6 +190,17 @@ const handleCreator = (row: any) => {
   );
 };
 
+const [BatchUploadModal, batchUploadModalApi] = useVbenModal({
+  connectedComponent: BatchUploadExtraModal,
+});
+const handleBatchUpload = (row: any) => {
+  batchUploadModalApi.setData({
+    reload: init,
+    row,
+  });
+  batchUploadModalApi.open();
+};
+
 async function exportData() {
   await ExportStoryApi(formRef.value);
 }
@@ -324,23 +336,33 @@ async function exportData() {
               前往创作者
             </Button>
           </div>
-          <Popconfirm
-            cancel-text="否"
-            ok-text="是"
-            title="确认删除吗？"
-            @cancel="() => {}"
-            @confirm="deleteStory(row)"
-          >
+          <div>
             <Button
-              key="list-story-delete"
+              key="list-menu-batch-upload"
               class="anticon"
               type="text"
-              danger
-              v-access:code="['social:story:delete']"
+              @click="handleBatchUpload(row)"
             >
-              删除
+              批量上传
             </Button>
-          </Popconfirm>
+            <Popconfirm
+              cancel-text="否"
+              ok-text="是"
+              title="确认删除吗？"
+              @cancel="() => {}"
+              @confirm="deleteStory(row)"
+            >
+              <Button
+                key="list-story-delete"
+                class="anticon"
+                type="text"
+                danger
+                v-access:code="['social:story:delete']"
+              >
+                删除
+              </Button>
+            </Popconfirm>
+          </div>
         </template>
       </Grid>
     </Page>
@@ -349,6 +371,7 @@ async function exportData() {
     <FeeModal />
     <PayModal />
     <Modal />
+    <BatchUploadModal />
   </div>
 </template>
 
