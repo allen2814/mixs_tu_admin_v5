@@ -23,10 +23,10 @@ export const filterSchema = [
     component: 'Input',
     componentProps: {
       allowClear: true,
-      placeholder: '请输入订单ID',
+      placeholder: '请输入支付单号',
     },
-    fieldName: 'id',
-    label: '订单ID',
+    fieldName: 'paysn',
+    label: '支付单号',
   },
   {
     component: 'Input',
