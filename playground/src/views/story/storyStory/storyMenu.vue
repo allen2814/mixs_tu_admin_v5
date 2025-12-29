@@ -244,6 +244,9 @@ const [MenuModal, modalApi] = useVbenModal({
 });
 const openModal = (isUpdate: boolean, row: any) => {
   modalApi.setData({
+    isAllowDelete: isUpdate
+      ? menuState.menuList.length > 1
+      : menuState.menuList.length > 0,
     isUpdate,
     reload: runInit,
     ...row,
