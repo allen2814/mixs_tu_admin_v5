@@ -86,10 +86,10 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
     width: 120,
   },
   {
-    field: 'paysn',
+    field: 'sn',
     slots: {
       default: ({ row }) => {
-        return h('div', row.paysn || '-');
+        return h('div', row.sn || '-');
       },
     },
     title: '支付单号',

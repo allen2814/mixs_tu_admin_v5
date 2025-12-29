@@ -25,7 +25,7 @@ export const filterSchema = [
       allowClear: true,
       placeholder: '请输入支付单号',
     },
-    fieldName: 'paysn',
+    fieldName: 'sn',
     label: '支付单号',
   },
   {
