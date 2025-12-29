@@ -62,7 +62,7 @@ interface AlbumFormInfoData {
   name: string; // 剧集名
   origin: 1 | 2; // 1: 原创, 2: 转载
   sensitivity: 1 | 2 | 3; // 1: 清水, 2: 擦边, 3: 严重
-  series_type: 1 | 2 | 3; // 1: 全一季, 2: 全一期, 3: 连续季
+  series_type: 1 | 2 | 3 | 4; // 1: 全一季, 2: 全一期, 3: 连续季, 4: 全一季多季
   status: 1 | 2; // 1: 已完结, 2: 连载中
   vip_type: 1 | 2; // 1: VIP, 2: SVIP
 }

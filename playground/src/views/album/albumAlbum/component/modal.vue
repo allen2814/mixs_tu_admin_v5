@@ -205,11 +205,30 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           { label: '全一季', value: 1 },
           { label: '全一期', value: 2 },
           { label: '连续季', value: 3 },
+          { label: '全一季多季', value: 4 },
         ],
       },
       defaultValue: 1,
       fieldName: 'series_type',
       label: '系列类型',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: '上季', value: 1 },
+          { label: '下季', value: 2 },
+        ],
+      },
+      dependencies: {
+        show: (e: Partial<AlbumFormData>) => {
+          return e.series_type === 4;
+        },
+        triggerFields: ['series_type'],
+      },
+      fieldName: 'series_alias_type',
+      label: '多季类型',
       rules: 'required',
     },
     {
@@ -466,6 +485,9 @@ const [Modal, modalApi] = useVbenModal({
             play_status: formData.play_status,
             play_time: formData.play_time,
           },
+          season: {
+            type: formData.series_alias_type,
+          },
           ...formData,
           status: formData.publish_status,
         } as unknown as AlbumFormData;
@@ -507,6 +529,7 @@ const [Modal, modalApi] = useVbenModal({
             series && typeof series === 'object' && series.parent_album_id
               ? [series.parent_album_id, series.alias || '']
               : [undefined, ''],
+          series_alias_type: init.row?.season?.type,
         });
       }
     }
