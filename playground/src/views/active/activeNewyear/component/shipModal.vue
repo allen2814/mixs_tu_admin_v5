@@ -30,14 +30,47 @@ const copyShippingAddress = () => {
   const info = shippingInfo.value;
   if (!info) return;
   const addressText = `收货人:${info.receiver}\n手机号:${info.receiver_phone}\n所在地区:${info.address}\n详细地址:${info.detail_address}`;
-  navigator.clipboard
-    .writeText(addressText)
-    .then(() => {
+
+  // 检查是否支持 Clipboard API
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard
+      .writeText(addressText)
+      .then(() => {
+        message.success('已复制到剪切板');
+      })
+      .catch(() => {
+        // 如果 Clipboard API 失败，使用备用方法
+        fallbackCopyTextToClipboard(addressText);
+      });
+  } else {
+    // 使用备用复制方法
+    fallbackCopyTextToClipboard(addressText);
+  }
+};
+
+// 备用复制方法
+const fallbackCopyTextToClipboard = (text: string) => {
+  const textArea = document.createElement('textarea');
+  textArea.value = text;
+  textArea.style.position = 'fixed';
+  textArea.style.left = '-999999px';
+  textArea.style.top = '-999999px';
+  document.body.append(textArea);
+  textArea.focus();
+  textArea.select();
+
+  try {
+    const successful = document.execCommand('copy');
+    if (successful) {
       message.success('已复制到剪切板');
-    })
-    .catch(() => {
-      message.error('复制失败');
-    });
+    } else {
+      message.error('复制失败，请手动复制');
+    }
+  } catch {
+    message.error('复制失败，请手动复制');
+  } finally {
+    textArea.remove();
+  }
 };
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
