@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -15,14 +15,8 @@ import {
 const data = ref<any>({});
 const confirmLoading = ref(false);
 
-const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
-  commonConfig: {
-    componentProps: {
-      class: 'w-4/5',
-    },
-  },
-  layout: 'horizontal',
-  schema: [
+const isAllowDelete = computed(() => {
+  return [
     {
       component: 'Input',
       fieldName: 'title',
@@ -41,7 +35,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         options: [
           { label: '上架', value: 1 },
           { label: '下架', value: 2 },
-        ],
+        ].filter((item) => {
+          return data.value.isAllowDelete || item.value === 2;
+        }),
       },
       fieldName: 'status',
       label: '状态',
@@ -59,7 +55,17 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '是否免费',
       rules: 'required',
     },
-  ],
+  ];
+}) as any;
+
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-4/5',
+    },
+  },
+  layout: 'horizontal',
+  schema: isAllowDelete,
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
