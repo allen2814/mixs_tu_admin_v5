@@ -134,7 +134,7 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
           1: { color: 'orange', text: '待发货' },
           2: {
             color: 'blue',
-            text: row.logistics_sn ? `已发货 (${row.logistics_sn})` : '已发货',
+            text: '已发货',
           },
           3: { color: 'red', text: '已退款' },
         };
