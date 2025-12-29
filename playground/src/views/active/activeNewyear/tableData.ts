@@ -77,7 +77,8 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
       default: ({ row }) => {
         const channelMap: Record<number, string> = {
           1: '微信',
-          2: '支付宝',
+          2: '微信扫码',
+          3: '支付宝',
         };
         return h('div', channelMap[row.pay_type] || '未知方式');
       },
@@ -92,7 +93,7 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
         return h('div', row.sn || '-');
       },
     },
-    title: '支付单号',
+    title: '商户订单号',
     width: 200,
   },
   {

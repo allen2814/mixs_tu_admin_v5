@@ -23,10 +23,10 @@ export const filterSchema = [
     component: 'Input',
     componentProps: {
       allowClear: true,
-      placeholder: '请输入支付单号',
+      placeholder: '请输入商户订单号',
     },
     fieldName: 'sn',
-    label: '支付单号',
+    label: '商户订单号',
   },
   {
     component: 'Input',
@@ -52,12 +52,16 @@ export const filterSchema = [
       allowClear: true,
       options: [
         {
-          label: '支付宝',
+          label: '微信',
           value: 1,
         },
         {
-          label: '微信',
+          label: '微信扫码',
           value: 2,
+        },
+        {
+          label: '支付宝',
+          value: 3,
         },
       ],
       placeholder: '请选择支付方式',
