@@ -1,4 +1,5 @@
 interface NewYearOrderInfo {
+  address: string; // 地址
   city: string; // 城市
   created_at: string;
   detail_address: string; // 详细地址

@@ -19,10 +19,8 @@ const shippingInfo = computed(() => {
   const row = data.value.row;
   if (!row) return null;
   return {
-    city: row.city || '',
+    address: row.address || '',
     detail_address: row.detail_address || '',
-    district: row.district || '',
-    province: row.province || '',
     receiver: row.receiver || '',
     receiver_phone: row.receiver_phone || '',
   };
@@ -31,8 +29,7 @@ const shippingInfo = computed(() => {
 const copyShippingAddress = () => {
   const info = shippingInfo.value;
   if (!info) return;
-  const regionText = `${info.province} ${info.city} ${info.district}`.trim();
-  const addressText = `收货人:${info.receiver}\n手机号:${info.receiver_phone}\n所在地区:${regionText}\n详细地址:${info.detail_address}`;
+  const addressText = `收货人:${info.receiver}\n手机号:${info.receiver_phone}\n所在地区:${info.address}\n详细地址:${info.detail_address}`;
   navigator.clipboard
     .writeText(addressText)
     .then(() => {
@@ -80,6 +77,7 @@ const [Modal, modalApi] = useVbenModal({
         await updateOrderApi({
           ...formData,
           id: data.value.row?.id || 0,
+          status: 2,
         });
         message.success('发货成功');
         data.value.reload?.();
@@ -117,9 +115,7 @@ const [Modal, modalApi] = useVbenModal({
         <div class="mb-2">
           <span class="font-semibold">所在地区：</span>
           <span>
-            {{ shippingInfo.province }}
-            {{ shippingInfo.city }}
-            {{ shippingInfo.district }}
+            <span>{{ shippingInfo.address }}</span>
           </span>
         </div>
         <div class="mb-2">
