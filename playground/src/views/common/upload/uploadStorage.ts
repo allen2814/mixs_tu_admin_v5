@@ -62,41 +62,41 @@ const getUploadStatus = (hash: string) => {
   }
 };
 
-const formatString = (data: any) => {
-  const {
-    AccessKeyId,
-    AccessKeySecret,
-    bucket,
-    endpoint,
-    Expiration,
-    SecurityToken,
-  } = data;
-  // 1. Expiration后两位+23，作为起始位置
-  const expStr = String(Expiration);
-  const lastTwo = Number.parseInt(expStr.slice(-2), 10);
-  const startIndex = lastTwo + 23;
-  // 2. Expiration最后一位+2，再乘以星期几（周天为7），作为长度
-  const lastOne = Number.parseInt(expStr.slice(-1), 10) + 2;
-  const d = new Date().getDay();
-  const weekDay = d === 0 ? 7 : d;
-  const length = lastOne * weekDay;
-  // 3. 在原字符串中反转指定区间
-  let tokenPart = SecurityToken;
-  if (length > 0 && SecurityToken && SecurityToken.length > startIndex) {
-    const before = SecurityToken.slice(0, startIndex);
-    const toReverse = SecurityToken.slice(startIndex, startIndex + length);
-    const after = SecurityToken.slice(startIndex + length);
-    tokenPart = before + [...toReverse].reverse().join('') + after;
-  }
-  return {
-    AccessKeyId,
-    AccessKeySecret,
-    bucket,
-    endpoint,
-    Expiration,
-    SecurityToken: tokenPart,
-  };
-};
+// const formatString = (data: any) => {
+//   const {
+//     AccessKeyId,
+//     AccessKeySecret,
+//     bucket,
+//     endpoint,
+//     Expiration,
+//     SecurityToken,
+//   } = data;
+//   // 1. Expiration后两位+23，作为起始位置
+//   const expStr = String(Expiration);
+//   const lastTwo = Number.parseInt(expStr.slice(-2), 10);
+//   const startIndex = lastTwo + 23;
+//   // 2. Expiration最后一位+2，再乘以星期几（周天为7），作为长度
+//   const lastOne = Number.parseInt(expStr.slice(-1), 10) + 2;
+//   const d = new Date().getDay();
+//   const weekDay = d === 0 ? 7 : d;
+//   const length = lastOne * weekDay;
+//   // 3. 在原字符串中反转指定区间
+//   let tokenPart = SecurityToken;
+//   if (length > 0 && SecurityToken && SecurityToken.length > startIndex) {
+//     const before = SecurityToken.slice(0, startIndex);
+//     const toReverse = SecurityToken.slice(startIndex, startIndex + length);
+//     const after = SecurityToken.slice(startIndex + length);
+//     tokenPart = before + [...toReverse].reverse().join('') + after;
+//   }
+//   return {
+//     AccessKeyId,
+//     AccessKeySecret,
+//     bucket,
+//     endpoint,
+//     Expiration,
+//     SecurityToken: tokenPart,
+//   };
+// };
 
 export async function uploadApiByItem(
   item: any,
@@ -138,7 +138,7 @@ export async function uploadApiByItem(
     }
 
     const config = await storageConfig();
-    const formatData = formatString(config);
+    // const formatData = formatString(config);
     const options = {
       accessKeyId: config.AccessKeyId,
       accessKeySecret: config.AccessKeySecret,
@@ -146,7 +146,7 @@ export async function uploadApiByItem(
       cname: false,
       endpoint: config.endpoint,
       secure: true,
-      stsToken: formatData.SecurityToken,
+      stsToken: config.SecurityToken,
     };
     const client = new OSS(options);
 
