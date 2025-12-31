@@ -116,7 +116,6 @@ const exportData = async () => {
             :disabled="row.status !== 1"
             type="link"
             @click="openShipModal(row)"
-            v-access:code="['activity:order:update']"
           >
             发货
           </Button>
@@ -126,7 +125,6 @@ const exportData = async () => {
             :disabled="row.status === 0"
             type="link"
             @click="openRefundModal(row)"
-            v-access:code="['activity:order:update']"
           >
             {{ row.status === 3 ? '撤销退款' : '退款' }}
           </Button>
@@ -135,7 +133,6 @@ const exportData = async () => {
             class="anticon"
             type="link"
             @click="openDescModal(row)"
-            v-access:code="['activity:order:update']"
           >
             备注
           </Button>
