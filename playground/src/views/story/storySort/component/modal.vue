@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import type { StorySortInfo } from '../typings';
 
-import type { BaseSelectMap } from '#/views/common/typings';
-
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -29,8 +27,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'ApiSelect',
       componentProps: {
-        afterFetch: (data: BaseSelectMap[]) => {
-          return data.map((item: BaseSelectMap) => ({
+        afterFetch: (data: { items: StorySortInfo[] }) => {
+          return data.items?.map((item: StorySortInfo) => ({
             label: item.name,
             value: item.id,
           }));
