@@ -19,7 +19,7 @@ export async function getStorySortListApi(params: BaseListApiParams) {
  * 创建分类
  */
 export async function createStorySortApi(params: StorySortInfo) {
-  return requestClient.post('/album/sort/save', params);
+  return requestClient.post('/social/sort/save', params);
 }
 
 /**
@@ -33,7 +33,7 @@ export async function deleteStorySortApi(data: { ids: number }) {
  * 编辑分类
  */
 export async function updateStorySortApi(params: StorySortInfo, id: number) {
-  return requestClient.put(`/album/sort/update/${id}`, params);
+  return requestClient.put(`/social/sort/update/${id}`, params);
 }
 
 /**
