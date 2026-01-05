@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AlbumSortInfo } from '../typings';
+import type { StorySortInfo } from '../typings';
 
 import type { BaseSelectMap } from '#/views/common/typings';
 
@@ -11,9 +11,9 @@ import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
-  createAlbumSortApi,
-  getAlbumSortListApi,
-  updateAlbumSortApi,
+  createStorySortApi,
+  getStorySortListApi,
+  updateStorySortApi,
 } from '#/api';
 
 const data = ref<any>({});
@@ -35,7 +35,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             value: item.id,
           }));
         },
-        api: getAlbumSortListApi,
+        api: getStorySortListApi,
       },
       fieldName: 'parent_id',
       label: '小说分类',
@@ -86,15 +86,15 @@ const [Modal, modalApi] = useVbenModal({
     if (isValid.valid) {
       const formData = await getValues();
       try {
-        const sortInfo: AlbumSortInfo = {
+        const sortInfo: StorySortInfo = {
           intro: formData.intro,
           name: formData.name,
           parent_id: formData.parent_id,
           sort_order: formData.sort_order,
         };
         await (data.value.isUpdate
-          ? updateAlbumSortApi(sortInfo, data.value.row?.id)
-          : createAlbumSortApi(sortInfo));
+          ? updateStorySortApi(sortInfo, data.value.row?.id)
+          : createStorySortApi(sortInfo));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
