@@ -29,6 +29,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
             label: '通知',
             value: 1,
           },
+          {
+            label: '主编公告',
+            value: 2,
+          },
         ],
       },
       defaultValue: 1,
@@ -59,6 +63,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         immediate: true,
         mode: 'multiple',
         params: { platform_type: 2 },
+      },
+      dependencies: {
+        show(values) {
+          return values.type === 1;
+        },
+        triggerFields: ['type'],
       },
       fieldName: 'users',
       label: '接收者',

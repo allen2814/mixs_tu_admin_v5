@@ -133,4 +133,39 @@ export const filterSchema = [
     fieldName: 'is_bind',
     label: '关联剧集',
   },
+  {
+    component: 'Select',
+    componentProps: {
+      options: [
+        { label: '短篇', value: 1 },
+        { label: '中篇', value: 2 },
+      ],
+    },
+    fieldName: 'story_type',
+    label: '小说类型',
+  },
+  {
+    component: 'Select',
+    componentProps: {
+      options: [
+        { label: '待签约', value: 1 },
+        { label: '未签约', value: 2 },
+        { label: '已签约', value: 3 },
+        { label: '签约驳回', value: 4 },
+      ],
+    },
+    fieldName: 'is_contract',
+    label: '签约状态',
+  },
+  {
+    component: 'Select',
+    componentProps: {
+      options: [
+        { label: '连载中', value: 1 },
+        { label: '已完结', value: 2 },
+      ],
+    },
+    fieldName: 'serial_status',
+    label: '连载状态',
+  },
 ];

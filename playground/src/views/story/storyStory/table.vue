@@ -9,13 +9,12 @@ import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
+import { Badge, Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, ExportStoryApi, getStoryListApi } from '#/api';
 import EditableSort from '#/views/components/editableSort.vue';
 
-import BatchUploadExtraModal from './component/batchUploadModal.vue';
 import FeeExtraModal from './component/feeModal.vue';
 import ExtraModal from './component/modal.vue';
 import NoticeExtraModal from './component/noticeModal.vue';
@@ -33,7 +32,10 @@ const router = useRouter();
 
 const gridColumns = computed(() => {
   const col = columns(init)?.filter((it) => {
-    if (platformType === '1' && it.field === 'preview') {
+    if (
+      platformType === '1' &&
+      ['is_contract', 'preview', 'serial_status'].includes(it.field || '')
+    ) {
       return false;
     }
     return true;
@@ -190,17 +192,6 @@ const handleCreator = (row: any) => {
   );
 };
 
-const [BatchUploadModal, batchUploadModalApi] = useVbenModal({
-  connectedComponent: BatchUploadExtraModal,
-});
-const handleBatchUpload = (row: any) => {
-  batchUploadModalApi.setData({
-    reload: init,
-    row,
-  });
-  batchUploadModalApi.open();
-};
-
 async function exportData() {
   await ExportStoryApi(formRef.value);
 }
@@ -254,15 +245,34 @@ async function exportData() {
         </template>
         <template #action="{ row }">
           <div>
-            <Button
-              key="list-menu-edit"
-              class="anticon"
-              type="text"
-              v-access:code="['social:story:update']"
-              @click="handleMenu(row)"
-            >
-              目录
-            </Button>
+            <Badge>
+              <template #count>
+                <span
+                  style="
+                    display: inline-block;
+                    min-width: auto;
+                    height: 16px;
+                    padding: 0 4px;
+                    font-size: 12px;
+                    line-height: 16px;
+                    color: #fff;
+                    background-color: #ff4d4f;
+                    border-radius: 9px;
+                  "
+                >
+                  待审
+                </span>
+              </template>
+              <Button
+                key="list-menu-edit"
+                class="anticon"
+                type="text"
+                v-access:code="['social:story:update']"
+                @click="handleMenu(row)"
+              >
+                目录
+              </Button>
+            </Badge>
             <Button
               key="list-story-update"
               class="anticon"
@@ -337,14 +347,6 @@ async function exportData() {
             </Button>
           </div>
           <div>
-            <Button
-              key="list-menu-batch-upload"
-              class="anticon"
-              type="text"
-              @click="handleBatchUpload(row)"
-            >
-              批量上传
-            </Button>
             <Popconfirm
               cancel-text="否"
               ok-text="是"
@@ -371,7 +373,6 @@ async function exportData() {
     <FeeModal />
     <PayModal />
     <Modal />
-    <BatchUploadModal />
   </div>
 </template>
 

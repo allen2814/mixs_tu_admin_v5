@@ -84,7 +84,7 @@ export const columns = (init: () => void) =>
         },
       },
       title: '审核状态',
-      width: '15%',
+      width: '10%',
     },
     {
       cellRender: { name: 'CellBasicParagraphs' },
@@ -92,28 +92,6 @@ export const columns = (init: () => void) =>
       title: '签约类型',
       width: '15%',
     },
-    // {
-    //   cellRender: {
-    //     failText: '否',
-    //     name: 'CellBadge',
-    //     propsValue: 0,
-    //     successText: '是',
-    //   },
-    //   field: 'is_hot',
-    //   title: '是否热门',
-    //   width: '5%',
-    // },
-    // {
-    //   cellRender: {
-    //     failText: '否',
-    //     name: 'CellBadge',
-    //     propsValue: 0,
-    //     successText: '是',
-    //   },
-    //   field: 'ahead',
-    //   title: '是否抢先',
-    //   width: '5%',
-    // },
     {
       field: 'sort_order',
       slots: { default: 'edit_num' },
@@ -132,6 +110,44 @@ export const columns = (init: () => void) =>
       width: '15%',
     },
     {
+      field: 'is_contract',
+      slots: {
+        default: ({ row: { is_contract } }: { row: StoryInfo }) => {
+          const textMap = {
+            1: '待签约',
+            2: '已签约',
+            3: '未签约',
+          };
+          const colorMap = {
+            1: 'warning',
+            2: 'success',
+            3: 'error',
+          };
+          return renderTag(is_contract, textMap, colorMap);
+        },
+      },
+      title: '签约状态',
+      width: '10%',
+    },
+    {
+      field: 'serial_status',
+      slots: {
+        default: ({ row: { serial_status } }: { row: StoryInfo }) => {
+          const textMap = {
+            1: '连载中',
+            2: '已完结',
+          };
+          const colorMap = {
+            1: 'processing',
+            2: 'success',
+          };
+          return renderTag(serial_status, textMap, colorMap);
+        },
+      },
+      title: '连载状态',
+      width: '10%',
+    },
+    {
       cellRender: {
         authCode: ['social:story:update', 'social:story:status'],
         checkedChildren: '上架',
@@ -146,24 +162,8 @@ export const columns = (init: () => void) =>
       },
       field: 'status',
       title: '是否上架',
-      width: '15%',
+      width: '10%',
     },
-    // {
-    //   cellRender: {
-    //     authCode: ['social:story:update', 'social:story:spread'],
-    //     checkedChildren: '是',
-    //     checkedValue: 1,
-    //     fieldValue: 'spread_status',
-    //     id: 'user_story_id',
-    //     name: 'CellStatusSwitch',
-    //     path: '/social/story/spread',
-    //     reload: init,
-    //     unCheckedChildren: '否',
-    //     unCheckedValue: 2,
-    //   },
-    //   field: 'spread_status',
-    //   title: '是否推广',
-    // },
     {
       cellRender: {
         authCode: ['social:story:update', 'social:story:fav'],
@@ -179,7 +179,7 @@ export const columns = (init: () => void) =>
       },
       field: 'value',
       title: '仅书架',
-      width: '15%',
+      width: '10%',
     },
     {
       field: 'action',

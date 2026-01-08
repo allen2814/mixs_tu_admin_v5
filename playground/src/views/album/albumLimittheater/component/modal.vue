@@ -19,7 +19,7 @@ import {
 
 const data = ref<any>({});
 const fetching = ref(false);
-const album_id = ref<string>('');
+const album_id = ref<string>();
 const album_ids = ref<any>();
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
@@ -58,13 +58,8 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           filterOption: false,
           mode: 'multiple',
           notFoundContent: fetching.value ? undefined : null,
-          onChange: (value: any) => {
-            if (value.length > 3) {
-              message.warn('选择3个剧集');
-            }
-          },
           onClear: useDebounceFn(() => {
-            album_id.value = '';
+            album_id.value = undefined;
           }, 500),
           onSearch: useDebounceFn((value: string) => {
             album_id.value = value;
@@ -99,6 +94,7 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = (await getValues()) as AlbumLimittheaterInfo;
+      formData.type = 1;
       try {
         await (data.value.isUpdate
           ? updateAlbumLimittheaterApi(formData, data.value.row?.id)
