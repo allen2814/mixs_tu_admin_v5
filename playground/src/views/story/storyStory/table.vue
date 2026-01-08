@@ -245,7 +245,7 @@ async function exportData() {
         </template>
         <template #action="{ row }">
           <div>
-            <Badge>
+            <Badge v-if="row.chapter_reviewed === 1">
               <template #count>
                 <span
                   style="
@@ -273,6 +273,16 @@ async function exportData() {
                 目录
               </Button>
             </Badge>
+            <Button
+              v-else
+              key="list-menu-edit"
+              class="anticon"
+              type="text"
+              v-access:code="['social:story:update']"
+              @click="handleMenu(row)"
+            >
+              目录
+            </Button>
             <Button
               key="list-story-update"
               class="anticon"

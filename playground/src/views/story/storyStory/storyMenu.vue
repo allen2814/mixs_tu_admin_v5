@@ -47,7 +47,8 @@ type CustomItemType = ItemType & {
   id: number;
   is_free?: number;
   key: string;
-  menu_status?: number;
+  review?: number;
+  status?: number;
   title?: string;
 };
 
@@ -283,7 +284,7 @@ const openReviewModal = () => {
   const selectedId = Number(menuState.selectedKeys[0]);
   reviewModalApi.setData({
     id: selectedId,
-    path: '/social/story/menu/review',
+    path: '/novel/chapter/review',
     reload: runInit,
   });
   reviewModalApi.open();
@@ -466,14 +467,14 @@ const renderTagMap = (
                     <template
                       v-for="tag in [
                         renderTagMap(
-                          it?.menu_status,
-                          { '1': '上架', '0': '下架' },
-                          { '1': 'success', '0': 'error' },
+                          it?.status,
+                          { 1: '上架', 2: '下架' },
+                          { 1: 'success', 2: 'error' },
                         ),
                         renderTagMap(
-                          it?.is_free,
-                          { '1': '待审核', '0': '已审核' },
-                          { '1': 'processing', '0': 'success' },
+                          it?.review,
+                          { 1: '通过', 2: '不通过', 3: '审核中' },
+                          { 1: 'success', 2: 'error', 3: 'processing' },
                         ),
                       ]"
                       :key="tag.text"
