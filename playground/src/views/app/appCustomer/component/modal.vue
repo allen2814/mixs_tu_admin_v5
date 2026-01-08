@@ -69,7 +69,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       disabledOnChangeListener: false,
       fieldName: 'avatar',
       label: '客服头像',
-      rules: 'required',
     },
     {
       component: 'Input',
