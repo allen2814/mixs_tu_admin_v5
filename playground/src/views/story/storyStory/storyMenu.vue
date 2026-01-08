@@ -16,6 +16,7 @@ import {
   message,
   Modal,
   Popconfirm,
+  Tag,
   Tour,
 } from 'ant-design-vue';
 
@@ -28,7 +29,9 @@ import {
 } from '#/api';
 import Banner from '#/views/components/banner.vue';
 
+import BatchUploadExtraModal from './component/batchUploadModal.vue';
 import ExtraModal from './component/menuModal.vue';
+import ReviewExtraModal from './component/reviewModal.vue';
 import DetailHeader from './detailHeader.vue';
 
 interface StoryMenuItem {
@@ -44,6 +47,7 @@ type CustomItemType = ItemType & {
   id: number;
   is_free?: number;
   key: string;
+  menu_status?: number;
   title?: string;
 };
 
@@ -255,6 +259,36 @@ const openModal = (isUpdate: boolean, row: any) => {
   modalApi.open();
 };
 
+const [BatchUploadModal, batchUploadModalApi] = useVbenModal({
+  connectedComponent: BatchUploadExtraModal,
+});
+const handleBatchUpload = () => {
+  batchUploadModalApi.setData({
+    reload: runInit,
+    row: {
+      user_story_id: route.query.user_story_id,
+    },
+  });
+  batchUploadModalApi.open();
+};
+
+const [ReviewModal, reviewModalApi] = useVbenModal({
+  connectedComponent: ReviewExtraModal,
+});
+const openReviewModal = () => {
+  if (menuState.selectedKeys.length === 0) {
+    message.warning('请先选择要审核的章节');
+    return;
+  }
+  const selectedId = Number(menuState.selectedKeys[0]);
+  reviewModalApi.setData({
+    id: selectedId,
+    path: '/social/story/menu/review',
+    reload: runInit,
+  });
+  reviewModalApi.open();
+};
+
 const menuDelete = async (ids: number) => {
   // 在删除前先确定当前选中的项目和它的索引位置
   const currentKey = menuState.selectedKeys[0];
@@ -342,6 +376,19 @@ const steps = [
 const handleOpen = (val: boolean): void => {
   tourOpen.value = val;
 };
+
+// 类似 renderTag 的辅助函数，返回可直接在模板中使用的对象
+const renderTagMap = (
+  value: number | undefined,
+  textMap: { [key: string]: string },
+  colorMap: { [key: string]: string },
+) => {
+  const valueStr = String(value ?? 0);
+  return {
+    color: colorMap[valueStr] || '',
+    text: textMap[valueStr] || '',
+  };
+};
 </script>
 
 <template>
@@ -367,7 +414,7 @@ const handleOpen = (val: boolean): void => {
         </Button>
       </template>
       <div class="flex h-[calc(100vh-260px)]">
-        <div class="min-w-[400px] rounded-lg border border-slate-200">
+        <div class="min-w-[600px] rounded-lg border border-slate-200">
           <DetailHeader :item="detailState" :menu-list="menuState.menuList" />
           <Banner
             :style="{ margin: '0', marginTop: '10px' }"
@@ -375,16 +422,26 @@ const handleOpen = (val: boolean): void => {
             title="目录"
           >
             <template #extra>
-              <Button
-                class="mr-2 text-[#0891b2]"
-                type="text"
-                @click="openModal(false, {})"
-              >
-                添加
-              </Button>
+              <div>
+                <Button
+                  class="mr-2 text-[#0891b2]"
+                  type="text"
+                  @click="handleBatchUpload"
+                >
+                  批量添加
+                </Button>
+                <Button
+                  class="mr-2 text-[#0891b2]"
+                  type="text"
+                  @click="openModal(false, {})"
+                >
+                  添加
+                </Button>
+              </div>
             </template>
           </Banner>
           <MenuModal />
+          <ReviewModal />
           <Menu
             v-model:selected-keys="menuState.selectedKeys"
             :loading="menuLoading"
@@ -404,24 +461,27 @@ const handleOpen = (val: boolean): void => {
                     收费
                   </span>
                 </span>
-                <div class="flex items-center gap-2">
-                  <Button
-                    :class="{
-                      'selected-item-button': menuState.selectedKeys.includes(
-                        it.key,
-                      ),
-                    }"
-                    class="edit-button"
-                    size="small"
-                    type="link"
-                    @click="openModal(true, it)"
-                  >
-                    编辑
-                  </Button>
-                  <Popconfirm
-                    title="确定删除该章节吗？"
-                    @confirm="menuDelete(it.id)"
-                  >
+                <div class="flex items-center gap-10">
+                  <div>
+                    <template
+                      v-for="tag in [
+                        renderTagMap(
+                          it?.menu_status,
+                          { '1': '上架', '0': '下架' },
+                          { '1': 'success', '0': 'error' },
+                        ),
+                        renderTagMap(
+                          it?.is_free,
+                          { '1': '待审核', '0': '已审核' },
+                          { '1': 'processing', '0': 'success' },
+                        ),
+                      ]"
+                      :key="tag.text"
+                    >
+                      <Tag :color="tag.color">{{ tag.text }}</Tag>
+                    </template>
+                  </div>
+                  <div>
                     <Button
                       :class="{
                         'selected-item-button': menuState.selectedKeys.includes(
@@ -429,18 +489,36 @@ const handleOpen = (val: boolean): void => {
                         ),
                       }"
                       class="edit-button"
-                      danger
                       size="small"
                       type="link"
+                      @click="openModal(true, it)"
                     >
-                      删除
+                      编辑
                     </Button>
-                  </Popconfirm>
+                    <Popconfirm
+                      title="确定删除该章节吗？"
+                      @confirm="menuDelete(it.id)"
+                    >
+                      <Button
+                        :class="{
+                          'selected-item-button':
+                            menuState.selectedKeys.includes(it.key),
+                        }"
+                        class="edit-button"
+                        danger
+                        size="small"
+                        type="link"
+                      >
+                        删除
+                      </Button>
+                    </Popconfirm>
+                  </div>
                 </div>
               </div>
             </Menu.Item>
           </Menu>
         </div>
+        <BatchUploadModal />
         <Card
           class="content-card ml-2 w-full"
           style="max-height: 100%; margin-right: 20px; overflow-y: auto"
@@ -457,6 +535,15 @@ const handleOpen = (val: boolean): void => {
             <div>
               <template v-if="!editState.isEditing">
                 <div class="flex items-center gap-2">
+                  <Button
+                    v-if="menuState.selectedKeys.length > 0"
+                    class="mx-4"
+                    @click="openReviewModal"
+                    danger
+                    block
+                  >
+                    审核
+                  </Button>
                   <Button
                     v-if="menuState.selectedKeys.length > 0"
                     class="mx-4 w-full"

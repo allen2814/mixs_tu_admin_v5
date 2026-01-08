@@ -84,6 +84,24 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: 'RadioGroup',
       componentProps: {
         options: [
+          { label: '连载中', value: 1 },
+          { label: '已完结', value: 2 },
+        ],
+      },
+      dependencies: {
+        show: (e: Partial<StoryInfo>) => {
+          return e.story_type === 2;
+        },
+        triggerFields: ['story_type'],
+      },
+      fieldName: 'serial_status',
+      label: '连载状态',
+      rules: 'required',
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
           { label: '否', value: 0 },
           { label: '是', value: 1 },
         ],

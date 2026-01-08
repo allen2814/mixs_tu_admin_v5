@@ -36,6 +36,7 @@ const gridOptions: VxeGridProps<AlbumLimittheaterInfo> = {
         return await getAlbumLimittheaterListApi({
           page: page.currentPage,
           pageSize: page.pageSize,
+          type: 1,
           ...formValues,
         });
       },
