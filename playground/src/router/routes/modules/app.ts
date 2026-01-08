@@ -67,6 +67,15 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        name: 'AppCustomer',
+        path: 'customer',
+        component: () => import('#/views/app/appCustomer/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: '客服管理',
+        },
+      },
+      {
         name: 'AppRules',
         path: 'rules',
         component: () => import('#/views/app/appRules/index.vue'),
