@@ -135,6 +135,7 @@ const handleMenu = (row: any) => {
   router.push({
     path: '/story/menu',
     query: {
+      platformType,
       user_story_id: row.user_story_id,
     },
   });
@@ -245,7 +246,7 @@ async function exportData() {
         </template>
         <template #action="{ row }">
           <div>
-            <Badge v-if="row.chapter_reviewed === 1">
+            <Badge v-if="row.chapter_reviewed === 1 && platformType === '2'">
               <template #count>
                 <span
                   style="

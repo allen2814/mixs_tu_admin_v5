@@ -57,6 +57,9 @@ const { copy } = useClipboard({ legacy: true });
 const router = useRouter();
 const route = useRoute();
 
+// 获取 platformType，从路由参数中获取
+const platformType = computed(() => (route.query.platformType as string) || '');
+
 // 目录数据
 const menuState = reactive({
   content: '',
@@ -471,11 +474,15 @@ const renderTagMap = (
                           { 1: '上架', 2: '下架' },
                           { 1: 'success', 2: 'error' },
                         ),
-                        renderTagMap(
-                          it?.review,
-                          { 1: '通过', 2: '不通过', 3: '审核中' },
-                          { 1: 'success', 2: 'error', 3: 'processing' },
-                        ),
+                        ...(platformType === '2'
+                          ? [
+                              renderTagMap(
+                                it?.review,
+                                { 1: '通过', 2: '不通过', 3: '审核中' },
+                                { 1: 'success', 2: 'error', 3: 'processing' },
+                              ),
+                            ]
+                          : []),
                       ]"
                       :key="tag.text"
                     >
@@ -537,7 +544,9 @@ const renderTagMap = (
               <template v-if="!editState.isEditing">
                 <div class="flex items-center gap-2">
                   <Button
-                    v-if="menuState.selectedKeys.length > 0"
+                    v-if="
+                      menuState.selectedKeys.length > 0 && platformType === '2'
+                    "
                     class="mx-4"
                     @click="openReviewModal"
                     danger
