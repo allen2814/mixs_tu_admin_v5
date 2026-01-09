@@ -110,7 +110,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'ApiSelect',
       componentProps: createApiSelectProps('1', serialDramaKeyword, {
-        series_type: 3, // 连续季
+        series_type: '1,3', // 连续季
       }),
       dependencies: {
         show: (values: any) => {
