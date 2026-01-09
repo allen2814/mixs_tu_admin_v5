@@ -4,9 +4,14 @@ import { computed, markRaw, ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenForm, z } from '#/adapter/form';
-import { getPlatformUserListApi, storyNoticeApi } from '#/api';
+import {
+  createAppNotifyApi,
+  getPlatformUserListApi,
+  storyNoticeApi,
+} from '#/api';
 import WangEditor from '#/views/components/wangEditor.vue';
 
 const data = ref<any>({});
@@ -103,12 +108,28 @@ const [Modal, modalApi] = useVbenModal({
     const isValid = await validate();
     if (isValid.valid) {
       const formData = await getValues();
+      // 计算30天后的时间，格式为 "YYYY-MM-DD HH:mm:ss"
+      const expire_time = dayjs().add(30, 'day').format('YYYY-MM-DD HH:mm:ss');
       const params = {
         ...formData,
         platform_type: 2,
       };
+      const type2Params = {
+        ...formData,
+        expire_time,
+        message_type: 'notice',
+        message_user_params: {
+          receiver_type: 'all',
+        },
+        platform_type: 2,
+        send_channel: [1],
+        send_type: 'now',
+        title: formData.title,
+      };
       try {
-        await storyNoticeApi(params);
+        formData.type === 1
+          ? await storyNoticeApi(params)
+          : await createAppNotifyApi(type2Params);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
