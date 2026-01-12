@@ -15,18 +15,18 @@ export const columns = (init: () => void) =>
       field: 'info',
       fixed: 'left',
       title: '剧集详情',
-      width: '30%',
+      width: '20%',
     },
     {
       field: 'album_type',
       formatter: ({ cellValue }) => getAlbumTypeLabel(cellValue),
       title: '作品类型',
-      width: '10%',
+      width: '8%',
     },
     {
       field: 'sign_type',
       title: '签约方式',
-      width: '20%',
+      width: '10%',
     },
     {
       cellRender: {
@@ -56,17 +56,17 @@ export const columns = (init: () => void) =>
       },
       field: 'creator_info',
       title: '创作者信息',
-      width: '20%',
+      width: '15%',
     },
     {
       field: 'copyright_source',
       title: '来源',
-      width: '20%',
+      width: '10%',
     },
     {
       field: 'days',
       title: '剩余时间(天)',
-      width: '10%',
+      width: '8%',
     },
     {
       field: 'start_date',
@@ -99,7 +99,7 @@ export const columns = (init: () => void) =>
       },
       field: 'status',
       title: '是否可上架',
-      width: '10%',
+      width: '8%',
     },
     {
       field: 'action',
