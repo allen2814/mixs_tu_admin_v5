@@ -110,10 +110,18 @@ const [Grid, gridApi] = useVbenVxeGrid({ gridEvents, gridOptions });
 const initData = () => {
   const newData =
     props.defaultValue && props.defaultValue.length > 0
-      ? props.defaultValue.map((item, index) => ({
-          ...item,
-          index: index + 1,
-        }))
+      ? props.defaultValue.map((item, index) => {
+          // 如果 cover_color 不带 rgb() 包装，则添加
+          let coverColor = item.cover_color || '';
+          if (coverColor && !coverColor.includes('rgb(')) {
+            coverColor = formatRgbString(coverColor);
+          }
+          return {
+            ...item,
+            cover_color: coverColor,
+            index: index + 1,
+          };
+        })
       : [];
   tableData.value = newData;
   // 更新表格数据
