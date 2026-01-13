@@ -98,7 +98,6 @@ const gridOptions: VxeGridProps<CoverItem> = {
   rowConfig: {
     isHover: true,
   },
-  showOverflow: true,
 };
 
 const gridEvents = {
@@ -176,11 +175,30 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 // 上传成功回调
 const handleUploadChange = async (res: string) => {
+  // 如果 res 为空字符串，说明是删除操作，不添加新数据
+  if (!res) {
+    // 如果当前有选中的行，清空其封面
+    if (selectedRow.value) {
+      const rowIndex = tableData.value.findIndex(
+        (item) =>
+          item.index === selectedRow.value!.index &&
+          item.cover === selectedRow.value!.cover,
+      );
+      if (rowIndex !== -1) {
+        tableData.value[rowIndex].cover = '';
+        tableData.value[rowIndex].cover_color = '';
+        selectedRow.value = tableData.value[rowIndex];
+      }
+    }
+    return;
+  }
+
+  // 只有添加时才新增数据
   try {
     const color = await getCoverColorApi(res);
     const rgbColor = formatRgbString(color.rgb);
 
-    // 无论是否选中行，都添加新数据
+    // 添加新数据
     const newItem: CoverItem = {
       cover: res,
       cover_color: rgbColor,
