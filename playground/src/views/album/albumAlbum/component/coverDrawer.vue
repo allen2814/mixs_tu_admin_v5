@@ -157,7 +157,17 @@ const drawerTitle = computed(() => {
 const [Drawer, drawerApi] = useVbenDrawer({
   onConfirm: () => {
     if (props.onConfirm) {
-      const data = tableData.value.map(({ index: _index, ...rest }) => rest);
+      const data = tableData.value.map(({ index: _index, ...rest }) => {
+        // 处理颜色值，去掉 rgb() 包装，只保留数字
+        const coverColor = rest.cover_color || '';
+        const colorNumbers = coverColor
+          .replaceAll('rgb(', '')
+          .replaceAll(')', '');
+        return {
+          ...rest,
+          cover_color: colorNumbers,
+        };
+      });
       props.onConfirm(data);
     }
     drawerApi.close();
