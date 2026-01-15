@@ -5,7 +5,7 @@ import type { AlbumSound, AlbumSoundFormData } from '../typings';
 
 import { computed, markRaw, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import { Button, message } from 'ant-design-vue';
 import dayjs from 'dayjs';
@@ -19,7 +19,6 @@ import UploadFile from '#/views/common/upload/uploadFile.vue';
 import CoverDrawer from './coverDrawer.vue';
 
 const data = ref<any>({});
-const coverDrawerRef = ref<InstanceType<typeof CoverDrawer>>();
 const imagesData = ref<Array<{ cover: string; cover_color: string }>>([]);
 
 const isUpdate = computed(() => {
@@ -37,6 +36,30 @@ const fileLrcList = computed(() => {
     ? [{ name: urlHash(row?.info?.lrc_url).filename, url: row?.info?.lrc_url }]
     : [];
 });
+
+// 处理封面数据确认
+const handleCoverConfirm = (
+  coverData: Array<{ cover: string; cover_color: string }>,
+) => {
+  imagesData.value = coverData;
+  setValues({ images: coverData });
+};
+
+const [CoverDrawerComponent, coverDrawerApi] = useVbenDrawer({
+  connectedComponent: CoverDrawer,
+});
+
+// 打开抽屉时更新数据
+const openCoverDrawer = async () => {
+  // 优先使用 info.images，如果没有则使用表单中的 images
+  const images = data.value?.row?.info?.images || [];
+  imagesData.value = images;
+  coverDrawerApi.setData({
+    defaultValue: imagesData.value,
+    onConfirm: handleCoverConfirm,
+  });
+  coverDrawerApi.open();
+};
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -67,9 +90,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'Button',
       componentProps: {
-        onClick: () => {
-          coverDrawerRef.value?.open();
-        },
+        onClick: openCoverDrawer,
         type: 'primary',
       },
       fieldName: 'images',
@@ -377,6 +398,10 @@ const [
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
   onCancel() {
+    // 确保关闭时也关闭 cover drawer
+    if (coverDrawerApi.useStore()?.value?.isOpen) {
+      coverDrawerApi.close();
+    }
     data.value.reload?.();
     modalApi.close();
   },
@@ -404,6 +429,10 @@ const [Modal, modalApi] = useVbenModal({
           ? updateAlbumSoundApi(params, data.value?.row?.album_sound_id)
           : createAlbumSoundApi(params));
         message.success('操作成功');
+        // 确保关闭时也关闭 cover drawer
+        if (coverDrawerApi.useStore()?.value?.isOpen) {
+          coverDrawerApi.close();
+        }
         modalApi.close();
       } catch (error) {
         console.error(error);
@@ -434,6 +463,11 @@ const [Modal, modalApi] = useVbenModal({
           intro: init.row?.info?.intro,
         });
       }
+    } else {
+      // modal 关闭时，确保 cover drawer 也关闭
+      if (coverDrawerApi.useStore()?.value?.isOpen) {
+        coverDrawerApi.close();
+      }
     }
   },
 });
@@ -442,21 +476,6 @@ const titleMap = computed(() => {
   const { isUpdate } = data.value;
   return isUpdate ? '编辑音频' : '创建音频';
 });
-
-// 处理封面数据确认
-const handleCoverConfirm = (
-  coverData: Array<{ cover: string; cover_color: string }>,
-) => {
-  imagesData.value = coverData;
-  setValues({ images: coverData });
-};
-
-// 打开抽屉时更新数据
-const openCoverDrawer = async () => {
-  const values = await getValues();
-  imagesData.value = values.images || [];
-  coverDrawerRef.value?.open();
-};
 </script>
 <template>
   <Modal destroy-on-close :title="titleMap" class="w-[60%]">
@@ -468,10 +487,6 @@ const openCoverDrawer = async () => {
       </BaseForm>
       <IntroBaseForm class="mt-2 w-[60%]" />
     </div>
-    <CoverDrawer
-      ref="coverDrawerRef"
-      :default-value="imagesData"
-      :on-confirm="handleCoverConfirm"
-    />
+    <CoverDrawerComponent />
   </Modal>
 </template>
