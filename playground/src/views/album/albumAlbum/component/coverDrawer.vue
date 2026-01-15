@@ -23,16 +23,6 @@ interface CoverItemInput {
   cover_color: string;
 }
 
-interface Props {
-  defaultValue?: CoverItemInput[];
-  onConfirm?: (data: CoverItemInput[]) => void;
-}
-
-const props = withDefaults(defineProps<Props>(), {
-  defaultValue: () => [],
-  onConfirm: undefined,
-});
-
 const tableData = ref<CoverItem[]>([]);
 const uploadFileList = ref<any>([]);
 const selectedRow = ref<CoverItem | null>(null);
@@ -106,11 +96,11 @@ const gridEvents = {
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridEvents, gridOptions });
 
-// 初始化数据
-const initData = () => {
+// 从值初始化数据
+const initDataFromValue = (value?: CoverItemInput[]) => {
   const newData =
-    props.defaultValue && props.defaultValue.length > 0
-      ? props.defaultValue.map((item, index) => {
+    value && value.length > 0
+      ? value.map((item, index) => {
           // 如果 cover_color 不带 rgb() 包装，则添加
           let coverColor = item.cover_color || '';
           if (coverColor && !coverColor.includes('rgb(')) {
@@ -146,24 +136,22 @@ watch(
   { deep: true },
 );
 
-// 监听 defaultValue 变化
-watch(
-  () => props.defaultValue,
-  () => {
-    initData();
-  },
-  { deep: true, immediate: true },
-);
-
 // 计算标题
 const drawerTitle = computed(() => {
   const count = tableData.value.length;
   return count > 0 ? `编辑封面（${count}）` : '添加封面';
 });
 
+// 从 drawerApi 获取的数据
+const drawerData = ref<{
+  defaultValue?: CoverItemInput[];
+  onConfirm?: (data: CoverItemInput[]) => void;
+}>({});
+
 const [Drawer, drawerApi] = useVbenDrawer({
   onConfirm: () => {
-    if (props.onConfirm) {
+    const onConfirmHandler = drawerData.value.onConfirm;
+    if (onConfirmHandler) {
       const data = tableData.value.map(({ index: _index, ...rest }) => {
         // 处理颜色值，去掉 rgb() 包装，只保留数字
         const coverColor = rest.cover_color || '';
@@ -175,9 +163,30 @@ const [Drawer, drawerApi] = useVbenDrawer({
           cover_color: colorNumbers,
         };
       });
-      props.onConfirm(data);
+      onConfirmHandler(data);
     }
     drawerApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      // 从 drawerApi.getData() 获取数据
+      const data = drawerApi.getData<{
+        defaultValue?: CoverItemInput[];
+        onConfirm?: (data: CoverItemInput[]) => void;
+      }>();
+      if (data) {
+        drawerData.value = data;
+        // 使用 drawerApi 中的数据初始化
+        if (data.defaultValue && data.defaultValue.length > 0) {
+          initDataFromValue(data.defaultValue);
+        } else {
+          initDataFromValue([]);
+        }
+      } else {
+        // 如果没有从 drawerApi 获取到数据，初始化为空数组
+        initDataFromValue([]);
+      }
+    }
   },
 });
 
@@ -192,7 +201,7 @@ const handleUploadChange = async (res: string) => {
           item.index === selectedRow.value!.index &&
           item.cover === selectedRow.value!.cover,
       );
-      if (rowIndex !== -1) {
+      if (rowIndex !== -1 && tableData.value[rowIndex]) {
         tableData.value[rowIndex].cover = '';
         tableData.value[rowIndex].cover_color = '';
         selectedRow.value = tableData.value[rowIndex];
@@ -272,7 +281,7 @@ const handleColorChange = (newColor: string) => {
 };
 
 const open = () => {
-  initData();
+  // 数据初始化在 onOpenChange 中处理
   drawerApi.open();
 };
 

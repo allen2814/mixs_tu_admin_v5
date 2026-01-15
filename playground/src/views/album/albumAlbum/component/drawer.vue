@@ -35,6 +35,9 @@ const gridOptions: VxeGridProps<AlbumSound> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
+        if (!data.value?.album_id) {
+          return { total: 0, items: [] };
+        }
         return await getAlbumSoundListApi({
           album_id: data.value.album_id,
           orderBy: 'sort_order',
@@ -52,11 +55,11 @@ const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
 
 const [Drawer, drawerApi] = useVbenDrawer({
   onCancel() {
-    data.value.reload?.();
+    data.value?.reload?.();
     drawerApi.close();
   },
   onConfirm() {
-    data.value.reload?.();
+    data.value?.reload?.();
     drawerApi.close();
   },
   onOpenChange(isOpen: boolean) {
@@ -114,6 +117,9 @@ const openReviewModal = (row: AlbumSound) => {
 };
 
 const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
+  if (!data.value?.album_id) {
+    return;
+  }
   modalApi.setData({
     album_id: data.value.album_id,
     isUpdate,
@@ -124,10 +130,13 @@ const openModal = (isUpdate?: boolean, row?: AlbumSound) => {
 };
 
 const platformComputed = computed(() => {
-  return data.value.platformType === '2';
+  return data.value?.platformType === '2';
 });
 
 const openReuseSoundModal = () => {
+  if (!data.value?.album_id) {
+    return;
+  }
   reuseSoundModalApi.setData({
     album_id: data.value.album_id,
     reload: query,
