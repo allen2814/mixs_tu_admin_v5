@@ -24,9 +24,10 @@ interface Props {
   path: string;
   size?: number;
   title?: string;
+  type?: string;
   width?: number;
 }
-const { aspectRatio, fileList, height, path, size, title, width } =
+const { aspectRatio, fileList, height, path, size, title, type, width } =
   defineProps<Props>();
 const emit = defineEmits(['change']);
 
@@ -43,6 +44,9 @@ const beforeUpload = async (file: Blob) => {
 };
 async function customRequest(info: any) {
   try {
+    if (type) {
+      info.propstype = type;
+    }
     const res = await uploadApiByItem(info, path);
     const url = `${oss}/${res?.item?.response?.url}`;
     if (res.success) {

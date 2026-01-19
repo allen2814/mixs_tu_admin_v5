@@ -193,6 +193,7 @@ export async function uploadApiByItem(
         storage_mode: '2',
         storage_path: path,
         suffix: item.file.type,
+        type: item.propstype,
         url: result.name,
       };
 
