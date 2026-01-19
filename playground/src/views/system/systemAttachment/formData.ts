@@ -9,4 +9,17 @@ export const filterSchema = [
     fieldName: 'origin_name',
     label: '原文件名',
   },
+  {
+    component: 'Select',
+    componentProps: {
+      options: [
+        {
+          label: 'h5',
+          value: 2,
+        },
+      ],
+    },
+    fieldName: 'type',
+    label: '类型',
+  },
 ];
