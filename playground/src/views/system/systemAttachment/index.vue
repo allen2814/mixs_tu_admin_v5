@@ -5,13 +5,14 @@ import type { SystemAttachmentInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { Page } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
 import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteSystemAttachmentApi, getSystemAttachmentListApi } from '#/api';
 
+import UploadModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
@@ -57,12 +58,26 @@ const downloadAttachment = (item: SystemAttachmentInfo) => {
   // eslint-disable-next-line no-console
   console.log(item);
 };
+
+const [Modal, modalApi] = useVbenModal({
+  connectedComponent: UploadModal,
+});
+
+const openUploadModal = () => {
+  modalApi.setData({
+    reload: query,
+  });
+  modalApi.open();
+};
 </script>
 
 <template>
   <div class="p-2">
     <Page auto-content-height>
       <Grid>
+        <template #toolbar-tools>
+          <Button type="primary" @click="openUploadModal"> 上传 </Button>
+        </template>
         <template #action="{ row }">
           <Button
             key="list-system-attachment-download"
