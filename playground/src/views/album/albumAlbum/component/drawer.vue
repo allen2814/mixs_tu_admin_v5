@@ -17,6 +17,7 @@ import EditableSort from '#/views/components/editableSort.vue';
 import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import { soundColumns } from '../tableData';
+import AudioPreviewModal from './audioPreviewModal.vue';
 import QualityModal from './qualityModal.vue';
 import ReuseSoundModal from './reuseSoundModal.vue';
 import ReviewExtraModal from './reviewModal.vue';
@@ -98,6 +99,24 @@ const [QualityModalComponent, qualityModalApi] = useVbenModal({
 const [ReuseSoundModalComponent, reuseSoundModalApi] = useVbenModal({
   connectedComponent: ReuseSoundModal,
 });
+
+const [AudioPreviewModalComponent, audioPreviewModalApi] = useVbenModal({
+  connectedComponent: AudioPreviewModal,
+});
+
+const openAudioPreviewModal = (row: AlbumSound) => {
+  audioPreviewModalApi
+    .setData({
+      info: {
+        url: row.info?.url,
+        url_flac: row.info?.url_flac,
+        url_mp3_higher: row.info?.url_mp3_higher,
+        url_mp3_normal: row.info?.url_mp3_normal,
+      },
+      sound_type: row.sound_type,
+    })
+    .open();
+};
 
 const openPreviewModal = (row: AlbumSound) => {
   previewModalApi.setData({
@@ -207,18 +226,13 @@ const downloadSound = (row: AlbumSound) => {
         </template>
         <template #audio="{ row }">
           <div class="py-5">
-            <audio
-              v-if="row.sound_type === 1"
-              :src="row?.info?.url"
-              class="w-full"
-              controls="true"
-            ></audio>
-            <video
-              v-else
-              :src="row?.info?.url"
-              class="h-32 w-full"
-              controls="true"
-            ></video>
+            <Button
+              type="link"
+              @click="openAudioPreviewModal(row)"
+              style="color: #1890ff"
+            >
+              查看
+            </Button>
           </div>
         </template>
         <template #preview="{ row }">
@@ -299,6 +313,7 @@ const downloadSound = (row: AlbumSound) => {
   <PreviewModal />
   <QualityModalComponent />
   <ReuseSoundModalComponent />
+  <AudioPreviewModalComponent />
   <Modal />
 </template>
 <style scoped lang="less">
