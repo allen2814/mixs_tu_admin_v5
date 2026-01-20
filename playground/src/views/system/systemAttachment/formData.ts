@@ -19,10 +19,55 @@ export const filterSchema = [
     label: '类型',
   },
   {
-    component: 'Input',
+    component: 'Select',
     componentProps: {
       allowClear: true,
-      placeholder: '如：h5/home',
+      options: [
+        {
+          label: 'h5/home',
+          value: 'h5/home',
+        },
+        {
+          label: 'h5/tabbar',
+          value: 'h5/tabbar',
+        },
+        {
+          label: 'h5/my',
+          value: 'h5/my',
+        },
+        {
+          label: 'h5/signIn',
+          value: 'h5/signIn',
+        },
+        {
+          label: 'h5/play',
+          value: 'h5/play',
+        },
+        {
+          label: 'h5/albumDetail',
+          value: 'h5/albumDetail',
+        },
+        {
+          label: 'h5/rank',
+          value: 'h5/rank',
+        },
+        {
+          label: 'h5/timeAndNew',
+          value: 'h5/timeAndNew',
+        },
+        {
+          label: 'h5/free',
+          value: 'h5/free',
+        },
+        {
+          label: 'h5/index',
+          value: 'h5/index',
+        },
+        {
+          label: 'h5/search',
+          value: 'h5/search',
+        },
+      ],
     },
     fieldName: 'storage_path',
     label: '存储路径',
