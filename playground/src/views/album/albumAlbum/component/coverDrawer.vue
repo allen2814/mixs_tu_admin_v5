@@ -77,8 +77,8 @@ const gridOptions: VxeGridProps<CoverItem> = {
     },
     {
       field: 'duration',
-      title: '时长（秒）',
-      width: 120,
+      title: '出现时间（秒）',
+      width: 140,
     },
     { field: 'index', title: '索引' },
     {
