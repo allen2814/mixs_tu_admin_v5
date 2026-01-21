@@ -15,6 +15,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, ExportStoryApi, getStoryListApi } from '#/api';
 import EditableSort from '#/views/components/editableSort.vue';
 
+import ContractExtraModal from './component/contractModal.vue';
 import FeeExtraModal from './component/feeModal.vue';
 import ExtraModal from './component/modal.vue';
 import NoticeExtraModal from './component/noticeModal.vue';
@@ -52,7 +53,6 @@ const formRef = ref<Record<string, any>>();
 
 const gridOptions: VxeGridProps<StoryInfo> = {
   columns: gridColumns.value,
-  height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page, sort }, formValues) => {
@@ -118,6 +118,20 @@ const openReviewModal = (row: StoryInfo) => {
     row,
   });
   reviewModalApi.open();
+};
+
+const [ContractModal, contractModalApi] = useVbenModal({
+  connectedComponent: ContractExtraModal,
+});
+const openContractModal = (row: StoryInfo) => {
+  contractModalApi.setData({
+    id: row.user_story_id,
+    path: '/social/story/change/contract',
+    reload: init,
+    row,
+    title: '签约管理',
+  });
+  contractModalApi.open();
 };
 
 const [Modal, modalApi] = useVbenModal({
@@ -357,6 +371,49 @@ async function exportData() {
               前往创作者
             </Button>
           </div>
+          <div
+            v-if="platformType === '2'"
+            v-access:code="['social:story:contract']"
+          >
+            <Badge v-if="row.contract_status === 1">
+              <template #count>
+                <span
+                  style="
+                    display: inline-block;
+                    min-width: auto;
+                    height: 16px;
+                    padding: 0 4px;
+                    font-size: 12px;
+                    line-height: 16px;
+                    color: #fff;
+                    background-color: #ff4d4f;
+                    border-radius: 9px;
+                  "
+                >
+                  待审
+                </span>
+              </template>
+              <Button
+                key="list-story-contract"
+                class="anticon"
+                type="text"
+                @click="openContractModal(row)"
+                v-access:code="['social:story:update']"
+              >
+                签约管理
+              </Button>
+            </Badge>
+            <Button
+              v-else
+              key="list-story-contract"
+              class="anticon"
+              type="text"
+              @click="openContractModal(row)"
+              v-access:code="['social:story:update']"
+            >
+              签约管理
+            </Button>
+          </div>
           <div>
             <Popconfirm
               cancel-text="否"
@@ -380,6 +437,7 @@ async function exportData() {
       </Grid>
     </Page>
     <ReviewModal />
+    <ContractModal />
     <NoticeModal />
     <FeeModal />
     <PayModal />
