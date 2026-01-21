@@ -60,6 +60,7 @@ export const columns = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
   },
@@ -102,6 +103,7 @@ export const logColumns: VxeGridProps['columns'] = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
   },

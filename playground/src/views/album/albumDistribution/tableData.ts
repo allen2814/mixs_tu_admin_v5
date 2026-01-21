@@ -63,6 +63,7 @@ export const drawerColumns: VxeGridProps['columns'] = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: {
       default: 'action',
     },

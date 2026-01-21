@@ -68,6 +68,7 @@ export const columns: VxeGridProps['columns'] = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
     width: 300,
@@ -90,6 +91,7 @@ export const tagsColumns: VxeGridProps['columns'] = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
   },

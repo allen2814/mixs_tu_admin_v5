@@ -154,6 +154,7 @@ export const columns = (init: () => void) =>
     },
     {
       field: 'action',
+      fixed: 'right',
       slots: { default: 'action' },
       title: '操作',
     },
@@ -352,6 +353,7 @@ export const spreadColumns: VxeGridProps['columns'] = [
   { field: 'url', slots: { default: 'audio' }, title: '素材' },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
   },
