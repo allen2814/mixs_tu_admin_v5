@@ -5,7 +5,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
-import { Button, Image, Modal, Popconfirm } from 'ant-design-vue';
+import { Button, Image, InputNumber, Modal, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getCoverColorApi } from '#/api';
@@ -15,12 +15,14 @@ import UploadImage from '#/views/common/upload/uploadImage.vue';
 interface CoverItem {
   cover: string;
   cover_color: string;
+  duration: number;
   index: number;
 }
 
 interface CoverItemInput {
   cover: string;
   cover_color: string;
+  duration?: number;
 }
 
 const tableData = ref<CoverItem[]>([]);
@@ -73,6 +75,11 @@ const gridOptions: VxeGridProps<CoverItem> = {
       slots: { default: 'cover_color' },
       title: '颜色值',
     },
+    {
+      field: 'duration',
+      title: '时长（秒）',
+      width: 120,
+    },
     { field: 'index', title: '索引' },
     {
       field: 'action',
@@ -109,6 +116,7 @@ const initDataFromValue = (value?: CoverItemInput[]) => {
           return {
             ...item,
             cover_color: coverColor,
+            duration: item.duration ?? 0,
             index: index + 1,
           };
         })
@@ -219,6 +227,7 @@ const handleUploadChange = async (res: string) => {
     const newItem: CoverItem = {
       cover: res,
       cover_color: rgbColor,
+      duration: 0,
       index: tableData.value.length + 1,
     };
     tableData.value = [...tableData.value, newItem];
@@ -280,6 +289,25 @@ const handleColorChange = (newColor: string) => {
   }
 };
 
+// 时长编辑
+const handleDurationChange = (value: number) => {
+  const numValue = typeof value === 'number' ? value : 0;
+  if (selectedRow.value) {
+    // 找到 tableData 中对应的项并更新
+    const currentSelected = selectedRow.value;
+    const rowIndex = tableData.value.findIndex(
+      (item) =>
+        item.index === currentSelected.index &&
+        item.cover === currentSelected.cover,
+    );
+    if (rowIndex !== -1 && tableData.value[rowIndex]) {
+      tableData.value[rowIndex].duration = numValue;
+      // 更新 selectedRow 引用
+      selectedRow.value = tableData.value[rowIndex];
+    }
+  }
+};
+
 const open = () => {
   // 数据初始化在 onOpenChange 中处理
   drawerApi.open();
@@ -310,15 +338,26 @@ defineExpose({
             <div v-if="selectedRow.cover">
               <Image :preview="false" :src="selectedRow.cover" :width="100" />
             </div>
-            <div class="flex-1">
-              <div class="mb-2 text-sm">颜色值：</div>
-              <color-picker
-                v-model:pure-color="selectedRow.cover_color"
-                picker-type="chrome"
-                format="rgb"
-                :debounce="200"
-                @update:pure-color="handleColorChange"
-              />
+            <div class="flex-1 space-y-4">
+              <div>
+                <div class="mb-2 text-sm">颜色值：</div>
+                <color-picker
+                  v-model:pure-color="selectedRow.cover_color"
+                  picker-type="chrome"
+                  format="rgb"
+                  :debounce="200"
+                  @update:pure-color="handleColorChange"
+                />
+              </div>
+              <div>
+                <div class="mb-2 text-sm">时长（秒）：</div>
+                <InputNumber
+                  v-model:value="selectedRow.duration"
+                  :min="0"
+                  :precision="0"
+                  @change="handleDurationChange"
+                />
+              </div>
             </div>
           </div>
         </div>
