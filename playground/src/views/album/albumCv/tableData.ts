@@ -56,6 +56,7 @@ export const columns = (init: () => void) =>
     },
     {
       field: 'action',
+      fixed: 'right',
       slots: { default: 'action' },
       title: '操作',
     },

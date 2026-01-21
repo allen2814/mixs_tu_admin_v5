@@ -149,6 +149,7 @@ export const columns = () =>
     },
     {
       field: 'action',
+      fixed: 'right',
       slots: { default: 'action' },
       title: '操作',
       width: 340,
@@ -307,6 +308,7 @@ export const drawerColumns = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
     width: 200,
@@ -347,6 +349,7 @@ export const batchColumns = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
     width: 150,

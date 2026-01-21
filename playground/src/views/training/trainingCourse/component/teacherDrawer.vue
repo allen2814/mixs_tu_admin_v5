@@ -53,6 +53,7 @@ const columnsComputed = computed(() => {
     },
     {
       field: 'action',
+      fixed: 'right',
       slots: { default: 'action' },
       title: '操作',
     },

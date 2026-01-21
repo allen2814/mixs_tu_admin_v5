@@ -28,6 +28,7 @@ export const cvColumns = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
   },
@@ -53,6 +54,7 @@ export const albumColumns = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
   },
@@ -74,6 +76,7 @@ export const hotColumns = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
   },
@@ -90,6 +93,7 @@ export const searchColumns = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
   },
@@ -111,6 +115,7 @@ export const searchPlayColumns = [
   },
   {
     field: 'action',
+    fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
   },
