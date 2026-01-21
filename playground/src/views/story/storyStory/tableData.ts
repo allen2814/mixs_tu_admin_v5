@@ -114,14 +114,12 @@ export const columns = (init: () => void) =>
       slots: {
         default: ({ row: { is_contract } }: { row: StoryInfo }) => {
           const textMap = {
-            1: '待签约',
-            2: '已签约',
-            3: '未签约',
+            1: '已签约',
+            2: '未签约',
           };
           const colorMap = {
-            1: 'warning',
-            2: 'success',
-            3: 'error',
+            1: 'success',
+            2: 'warning',
           };
           return renderTag(is_contract, textMap, colorMap);
         },

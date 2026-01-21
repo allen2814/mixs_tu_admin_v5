@@ -52,6 +52,17 @@ export async function updateStoryReviewApi(
 }
 
 /**
+ * 小说签约管理
+ */
+export async function updateStoryContractApi(
+  params: StoryInfo,
+  ids: number,
+  path: string,
+) {
+  return requestClient.put<any>(`${path}/${ids}`, params);
+}
+
+/**
  * 获取章节详情
  */
 export function storyMenuDetailApi(id: number | string) {
