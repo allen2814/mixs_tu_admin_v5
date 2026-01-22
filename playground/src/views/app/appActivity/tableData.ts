@@ -27,6 +27,9 @@ export const columns: VxeGridProps['columns'] = [
         case 7: {
           return '免费听活动位';
         }
+        case 8: {
+          return '书城Tab活动位';
+        }
         default: {
           return '其他';
         }

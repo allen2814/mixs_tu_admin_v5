@@ -45,7 +45,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         options: [
           {
-            label: '首页活动位',
+            label: '首页Tab活动位',
             value: 1,
           },
           {
@@ -71,6 +71,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           {
             label: '免费听活动位',
             value: 7,
+          },
+          {
+            label: '书城Tab活动位',
+            value: 8,
           },
         ],
       },
