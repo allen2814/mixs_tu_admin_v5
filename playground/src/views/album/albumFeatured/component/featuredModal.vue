@@ -22,7 +22,7 @@ import {
   getTrainingCourseListApi,
   updateAlbumFeaturedItemApi,
 } from '#/api';
-import { ALBUM_TYPE_OPTIONS } from '#/utils';
+import { ALBUM_TYPE_OPTIONS, getAlbumTypeLabel } from '#/utils';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 const data = ref<any>({});
@@ -70,7 +70,7 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
         return {
           afterFetch: (data: { items: AlbumInfo[] }) => {
             return data.items?.map((item: AlbumInfo) => ({
-              label: `${item?.info?.name}${item?.info?.series_name}`,
+              label: `${item?.info?.name}${item?.info?.series_name}——${getAlbumTypeLabel(item?.type)}`,
               value: item?.info?.album_id,
             }));
           },
