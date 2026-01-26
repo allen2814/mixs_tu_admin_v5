@@ -104,6 +104,15 @@ const routes: RouteRecordRaw[] = [
           title: '充值详情',
         },
       },
+      {
+        name: 'AppDecorate',
+        path: 'decorate',
+        component: () => import('#/views/app/appDecorate/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: '装扮管理',
+        },
+      },
     ],
   },
 ];
