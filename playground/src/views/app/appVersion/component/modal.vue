@@ -111,40 +111,37 @@ const formSchema = computed(() => {
     },
   );
 
-  // 版本文件
-  const acceptFile = appType.value === 1 ? ['.apk'] : ['.ipa'];
-  const helpText =
-    appType.value === 1
-      ? '上传版本文件前须填写构建号和版本号'
-      : '上传版本文件前须填写版本号';
+  // 版本文件 - iOS模式下没有版本文件
+  if (appType.value === 1) {
+    const acceptFile = ['.apk'];
+    const helpText = '上传版本文件前须填写构建号和版本号';
 
-  schema.push({
-    component: markRaw(UploadFile),
-    componentProps: {
-      accept: acceptFile,
-      filed: 'url',
-      fileList,
-      isUpdate,
-      onFileChange: async (file: any) => {
-        if (!file) {
-          return;
-        }
-        // Android 需要计算MD5，IOS 不需要
-        if (appType.value === 1) {
+    schema.push({
+      component: markRaw(UploadFile),
+      componentProps: {
+        accept: acceptFile,
+        filed: 'url',
+        fileList,
+        isUpdate,
+        onFileChange: async (file: any) => {
+          if (!file) {
+            return;
+          }
+          // Android 需要计算MD5
           const md5 = await computeFileMD5(file);
           setValues({ salt: md5 });
-        }
+        },
+        path: 'manage/app/version',
+        size: 5,
       },
-      path: 'manage/app/version',
-      size: 5,
-    },
-    disabledOnChangeListener: false,
-    fieldName: 'url',
-    formItemClass: 'col-span-1',
-    help: helpText,
-    label: '版本文件',
-    rules: 'required',
-  });
+      disabledOnChangeListener: false,
+      fieldName: 'url',
+      formItemClass: 'col-span-1',
+      help: helpText,
+      label: '版本文件',
+      rules: 'required',
+    });
+  }
 
   // Android 需要显示MD5值，IOS 不需要
   if (appType.value === 1) {
