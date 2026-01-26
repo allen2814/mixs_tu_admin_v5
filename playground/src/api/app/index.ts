@@ -2,6 +2,7 @@ export * from './appActivity';
 export * from './appAllow';
 export * from './appAward';
 export * from './appCustomer';
+export * from './appDecorate';
 export * from './appNotify';
 export * from './appPayment';
 export * from './appRule';
