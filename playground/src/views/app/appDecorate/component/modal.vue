@@ -134,11 +134,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         options: [
           { label: '下架', value: 0 },
           { label: '上架', value: 1 },
+          { label: '已过期', value: 2 },
         ],
       },
       defaultValue: 0,
       fieldName: 'status',
       label: '状态',
+      rules: 'required',
     },
     {
       component: 'Textarea',
