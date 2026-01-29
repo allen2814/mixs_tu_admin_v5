@@ -47,7 +47,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         ],
         placeholder: '请选择',
       },
-      fieldName: 'type',
+      fieldName: 'dress_type',
       label: '装扮类型',
       rules: 'required',
     },
@@ -72,9 +72,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           validityType.value = value;
         },
         options: [
-          { label: '固定有效期', value: 1 },
-          { label: '相对有效期', value: 2 },
-          { label: '永久', value: 3 },
+          { label: '固定有效期', value: 2 },
+          { label: '相对有效期', value: 3 },
+          { label: '永久', value: 1 },
         ],
         placeholder: '请选择',
       },
@@ -90,7 +90,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show(values) {
-          return values.validity_type === 1;
+          return values.validity_type === 2;
         },
         triggerFields: ['validity_type'],
       },
@@ -106,7 +106,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show(values) {
-          return values.validity_type === 2;
+          return values.validity_type === 3;
         },
         triggerFields: ['validity_type'],
       },
