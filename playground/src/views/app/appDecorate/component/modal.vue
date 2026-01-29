@@ -16,7 +16,7 @@ const data = ref<any>({});
 
 const fileImageList = computed(() => {
   const { row } = data.value;
-  return row?.image ? [{ url: row?.image }] : [];
+  return row?.icon ? [{ url: row?.icon }] : [];
 });
 
 const validityType = ref<number>(1); // 1-固定有效期，2-相对有效期，3-永久
