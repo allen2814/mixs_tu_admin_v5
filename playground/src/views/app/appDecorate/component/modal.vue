@@ -54,13 +54,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: markRaw(UploadImage),
       componentProps: {
-        filed: 'image',
+        filed: 'icon',
         fileList: fileImageList,
-        path: 'manage/app/decorate/image',
+        path: 'manage/app/decorate/icon',
         size: 5,
       },
       disabledOnChangeListener: false,
-      fieldName: 'image',
+      fieldName: 'icon',
       help: '身份铭牌: 156*40',
       label: '图片',
       rules: 'required',
