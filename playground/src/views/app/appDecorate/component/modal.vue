@@ -28,7 +28,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
   },
   fieldMappingTime: [
-    ['date', ['start_time', 'end_time'], 'YYYY-MM-DD HH:mm:ss'],
+    ['date', ['valid_start', 'valid_end'], 'YYYY-MM-DD HH:mm:ss'],
   ],
   layout: 'horizontal',
   schema: [
@@ -78,7 +78,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         ],
         placeholder: '请选择',
       },
-      fieldName: 'validity_type',
+      fieldName: 'valid_type',
       label: '有效期类型',
       rules: 'required',
     },
@@ -90,9 +90,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show(values) {
-          return values.validity_type === 2;
+          return values.valid_type === 2;
         },
-        triggerFields: ['validity_type'],
+        triggerFields: ['valid_type'],
       },
       fieldName: 'date',
       label: '有效期',
@@ -106,11 +106,11 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       dependencies: {
         show(values) {
-          return values.validity_type === 3;
+          return values.valid_type === 3;
         },
-        triggerFields: ['validity_type'],
+        triggerFields: ['valid_type'],
       },
-      fieldName: 'validity_days',
+      fieldName: 'valid_relative',
       label: '有效期',
       rules: 'required',
       suffix: '天过期(领取后)',
@@ -186,7 +186,7 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
-      validityType.value = init.row?.validity_type || 1;
+      validityType.value = init.row?.valid_type || 1;
 
       const formValues: any = {
         ...init.row,
@@ -195,13 +195,13 @@ const [Modal, modalApi] = useVbenModal({
       };
       // 如果是编辑模式且有固定有效期，设置日期范围
       if (
-        init.row?.validity_type === 1 &&
-        init.row?.start_time &&
-        init.row?.end_time
+        init.row?.valid_type === 2 &&
+        init.row?.valid_start &&
+        init.row?.valid_end
       ) {
         formValues.date = [
-          dayjs(init.row.start_time),
-          dayjs(init.row.end_time),
+          dayjs(init.row.valid_start),
+          dayjs(init.row.valid_end),
         ];
       }
 
