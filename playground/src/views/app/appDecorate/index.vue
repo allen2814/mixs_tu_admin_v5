@@ -23,11 +23,13 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 const gridOptions: VxeGridProps<AppDecorateInfo> = {
-  columns: columns(init),
+  columns: columns(),
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getAppDecorateListApi({
+          orderBy: 'id',
+          orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
@@ -65,9 +67,6 @@ const deleteDecorate = async (item: AppDecorateInfo) => {
   }
   query();
 };
-function init() {
-  query();
-}
 </script>
 <template>
   <div class="p-2">
