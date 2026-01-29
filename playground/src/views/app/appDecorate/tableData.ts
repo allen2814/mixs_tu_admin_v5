@@ -56,19 +56,19 @@ export const columns = (): VxeGridProps['columns'] =>
       width: '8%',
     },
     {
-      field: 'valid_type',
+      field: 'validity_type',
       slots: {
         default: ({ row }: { row: AppDecorateInfo }) => {
           // 固定有效期、相对有效期或永久
-          if (row.valid_type === 1) {
+          if (row.validity_type === 2) {
             // 固定有效期
             return h('div', { class: 'text-sm' }, [
-              h('div', {}, `开始: ${row.start_time || ''}`),
-              h('div', {}, `结束: ${row.end_time || ''}`),
+              h('div', {}, `开始: ${row.valid_start || ''}`),
+              h('div', {}, `结束: ${row.valid_end || ''}`),
             ]);
-          } else if (row.valid_type === 2) {
+          } else if (row.validity_type === 3) {
             // 相对有效期
-            return h('div', {}, `${row.validity_days || 0}天`);
+            return h('div', {}, `${row.valid_relative || 0}天`);
           } else {
             // 永久
             return h('div', {}, '永久');
