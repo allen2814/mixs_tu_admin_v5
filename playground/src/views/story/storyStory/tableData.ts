@@ -175,7 +175,7 @@ export const columns = (init: () => void) =>
         unCheckedChildren: '关闭',
         unCheckedValue: 2,
       },
-      field: 'value',
+      field: 'is_fav_read',
       title: '仅书架',
       width: '10%',
     },
