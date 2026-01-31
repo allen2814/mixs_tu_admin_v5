@@ -60,6 +60,13 @@ const route = useRoute();
 // 获取 platformType，从路由参数中获取
 const platformType = computed(() => (route.query.platformType as string) || '');
 
+// 目录分页信息
+const pageInfo = reactive({
+  currentPage: 1,
+  total: 0,
+  totalPage: 1,
+});
+
 // 目录数据
 const menuState = reactive({
   content: '',
@@ -75,6 +82,8 @@ const detailState = ref();
 
 // 请求目录的loading
 const menuLoading = ref(false);
+// 加载更多的loading
+const loadMoreLoading = ref(false);
 
 // 请求详情数据的loading
 const detailLoading = ref(false);
@@ -102,28 +111,44 @@ const handleBack = () => {
   router.push({ path: '/story/story' });
 };
 
+const PAGE_SIZE = 10;
+
 const runInit = async () => {
   try {
     menuLoading.value = true;
     const res = await storyMenuListApi(
       route.query.user_story_id as number | string,
+      { page: 1, pageSize: PAGE_SIZE },
     );
-    if (!res || res.length === 0) {
+    const items = res?.items ?? [];
+    const info = res?.pageInfo;
+
+    if (!res || items.length === 0) {
       tourOpen.value = true;
-      // 如果没有目录，清空选择和内容
       menuState.menuList = [];
       menuState.selectedKeys = [];
       menuState.content = '';
       menuState.title = '';
       menuState.words = 0;
       menuState.is_free = 0;
+      if (info) {
+        pageInfo.total = info.total;
+        pageInfo.currentPage = info.currentPage;
+        pageInfo.totalPage = info.totalPage;
+      }
       return;
     }
-    menuState.menuList = res;
+
+    menuState.menuList = items;
+    if (info) {
+      pageInfo.total = info.total;
+      pageInfo.currentPage = info.currentPage;
+      pageInfo.totalPage = info.totalPage;
+    }
 
     // 只在首次加载时自动选择第一项
     if (!isInitialized.value) {
-      const firstItem = res[0];
+      const firstItem = items[0];
       menuState.selectedKeys = [String(firstItem.id)];
       menuState.content = firstItem.content;
       menuState.title = firstItem.title;
@@ -137,6 +162,40 @@ const runInit = async () => {
     menuLoading.value = false;
   }
 };
+
+/** 加载更多章节（追加，不清空已有数据） */
+const loadMore = async () => {
+  if (loadMoreLoading.value || pageInfo.currentPage >= pageInfo.totalPage) {
+    return;
+  }
+  try {
+    loadMoreLoading.value = true;
+    const nextPage = pageInfo.currentPage + 1;
+    const res = await storyMenuListApi(
+      route.query.user_story_id as number | string,
+      { page: nextPage, pageSize: PAGE_SIZE },
+    );
+    const items = res?.items ?? [];
+    const info = res?.pageInfo;
+    if (items.length > 0) {
+      menuState.menuList.push(...items);
+    }
+    if (info) {
+      pageInfo.total = info.total;
+      pageInfo.currentPage = info.currentPage;
+      pageInfo.totalPage = info.totalPage;
+    }
+  } catch (error) {
+    console.error('加载更多失败', error);
+  } finally {
+    loadMoreLoading.value = false;
+  }
+};
+
+/** 是否还有更多 */
+const hasMore = computed(
+  () => pageInfo.currentPage < pageInfo.totalPage && pageInfo.totalPage > 1,
+);
 const runDetail = async () => {
   try {
     detailLoading.value = true;
@@ -419,7 +478,11 @@ const renderTagMap = (
       </template>
       <div class="flex h-[calc(100vh-260px)]">
         <div class="min-w-[600px] rounded-lg border border-slate-200">
-          <DetailHeader :item="detailState" :menu-list="menuState.menuList" />
+          <DetailHeader
+            :item="detailState"
+            :menu-list="menuState.menuList"
+            :total-chapters="pageInfo.total"
+          />
           <Banner
             :style="{ margin: '0', marginTop: '10px' }"
             is-circle
@@ -446,85 +509,101 @@ const renderTagMap = (
           </Banner>
           <MenuModal />
           <ReviewModal />
-          <Menu
-            v-model:selected-keys="menuState.selectedKeys"
-            :loading="menuLoading"
-            mode="inline"
+          <div
+            class="menu-list-wrapper"
             style="max-height: 45%; margin-right: 20px; overflow-y: auto"
-            @click="clickMenu"
           >
-            <Menu.Item v-for="it in menuItems" :key="it.key">
-              <div class="menu-item-container">
-                <span class="text-base font-semibold">
-                  {{ it?.title }}
-                  <span
-                    v-if="it?.is_free === 2"
-                    class="text-sm"
-                    style="color: #ea5506"
-                  >
-                    收费
+            <Menu
+              v-model:selected-keys="menuState.selectedKeys"
+              :loading="menuLoading"
+              mode="inline"
+              @click="clickMenu"
+            >
+              <Menu.Item v-for="it in menuItems" :key="it.key">
+                <div class="menu-item-container">
+                  <span class="text-base font-semibold">
+                    {{ it?.title }}
+                    <span
+                      v-if="it?.is_free === 2"
+                      class="text-sm"
+                      style="color: #ea5506"
+                    >
+                      收费
+                    </span>
                   </span>
-                </span>
-                <div class="flex items-center gap-10">
-                  <div>
-                    <template
-                      v-for="tag in [
-                        renderTagMap(
-                          it?.status,
-                          { 1: '上架', 2: '下架' },
-                          { 1: 'success', 2: 'error' },
-                        ),
-                        ...(platformType === '2'
-                          ? [
-                              renderTagMap(
-                                it?.review,
-                                { 1: '通过', 2: '不通过', 3: '审核中' },
-                                { 1: 'success', 2: 'error', 3: 'processing' },
-                              ),
-                            ]
-                          : []),
-                      ]"
-                      :key="tag.text"
-                    >
-                      <Tag :color="tag.color">{{ tag.text }}</Tag>
-                    </template>
-                  </div>
-                  <div>
-                    <Button
-                      :class="{
-                        'selected-item-button': menuState.selectedKeys.includes(
-                          it.key,
-                        ),
-                      }"
-                      class="edit-button"
-                      size="small"
-                      type="link"
-                      @click="openModal(true, it)"
-                    >
-                      编辑
-                    </Button>
-                    <Popconfirm
-                      title="确定删除该章节吗？"
-                      @confirm="menuDelete(it.id)"
-                    >
+                  <div class="flex items-center gap-10">
+                    <div>
+                      <template
+                        v-for="tag in [
+                          renderTagMap(
+                            it?.status,
+                            { 1: '上架', 2: '下架' },
+                            { 1: 'success', 2: 'error' },
+                          ),
+                          ...(platformType === '2'
+                            ? [
+                                renderTagMap(
+                                  it?.review,
+                                  { 1: '通过', 2: '不通过', 3: '审核中' },
+                                  { 1: 'success', 2: 'error', 3: 'processing' },
+                                ),
+                              ]
+                            : []),
+                        ]"
+                        :key="tag.text"
+                      >
+                        <Tag :color="tag.color">{{ tag.text }}</Tag>
+                      </template>
+                    </div>
+                    <div>
                       <Button
                         :class="{
                           'selected-item-button':
                             menuState.selectedKeys.includes(it.key),
                         }"
                         class="edit-button"
-                        danger
                         size="small"
                         type="link"
+                        @click="openModal(true, it)"
                       >
-                        删除
+                        编辑
                       </Button>
-                    </Popconfirm>
+                      <Popconfirm
+                        title="确定删除该章节吗？"
+                        @confirm="menuDelete(it.id)"
+                      >
+                        <Button
+                          :class="{
+                            'selected-item-button':
+                              menuState.selectedKeys.includes(it.key),
+                          }"
+                          class="edit-button"
+                          danger
+                          size="small"
+                          type="link"
+                        >
+                          删除
+                        </Button>
+                      </Popconfirm>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Menu.Item>
-          </Menu>
+              </Menu.Item>
+            </Menu>
+            <div
+              v-if="hasMore"
+              class="load-more-wrap flex justify-center border-t border-slate-200 py-2"
+            >
+              <Button
+                :loading="loadMoreLoading"
+                block
+                type="link"
+                @click="loadMore"
+              >
+                {{ loadMoreLoading ? '加载中...' : '加载更多' }}
+              </Button>
+            </div>
+          </div>
         </div>
         <BatchUploadModal />
         <Card
@@ -671,5 +750,19 @@ const renderTagMap = (
 .content-area :deep(.ant-input) {
   height: 100% !important;
   resize: none;
+}
+
+/* 隐藏纵向滚动条，保留滚动 */
+.menu-list-wrapper,
+.content-card,
+.content-area {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.menu-list-wrapper::-webkit-scrollbar,
+.content-card::-webkit-scrollbar,
+.content-area::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
 }
 </style>
