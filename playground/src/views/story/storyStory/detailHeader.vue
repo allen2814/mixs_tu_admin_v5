@@ -5,9 +5,11 @@ import { Image, Tag } from 'ant-design-vue';
 
 import Banner from '#/views/components/banner.vue';
 
-const { item, menuList } = defineProps<{
+const { item, menuList, totalChapters } = defineProps<{
   item?: any;
   menuList?: any[];
+  /** 全部章节数（分页总数） */
+  totalChapters?: number;
 }>();
 </script>
 
@@ -27,7 +29,7 @@ const { item, menuList } = defineProps<{
     <div class="my-1.5 text-gray-400">Story_Id：{{ item?.user_story_id }}</div>
     <div class="mb-1.5 text-gray-400">
       {{ String(item?.status) === '1' ? '已发布' : '待发布' }} | 共{{
-        menuList?.length
+        totalChapters ?? menuList?.length ?? 0
       }}章
     </div>
   </div>

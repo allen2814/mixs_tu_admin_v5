@@ -69,11 +69,26 @@ export function storyMenuDetailApi(id: number | string) {
   return requestClient.get(`/novel/novel/detail/${id}`);
 }
 
+/** 章节列表分页响应 */
+export interface StoryMenuListResponse {
+  items: any[];
+  pageInfo: {
+    currentPage: number;
+    total: number;
+    totalPage: number;
+  };
+}
+
 /**
- * 获取章节列表
+ * 获取章节列表（分页）
  */
-export function storyMenuListApi(id: number | string) {
-  return requestClient.get(`/novel/chapter/list/${id}`);
+export function storyMenuListApi(
+  id: number | string,
+  params?: { page: number; pageSize: number },
+) {
+  return requestClient.get<StoryMenuListResponse>(`/novel/chapter/list/${id}`, {
+    params: params ?? { page: 1, pageSize: 10 },
+  });
 }
 
 /**
