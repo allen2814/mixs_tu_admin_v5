@@ -101,7 +101,8 @@ export const columns = (): VxeGridProps['columns'] =>
     {
       field: 'descrition',
       slots: {
-        default: ({ row: { description } }: { row: AppDecorateInfo }) => {
+        default: ({ row: { descrition } }: { row: AppDecorateInfo }) => {
+          if (!descrition) return '';
           return h(
             EllipsisText,
             {
@@ -111,8 +112,8 @@ export const columns = (): VxeGridProps['columns'] =>
               tooltip: true,
             },
             {
-              default: () => description || '',
-              tooltip: () => description || '',
+              default: () => descrition || '',
+              tooltip: () => descrition || '',
             },
           );
         },
