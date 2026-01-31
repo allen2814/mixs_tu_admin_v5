@@ -44,6 +44,10 @@
     "userUser": "用户",
     "userFeedback": "用户反馈"
   },
+  "active": {
+    "active": "活动",
+    "activeQuestion": "活动答题"
+  },
   "app": {
     "app": "APP管理",
     "appVersion": "版本",

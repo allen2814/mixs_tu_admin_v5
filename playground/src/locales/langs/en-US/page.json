@@ -43,6 +43,10 @@
     "userUser": "User List",
     "userFeedback": "User Feedback"
   },
+  "active": {
+    "active": "Activity",
+    "activeQuestion": "Activity Question"
+  },
   "app": {
     "app": "App",
     "appVersion": "Version",
