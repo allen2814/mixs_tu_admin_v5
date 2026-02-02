@@ -1,5 +1,9 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { h } from 'vue';
+
+import { EllipsisText } from '@vben/common-ui';
+
 import { renderTag } from '#/views/common/tag';
 
 export const columns: VxeGridProps['columns'] = [
@@ -9,6 +13,12 @@ export const columns: VxeGridProps['columns'] = [
   },
   {
     field: 'content',
+    slots: {
+      default: ({ row }) => {
+        const text = row.content || '';
+        return h(EllipsisText, { line: 3 }, text);
+      },
+    },
     title: '内容',
   },
   {
