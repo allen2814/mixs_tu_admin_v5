@@ -14,13 +14,14 @@ function getQuestionTooltipLines(row: ActiveQuestionItemInfo): string[] {
       ? `${prefix}：${value}`
       : '';
   const opt = row.option ?? [];
-  const byVal = (v: string) => opt.find((o) => o.value === v)?.name ?? '';
+  const byVal = (v: string) =>
+    opt.find((o) => String(o.value).toUpperCase() === v)?.name ?? '';
   return [
     line('题干', row.album_title ?? undefined),
-    line('A', byVal('a') || undefined),
-    line('B', byVal('b') || undefined),
-    line('C', byVal('c') || undefined),
-    line('D', byVal('d') || undefined),
+    line('A', byVal('A') || undefined),
+    line('B', byVal('B') || undefined),
+    line('C', byVal('C') || undefined),
+    line('D', byVal('D') || undefined),
     line('答案', row.answer ?? undefined),
   ].filter(Boolean);
 }

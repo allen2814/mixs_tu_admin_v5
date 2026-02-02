@@ -22,7 +22,7 @@ interface ActiveQuestionActivityFormData {
 /** 选项项 */
 interface ActiveQuestionOptionItem {
   name: string;
-  value: 'a' | 'b' | 'c' | 'd';
+  value: 'A' | 'B' | 'C' | 'D';
 }
 
 /** 列表返回的剧集信息 */

@@ -139,10 +139,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         allowClear: true,
         options: [
-          { label: 'A', value: 'a' },
-          { label: 'B', value: 'b' },
-          { label: 'C', value: 'c' },
-          { label: 'D', value: 'd' },
+          { label: 'A', value: 'A' },
+          { label: 'B', value: 'B' },
+          { label: 'C', value: 'C' },
+          { label: 'D', value: 'D' },
         ],
         placeholder: '请选择',
       },
@@ -200,16 +200,16 @@ const [Modal, modalApi] = useVbenModal({
         return;
       }
       const option = [
-        { name: form.option_a ?? '', value: 'a' as const },
-        { name: form.option_b ?? '', value: 'b' as const },
-        { name: form.option_c ?? '', value: 'c' as const },
-        { name: form.option_d ?? '', value: 'd' as const },
+        { name: form.option_a ?? '', value: 'A' as const },
+        { name: form.option_b ?? '', value: 'B' as const },
+        { name: form.option_c ?? '', value: 'C' as const },
+        { name: form.option_d ?? '', value: 'D' as const },
       ];
       const payload: ActiveQuestionAlbumSaveParams = {
         album_id: form.album_id!,
         album_remark: form.album_remark ?? '',
         album_title: form.album_title ?? '',
-        answer: (form.answer ?? 'a').toLowerCase(),
+        answer: form.answer ?? 'A',
         answer_end_at: form.answer_end_at ?? '',
         answer_start_at: form.answer_start_at ?? '',
         option,
@@ -253,18 +253,18 @@ const [Modal, modalApi] = useVbenModal({
         };
         const opt = row.option ?? [];
         const byVal = (v: string) =>
-          opt.find((o) => String(o.value).toLowerCase() === v)?.name ?? '';
+          opt.find((o) => String(o.value).toUpperCase() === v)?.name ?? '';
         setValues({
           ...row,
           album_id: row.album_id,
           album_remark: row.album_remark,
           album_title: row.album_title,
-          answer: (row.answer ?? 'a').toLowerCase(),
+          answer: (row.answer ?? 'A').toUpperCase(),
           answer_time: [row.answer_start_at, row.answer_end_at],
-          option_a: byVal('a'),
-          option_b: byVal('b'),
-          option_c: byVal('c'),
-          option_d: byVal('d'),
+          option_a: byVal('A'),
+          option_b: byVal('B'),
+          option_c: byVal('C'),
+          option_d: byVal('D'),
           show_time: [row.show_start_at, row.show_end_at],
         });
       }
