@@ -38,7 +38,7 @@ const [BaseForm, { setValues, validate }] = useVbenForm({
           filed: 'image',
           fileList: fileImageList.value,
           path: values?.path,
-          size: 5,
+          size: 15,
           type: 2,
         };
       },
