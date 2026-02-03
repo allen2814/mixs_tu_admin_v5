@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { VbenFormProps } from '@vben/common-ui';
+
 import type { StorySortInfo } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';

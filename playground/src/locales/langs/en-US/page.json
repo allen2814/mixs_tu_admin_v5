@@ -29,6 +29,7 @@
   "story": {
     "story": "Story",
     "storyStory": "Story",
+    "storyBookList": "Book List",
     "storyComment": "Comment",
     "storySort": "Sort"
   },
