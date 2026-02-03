@@ -5,7 +5,7 @@ export const useUpload = (
   {
     aspectRatio,
     height,
-    size = 5,
+    size = 15,
     width,
   }: { aspectRatio?: string; height?: number; size?: number; width?: number },
 ) => {
