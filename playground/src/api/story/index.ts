@@ -1,3 +1,4 @@
+export * from './storyBookList';
 export * from './storyComment';
 export * from './storyHeat';
 export * from './storyRank';

@@ -31,6 +31,15 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        name: 'StoryBookList',
+        path: 'book-list',
+        component: () => import('#/views/story/storyBookList/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.story.storyBookList'),
+        },
+      },
+      {
         name: 'StoryComment',
         path: 'comment',
         component: () => import('#/views/story/storyComment/index.vue'),
