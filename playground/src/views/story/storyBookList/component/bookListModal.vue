@@ -115,6 +115,18 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '是否仅书架',
       rules: 'required',
     },
+    {
+      component: 'Select',
+      componentProps: {
+        options: [
+          { label: '是', value: 1 },
+          { label: '否', value: 2 },
+        ],
+      },
+      fieldName: 'is_rec',
+      label: '是否推荐',
+      rules: 'required',
+    },
   ],
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',

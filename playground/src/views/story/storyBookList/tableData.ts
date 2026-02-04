@@ -45,7 +45,16 @@ export const columns: VxeGridProps['columns'] = [
       return map[row.status] ?? '-';
     },
     title: '是否仅书架',
-    width: 120,
+    width: 100,
+  },
+  {
+    field: 'is_rec',
+    formatter: ({ row }) => {
+      const map: Record<number, string> = { 1: '是', 2: '否' };
+      return map[row.is_rec] ?? '-';
+    },
+    title: '是否推荐',
+    width: 100,
   },
   {
     field: 'created_at',
