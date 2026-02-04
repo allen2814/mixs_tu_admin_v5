@@ -4,7 +4,7 @@ import type { AlbumInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
@@ -12,7 +12,7 @@ import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteAlbumApi, getAlbumListApi } from '#/api';
+import { deleteAlbumApi, ExportFileApi, getAlbumListApi } from '#/api';
 
 import BaiduExtraModal from './component/baiduModal.vue';
 import BuyoutExtraModal from './component/buyoutModal.vue';
@@ -34,6 +34,7 @@ const { platformType } = defineProps<{
 }>();
 
 const router = useRouter();
+const formRef = ref<Record<string, any>>({});
 
 const gridColumns = computed(() => {
   const col = columns(init)?.filter((it) => {
@@ -57,6 +58,7 @@ const gridOptions: VxeGridProps<AlbumInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        formRef.value = formValues ?? {};
         return await getAlbumListApi({
           orderBy: 'album_id',
           orderType: 'desc',
@@ -228,6 +230,14 @@ async function init() {
   query();
 }
 
+const exportData = async () => {
+  await ExportFileApi(
+    { ...formRef.value, platformType },
+    '广播剧列表.xlsx',
+    '/album/album/export',
+  );
+};
+
 const deleteAlbum = async (item: AlbumInfo) => {
   const dele = await deleteAlbumApi({ ids: item?.album_id });
   if (dele) {
@@ -249,6 +259,7 @@ defineExpose({
   <div>
     <Grid>
       <template #toolbar-tools>
+        <Button @click="exportData" class="mr-2">导出</Button>
         <Button
           type="primary"
           @click="openModal()"
