@@ -111,7 +111,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
           <Button
             type="primary"
             @click="openQuestionFormModal()"
-            v-access:code="['activity:question:album:save']"
+            v-access:code="['activity:question:album']"
           >
             新增答题
           </Button>
@@ -122,7 +122,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
             class="anticon"
             type="link"
             @click="openQuestionFormModal(true, row)"
-            v-access:code="['activity:question:album:update']"
+            v-access:code="['activity:question:album']"
           >
             编辑
           </Button>
@@ -132,14 +132,14 @@ const [Drawer, drawerApi] = useVbenDrawer({
             title="确认删除吗？"
             @cancel="() => {}"
             @confirm="deleteItem(row)"
-            v-access:code="['activity:question:album:delete']"
+            v-access:code="['activity:question:album']"
           >
             <Button
               key="list-question-delete"
               class="anticon"
               type="link"
               danger
-              v-access:code="['activity:question:album:delete']"
+              v-access:code="['activity:question:album']"
             >
               删除
             </Button>
