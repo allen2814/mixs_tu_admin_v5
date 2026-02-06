@@ -8,7 +8,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { saveAliasNameApi, updateAliasNameApi } from '#/api';
+import { checkAliasNameApi, saveAliasNameApi, updateAliasNameApi } from '#/api';
 
 const data = ref<{
   editRow?: AliasNameItem;
@@ -52,6 +52,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     try {
+      const checkRes = await checkAliasNameApi({
+        alias_name: formData.alias_name,
+      });
+      if (checkRes?.repeated) {
+        message.warning('该推广词已存在，请使用其他推广词');
+        return;
+      }
       if (data.value.editRow?.id) {
         await updateAliasNameApi(data.value.editRow?.id, {
           alias_name: formData.alias_name,
