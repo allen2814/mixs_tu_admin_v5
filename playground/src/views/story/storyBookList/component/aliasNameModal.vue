@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { StoryBookListInfo } from '../typings';
+import type { AliasNameItem, StoryBookListInfo } from '../typings';
 
 import { ref } from 'vue';
 
@@ -11,7 +11,7 @@ import { useVbenForm } from '#/adapter/form';
 import { saveAliasNameApi, updateAliasNameApi } from '#/api';
 
 const data = ref<{
-  isUpdate?: boolean;
+  editRow?: AliasNameItem;
   reload?: () => Promise<void>;
   row?: StoryBookListInfo;
 }>({});
@@ -52,8 +52,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     try {
-      if (data.value.isUpdate && data.value.row?.id) {
-        await updateAliasNameApi(data.value.row?.id, {
+      if (data.value.editRow?.id) {
+        await updateAliasNameApi(data.value.editRow?.id, {
           alias_name: formData.alias_name,
         });
         message.success('编辑成功');
@@ -74,7 +74,7 @@ const [Modal, modalApi] = useVbenModal({
     if (isOpen) {
       data.value = modalApi.getData<typeof data.value>();
       setValues({
-        alias_name: data.value.isUpdate ? data.value.row?.alias_name : '',
+        alias_name: data.value.editRow?.alias_name ?? '',
         product_id: data.value.row?.id,
       });
     }
