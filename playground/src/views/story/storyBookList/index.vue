@@ -12,6 +12,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryBookListApi, getStoryBookListApi } from '#/api';
 
+import AliasNameDrawer from './component/aliasNameDrawer.vue';
 import BookListModal from './component/bookListModal.vue';
 import NovelDrawer from './component/drawer.vue';
 import { filterSchema } from './formData';
@@ -79,6 +80,18 @@ const openDrawer = (row: StoryBookListInfo) => {
   });
   drawerApi.open();
 };
+
+const [PromotionDrawer, promotionDrawerApi] = useVbenDrawer({
+  connectedComponent: AliasNameDrawer,
+});
+
+const openPromotionDrawer = (row: StoryBookListInfo) => {
+  promotionDrawerApi.setData({
+    reload: query,
+    row,
+  });
+  promotionDrawerApi.open();
+};
 </script>
 
 <template>
@@ -94,44 +107,57 @@ const openDrawer = (row: StoryBookListInfo) => {
         </Button>
       </template>
       <template #action="{ row }">
-        <Button
-          key="list-story-book-list-update"
-          class="anticon"
-          type="link"
-          @click="openModal(true, row)"
-          v-access:code="['novel:story_list_info:update']"
-        >
-          书单编辑
-        </Button>
-        <Button
-          key="list-story-book-list-novel"
-          class="anticon"
-          type="link"
-          @click="openDrawer(row)"
-        >
-          小说管理
-        </Button>
-        <Popconfirm
-          cancel-text="否"
-          ok-text="是"
-          title="确认删除吗？"
-          @cancel="() => {}"
-          @confirm="deleteBookList(row)"
-        >
+        <div>
           <Button
-            key="list-story-book-list-delete"
+            key="list-story-book-list-update"
             class="anticon"
             type="link"
-            danger
-            v-access:code="['novel:story_list_info:delete']"
+            @click="openModal(true, row)"
+            v-access:code="['novel:story_list_info:update']"
           >
-            删除
+            书单编辑
           </Button>
-        </Popconfirm>
+          <Button
+            key="list-story-book-list-novel"
+            class="anticon"
+            type="link"
+            @click="openDrawer(row)"
+          >
+            小说管理
+          </Button>
+        </div>
+        <div>
+          <Button
+            key="list-story-book-list-spread-sound"
+            class="anticon"
+            type="link"
+            @click="openPromotionDrawer(row)"
+          >
+            推广词
+          </Button>
+          <Popconfirm
+            cancel-text="否"
+            ok-text="是"
+            title="确认删除吗？"
+            @cancel="() => {}"
+            @confirm="deleteBookList(row)"
+          >
+            <Button
+              key="list-story-book-list-delete"
+              class="anticon"
+              type="link"
+              danger
+              v-access:code="['novel:story_list_info:delete']"
+            >
+              删除
+            </Button>
+          </Popconfirm>
+        </div>
       </template>
     </Grid>
     <Modal />
     <Drawer />
+    <PromotionDrawer />
   </div>
 </template>
 

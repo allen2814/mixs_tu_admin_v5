@@ -22,6 +22,10 @@ const STATUS_OPTIONS = [
   { label: '是', value: 1 },
   { label: '否', value: 2 },
 ];
+const RECOMMEND_OPTIONS = [
+  { label: '是', value: 1 },
+  { label: '否', value: 2 },
+];
 
 const data = ref<any>({});
 
@@ -116,12 +120,9 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: 'Select',
+      component: 'RadioGroup',
       componentProps: {
-        options: [
-          { label: '是', value: 1 },
-          { label: '否', value: 2 },
-        ],
+        options: RECOMMEND_OPTIONS,
       },
       fieldName: 'is_rec',
       label: '是否推荐',
@@ -143,16 +144,9 @@ const [Modal, modalApi] = useVbenModal({
     if (isValid.valid) {
       const formData = await getValues();
       try {
-        const payload = {
-          remark: formData.remark,
-          sort_id: formData.sort_id,
-          status: formData.status,
-          title: formData.title,
-          user_id: formData.user_id,
-        };
         await (data.value.isUpdate
-          ? updateStoryBookListApi(payload, data.value.row?.id)
-          : createStoryBookListApi(payload));
+          ? updateStoryBookListApi(formData, data.value.row?.id)
+          : createStoryBookListApi(formData));
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -168,21 +162,9 @@ const [Modal, modalApi] = useVbenModal({
       data.value = init;
       if (init.isUpdate && init.row) {
         const row = init.row as StoryBookListInfo;
-        setValues({
-          remark: row.remark ?? '',
-          sort_id: row.sort_id,
-          status: row.status ?? 1,
-          title: row.title,
-          user_id: row.user_id,
-        });
+        setValues(row);
       } else {
-        setValues({
-          remark: '',
-          sort_id: undefined,
-          status: 1,
-          title: '',
-          user_id: undefined,
-        });
+        setValues({});
       }
     }
   },
