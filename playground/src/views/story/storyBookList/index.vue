@@ -26,7 +26,7 @@ const formOptions: VbenFormProps = {
 };
 
 const gridOptions: VxeGridProps<StoryBookListInfo> = {
-  columns,
+  columns: columns(init),
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -92,6 +92,10 @@ const openPromotionDrawer = (row: StoryBookListInfo) => {
   });
   promotionDrawerApi.open();
 };
+
+function init() {
+  query();
+}
 </script>
 
 <template>
