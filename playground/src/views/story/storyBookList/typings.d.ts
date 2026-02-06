@@ -41,4 +41,12 @@ interface StoryBookListNovelItem {
   summary: string;
 }
 
-export type { StoryBookListInfo, StoryBookListNovelItem };
+/** 推广词项 */
+interface AliasNameItem {
+  [x: string]: any;
+  alias_name: string;
+  id: number;
+  product_id: number;
+}
+
+export type { AliasNameItem, StoryBookListInfo, StoryBookListNovelItem };

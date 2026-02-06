@@ -1,6 +1,7 @@
 import type { BaseListApiParams } from '../typings';
 
 import type {
+  AliasNameItem,
   StoryBookListInfo,
   StoryBookListNovelItem,
 } from '#/views/story/storyBookList/typings';
@@ -32,29 +33,14 @@ export async function getStoryBookListApi(params: BookListApiParams) {
 /**
  * 新增书单（权限码 novel:story_list_info:save）
  */
-export async function createStoryBookListApi(params: {
-  remark: string;
-  sort_id: number;
-  status: number;
-  title: string;
-  user_id: number;
-}) {
+export async function createStoryBookListApi(params: any) {
   return requestClient.post('/novel/story_list_info/save', params);
 }
 
 /**
  * 编辑书单（权限码 novel:story_list_info:update）
  */
-export async function updateStoryBookListApi(
-  params: {
-    remark: string;
-    sort_id: number;
-    status: number;
-    title: string;
-    user_id: number;
-  },
-  id: number,
-) {
+export async function updateStoryBookListApi(params: any, id: number) {
   return requestClient.put(`/novel/story_list_info/update/${id}`, params);
 }
 
@@ -94,4 +80,45 @@ export async function deleteStoryBookListNovelApi(data: { ids: number }) {
   return requestClient.delete('/novel/story_list_data/delete', {
     data,
   });
+}
+
+/** 推广词列表参数 */
+interface AliasNameListParams extends BaseListApiParams {
+  product_id: number;
+}
+
+/**
+ * 推广词列表（书单维度）
+ */
+export async function getAliasNameListApi(params: AliasNameListParams) {
+  return requestClient.get<AliasNameItem[]>('/novel/alias_name/index', {
+    params,
+  });
+}
+
+/**
+ * 新增推广词
+ */
+export async function saveAliasNameApi(params: {
+  alias_name: string;
+  product_id?: number;
+}) {
+  return requestClient.post('/novel/alias_name/save', params);
+}
+
+/**
+ * 编辑推广词
+ */
+export async function updateAliasNameApi(
+  id: number,
+  params: { alias_name: string },
+) {
+  return requestClient.put(`/novel/alias_name/update/${id}`, params);
+}
+
+/**
+ * 删除推广词
+ */
+export async function deleteAliasNameApi(data: { ids: number }) {
+  return requestClient.delete('/novel/alias_name/delete', { data });
 }
