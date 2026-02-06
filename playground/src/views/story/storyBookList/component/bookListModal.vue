@@ -22,10 +22,6 @@ const STATUS_OPTIONS = [
   { label: '是', value: 1 },
   { label: '否', value: 2 },
 ];
-const RECOMMEND_OPTIONS = [
-  { label: '是', value: 1 },
-  { label: '否', value: 2 },
-];
 
 const data = ref<any>({});
 
@@ -117,15 +113,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'status',
       label: '是否仅书架',
-      rules: 'required',
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: RECOMMEND_OPTIONS,
-      },
-      fieldName: 'is_rec',
-      label: '是否推荐',
       rules: 'required',
     },
   ],
