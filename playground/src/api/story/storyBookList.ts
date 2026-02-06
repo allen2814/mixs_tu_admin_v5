@@ -88,6 +88,15 @@ interface AliasNameListParams extends BaseListApiParams {
 }
 
 /**
+ * 校验推广词是否重复
+ */
+export async function checkAliasNameApi(params: { alias_name: string }) {
+  return requestClient.get<{ repeated?: boolean }>('/novel/alias_name/check', {
+    params,
+  });
+}
+
+/**
  * 推广词列表（书单维度）
  */
 export async function getAliasNameListApi(params: AliasNameListParams) {
