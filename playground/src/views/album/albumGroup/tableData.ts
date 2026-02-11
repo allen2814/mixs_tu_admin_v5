@@ -25,7 +25,7 @@ export const columns = [
     field: 'intro',
     slots: {
       default: ({ row }: { row: AlbumGroupInfo }) =>
-        h(EllipsisText, { line: 3 }, row.intro),
+        h(EllipsisText, { key: `intro-${row.id}`, line: 3 }, row.intro),
     },
     title: '简介',
   },

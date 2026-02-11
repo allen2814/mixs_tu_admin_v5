@@ -101,11 +101,12 @@ export const columns = (): VxeGridProps['columns'] =>
     {
       field: 'descrition',
       slots: {
-        default: ({ row: { descrition } }: { row: AppDecorateInfo }) => {
+        default: ({ row: { descrition, id } }: { row: AppDecorateInfo }) => {
           if (!descrition) return '';
           return h(
             EllipsisText,
             {
+              key: `descrition-${id}`,
               line: 2,
               maxWidth: '200px',
               placement: 'top',
@@ -124,11 +125,12 @@ export const columns = (): VxeGridProps['columns'] =>
     {
       field: 'remark',
       slots: {
-        default: ({ row: { remark } }: { row: AppDecorateInfo }) => {
+        default: ({ row: { id, remark } }: { row: AppDecorateInfo }) => {
           if (!remark) return '';
           return h(
             EllipsisText,
             {
+              key: `remark-${id}`,
               line: 2,
               maxWidth: '200px',
               placement: 'top',

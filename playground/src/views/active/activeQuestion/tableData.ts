@@ -31,7 +31,7 @@ export const columns: VxeGridProps['columns'] = [
     slots: {
       default: ({ row }: { row: ActiveQuestionActivityInfo }) => {
         const text = row.remark || '';
-        return h(EllipsisText, { line: 2 }, text);
+        return h(EllipsisText, { key: `remark-${row.id}`, line: 2 }, text);
       },
     },
     title: '活动备注',

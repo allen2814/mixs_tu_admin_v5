@@ -16,7 +16,7 @@ export const columns: VxeGridProps['columns'] = [
     slots: {
       default: ({ row }) => {
         const text = row.content || '';
-        return h(EllipsisText, { line: 3 }, text);
+        return h(EllipsisText, { key: `content-${row.id}`, line: 3 }, text);
       },
     },
     title: '内容',

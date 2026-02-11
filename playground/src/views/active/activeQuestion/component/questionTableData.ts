@@ -61,7 +61,11 @@ export const questionColumns: VxeGridProps['columns'] = [
     slots: {
       default: ({ row }: { row: ActiveQuestionItemInfo }) => {
         const text = row.album_remark ?? '';
-        return h(EllipsisText, { line: 2 }, text);
+        return h(
+          EllipsisText,
+          { key: `album_remark-${row.id ?? row.album_id ?? 0}`, line: 2 },
+          text,
+        );
       },
     },
     title: '剧集简介',
