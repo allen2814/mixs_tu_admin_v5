@@ -39,7 +39,11 @@ export const seriesColumns: VxeGridProps['columns'] = [
     slots: {
       default: ({ row }) => {
         const text = row.album_desc || '';
-        return h(EllipsisText, { line: 3 }, text);
+        return h(
+          EllipsisText,
+          { key: `album_desc-${row.album_id ?? row.id ?? 0}`, line: 3 },
+          text,
+        );
       },
     },
     title: '剧集简介',
@@ -49,7 +53,11 @@ export const seriesColumns: VxeGridProps['columns'] = [
     slots: {
       default: ({ row }) => {
         const text = row.cv_desc || '';
-        return h(EllipsisText, { line: 3 }, text);
+        return h(
+          EllipsisText,
+          { key: `cv_desc-${row.album_id ?? row.id ?? 0}`, line: 3 },
+          text,
+        );
       },
     },
     title: 'CV简介',

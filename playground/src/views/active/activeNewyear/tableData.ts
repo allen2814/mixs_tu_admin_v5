@@ -168,7 +168,11 @@ export const columns: VxeGridProps<NewYearOrderInfo>['columns'] = [
     slots: {
       default: ({ row }) => {
         const text = row.remark || '';
-        return h(EllipsisText, { line: 2, maxWidth: '100%' }, text || '-');
+        return h(
+          EllipsisText,
+          { key: `remark-${row.id}`, line: 2, maxWidth: '100%' },
+          text || '-',
+        );
       },
     },
     title: '备注',

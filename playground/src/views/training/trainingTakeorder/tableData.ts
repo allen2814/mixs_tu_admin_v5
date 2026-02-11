@@ -35,7 +35,11 @@ export const columns: VxeGridProps['columns'] = [
     field: 'remark',
     slots: {
       default: ({ row }: { row: TrainingTakeorderInfo }) => {
-        return h(EllipsisText, { key: `text-${row.id}`, line: 3 }, row.remark);
+        return h(
+          EllipsisText,
+          { key: `remark-${row.id}`, line: 3 },
+          row.remark,
+        );
       },
     },
     title: '备注',

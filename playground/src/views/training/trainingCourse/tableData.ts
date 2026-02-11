@@ -340,8 +340,8 @@ export const batchColumns = [
   {
     field: 'remark',
     slots: {
-      default: ({ row: { remark } }: { row: TrainingCourseBatchInfo }) => {
-        return h(EllipsisText, { line: 3 }, remark);
+      default: ({ row: { id, remark } }: { row: TrainingCourseBatchInfo }) => {
+        return h(EllipsisText, { key: `remark-${id}`, line: 3 }, remark);
       },
     },
     title: '备注',

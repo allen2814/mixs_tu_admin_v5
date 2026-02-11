@@ -12,7 +12,11 @@ export const productColumns: VxeGridProps['columns'] = [
     slots: {
       default: ({ row }) => {
         const text = row.sale_name || '';
-        return h(EllipsisText, { line: 3 }, text);
+        return h(
+          EllipsisText,
+          { key: `sale_name-${row.id ?? row.album_id ?? 0}`, line: 3 },
+          text,
+        );
       },
     },
     title: '所属活动',
@@ -22,7 +26,11 @@ export const productColumns: VxeGridProps['columns'] = [
     slots: {
       default: ({ row }) => {
         const text = row.album_name || '';
-        return h(EllipsisText, { line: 3 }, text);
+        return h(
+          EllipsisText,
+          { key: `album_name-${row.id ?? row.album_id ?? 0}`, line: 3 },
+          text,
+        );
       },
     },
     title: '关联内容',
