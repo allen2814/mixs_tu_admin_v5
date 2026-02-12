@@ -124,7 +124,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         placeholder: '请输入介绍 (装扮介绍将在APP内展示给用户)',
         showCount: true,
       },
-      fieldName: 'descrition',
+      fieldName: 'description',
       label: '装扮介绍',
       rules: 'required',
     },
