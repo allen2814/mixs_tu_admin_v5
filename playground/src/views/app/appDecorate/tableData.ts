@@ -99,22 +99,22 @@ export const columns = (): VxeGridProps['columns'] =>
       width: '8%',
     },
     {
-      field: 'descrition',
+      field: 'description',
       slots: {
-        default: ({ row: { descrition, id } }: { row: AppDecorateInfo }) => {
-          if (!descrition) return '';
+        default: ({ row: { description, id } }: { row: AppDecorateInfo }) => {
+          if (!description) return '';
           return h(
             EllipsisText,
             {
-              key: `descrition-${id}`,
+              key: `description-${id}`,
               line: 2,
               maxWidth: '200px',
               placement: 'top',
               tooltip: true,
             },
             {
-              default: () => descrition || '',
-              tooltip: () => descrition || '',
+              default: () => description || '',
+              tooltip: () => description || '',
             },
           );
         },
