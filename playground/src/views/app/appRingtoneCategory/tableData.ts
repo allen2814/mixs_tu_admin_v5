@@ -15,7 +15,7 @@ export const columns: VxeGridProps['columns'] = [
       default: ({ row }) => {
         const enable = row?.status === 1;
         const color = enable ? 'green' : 'red';
-        const text = enable ? '启用' : '不启用';
+        const text = enable ? '启用' : '禁用';
         return h(Tag, { color }, () => text);
       },
     },
