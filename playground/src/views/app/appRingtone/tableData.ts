@@ -28,19 +28,16 @@ export const columns: VxeGridProps['columns'] = [
     slots: {
       default: ({ row }) =>
         row?.audio_url
-          ? h(
-              'a',
-              {
-                href: row.audio_url,
-                rel: 'noopener noreferrer',
-                target: '_blank',
-              },
-              () => '试听',
-            )
+          ? h('audio', {
+              controls: true,
+              preload: 'metadata',
+              src: row.audio_url,
+              style: { maxWidth: '100%', width: '260px' },
+            })
           : '-',
     },
     title: '铃声',
-    width: 100,
+    width: 280,
   },
   { field: 'duration', title: '时长(秒)', width: 100 },
   { field: 'file_size', title: '文件大小(kb)', width: 110 },
