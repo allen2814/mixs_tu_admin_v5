@@ -55,7 +55,11 @@
     "appSensitive": "Sensitive",
     "appActivity": "Activity",
     "appRule": "Rule",
-    "appAward": "Award"
+    "appAward": "Award",
+    "appWallpaperCategory": "Wallpaper Category",
+    "appWallpaper": "Wallpaper",
+    "appRingtoneCategory": "Ringtone Category",
+    "appRingtone": "Ringtone"
   },
   "permission": {
     "permission": "Permission",
