@@ -57,7 +57,11 @@
     "appActivity": "活动位",
     "appRule": "充值规则",
     "appConsume": "音频投喂",
-    "appAward": "奖品"
+    "appAward": "奖品",
+    "appWallpaperCategory": "壁纸分类",
+    "appWallpaper": "壁纸管理",
+    "appRingtoneCategory": "铃声分类",
+    "appRingtone": "铃声管理"
   },
   "permission": {
     "permission": "权限",

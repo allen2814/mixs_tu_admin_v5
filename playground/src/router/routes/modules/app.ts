@@ -113,6 +113,42 @@ const routes: RouteRecordRaw[] = [
           title: '装扮管理',
         },
       },
+      {
+        name: 'AppWallpaperCategory',
+        path: 'wallpaper-category',
+        component: () => import('#/views/app/appWallpaperCategory/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.app.appWallpaperCategory'),
+        },
+      },
+      {
+        name: 'AppWallpaper',
+        path: 'wallpaper',
+        component: () => import('#/views/app/appWallpaper/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.app.appWallpaper'),
+        },
+      },
+      {
+        name: 'AppRingtoneCategory',
+        path: 'ringtone-category',
+        component: () => import('#/views/app/appRingtoneCategory/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.app.appRingtoneCategory'),
+        },
+      },
+      {
+        name: 'AppRingtone',
+        path: 'ringtone',
+        component: () => import('#/views/app/appRingtone/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.app.appRingtone'),
+        },
+      },
     ],
   },
 ];
