@@ -33,6 +33,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: 'Textarea',
       fieldName: 'description',
       label: '描述',
+      rules: 'required',
     },
     {
       component: 'InputNumber',
@@ -45,7 +46,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         options: [
           { label: '启用', value: 1 },
-          { label: '不启用', value: 0 },
+          { label: '禁用', value: 0 },
         ],
       },
       defaultValue: 1,

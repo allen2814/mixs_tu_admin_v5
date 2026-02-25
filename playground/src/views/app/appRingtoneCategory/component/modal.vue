@@ -45,7 +45,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         options: [
           { label: '启用', value: 1 },
-          { label: '不启用', value: 0 },
+          { label: '禁用', value: 0 },
         ],
       },
       defaultValue: 1,
