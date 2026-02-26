@@ -1,6 +1,30 @@
 import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
+export interface ImageDimensions {
+  height: number;
+  width: number;
+}
+
+export const getImageDimensions = (file: File): Promise<ImageDimensions> => {
+  return new Promise((resolve, reject) => {
+    const img = document.createElement('img');
+    const objectUrl = URL.createObjectURL(file);
+    img.addEventListener('load', () => {
+      const width = img.naturalWidth;
+      const height = img.naturalHeight;
+      URL.revokeObjectURL(objectUrl);
+      resolve({ height, width });
+    });
+    img.addEventListener('error', (e) => {
+      message.error('图片加载失败，无法获取分辨率');
+      URL.revokeObjectURL(objectUrl);
+      reject(e);
+    });
+    img.src = objectUrl;
+  });
+};
+
 export const getMediaDuration = (file: File): Promise<number> => {
   return new Promise((resolve, reject) => {
     const media = file.type.startsWith('video/')

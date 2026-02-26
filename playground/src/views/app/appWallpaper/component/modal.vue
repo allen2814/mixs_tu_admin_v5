@@ -25,6 +25,19 @@ const thumbnailList = computed(() => {
   return row?.thumbnail_url ? [{ url: row.thumbnail_url }] : [];
 });
 
+// 壁纸图片上传：onFileChange 获取分辨率宽高、文件格式后填入表单（模仿音频获取时长、大小、格式）
+const handleImageFileChange = (
+  _file: File,
+  info: { format: string; height: number; width: number },
+  setValues: (v: any) => void,
+) => {
+  setValues({
+    file_format: info.format,
+    resolution_height: info.height,
+    resolution_width: info.width,
+  });
+};
+
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
     componentProps: {
@@ -69,6 +82,10 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       componentProps: {
         filed: 'image_url',
         fileList: imageList,
+        onFileChange: (
+          file: File,
+          info: { format: string; height: number; width: number },
+        ) => handleImageFileChange(file, info, setValues),
         path: 'manage/app/wallpaper',
         size: 10,
         title: '壁纸图片',
