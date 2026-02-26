@@ -8,7 +8,15 @@ import { message, Upload } from 'ant-design-vue';
 import { UploadContentImage } from '#/views/common/upload';
 
 import { useUpload } from './upload-custom-cover';
+import { getImageDimensions } from './upload-utils';
 import { uploadApiByItem } from './uploadStorage';
+
+export interface ImageFileInfo {
+  format: string;
+  height: number;
+  size: number;
+  width: number;
+}
 
 interface Props {
   aspectRatio?: string;
@@ -21,26 +29,50 @@ interface Props {
   };
   formApi?: any;
   height?: number;
+  onFileChange?: (file: File, info: ImageFileInfo) => void;
   path: string;
   size?: number;
   title?: string;
   type?: string;
   width?: number;
 }
-const { aspectRatio, fileList, height, path, size, title, type, width } =
-  defineProps<Props>();
+const {
+  aspectRatio,
+  fileList,
+  height,
+  onFileChange,
+  path,
+  size,
+  title,
+  type,
+  width,
+} = defineProps<Props>();
 const emit = defineEmits(['change']);
 
 const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
 const newFileList = ref<any>(fileList);
-const beforeUpload = async (file: Blob) => {
+const beforeUpload = async (file: File) => {
   await useUpload(file, {
     aspectRatio,
     height,
     size,
     width,
   });
+  if (onFileChange && file.type.startsWith('image/')) {
+    try {
+      const { height: h, width: w } = await getImageDimensions(file);
+      const format = (file.name.split('.').pop() || '').toLowerCase();
+      onFileChange(file, {
+        format,
+        height: h,
+        size: file.size,
+        width: w,
+      });
+    } catch {
+      // 获取尺寸失败时已在上传工具中提示
+    }
+  }
 };
 async function customRequest(info: any) {
   try {
