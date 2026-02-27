@@ -5,7 +5,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Button, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -13,9 +13,25 @@ import {
   getAlbumCvtheaterListApi,
 } from '#/api/album/albumCvtheater';
 import EditableSort from '#/views/components/editableSort.vue';
+import TagsMoreModal from '#/views/components/TagsMoreModal.vue';
 
 import ExtraModal from './component/modal.vue';
 import { columns } from './tableData';
+
+const [TagsMoreModalComp, tagsMoreModalApi] = useVbenModal({
+  connectedComponent: TagsMoreModal,
+});
+const openTagsMoreModal = (tags: string[], title = '全部') => {
+  tagsMoreModalApi.setData({ tags, title });
+  tagsMoreModalApi.open();
+};
+function getDisplayList(list: string[] | undefined) {
+  const arr = Array.isArray(list) ? list : [];
+  return arr.length > 5 ? arr.slice(0, 5) : arr;
+}
+function hasMoreTags(list: string[] | undefined) {
+  return Array.isArray(list) && list.length > 5;
+}
 
 const gridOptions: VxeGridProps<AlbumCvtheaterInfo> = {
   columns,
@@ -72,6 +88,29 @@ const deleteCvtheater = async (item: AlbumCvtheaterInfo) => {
         </Button>
       </template>
       <Grid>
+        <template #album_name="{ row }">
+          <div
+            v-if="Array.isArray(row.album_name) && row.album_name.length > 0"
+            class="flex flex-wrap items-center gap-x-2 gap-y-1"
+          >
+            <Tag
+              v-for="(name, index) in getDisplayList(row.album_name)"
+              :key="index"
+              class="!mr-0"
+              color="blue"
+            >
+              {{ name }}
+            </Tag>
+            <Button
+              v-if="hasMoreTags(row.album_name)"
+              type="link"
+              class="!h-auto !p-0 text-xs"
+              @click.stop="openTagsMoreModal(row.album_name, '关联剧集')"
+            >
+              查看更多
+            </Button>
+          </div>
+        </template>
         <template #edit_num="{ row }">
           <EditableSort
             :access-code="['featured:cv:update']"
@@ -113,6 +152,7 @@ const deleteCvtheater = async (item: AlbumCvtheaterInfo) => {
       </Grid>
     </Page>
     <Modal />
+    <TagsMoreModalComp />
   </div>
 </template>
 

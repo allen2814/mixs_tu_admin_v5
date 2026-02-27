@@ -13,6 +13,7 @@ import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, ExportFileApi, getAlbumListApi } from '#/api';
+import TagsMoreModal from '#/views/components/TagsMoreModal.vue';
 
 import BaiduExtraModal from './component/baiduModal.vue';
 import BuyoutExtraModal from './component/buyoutModal.vue';
@@ -210,6 +211,22 @@ const openBaiduModal = (row: AlbumInfo) => {
   baiduModalApi.open();
 };
 
+const [TagsMoreModalComp, tagsMoreModalApi] = useVbenModal({
+  connectedComponent: TagsMoreModal,
+});
+const openTagsMoreModal = (tags: string[], title = '全部标签') => {
+  tagsMoreModalApi.setData({ tags, title });
+  tagsMoreModalApi.open();
+};
+
+function getTagList(tagsStr: string | undefined): string[] {
+  if (!tagsStr) return [];
+  return tagsStr
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 const handleSaving = (row: any) => {
   router.push({
     path: '/story/saving',
@@ -269,27 +286,55 @@ defineExpose({
         </Button>
       </template>
       <template #cv_info="{ row }">
-        <div v-if="Array.isArray(row.cv_info)" class="whitespace-pre-wrap">
+        <div
+          v-if="Array.isArray(row.cv_info) && row.cv_info.length > 0"
+          class="flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-pre-wrap"
+        >
           <Tag
-            v-for="(name, index) in row.cv_info"
+            v-for="(name, index) in row.cv_info.length > 5
+              ? row.cv_info.slice(0, 5)
+              : row.cv_info"
             :key="index"
             color="#3eb370"
-            class="!mr-2 mt-1"
+            class="!mr-0 mt-1"
           >
             {{ name }}
           </Tag>
+          <Button
+            v-if="row.cv_info.length > 5"
+            type="link"
+            class="!h-auto !p-0 text-xs"
+            @click.stop="openTagsMoreModal(row.cv_info, '主役')"
+          >
+            查看更多
+          </Button>
         </div>
       </template>
       <template #tags="{ row }">
-        <div v-if="row.info?.tags" class="whitespace-pre-wrap">
+        <div
+          v-if="row.info?.tags"
+          class="flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-pre-wrap"
+        >
           <Tag
-            v-for="(name, index) in row.info?.tags?.split(',')"
+            v-for="(name, index) in getTagList(row.info?.tags).length > 5
+              ? getTagList(row.info?.tags).slice(0, 5)
+              : getTagList(row.info?.tags)"
             :key="index"
             color="#f9778e"
-            class="!mr-2 mt-1"
+            class="!mr-0 mt-1"
           >
             {{ name }}
           </Tag>
+          <Button
+            v-if="getTagList(row.info?.tags).length > 5"
+            type="link"
+            class="!h-auto !p-0 text-xs"
+            @click.stop="
+              openTagsMoreModal(getTagList(row.info?.tags), '全部标签')
+            "
+          >
+            查看更多
+          </Button>
         </div>
       </template>
       <template #action="{ row }">
@@ -457,6 +502,7 @@ defineExpose({
     <CvDrawer />
     <SpreadDrawer />
     <Modal />
+    <TagsMoreModalComp />
     <TeamModal />
     <ReviewModal />
     <SpreadModal />
