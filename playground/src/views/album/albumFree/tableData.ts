@@ -4,8 +4,6 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
 
-import { Tag } from 'ant-design-vue';
-
 export const columns = [
   {
     field: 'id',
@@ -13,18 +11,7 @@ export const columns = [
   },
   {
     field: 'album_names',
-    slots: {
-      default: ({ row }: { row: AlbumLimittheaterInfo }) => {
-        if (!Array.isArray(row.album_names)) return h('div', {}, '');
-        return h(
-          'div',
-          { class: 'flex flex-wrap' },
-          row.album_names.map((item: string) =>
-            h(Tag, { class: 'mr-2', color: 'blue' }, item),
-          ),
-        );
-      },
-    },
+    slots: { default: 'album_names' },
     title: '剧集名',
   },
   {

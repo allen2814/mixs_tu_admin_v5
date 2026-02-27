@@ -22,20 +22,7 @@ export const columns = [
   },
   {
     field: 'album_name',
-    slots: {
-      default: ({ row }: { row: AlbumCvtheaterInfo }) => {
-        if (!Array.isArray(row.album_name)) {
-          return '';
-        }
-        return h(
-          'div',
-          { class: 'flex flex-wrap' },
-          row.album_name.map((item: string) =>
-            h(Tag, { class: 'mr-2', color: 'blue' }, item),
-          ),
-        );
-      },
-    },
+    slots: { default: 'album_name' },
     title: '关联剧集',
   },
   {

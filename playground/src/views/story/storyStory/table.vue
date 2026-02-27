@@ -14,6 +14,7 @@ import { Badge, Button, message, Popconfirm, Tag } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, ExportStoryApi, getStoryListApi } from '#/api';
 import EditableSort from '#/views/components/editableSort.vue';
+import TagsMoreModal from '#/views/components/TagsMoreModal.vue';
 
 import ContractExtraModal from './component/contractModal.vue';
 import FeeExtraModal from './component/feeModal.vue';
@@ -190,6 +191,23 @@ const openPayModal = (row?: null | StoryInfo) => {
   });
   payModalApi.open();
 };
+
+const [TagsMoreModalComp, tagsMoreModalApi] = useVbenModal({
+  connectedComponent: TagsMoreModal,
+});
+const openTagsMoreModal = (tags: string[], title = '全部关键词') => {
+  tagsMoreModalApi.setData({ tags, title });
+  tagsMoreModalApi.open();
+};
+
+function getTagList(tagsStr: string | undefined): string[] {
+  if (!tagsStr) return [];
+  return tagsStr
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 const handleSaving = (row: any) => {
   router.push({
     path: '/story/saving',
@@ -247,15 +265,30 @@ async function exportData() {
           />
         </template>
         <template #keywords="{ row }">
-          <div v-if="row.keywords" class="whitespace-pre-wrap">
+          <div
+            v-if="row.keywords"
+            class="flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-pre-wrap"
+          >
             <Tag
-              v-for="(name, index) in row?.keywords?.split(',')"
+              v-for="(name, index) in getTagList(row?.keywords).length > 5
+                ? getTagList(row?.keywords).slice(0, 5)
+                : getTagList(row?.keywords)"
               :key="index"
               color="#f9778e"
-              class="!mr-2 mt-1"
+              class="!mr-0 mt-1"
             >
               {{ name }}
             </Tag>
+            <Button
+              v-if="getTagList(row?.keywords).length > 5"
+              type="link"
+              class="!h-auto !p-0 text-xs"
+              @click.stop="
+                openTagsMoreModal(getTagList(row?.keywords), '全部关键词')
+              "
+            >
+              查看更多
+            </Button>
           </div>
         </template>
         <template #action="{ row }">
@@ -441,6 +474,7 @@ async function exportData() {
     <NoticeModal />
     <FeeModal />
     <PayModal />
+    <TagsMoreModalComp />
     <Modal />
   </div>
 </template>

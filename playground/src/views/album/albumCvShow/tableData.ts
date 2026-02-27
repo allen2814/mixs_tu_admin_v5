@@ -13,56 +13,17 @@ export const columns = [
   },
   {
     field: 'lead_album_name',
-    slots: {
-      default: ({ row }: { row: AlbumCvH5Info }) => {
-        if (!Array.isArray(row.lead_album_name)) {
-          return '';
-        }
-        return h(
-          'div',
-          { class: 'flex flex-wrap' },
-          row.lead_album_name.map((item: string) =>
-            h(Tag, { class: 'mr-2', color: 'blue' }, item),
-          ),
-        );
-      },
-    },
+    slots: { default: 'lead_album_name' },
     title: '主役剧集',
   },
   {
     field: 'support_album_name',
-    slots: {
-      default: ({ row }: { row: AlbumCvH5Info }) => {
-        if (!Array.isArray(row.support_album_name)) {
-          return '';
-        }
-        return h(
-          'div',
-          { class: 'flex flex-wrap' },
-          row.support_album_name.map((item: string) =>
-            h(Tag, { class: 'mr-2', color: 'blue' }, item),
-          ),
-        );
-      },
-    },
+    slots: { default: 'support_album_name' },
     title: '协役剧集',
   },
   {
     field: 'hot_album_name',
-    slots: {
-      default: ({ row }: { row: AlbumCvH5Info }) => {
-        if (!Array.isArray(row.hot_album_name)) {
-          return '';
-        }
-        return h(
-          'div',
-          { class: 'flex flex-wrap' },
-          row.hot_album_name.map((item: string) =>
-            h(Tag, { class: 'mr-2', color: 'blue' }, item),
-          ),
-        );
-      },
-    },
+    slots: { default: 'hot_album_name' },
     title: '热播剧集',
   },
   {
