@@ -19,6 +19,16 @@ const selectQuality = (quality: string) => {
   selectedQuality.value = quality;
 };
 
+/** 地址后缀为 m3u8 时不可下载 */
+function isM3u8Url(url: string): boolean {
+  try {
+    const pathname = new URL(url, window.location.origin).pathname;
+    return pathname.toLowerCase().endsWith('.m3u8');
+  } catch {
+    return url.toLowerCase().endsWith('.m3u8');
+  }
+}
+
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
   onCancel() {
@@ -45,6 +55,11 @@ const [Modal, modalApi] = useVbenModal({
 
     if (!downloadUrl) {
       message.error('所选品质暂不可用');
+      return;
+    }
+
+    if (isM3u8Url(downloadUrl)) {
+      message.error('m3u8 流媒体地址不支持下载');
       return;
     }
 

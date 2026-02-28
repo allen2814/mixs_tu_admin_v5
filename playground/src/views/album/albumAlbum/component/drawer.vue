@@ -163,6 +163,16 @@ const openReuseSoundModal = () => {
   reuseSoundModalApi.open();
 };
 
+/** 地址后缀为 m3u8 时不可下载 */
+function isM3u8Url(url: string): boolean {
+  try {
+    const pathname = new URL(url, window.location.origin).pathname;
+    return pathname.toLowerCase().endsWith('.m3u8');
+  } catch {
+    return url.toLowerCase().endsWith('.m3u8');
+  }
+}
+
 const downloadSound = (row: AlbumSound) => {
   // 检查是否有可用的品质选项
   const hasFlac = row.info?.url_flac;
@@ -178,6 +188,10 @@ const downloadSound = (row: AlbumSound) => {
   const availableCount = [hasFlac, hasHigher, hasNormal].filter(Boolean).length;
   if (availableCount === 1) {
     const url = hasFlac || hasHigher || hasNormal;
+    if (url && isM3u8Url(url)) {
+      message.warning('m3u8 流媒体地址不支持下载');
+      return;
+    }
     downloadFileFromUrl({
       fileName: row.info.name,
       source: url!,
