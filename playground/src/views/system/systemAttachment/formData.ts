@@ -71,6 +71,10 @@ export const filterSchema = [
           label: 'h5/member/popup',
           value: 'h5/member/popup',
         },
+        {
+          label: 'h5/recharge',
+          value: 'h5/recharge',
+        },
       ],
     },
     fieldName: 'storage_path',
