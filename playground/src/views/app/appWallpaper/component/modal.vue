@@ -59,8 +59,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           }));
         },
         api: getAppWallpaperCategoryListApi,
-        labelField: 'name',
-        valueField: 'id',
       },
       fieldName: 'category_id',
       label: '关联分类',
