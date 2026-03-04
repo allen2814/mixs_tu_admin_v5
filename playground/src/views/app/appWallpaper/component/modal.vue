@@ -20,10 +20,6 @@ const imageList = computed(() => {
   const { row } = data.value;
   return row?.image_url ? [{ url: row.image_url }] : [];
 });
-const thumbnailList = computed(() => {
-  const { row } = data.value;
-  return row?.thumbnail_url ? [{ url: row.thumbnail_url }] : [];
-});
 
 // 壁纸图片上传：onFileChange 获取分辨率宽高、文件格式后填入表单（模仿音频获取时长、大小、格式）
 const handleImageFileChange = (
@@ -91,20 +87,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       disabledOnChangeListener: false,
       fieldName: 'image_url',
       label: '图片地址',
-      rules: 'required',
-    },
-    {
-      component: markRaw(UploadImage),
-      componentProps: {
-        filed: 'thumbnail_url',
-        fileList: thumbnailList,
-        path: 'manage/app/wallpaper/thumbnail',
-        size: 2,
-        title: '缩略图',
-      },
-      disabledOnChangeListener: false,
-      fieldName: 'thumbnail_url',
-      label: '缩略图地址',
       rules: 'required',
     },
     {
