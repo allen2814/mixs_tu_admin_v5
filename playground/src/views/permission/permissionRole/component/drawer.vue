@@ -169,7 +169,11 @@ const [Drawer, drawerApi] = useVbenDrawer({
           );
           data.value.roleMenuIds = roleMenuIds;
         }
-        await treeFetch({ belong: API_VERSION_1 });
+        // 同时拉取两个归属的菜单树并初始化勾选，避免未切换时数据后台勾选为空
+        await Promise.all([
+          treeFetch({ belong: API_VERSION_1 }),
+          treeFetch({ belong: API_VERSION_2 }),
+        ]);
         setValues(data.value.row);
       } catch (error) {
         console.error(error);
