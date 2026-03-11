@@ -79,6 +79,10 @@ export const filterSchema = [
           label: 'h5/recharge',
           value: 'h5/recharge',
         },
+        {
+          label: 'h5/feed',
+          value: 'h5/feed',
+        },
       ],
     },
     fieldName: 'storage_path',
