@@ -118,7 +118,7 @@ function init() {
               class="anticon"
               type="link"
               @click="openUpdateModal(true, row)"
-              v-access:code="['user:user:update', 'user:user:golden']"
+              v-access:code="['user:user:update']"
             >
               信息编辑
             </Button>
@@ -127,7 +127,7 @@ function init() {
               class="anticon"
               type="link"
               @click="openModal(true, row, 'update')"
-              v-access:code="['user:user:update', 'user:user:golden']"
+              v-access:code="['user:user:golden']"
             >
               充值编辑
             </Button>
