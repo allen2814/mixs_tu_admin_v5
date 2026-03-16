@@ -24,8 +24,8 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       component: 'RadioGroup',
       componentProps: {
         options: [
-          { label: '通过', value: 1 },
-          { label: '不通过', value: 2 },
+          { label: '通过', value: 2 },
+          { label: '不通过', value: 3 },
         ],
       },
       fieldName: 'contract_status',
@@ -42,15 +42,15 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       },
       dependencies: {
         rules(values) {
-          if (values.review === 1) {
+          if (values.contract_status === 1) {
             return 'required';
           }
           return null;
         },
         show(values) {
-          return values.review === 1;
+          return values.contract_status === 1;
         },
-        triggerFields: ['review'],
+        triggerFields: ['contract_status'],
       },
       fieldName: 'type',
       label: '签约类型',
@@ -65,15 +65,15 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       },
       dependencies: {
         rules(values) {
-          if (values.review === 1 && values.type === 2) {
+          if (values.contract_status === 1 && values.type === 2) {
             return 'required';
           }
           return null;
         },
         show(values) {
-          return values.review === 1 && values.type === 2;
+          return values.contract_status === 1 && values.type === 2;
         },
-        triggerFields: ['review', 'type'],
+        triggerFields: ['contract_status', 'type'],
       },
       fieldName: 'proportion',
       label: '分成百分比',
@@ -86,12 +86,12 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       },
       dependencies: {
         rules(values) {
-          if (values.review === 2) {
+          if (values.contract_status === 2) {
             return 'required';
           }
           return null;
         },
-        triggerFields: ['review'],
+        triggerFields: ['contract_status'],
       },
       fieldName: 'remark',
       label: '备注',
