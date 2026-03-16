@@ -24,59 +24,13 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       component: 'RadioGroup',
       componentProps: {
         options: [
-          { label: '通过', value: 1 },
-          { label: '不通过', value: 2 },
+          { label: '通过', value: 2 },
+          { label: '不通过', value: 3 },
         ],
       },
       fieldName: 'contract_status',
       label: '审核状态',
       rules: 'required',
-    },
-    {
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          { label: '买断', value: 1 },
-          { label: '分成', value: 2 },
-        ],
-      },
-      dependencies: {
-        rules(values) {
-          if (values.review === 1) {
-            return 'required';
-          }
-          return null;
-        },
-        show(values) {
-          return values.review === 1;
-        },
-        triggerFields: ['review'],
-      },
-      fieldName: 'type',
-      label: '签约类型',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        max: 100,
-        min: 0,
-        placeholder: '请输入分成百分比',
-        suffix: '%',
-      },
-      dependencies: {
-        rules(values) {
-          if (values.review === 1 && values.type === 2) {
-            return 'required';
-          }
-          return null;
-        },
-        show(values) {
-          return values.review === 1 && values.type === 2;
-        },
-        triggerFields: ['review', 'type'],
-      },
-      fieldName: 'proportion',
-      label: '分成百分比',
     },
     {
       component: 'Textarea',
