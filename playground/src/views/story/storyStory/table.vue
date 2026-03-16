@@ -442,7 +442,7 @@ async function exportData() {
               class="anticon"
               type="text"
               @click="openContractModal(row)"
-              v-access:code="['social:story:update']"
+              v-access:code="['social:story:contract']"
             >
               签约管理
             </Button>
