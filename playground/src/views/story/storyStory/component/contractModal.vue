@@ -86,7 +86,7 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       },
       dependencies: {
         rules(values) {
-          if (values.contract_status === 2) {
+          if (values.contract_status === 3) {
             return 'required';
           }
           return null;
