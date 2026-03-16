@@ -42,13 +42,13 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       },
       dependencies: {
         rules(values) {
-          if (values.contract_status === 1) {
+          if (values.contract_status === 2) {
             return 'required';
           }
           return null;
         },
         show(values) {
-          return values.contract_status === 1;
+          return values.contract_status === 2;
         },
         triggerFields: ['contract_status'],
       },
@@ -65,13 +65,13 @@ const [BaseForm, { getValues, validate }] = useVbenForm({
       },
       dependencies: {
         rules(values) {
-          if (values.contract_status === 1 && values.type === 2) {
+          if (values.contract_status === 2 && values.type === 2) {
             return 'required';
           }
           return null;
         },
         show(values) {
-          return values.contract_status === 1 && values.type === 2;
+          return values.contract_status === 2 && values.type === 2;
         },
         triggerFields: ['contract_status', 'type'],
       },
