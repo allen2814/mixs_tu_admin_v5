@@ -49,9 +49,10 @@ const schemas = computed(() => {
     },
     {
       component: 'Input',
-      componentProps: {
+      componentProps: () => ({
+        disabled: update.value,
         placeholder: '请输入作品名称',
-      },
+      }),
       fieldName: 'name',
       label: '作品名称',
       rules: 'required',
