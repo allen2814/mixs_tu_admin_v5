@@ -59,7 +59,8 @@
     "appWallpaperCategory": "Wallpaper Category",
     "appWallpaper": "Wallpaper",
     "appRingtoneCategory": "Ringtone Category",
-    "appRingtone": "Ringtone"
+    "appRingtone": "Ringtone",
+    "appPopup": "Popup"
   },
   "permission": {
     "permission": "Permission",

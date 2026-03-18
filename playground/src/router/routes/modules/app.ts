@@ -149,6 +149,15 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.app.appRingtone'),
         },
       },
+      {
+        name: 'AppPopup',
+        path: 'popup',
+        component: () => import('#/views/app/appPopup/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: $t('page.app.appPopup'),
+        },
+      },
     ],
   },
 ];

@@ -61,7 +61,8 @@
     "appWallpaperCategory": "壁纸分类",
     "appWallpaper": "壁纸管理",
     "appRingtoneCategory": "铃声分类",
-    "appRingtone": "铃声管理"
+    "appRingtone": "铃声管理",
+    "appPopup": "弹窗管理"
   },
   "permission": {
     "permission": "权限",

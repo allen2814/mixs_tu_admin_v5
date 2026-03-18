@@ -5,6 +5,7 @@ export * from './appCustomer';
 export * from './appDecorate';
 export * from './appNotify';
 export * from './appPayment';
+export * from './appPopconfirm';
 export * from './appRingtone';
 export * from './appRingtoneCategory';
 export * from './appRule';
