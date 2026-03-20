@@ -233,6 +233,7 @@ const titleMap = computed(() => {
             v-model:image-urls="popupImageUrls"
             :max-count="9"
             path="manage/app/popconfirm"
+            use-multi-image-urls
             :size="5"
             title="弹窗图片（最多9张）"
           />
