@@ -106,27 +106,9 @@ function fileListUrlKey(list: unknown): string {
 
 const newFileList = ref<any[]>([]);
 
-watch(
-  () =>
-    isMulti.value
-      ? imageUrls.value.filter(Boolean).join('\n')
-      : fileListUrlKey(fileList),
-  () => {
-    if (isMulti.value) {
-      newFileList.value = imageUrls.value.filter(Boolean).map((url, i) => ({
-        name: url.split('/').pop() || `img-${i}`,
-        status: 'done',
-        uid: `u-${i}-${String(url).slice(-24)}`,
-        url,
-      }));
-    } else {
-      newFileList.value = Array.isArray(fileList)
-        ? fileList.map((x: any) => ({ ...x }))
-        : [];
-    }
-  },
-  { immediate: true },
-);
+function imageUrlsJoinKey(urls: string[]) {
+  return urls.filter(Boolean).join('\n');
+}
 
 function fileToPublicUrl(file: any): string {
   if (!file) {
@@ -150,6 +132,53 @@ function collectDoneUrls(): string[] {
     .map((f: any) => fileToPublicUrl(f))
     .filter(Boolean);
 }
+
+/** 多图：父级（如弹窗打开）改了 imageUrls 时再灌入 Upload；若与当前列表一致则不动，避免删掉后被旧 model 顶回去 */
+watch(
+  () =>
+    isMulti.value
+      ? imageUrlsJoinKey(imageUrls.value)
+      : fileListUrlKey(fileList),
+  () => {
+    if (isMulti.value) {
+      const key = imageUrlsJoinKey(imageUrls.value);
+      const cur = imageUrlsJoinKey(collectDoneUrls());
+      if (key === cur) {
+        return;
+      }
+      newFileList.value = imageUrls.value.filter(Boolean).map((url, i) => ({
+        name: url.split('/').pop() || `img-${i}`,
+        status: 'done',
+        uid: `u-${i}-${String(url).slice(-24)}`,
+        url,
+      }));
+    } else {
+      newFileList.value = Array.isArray(fileList)
+        ? fileList.map((x: any) => ({ ...x }))
+        : [];
+    }
+  },
+  { immediate: true },
+);
+
+/** 多图：以 Upload 的 fileList 为准同步到 v-model（删除/排序后 Ant 已先更新 v-model，比 @remove+nextTick 可靠） */
+watch(
+  newFileList,
+  () => {
+    if (!isMulti.value) {
+      return;
+    }
+    const urls = collectDoneUrls();
+    const key = imageUrlsJoinKey(urls);
+    const ik = imageUrlsJoinKey(imageUrls.value);
+    if (key === ik) {
+      return;
+    }
+    imageUrls.value = urls;
+    emit('change', urls);
+  },
+  { deep: true },
+);
 
 function syncSingleToForm(val: string) {
   emit('change', val);
@@ -211,13 +240,10 @@ async function customRequest(info: any) {
 
 const handleRemove = () => {
   if (isMulti.value) {
-    nextTick(() => {
-      syncMultiToModel(collectDoneUrls());
-    });
-  } else {
-    newFileList.value = [];
-    syncSingleToForm('');
+    return;
   }
+  newFileList.value = [];
+  syncSingleToForm('');
 };
 </script>
 <template>
