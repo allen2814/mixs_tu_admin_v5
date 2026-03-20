@@ -12,8 +12,10 @@ export const columns: VxeGridProps['columns'] = [
     title: '弹窗名称',
   },
   {
-    cellRender: { name: 'CellImage' },
     field: 'image',
+    slots: {
+      default: 'images',
+    },
     title: '图片',
   },
   {

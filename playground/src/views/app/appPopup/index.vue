@@ -9,6 +9,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAppPopconfirmApi, getAppPopconfirmListApi } from '#/api';
+import TableImg from '#/views/components/tableImg.vue';
 
 import ExtraModal from './component/modal.vue';
 import { columns } from './tableData';
@@ -61,6 +62,9 @@ const deletePopup = async (item: PopconfirmInfo) => {
   <div class="p-2">
     <Page auto-content-height>
       <Grid>
+        <template #images="{ row }">
+          <TableImg :img-list="row.image" />
+        </template>
         <template #toolbar-tools>
           <Button
             type="primary"
