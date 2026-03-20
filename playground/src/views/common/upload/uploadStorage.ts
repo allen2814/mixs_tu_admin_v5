@@ -62,6 +62,63 @@ const getUploadStatus = (hash: string) => {
   }
 };
 
+/**
+ * getFileInfoByHash 与 multipart 成功后的 item.response 字段可能不一致，
+ * 统一成 { storage_mode, url }，url 为 OSS 对象路径（与 result.name 一致），供 `${oss}/${url}` 拼接。
+ */
+function normalizeHashHitResponse(exist: any): {
+  storage_mode: string;
+  url: string;
+} {
+  let raw = exist;
+  if (raw && typeof raw === 'object') {
+    if (
+      raw.data !== undefined &&
+      raw.data !== null &&
+      typeof raw.data === 'object'
+    ) {
+      raw = raw.data;
+    } else if (
+      raw.result !== undefined &&
+      raw.result !== null &&
+      typeof raw.result === 'object'
+    ) {
+      raw = raw.result;
+    } else if (
+      raw.item !== undefined &&
+      raw.item !== null &&
+      typeof raw.item === 'object'
+    ) {
+      raw = raw.item;
+    }
+  }
+  if (!raw || typeof raw !== 'object') {
+    return { storage_mode: '2', url: '' };
+  }
+  let path =
+    (typeof raw.url === 'string' && raw.url) ||
+    (typeof raw.object_name === 'string' && raw.object_name) ||
+    (typeof raw.objectName === 'string' && raw.objectName) ||
+    (typeof raw.path === 'string' && raw.path) ||
+    (typeof raw.key === 'string' && raw.key) ||
+    '';
+  if (
+    typeof path === 'string' &&
+    (path.startsWith('http://') || path.startsWith('https://'))
+  ) {
+    try {
+      const pathname = new URL(path).pathname;
+      path = pathname.startsWith('/') ? pathname.slice(1) : pathname;
+    } catch {
+      /* 保持 path */
+    }
+  }
+  return {
+    storage_mode: String(raw.storage_mode ?? '2'),
+    url: path,
+  };
+}
+
 // const formatString = (data: any) => {
 //   const {
 //     AccessKeyId,
@@ -119,7 +176,7 @@ export async function uploadApiByItem(
         uploadProgress.value = 100;
       }
       item.status = UploadResultStatus.SUCCESS;
-      item.response = exist;
+      item.response = normalizeHashHitResponse(exist);
       // 清除可能存在的断点信息
       clearCheckpoint(hash as string);
       return {

@@ -11,8 +11,8 @@ export interface PopconfirmFormData {
   [property: string]: any;
   /** 弹出间隔时长，秒 */
   duration: number;
-  /** 图片地址 */
-  image: string;
+  /** 图片地址（多张） */
+  image: string[];
   /** 单日弹出次数上限 */
   limit: number;
   /** 手机系统 */

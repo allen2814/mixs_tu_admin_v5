@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { computed, nextTick, ref, useAttrs, watch } from 'vue';
 
 import { useAppConfig } from '@vben/hooks';
 
@@ -20,15 +20,12 @@ export interface ImageFileInfo {
 
 interface Props {
   aspectRatio?: string;
-  fileList: {
-    [x: string]: [
-      {
-        [x: string]: string;
-      },
-    ];
-  };
+  /** 单图时由父组件传入预览列表；多图时用 v-model:imageUrls，可省略 */
+  fileList?: any[];
   formApi?: any;
   height?: number;
+  /** >1 为多图：请使用 v-model:imageUrls，值由组件写入 ref，不依赖表单 onChange */
+  maxCount?: number;
   onFileChange?: (file: File, info: ImageFileInfo) => void;
   path: string;
   size?: number;
@@ -36,22 +33,133 @@ interface Props {
   type?: string;
   width?: number;
 }
+
+defineOptions({ inheritAttrs: false });
+
+const props = withDefaults(defineProps<Props>(), {
+  aspectRatio: undefined,
+  fileList: () => [],
+  formApi: undefined,
+  height: undefined,
+  maxCount: 1,
+  onFileChange: undefined,
+  size: undefined,
+  title: undefined,
+  type: undefined,
+  width: undefined,
+});
+
+const emit = defineEmits<{
+  change: [value: string | string[]];
+}>();
+
+const imageUrls = defineModel<string[]>('imageUrls', { default: () => [] });
+
 const {
   aspectRatio,
   fileList,
   height,
+  maxCount,
   onFileChange,
   path,
   size,
   title,
   type,
   width,
-} = defineProps<Props>();
-const emit = defineEmits(['change']);
+} = props;
+
+const isMulti = computed(() => maxCount > 1);
+
+const attrs = useAttrs();
+const rootBind = computed(() => {
+  const a = attrs as Record<string, any>;
+  return { class: a.class, onBlur: a.onBlur, style: a.style };
+});
+const passthroughUploadAttrs = computed(() => {
+  const a = { ...(attrs as Record<string, any>) };
+  delete a.class;
+  delete a.onBlur;
+  delete a.onChange;
+  delete a.onInput;
+  delete a['onUpdate:modelValue'];
+  delete a.style;
+  return a;
+});
 
 const { oss } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
-const newFileList = ref<any>(fileList);
+function fileListUrlKey(list: unknown): string {
+  if (!Array.isArray(list) || list.length === 0) {
+    return '';
+  }
+  return list
+    .map((f: any) => {
+      if (f?.url && String(f.url).startsWith('http')) {
+        return f.url;
+      }
+      const rel = f?.response?.url;
+      return rel ? `${oss}/${rel}` : '';
+    })
+    .filter(Boolean)
+    .join('\n');
+}
+
+const newFileList = ref<any[]>([]);
+
+watch(
+  () =>
+    isMulti.value
+      ? imageUrls.value.filter(Boolean).join('\n')
+      : fileListUrlKey(fileList),
+  () => {
+    if (isMulti.value) {
+      newFileList.value = imageUrls.value.filter(Boolean).map((url, i) => ({
+        name: url.split('/').pop() || `img-${i}`,
+        status: 'done',
+        uid: `u-${i}-${String(url).slice(-24)}`,
+        url,
+      }));
+    } else {
+      newFileList.value = Array.isArray(fileList)
+        ? fileList.map((x: any) => ({ ...x }))
+        : [];
+    }
+  },
+  { immediate: true },
+);
+
+function fileToPublicUrl(file: any): string {
+  if (!file) {
+    return '';
+  }
+  if (file.url && String(file.url).startsWith('http')) {
+    return file.url;
+  }
+  const rel = file.response?.url;
+  return rel ? `${oss}/${rel}` : '';
+}
+
+function isUploadFinished(file: any): boolean {
+  const s = file?.status;
+  return !s || s === 'done' || s === 'success';
+}
+
+function collectDoneUrls(): string[] {
+  return (newFileList.value || [])
+    .filter((f: any) => isUploadFinished(f))
+    .map((f: any) => fileToPublicUrl(f))
+    .filter(Boolean);
+}
+
+function syncSingleToForm(val: string) {
+  emit('change', val);
+}
+
+function syncMultiToModel(urls: string[]) {
+  imageUrls.value = urls;
+  emit('change', urls);
+}
+
 const beforeUpload = async (file: File) => {
   await useUpload(file, {
     aspectRatio,
@@ -74,6 +182,7 @@ const beforeUpload = async (file: File) => {
     }
   }
 };
+
 async function customRequest(info: any) {
   try {
     if (type) {
@@ -84,30 +193,48 @@ async function customRequest(info: any) {
     if (res.success) {
       message.success('上传成功');
       info.onSuccess!(res.success);
-      emit('change', url);
+      if (isMulti.value) {
+        await nextTick();
+        let urls = collectDoneUrls();
+        if (url && !urls.includes(url)) {
+          urls = [...urls, url];
+        }
+        syncMultiToModel(urls);
+      } else {
+        syncSingleToForm(url);
+      }
     }
   } catch {
     info.onError!('上传失败');
   }
 }
+
 const handleRemove = () => {
-  newFileList.value = [];
-  emit('change', '');
+  if (isMulti.value) {
+    nextTick(() => {
+      syncMultiToModel(collectDoneUrls());
+    });
+  } else {
+    newFileList.value = [];
+    syncSingleToForm('');
+  }
 };
 </script>
 <template>
-  <Tooltip :title="title">
-    <Upload
-      :before-upload="beforeUpload"
-      :custom-request="customRequest"
-      :max-count="1"
-      accept="image/*"
-      list-type="picture-card"
-      v-bind="$attrs"
-      v-model:file-list="newFileList"
-      @remove="handleRemove"
-    >
-      <UploadContentImage />
-    </Upload>
-  </Tooltip>
+  <div v-bind="rootBind">
+    <Tooltip :title="title">
+      <Upload
+        :before-upload="beforeUpload"
+        :custom-request="customRequest"
+        :max-count="maxCount"
+        accept="image/*"
+        list-type="picture-card"
+        v-bind="passthroughUploadAttrs"
+        v-model:file-list="newFileList"
+        @remove="handleRemove"
+      >
+        <UploadContentImage />
+      </Upload>
+    </Tooltip>
+  </div>
 </template>
