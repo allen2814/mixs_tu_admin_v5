@@ -24,18 +24,16 @@ interface Props {
   fileList?: any[];
   formApi?: any;
   height?: number;
-  /** 上传张数上限；多图语义仅在 useMultiImageUrls 为 true 时生效 */
+  /**
+   * 默认 1：旧版单图（fileList + change 发单个 URL）。
+   * 传入大于 1：多图数组模式，需配合 v-model:imageUrls。
+   */
   maxCount?: number;
   onFileChange?: (file: File, info: ImageFileInfo) => void;
   path: string;
   size?: number;
   title?: string;
   type?: string;
-  /**
-   * 为 true 且 maxCount 大于 1：多图 + v-model:imageUrls + 列表双向同步。
-   * 未传或 false：旧版单图（强制 max-count=1，change 只发单个 URL 字符串，用 fileList 回显）
-   */
-  useMultiImageUrls?: boolean;
   width?: number;
 }
 
@@ -51,7 +49,6 @@ const props = withDefaults(defineProps<Props>(), {
   size: undefined,
   title: undefined,
   type: undefined,
-  useMultiImageUrls: false,
   width: undefined,
 });
 
@@ -67,18 +64,12 @@ const {
   height,
   maxCount,
   onFileChange,
-  path,
   size,
   title,
-  type,
-  useMultiImageUrls,
   width,
 } = props;
 
-const isMulti = computed(() => !!useMultiImageUrls && maxCount > 1);
-
-/** 非多图模式一律单张，与历史页面行为一致 */
-const uploadMaxCount = computed(() => (useMultiImageUrls ? maxCount : 1));
+const isMulti = computed(() => maxCount > 1);
 
 const attrs = useAttrs();
 const rootBind = computed(() => {
@@ -224,10 +215,11 @@ const beforeUpload = async (file: File) => {
 
 async function customRequest(info: any) {
   try {
-    if (type) {
-      info.propstype = type;
+    const uploadPath = props.path;
+    if (props.type) {
+      info.propstype = props.type;
     }
-    const res = await uploadApiByItem(info, path);
+    const res = await uploadApiByItem(info, uploadPath);
     const url = `${oss}/${res?.item?.response?.url}`;
     if (res.success) {
       message.success('上传成功');
@@ -262,7 +254,7 @@ const handleRemove = () => {
       <Upload
         :before-upload="beforeUpload"
         :custom-request="customRequest"
-        :max-count="uploadMaxCount"
+        :max-count="maxCount"
         accept="image/*"
         list-type="picture-card"
         v-bind="passthroughUploadAttrs"
