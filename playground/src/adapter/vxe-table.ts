@@ -255,13 +255,24 @@ setupVbenVxeTable({
         const { column, row } = params;
         const { field } = column;
         const value = row[field];
-        if (!value) {
+        const isArr = Array.isArray(value);
+        const src = isArr ? value[0] : value;
+        if (!src) {
           return '';
         }
-        return h(Image, {
-          height: 100,
-          src: value,
-        });
+        return h('div', { class: 'flex items-center gap-1' }, [
+          h(Image, {
+            height: 100,
+            src,
+          }),
+          isArr && value.length > 1
+            ? h(
+                'span',
+                { class: 'text-xs text-gray-500' },
+                `共${value.length}张`,
+              )
+            : null,
+        ]);
       },
     });
 
