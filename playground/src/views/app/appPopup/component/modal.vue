@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { PopconfirmFormData } from '../typings';
 
-import { computed, markRaw, ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -13,19 +13,37 @@ import UploadImage from '#/views/common/upload/uploadImage.vue';
 
 import { PublishPosition } from '../typings';
 
-const data = ref<Record<string, any>>({});
-const fileImageList = computed(() => {
-  const { row } = data.value;
-  return row?.image ? [{ url: row?.image }] : [];
-});
+/** 图片不放进 Vben 字段里，避免 ant Upload / 表单 onChange 把数组冲成单项 */
+function normalizeImageList(v: unknown): string[] {
+  if (!Array.isArray(v)) {
+    return [];
+  }
+  if (Array.isArray(v)) {
+    return v.filter((u) => typeof u === 'string' && u);
+  }
+  if (typeof v === 'string') {
+    return v ? [v] : [];
+  }
+  return [];
+}
 
-const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
+const data = ref<Record<string, any>>({});
+
+const popupImageUrls = ref<string[]>([]);
+
+const formShared = {
   commonConfig: {
     componentProps: {
       class: 'w-4/5',
     },
   },
-  layout: 'horizontal',
+  layout: 'horizontal' as const,
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-1',
+};
+
+const [TitleForm, titleFormApi] = useVbenForm({
+  ...formShared,
   schema: [
     {
       component: 'Input',
@@ -33,20 +51,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '弹窗名称',
       rules: 'required',
     },
-    {
-      component: markRaw(UploadImage),
-      componentProps: {
-        filed: 'image',
-        fileList: fileImageList,
-        path: 'manage/app/popconfirm',
-        size: 5,
-        title: '弹窗图片',
-      },
-      disabledOnChangeListener: false,
-      fieldName: 'image',
-      label: '图片地址',
-      rules: 'required',
-    },
+  ],
+});
+
+const [RestForm, restFormApi] = useVbenForm({
+  ...formShared,
+  schema: [
     {
       component: 'Select',
       componentProps: {
@@ -76,9 +86,14 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
-      component: 'InputNumber',
-      componentProps: { min: 0 },
-      defaultValue: 0,
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          { label: 'Android', value: 1 },
+          { label: 'iOS', value: 2 },
+        ],
+      },
+      defaultValue: 1,
       fieldName: 'platform',
       label: '手机系统',
       rules: 'required',
@@ -87,11 +102,13 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       component: 'Input',
       fieldName: 'show_route',
       label: '展示路由',
+      rules: 'required',
     },
     {
       component: 'Input',
       fieldName: 'redirect_route',
       label: '跳转路由',
+      rules: 'required',
     },
     {
       component: 'Select',
@@ -128,8 +145,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
   ],
-  showDefaultActions: false,
-  wrapperClass: 'grid-cols-1',
 });
 
 const [Modal, modalApi] = useVbenModal({
@@ -139,34 +154,63 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.close();
   },
   onConfirm: async () => {
-    const isValid = await validate();
-    if (isValid.valid) {
-      const formData = (await getValues()) as PopconfirmFormData;
-      try {
-        await (data.value.isUpdate
-          ? updateAppPopconfirmApi(formData, data.value.row?.id)
-          : createAppPopconfirmApi(formData));
-        message.success('操作成功');
-        modalApi.close();
-      } catch (error) {
-        console.error(error);
-      } finally {
-        data.value.reload?.();
-      }
+    const [titleValid, restValid] = await Promise.all([
+      titleFormApi.validate(),
+      restFormApi.validate(),
+    ]);
+    if (!titleValid.valid || !restValid.valid) {
+      return;
+    }
+    if (popupImageUrls.value.length === 0) {
+      message.warning('请至少上传一张图片');
+      return;
+    }
+    const formData = {
+      ...(await titleFormApi.getValues()),
+      ...(await restFormApi.getValues()),
+      image: [...popupImageUrls.value],
+    } as PopconfirmFormData;
+    try {
+      await (data.value.isUpdate
+        ? updateAppPopconfirmApi(formData, data.value.row?.id)
+        : createAppPopconfirmApi(formData));
+      message.success('操作成功');
+      modalApi.close();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      data.value.reload?.();
     }
   },
   onOpenChange: async (isOpen: boolean) => {
-    if (isOpen) {
-      const init = modalApi.getData<Record<string, any>>();
-      data.value = init;
-      if (init.isUpdate) {
-        setValues({
-          ...init.row,
-        });
-      }
+    if (!isOpen) {
+      return;
+    }
+    const init = modalApi.getData<Record<string, any>>();
+    data.value = init;
+    if (init.isUpdate && init.row) {
+      const r = init.row;
+      await titleFormApi.setValues({ title: r.title ?? '' });
+      popupImageUrls.value = normalizeImageList(r.image);
+      await restFormApi.setValues({
+        duration: r.duration,
+        limit: r.limit,
+        platform: r.platform,
+        publish_position: r.publish_position,
+        redirect_route: r.redirect_route ?? '',
+        show_route: r.show_route ?? '',
+        status: r.status,
+        user_select: r.user_select,
+        vip_exclude: r.vip_exclude ?? '',
+      });
+    } else {
+      popupImageUrls.value = [];
+      await titleFormApi.resetForm();
+      await restFormApi.resetForm();
     }
   },
 });
+
 const titleMap = computed(() => {
   const { isUpdate } = data.value;
   return isUpdate ? '编辑弹窗' : '新增弹窗';
@@ -174,6 +218,26 @@ const titleMap = computed(() => {
 </script>
 <template>
   <Modal destroy-on-close :title="titleMap" class="w-1/3">
-    <BaseForm class="mt-2" />
+    <div class="mt-2 space-y-4">
+      <TitleForm />
+      <div class="flex flex-row items-start gap-2">
+        <span
+          class="text-foreground inline-block w-[100px] flex-shrink-0 pt-1 text-right text-sm leading-8"
+        >
+          <span class="text-destructive">*</span>
+          图片地址
+        </span>
+        <div class="min-w-0 flex-1">
+          <UploadImage
+            v-model:image-urls="popupImageUrls"
+            :max-count="9"
+            path="manage/app/popconfirm"
+            :size="5"
+            title="弹窗图片（最多9张）"
+          />
+        </div>
+      </div>
+      <RestForm />
+    </div>
   </Modal>
 </template>
