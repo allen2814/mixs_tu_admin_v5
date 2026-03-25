@@ -521,18 +521,20 @@ const renderTagMap = (
             >
               <Menu.Item v-for="it in menuItems" :key="it.key">
                 <div class="menu-item-container">
-                  <span class="text-base font-semibold">
-                    {{ it?.title }}
+                  <div class="menu-item-main">
+                    <span class="menu-item-title text-base font-semibold">
+                      {{ it?.title }}
+                    </span>
                     <span
                       v-if="it?.is_free === 2"
-                      class="text-sm"
+                      class="menu-item-fee text-sm"
                       style="color: #ea5506"
                     >
                       收费
                     </span>
-                  </span>
-                  <div class="flex items-center gap-10">
-                    <div>
+                  </div>
+                  <div class="menu-item-actions">
+                    <div class="menu-item-tags">
                       <template
                         v-for="tag in [
                           renderTagMap(
@@ -555,7 +557,7 @@ const renderTagMap = (
                         <Tag :color="tag.color">{{ tag.text }}</Tag>
                       </template>
                     </div>
-                    <div>
+                    <div class="menu-item-ops">
                       <Button
                         :class="{
                           'selected-item-button':
@@ -698,7 +700,48 @@ const renderTagMap = (
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   width: 100%;
+}
+
+.menu-item-main {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 6em; // 至少展示约 6 个汉字宽度
+  overflow: hidden;
+}
+
+.menu-item-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.menu-item-fee {
+  flex-shrink: 0;
+  margin-left: 6px;
+}
+
+.menu-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  width: 280px; // 右侧固定宽度
+  min-width: 280px;
+}
+
+.menu-item-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.menu-item-ops {
+  flex-shrink: 0;
 }
 
 .edit-button {
