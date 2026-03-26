@@ -1,6 +1,7 @@
 export * from './active';
 export * from './album';
 export * from './app';
+export * from './comedy';
 export * from './community';
 export * from './copyright';
 export * from './core';

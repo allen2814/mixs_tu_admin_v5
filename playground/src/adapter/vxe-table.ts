@@ -483,6 +483,111 @@ setupVbenVxeTable({
       },
     });
 
+    /** 漫剧列表「剧集详情」同布局，文案为漫剧 ID */
+    vxeUI.renderer.add('CellComedyAnimeInfo', {
+      renderTableDefault(_, params) {
+        const { row } = params;
+        const { height, width } = row?.pixel || {};
+        const displayName = row?.name ?? row?.info?.name ?? '';
+        const displaySeries = row?.series_name ?? row?.info?.series_name ?? '';
+        const createdAt = row?.created_at ?? row?.info?.created_at;
+        const publishLine = row?.publish_time ?? row?.publish_at;
+        const isVip = row?.info?.is_vip;
+        return h('div', { class: 'flex py-3' }, [
+          h('div', { class: 'relative' }, [
+            h(Image, {
+              src: row?.cover ?? row?.info?.cover,
+              style: {
+                borderRadius: '10px',
+              },
+              width: 120,
+            }),
+            row?.pixel &&
+              h(
+                'div',
+                {
+                  style: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                    borderTopRightRadius: '10px',
+                    color: 'white',
+                    fontSize: '12px',
+                    padding: '1px 2px',
+                    position: 'absolute',
+                    right: '0',
+                    top: '0',
+                  },
+                },
+                `${width} x ${height}`,
+              ),
+          ]),
+          h(
+            'div',
+            { class: 'flex flex-col items-baseline justify-around pl-5' },
+            [
+              h(
+                'div',
+                {
+                  style: { fontSize: '18px', fontWeight: '700' },
+                  type: 'link',
+                },
+                [
+                  `${displayName}${displaySeries ? ` | ${displaySeries}` : ''}`,
+                  h(
+                    'span',
+                    {
+                      style: vipTagStyle,
+                    },
+                    `${isVip ? 'VIP' : ''}`,
+                  ),
+                ],
+              ),
+              h(
+                'div',
+                {
+                  style: {
+                    color: '#7f8083',
+                    fontSize: '15px',
+                    fontWeight: '600',
+                    marginTop: '10px',
+                  },
+                  type: 'link',
+                },
+                `漫剧ID：${row?.id ?? ''}`,
+              ),
+              createdAt &&
+                h(
+                  'div',
+                  {
+                    style: {
+                      color: '#7f8083',
+                      fontSize: '15px',
+                      fontWeight: '600',
+                      marginTop: '10px',
+                    },
+                    type: 'link',
+                  },
+                  `创建时间：${createdAt}`,
+                ),
+              publishLine &&
+                h(
+                  'div',
+                  {
+                    style: {
+                      color: '#7f8083',
+                      fontSize: '15px',
+                      fontWeight: '600',
+                      marginTop: '10px',
+                    },
+                    type: 'link',
+                  },
+                  `发布时间：${publishLine}`,
+                ),
+            ],
+          ),
+        ]);
+      },
+    });
+
     vxeUI.renderer.add('CellVipAlbumInfo', {
       renderTableDefault(_, params) {
         const { row } = params;
