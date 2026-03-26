@@ -242,6 +242,30 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'ApiSelect',
+      componentProps: createParentAnimeApiSelectProps(),
+      dependencies: {
+        show: (values: Record<string, any>) =>
+          Number(values?.series_type) === 2,
+        triggerFields: ['series_type'],
+      },
+      fieldName: 'parent_anime_id',
+      label: '上级漫剧',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      componentProps: { allowClear: true, placeholder: '系列名称' },
+      dependencies: {
+        show: (values: Record<string, any>) =>
+          Number(values?.series_type) === 2,
+        triggerFields: ['series_type'],
+      },
+      fieldName: 'series_name',
+      label: '系列名称',
+      rules: 'required',
+    },
+    {
+      component: 'ApiSelect',
       componentProps: createCategoryApiSelectProps(
         1,
         themeNameKw,
@@ -288,20 +312,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       defaultValue: 2,
       fieldName: 'spread_status',
       label: '推广状态',
-      rules: 'required',
-    },
-    {
-      component: 'ApiSelect',
-      componentProps: createParentAnimeApiSelectProps(),
-      fieldName: 'parent_anime_id',
-      label: '上级漫剧',
-      rules: 'required',
-    },
-    {
-      component: 'Input',
-      componentProps: { allowClear: true, placeholder: '系列名称' },
-      fieldName: 'series_name',
-      label: '系列名称',
       rules: 'required',
     },
   ],
@@ -405,7 +415,7 @@ function updatePureColor(newColor: string) {
 
 <template>
   <Modal destroy-on-close :title="titleMap" class="w-[720px]">
-    <BaseForm class="mt-2 max-h-[70vh] overflow-y-auto">
+    <BaseForm class="mt-2 overflow-y-auto">
       <template #cover_color="slotProps">
         <color-picker
           :pure-color="coverColorForPicker(slotProps.modelValue)"
