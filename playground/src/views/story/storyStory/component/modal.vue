@@ -332,6 +332,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       },
       fieldName: 'user_story_sort_id',
       label: '上级分类',
+      rules: 'required',
     },
     {
       component: 'ApiSelect',
