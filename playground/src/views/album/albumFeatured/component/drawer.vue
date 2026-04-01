@@ -22,6 +22,7 @@ const fieldComputed = (type: number) => {
     2: '关联小说',
     3: '关联音乐',
     5: '关联课程',
+    7: '关联漫剧',
   }[type as number];
   const field = [
     {
@@ -31,8 +32,8 @@ const fieldComputed = (type: number) => {
     },
     {
       field: 'sound_name',
-      ifShow: data.value?.type === 1,
-      title: '关联音频',
+      ifShow: data.value?.type === 1 || data.value?.type === 7,
+      title: data.value?.type === 7 ? '关联选集' : '关联音频',
     },
   ].filter((item) => item.ifShow);
   return [
