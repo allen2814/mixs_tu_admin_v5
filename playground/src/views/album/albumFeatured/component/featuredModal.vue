@@ -17,6 +17,8 @@ import {
   createAlbumFeaturedItemApi,
   getAlbumListApi,
   getAlbumSoundListApi,
+  getComedyAnimeListApi,
+  getComedyEpisodeListApi,
   getMusicMusicListApi,
   getStoryListApi,
   getTrainingCourseListApi,
@@ -31,6 +33,7 @@ const album_id = ref<string>('');
 const story_id = ref<string>('');
 const music_id = ref<string>('');
 const course_id = ref<string>('');
+const comedy_anime_keyword = ref<string>('');
 const fileList = computed(() => {
   const { row } = data.value;
   return row?.thumb_url ? [{ url: row?.thumb_url }] : [];
@@ -209,6 +212,93 @@ const updateSchemas = (init: AlbumFeaturedTreeRootInfo) => {
       },
       rules: 'required',
       show: init.type === 5,
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: () => {
+        return {
+          afterFetch: (data: { items?: any[]; list?: any[] }) => {
+            const items = data?.list ?? data?.items ?? [];
+            return items.map((item: any) => {
+              const name = item.name ?? item.info?.name ?? '';
+              const series = item.series_name ?? item.info?.series_name ?? '';
+              const label =
+                name && series
+                  ? `${name}——${series}`
+                  : name || series || String(item.id);
+              return { label, value: item.id };
+            });
+          },
+          allowClear: true,
+          api: getComedyAnimeListApi,
+          filterOption: false,
+          notFoundContent: fetching.value ? undefined : null,
+          onClear: useDebounceFn(() => {
+            comedy_anime_keyword.value = '';
+          }, 500),
+          onSearch: useDebounceFn((value: string) => {
+            comedy_anime_keyword.value = value;
+          }, 500),
+          params: {
+            anime_type: 2,
+            name: comedy_anime_keyword.value,
+            orderBy: 'id',
+            orderType: 'desc',
+            page: 1,
+            pageSize: 50,
+          },
+          showSearch: true,
+        };
+      },
+      fieldName: 'album_id',
+      label: '关联漫剧',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      rules: 'required',
+      show: init.type === 7,
+    },
+    {
+      component: 'ApiSelect',
+      componentProps: (formModel: Partial<Record<string, any>>) => {
+        return {
+          afterFetch: (data: { items?: any[]; list?: any[] }) => {
+            const items = data?.list ?? data?.items ?? [];
+            return items.map((item: any) => ({
+              label: item.title ?? String(item.id),
+              value: item.id,
+            }));
+          },
+          api: getComedyEpisodeListApi,
+          filterOption: false,
+          immediate: false,
+          notFoundContent: fetching.value ? undefined : null,
+          params: {
+            anime_id: Number(formModel.album_id),
+            orderBy: 'id',
+            orderType: 'desc',
+            page: 1,
+            pageSize: 200,
+          },
+          showSearch: true,
+        };
+      },
+      dependencies: {
+        show(values: Record<string, any>) {
+          return !!values.album_id && init.type === 7;
+        },
+        triggerFields: ['album_id'],
+      },
+      fieldName: 'sound_id',
+      label: '关联选集',
+      renderComponentContent: () => {
+        return {
+          notFoundContent: fetching.value ? h(Spin) : undefined,
+        };
+      },
+      show: init.type === 7,
     },
     {
       component: 'ApiSelect',
