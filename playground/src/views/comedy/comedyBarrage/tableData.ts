@@ -60,7 +60,7 @@ export const columns = (init: () => void) =>
         checkedValue: 1,
         id: 'id',
         name: 'CellStatusSwitch',
-        path: '/behavior/episode/commen/change/status',
+        path: '/behavior/episode/barrage/change/status',
         reload: init,
         unCheckedChildren: '否',
         unCheckedValue: 0,
