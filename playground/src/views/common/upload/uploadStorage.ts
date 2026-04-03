@@ -14,6 +14,22 @@ import {
 import { UploadResultStatus } from './typing';
 import { computeFileMD5 } from './uploadHelper';
 
+/** 路径随机段：避免依赖 randomUUID（HTTP/旧 WebView 等环境可能不可用） */
+function randomPathSegmentId(): string {
+  const c = globalThis.crypto as Crypto | undefined;
+  if (typeof c?.randomUUID === 'function') {
+    return c.randomUUID().replaceAll('-', '');
+  }
+  if (typeof c?.getRandomValues === 'function') {
+    const buf = new Uint8Array(16);
+    c.getRandomValues(buf);
+    return [...buf].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return `${Date.now().toString(16)}${Math.random().toString(16).slice(2, 18)}`
+    .padEnd(32, '0')
+    .slice(0, 32);
+}
+
 // 断点续传相关的工具函数
 const getCheckpointKey = (hash: string) => `upload_checkpoint_${hash}`;
 const getUploadStatusKey = (hash: string) => `upload_status_${hash}`;
@@ -211,7 +227,7 @@ export async function uploadApiByItem(
       let filename = '';
       const parts = item.file.name.split('.');
       const ext = parts.length > 1 ? parts.pop() : '';
-      const pathSegmentHash = crypto.randomUUID().replaceAll('-', '');
+      const pathSegmentHash = randomPathSegmentId();
       filename = `${path}/${pathSegmentHash}/${hash}.${ext}`;
       if (key !== 'cover' && album_id) {
         filename = `audio/${Math.floor(album_id / 1000)}/${album_id}/mp3/${hash}.${ext}`;
