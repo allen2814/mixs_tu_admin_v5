@@ -211,7 +211,8 @@ export async function uploadApiByItem(
       let filename = '';
       const parts = item.file.name.split('.');
       const ext = parts.length > 1 ? parts.pop() : '';
-      filename = `${path}/${hash}.${ext}`;
+      const pathSegmentHash = crypto.randomUUID().replaceAll('-', '');
+      filename = `${path}/${pathSegmentHash}/${hash}.${ext}`;
       if (key !== 'cover' && album_id) {
         filename = `audio/${Math.floor(album_id / 1000)}/${album_id}/mp3/${hash}.${ext}`;
       }
