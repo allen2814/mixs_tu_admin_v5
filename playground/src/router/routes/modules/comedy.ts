@@ -37,6 +37,15 @@ const routes: RouteRecordRaw[] = [
           title: '弹幕管理',
         },
       },
+      {
+        name: 'ComedyComment',
+        path: 'comment',
+        component: () => import('#/views/comedy/comedyComment/index.vue'),
+        meta: {
+          icon: 'lucide:message-circle',
+          title: '评论管理',
+        },
+      },
     ],
   },
 ];
