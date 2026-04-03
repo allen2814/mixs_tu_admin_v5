@@ -74,7 +74,7 @@ export async function createBatchComedyCommentApi(
 }
 
 /** 删除评论 */
-export async function deleteComedyCommentApi(data: { ids: number }) {
+export async function deleteComedyCommentApi(data: { ids: string }) {
   return requestClient.delete('/behavior/episode/comment/delete', { data });
 }
 

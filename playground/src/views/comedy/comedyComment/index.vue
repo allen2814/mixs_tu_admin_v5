@@ -126,7 +126,7 @@ function init() {
 }
 
 const deleteComment = async (item: ComedyCommentInfo) => {
-  const dele = await deleteComedyCommentApi({ ids: item?.comment_id });
+  const dele = await deleteComedyCommentApi({ ids: String(item?.comment_id) });
   if (dele) {
     message.success('删除成功');
   } else {
