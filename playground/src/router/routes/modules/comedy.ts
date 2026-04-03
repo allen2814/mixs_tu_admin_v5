@@ -28,6 +28,15 @@ const routes: RouteRecordRaw[] = [
           title: '漫剧列表',
         },
       },
+      {
+        name: 'ComedyBarrage',
+        path: 'barrage',
+        component: () => import('#/views/comedy/comedyBarrage/index.vue'),
+        meta: {
+          icon: 'lucide:message-square-text',
+          title: '弹幕管理',
+        },
+      },
     ],
   },
 ];
