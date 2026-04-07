@@ -83,6 +83,10 @@ export const filterSchema = [
           label: 'h5/feed',
           value: 'h5/feed',
         },
+        {
+          label: 'h5/dressUp',
+          value: 'h5/dressUp',
+        },
       ],
     },
     fieldName: 'storage_path',
