@@ -71,6 +71,22 @@ export const filterSchema = [
           label: 'h5/member/popup',
           value: 'h5/member/popup',
         },
+        {
+          label: 'h5/member',
+          value: 'h5/member',
+        },
+        {
+          label: 'h5/recharge',
+          value: 'h5/recharge',
+        },
+        {
+          label: 'h5/feed',
+          value: 'h5/feed',
+        },
+        {
+          label: 'h5/dressUp',
+          value: 'h5/dressUp',
+        },
       ],
     },
     fieldName: 'storage_path',
