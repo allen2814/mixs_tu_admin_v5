@@ -294,13 +294,6 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'selectRequired',
     },
     {
-      component: 'InputNumber',
-      componentProps: { class: 'w-full', min: 0, placeholder: '用户 ID' },
-      fieldName: 'user_id',
-      label: '用户 ID',
-      rules: 'required',
-    },
-    {
       component: 'RadioGroup',
       componentProps: {
         options: [
@@ -313,6 +306,12 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       fieldName: 'spread_status',
       label: '推广状态',
       rules: 'required',
+    },
+    {
+      component: 'InputNumber',
+      componentProps: { class: 'w-full', min: 0, placeholder: '用户 ID' },
+      fieldName: 'user_id',
+      label: '用户 ID',
     },
   ],
   showDefaultActions: false,
