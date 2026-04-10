@@ -69,3 +69,21 @@ export async function updateComedyAnimeApi(params: ComedyAnimeUpdateBody) {
 export async function deleteComedyAnimeApi(data: { ids: string }) {
   return requestClient.delete('/behavior/anime/delete', { data });
 }
+
+/**
+ * 漫剧推广网盘详情
+ */
+export function getAnimePromotionDetailApi(anime_id: number) {
+  return requestClient.get(`/behavior/anime/promotion/detail/${anime_id}`);
+}
+
+/**
+ * 更新漫剧推广网盘
+ */
+export function updateAnimePromotionApi(params: {
+  anime_id: number;
+  content: string;
+  items: Array<{ code: string; key: number; url: string }>;
+}) {
+  return requestClient.post('/behavior/anime/promotion/update', params);
+}
