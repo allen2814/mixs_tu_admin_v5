@@ -6,7 +6,6 @@ import { useVbenModal } from '@vben/common-ui';
 import { Card, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { getAlbumBaiduDetailApi, updateAlbumBaiduApi } from '#/api';
 import DiskInputFields from '#/views/common/tag/modules/diskInputFields.vue';
 
 // 网盘配置映射
@@ -18,8 +17,30 @@ const DISK_CONFIG = [
   // { codeKey: 'wukong_code', key: 5, name: '悟空网盘', urlKey: 'wukong_url' },
 ] as const;
 
-type DiskData = {
-  album_id?: number;
+type PromotionDiskDetail = {
+  content?: string;
+  items?: Array<{
+    code?: string;
+    key: number;
+    url?: string;
+    value?: string;
+  }>;
+  url?: unknown;
+};
+
+type PromotionDiskSubmitBody = {
+  content: string;
+  items: Array<{ code: string; key: number; url: string }>;
+};
+
+type ModalOpenData = {
+  entityId: number;
+  getDetail: (id: number) => Promise<PromotionDiskDetail>;
+  reload?: () => void;
+  update: (body: PromotionDiskSubmitBody, id: number) => Promise<unknown>;
+};
+
+type DiskFields = {
   baidu_code?: string;
   baidu_url?: string;
   content?: string;
@@ -27,16 +48,15 @@ type DiskData = {
   mobile_url?: string;
   quark_code?: string;
   quark_url?: string;
-  reload?: () => void;
   wukong_code?: string;
   wukong_url?: string;
   xunlei_code?: string;
   xunlei_url?: string;
 };
 
-const data = ref<DiskData>({});
+const ctx = ref<ModalOpenData | null>(null);
+const data = ref<DiskFields>({});
 
-// URL 合法性验证函数
 function isValidUrl(url: string): boolean {
   if (!url || !url.trim()) return false;
   try {
@@ -74,37 +94,34 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
   onCancel() {
-    data.value.reload?.();
+    ctx.value?.reload?.();
     modalApi.close();
   },
   onConfirm: async () => {
+    if (!ctx.value) return;
     const isValid = await validate();
     if (!isValid.valid) return;
 
     const formData = await getValues();
     const content = (formData.content as string) || data.value.content || '';
 
-    // 使用 map 和 filter 构建 items 数组
     const items = DISK_CONFIG.map((config) => {
       const url = (data.value[config.urlKey] as string)?.trim() || '';
       const code = (data.value[config.codeKey] as string)?.trim() || '';
       return { code, key: config.key, url };
-    }).filter((item) => item.url && item.code); // 只保留 url 和 code 都有的项
+    }).filter((item) => item.url && item.code);
 
-    // 验证：至少有一项
     if (items.length === 0) {
       message.error('请至少填写一个网盘的地址和提取码');
       return;
     }
 
-    // 验证：每项的 url 和 code 都必须填
     const invalidItems = items.filter((item) => !item.url || !item.code);
     if (invalidItems.length > 0) {
       message.error('所有填写的网盘地址和提取码都必须完整');
       return;
     }
 
-    // 验证：URL 地址合法性
     const invalidUrlItems = items.filter((item) => !isValidUrl(item.url));
     if (invalidUrlItems.length > 0) {
       const invalidNames = invalidUrlItems
@@ -118,63 +135,72 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    const submitData = {
+    const submitData: PromotionDiskSubmitBody = {
       content,
       items,
     };
 
     try {
-      await updateAlbumBaiduApi(submitData, data.value.album_id!);
+      await ctx.value.update(submitData, ctx.value.entityId);
       message.success('操作成功');
       modalApi.close();
     } catch (error) {
       console.error(error);
     } finally {
-      data.value.reload?.();
+      ctx.value.reload?.();
     }
   },
   onOpenChange: async (isOpen: boolean) => {
-    if (isOpen) {
-      const init = modalApi.getData<Record<string, any>>();
-      data.value = {
-        album_id: init.album_id,
-        reload: init.reload,
-      };
-      try {
-        const res = await getAlbumBaiduDetailApi(init.album_id);
+    if (!isOpen) {
+      ctx.value = null;
+      data.value = {};
+      return;
+    }
 
-        // 设置要求文案
-        if (res.content) {
-          setValues({ content: res.content });
-        }
+    const init = modalApi.getData<ModalOpenData>();
+    if (
+      !init?.entityId ||
+      typeof init.getDetail !== 'function' ||
+      typeof init.update !== 'function'
+    ) {
+      message.error('弹窗参数不完整');
+      return;
+    }
 
-        // 如果后端返回的是 items 数组格式，需要转换为各个网盘类型的字段
-        const items = res.items || res.url || [];
-        if (Array.isArray(items) && items.length > 0) {
-          // 使用 map 和 find 优化数据回显
-          DISK_CONFIG.forEach((config) => {
-            const item = items.find(
-              (it: {
-                code?: string;
-                key: number;
-                url?: string;
-                value?: string;
-              }) => it.key === config.key,
-            );
-            if (item) {
-              const url = item.url || item.value || '';
-              const code = item.code || '';
-              if (url) {
-                (data.value as any)[config.urlKey] = url;
-                (data.value as any)[config.codeKey] = code;
-              }
-            }
-          });
-        }
-      } catch (error) {
-        console.error(error);
-        message.error('获取详情失败');
+    ctx.value = init;
+    data.value = {};
+
+    try {
+      const res = await init.getDetail(init.entityId);
+
+      if (res.content) {
+        setValues({ content: res.content });
       }
+
+      const items = res.items || res.url || [];
+      if (Array.isArray(items) && items.length > 0) {
+        DISK_CONFIG.forEach((config) => {
+          const item = items.find(
+            (it: {
+              code?: string;
+              key: number;
+              url?: string;
+              value?: string;
+            }) => it.key === config.key,
+          );
+          if (item) {
+            const url = item.url || item.value || '';
+            const code = item.code || '';
+            if (url) {
+              (data.value as Record<string, string>)[config.urlKey] = url;
+              (data.value as Record<string, string>)[config.codeKey] = code;
+            }
+          }
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      message.error('获取详情失败');
     }
   },
 });

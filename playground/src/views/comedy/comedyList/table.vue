@@ -11,7 +11,13 @@ import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteComedyAnimeApi, getComedyAnimeListApi } from '#/api';
+import {
+  deleteComedyAnimeApi,
+  getAnimePromotionDetailApi,
+  getComedyAnimeListApi,
+  updateAnimePromotionApi,
+} from '#/api';
+import PromotionDiskModal from '#/views/common/promotion/promotionDiskModal.vue';
 
 import EpisodeDrawer from './component/episodeDrawer.vue';
 import ExtraModal from './component/modal.vue';
@@ -80,6 +86,25 @@ const openEpisodeDrawer = (id?: number) => {
   episodeDrawerApi.open();
 };
 
+const [PromotionDiskModalComp, promotionDiskModalApi] = useVbenModal({
+  connectedComponent: PromotionDiskModal,
+});
+const openPromotionDiskModal = (row: ComedyAnimeRow) => {
+  promotionDiskModalApi.setData({
+    entityId: row.id,
+    getDetail: getAnimePromotionDetailApi,
+    reload: query,
+    update: (
+      body: {
+        content: string;
+        items: Array<{ code: string; key: number; url: string }>;
+      },
+      id: number,
+    ) => updateAnimePromotionApi({ ...body, anime_id: id }),
+  });
+  promotionDiskModalApi.open();
+};
+
 const deleteAnime = async (item: ComedyAnimeRow) => {
   try {
     await deleteComedyAnimeApi({ ids: String(item.id) });
@@ -108,6 +133,13 @@ defineExpose({
         <Button class="anticon" type="text" @click="openModal(true, row)">
           编辑
         </Button>
+        <Button
+          class="anticon"
+          type="text"
+          @click="openPromotionDiskModal(row)"
+        >
+          推广网盘编辑
+        </Button>
         <Popconfirm
           cancel-text="否"
           ok-text="是"
@@ -120,6 +152,7 @@ defineExpose({
       </template>
     </Grid>
     <EpisodeDrawerComp />
+    <PromotionDiskModalComp />
     <Modal />
   </div>
 </template>

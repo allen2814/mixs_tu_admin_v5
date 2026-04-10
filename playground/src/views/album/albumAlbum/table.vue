@@ -12,10 +12,16 @@ import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteAlbumApi, ExportFileApi, getAlbumListApi } from '#/api';
+import {
+  deleteAlbumApi,
+  ExportFileApi,
+  getAlbumBaiduDetailApi,
+  getAlbumListApi,
+  updateAlbumBaiduApi,
+} from '#/api';
+import PromotionDiskModal from '#/views/common/promotion/promotionDiskModal.vue';
 import TagsMoreModal from '#/views/components/TagsMoreModal.vue';
 
-import BaiduExtraModal from './component/baiduModal.vue';
 import BuyoutExtraModal from './component/buyoutModal.vue';
 import CopyrightExtraModal from './component/copyrightModal.vue';
 import CvExtraDrawer from './component/cvDrawer.vue';
@@ -201,12 +207,14 @@ const openPayModal = (row?: AlbumInfo | null) => {
 };
 
 const [BaiduModal, baiduModalApi] = useVbenModal({
-  connectedComponent: BaiduExtraModal,
+  connectedComponent: PromotionDiskModal,
 });
 const openBaiduModal = (row: AlbumInfo) => {
   baiduModalApi.setData({
-    album_id: row.album_id,
+    entityId: row.album_id,
+    getDetail: getAlbumBaiduDetailApi,
     reload: query,
+    update: updateAlbumBaiduApi,
   });
   baiduModalApi.open();
 };
