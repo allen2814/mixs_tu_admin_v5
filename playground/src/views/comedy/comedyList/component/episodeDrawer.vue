@@ -22,10 +22,10 @@ import {
 import { episodeColumns } from '../episodeTableData';
 import EpisodeModal from './episodeModal.vue';
 
-/** 与音频管理预览一致：1 音频 / 2 视频 */
+/** 与音频管理预览一致：1 音频 / 2 视频（按 URL 路径后缀判断，支持多级路径如 /a/b/c.mp4） */
 function episodeFileSoundType(url: string): number {
-  const path = (url.split('?')[0] ?? '').toLowerCase();
-  if (/^(?:https?:\/\/)?[^/?#]+\.(?:mp4|webm|mov|m4v|mkv)$/i.test(path)) {
+  const path = (url.split(/[?#]/)[0] ?? '').toLowerCase();
+  if (/\.(?:mp4|webm|mov|m4v|mkv)$/i.test(path)) {
     return 2;
   }
   return 1;
