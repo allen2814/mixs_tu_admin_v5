@@ -2,6 +2,8 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
 
+import { EllipsisText } from '@vben/common-ui';
+
 import { Tag } from 'ant-design-vue';
 
 export const columns: VxeGridProps['columns'] = [
@@ -21,7 +23,17 @@ export const columns: VxeGridProps['columns'] = [
     width: 120,
   },
   { field: 'name', title: '名称' },
-  { field: 'description', minWidth: 120, title: '描述' },
+  {
+    field: 'description',
+    minWidth: 120,
+    slots: {
+      default: ({ row }) => {
+        const text = row.description || '-';
+        return h(EllipsisText, { key: `description-${row.id}`, line: 3 }, text);
+      },
+    },
+    title: '描述',
+  },
   {
     field: 'resolution_width',
     slots: {

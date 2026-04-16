@@ -180,6 +180,23 @@ export const columns = (init: () => void) =>
       width: '10%',
     },
     {
+      cellRender: {
+        authCode: ['social:story:adapt'],
+        checkedChildren: '开启',
+        checkedValue: 1,
+        fieldValue: 'value',
+        id: 'user_story_id',
+        name: 'CellStatusSwitch',
+        path: '/novel/novel/adapt',
+        reload: init,
+        unCheckedChildren: '关闭',
+        unCheckedValue: 2,
+      },
+      field: 'is_adapt',
+      title: '漫剧改编',
+      width: '10%',
+    },
+    {
       field: 'action',
       fixed: 'right',
       slots: { default: 'action' },
