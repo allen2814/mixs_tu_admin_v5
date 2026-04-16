@@ -1,8 +1,26 @@
+import { getAppWallpaperCategoryListApi } from '#/api';
+
 export const filterSchema = [
   {
     component: 'Input',
     fieldName: 'name',
     label: '名称',
+  },
+  {
+    component: 'ApiSelect',
+    componentProps: {
+      afterFetch: (list: any[]) => {
+        const items = Array.isArray(list) ? list : ((list as any)?.items ?? []);
+        return items.map((item: any) => ({
+          label: item.name,
+          value: item.id,
+        }));
+      },
+      allowClear: true,
+      api: getAppWallpaperCategoryListApi,
+    },
+    fieldName: 'category_id',
+    label: '分类',
   },
   {
     component: 'Select',
