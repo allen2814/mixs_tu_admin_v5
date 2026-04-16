@@ -31,12 +31,13 @@ const gridOptions: VxeGridProps<AppWallpaperCategoryInfo> = {
   height: 'auto',
   proxyConfig: {
     ajax: {
-      query: async ({ page }) => {
+      query: async ({ page }, formData) => {
         const res = await getAppWallpaperCategoryListApi({
           orderBy: 'id',
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
+          ...formData,
         });
         const items = Array.isArray(res) ? res : ((res as any)?.items ?? []);
         const total = (res as any)?.pageInfo?.total ?? items.length;
