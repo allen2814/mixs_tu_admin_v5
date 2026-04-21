@@ -133,13 +133,7 @@ const recoverComment = async (item: AlbumCommentInfo) => {
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
-          <Button
-            class="mr-2"
-            @click="exportData"
-            v-access:code="['album:comment:export']"
-          >
-            导出
-          </Button>
+          <Button class="mr-2" @click="exportData"> 导出 </Button>
           <Button
             type="primary"
             @click="openModal()"
