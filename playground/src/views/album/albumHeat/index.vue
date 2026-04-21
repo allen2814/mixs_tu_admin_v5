@@ -3,7 +3,15 @@ import { ref } from 'vue';
 
 import { Card } from 'ant-design-vue';
 
-import Table from './table.vue';
+import {
+  getAlbumHeatChartApi,
+  getAlbumHeatListApi,
+  updateAlbumHeatApi,
+} from '#/api';
+import HeatDetailTable from '#/views/common/heatDetail/HeatDetailTable.vue';
+
+import { filterSchema } from './formData';
+import { columns } from './tableData';
 
 const activeKey = ref<string>('1');
 
@@ -21,6 +29,8 @@ const tabList = [
     tab: '免费剧',
   },
 ];
+
+const fetchList = (params: Record<string, any>) => getAlbumHeatListApi(params);
 </script>
 
 <template>
@@ -31,7 +41,19 @@ const tabList = [
       @tab-change="handleTabChange"
     >
       <KeepAlive>
-        <component :is="Table" :key="activeKey" :is-commercial="activeKey" />
+        <HeatDetailTable
+          :key="activeKey"
+          chart-id-key="album_id"
+          :chart-api="getAlbumHeatChartApi"
+          :columns="columns"
+          :edit-auth-codes="['rank:album:update']"
+          :fetch-list="fetchList"
+          :filter-schema="filterSchema"
+          :is-commercial="activeKey"
+          row-id-key="album_id"
+          title-key="album_name"
+          :update-heat="updateAlbumHeatApi"
+        />
       </KeepAlive>
     </Card>
   </div>

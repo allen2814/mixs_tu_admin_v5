@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AlbumHeatInfo } from '../typings';
+import type { HeatDetailModalData, HeatDetailRow } from './typings';
 
 import { computed, ref } from 'vue';
 
@@ -8,11 +8,10 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { updateAlbumHeatApi } from '#/api';
 
-import ChartItem from './chartItem.vue';
+import HeatDetailChartItem from './HeatDetailChartItem.vue';
 
-const data = ref<any>({});
+const data = ref<Partial<HeatDetailModalData> & { row?: HeatDetailRow }>({});
 
 const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
   commonConfig: {
@@ -44,7 +43,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'InputNumber',
       dependencies: {
-        show: (e: Partial<AlbumHeatInfo>) => {
+        show: (e: Partial<HeatDetailRow>) => {
           return e.type === 1;
         },
         triggerFields: ['type'],
@@ -57,7 +56,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     {
       component: 'InputNumber',
       dependencies: {
-        show: (e: Partial<AlbumHeatInfo>) => {
+        show: (e: Partial<HeatDetailRow>) => {
           return e.type === 2;
         },
         triggerFields: ['type'],
@@ -73,7 +72,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         formatter: (e: number) => `${e}w`,
       },
       dependencies: {
-        show: (e: Partial<AlbumHeatInfo>) => {
+        show: (e: Partial<HeatDetailRow>) => {
           return e.type === 1;
         },
         triggerFields: ['type'],
@@ -88,7 +87,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         maxLength: 8,
       },
       dependencies: {
-        show: (e: Partial<AlbumHeatInfo>) => {
+        show: (e: Partial<HeatDetailRow>) => {
           return e.type === 1;
         },
         triggerFields: ['type'],
@@ -104,7 +103,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         formatter: (e: number) => Number(e)?.toFixed?.(4),
       },
       dependencies: {
-        show: (e: Partial<AlbumHeatInfo>) => {
+        show: (e: Partial<HeatDetailRow>) => {
           return e.type === 1;
         },
         triggerFields: ['type'],
@@ -120,7 +119,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         precision: 2,
       },
       dependencies: {
-        show: (e: Partial<AlbumHeatInfo>) => {
+        show: (e: Partial<HeatDetailRow>) => {
           return e.type === 2;
         },
         triggerFields: ['type'],
@@ -136,7 +135,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         precision: 2,
       },
       dependencies: {
-        show: (e: Partial<AlbumHeatInfo>) => {
+        show: (e: Partial<HeatDetailRow>) => {
           return e.type === 2;
         },
         triggerFields: ['type'],
@@ -159,9 +158,11 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = (await getValues()) as AlbumHeatInfo;
+      const formData = (await getValues()) as HeatDetailRow;
+      const rk = (data.value.rowIdKey ?? 'album_id') as keyof HeatDetailRow;
+      const id = Number(data.value.row?.[rk]);
       try {
-        await updateAlbumHeatApi(formData, data.value.row?.album_id);
+        await data.value.updateHeat?.(formData, id);
         message.success('操作成功');
         modalApi.close();
       } catch (error) {
@@ -173,25 +174,59 @@ const [Modal, modalApi] = useVbenModal({
   },
   onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
-      const init = modalApi.getData<Record<string, any>>();
+      const init =
+        modalApi.getData<HeatDetailModalData>() as HeatDetailModalData;
       data.value = init;
+      const cf = init.chartRowField ?? init.chartIdKey ?? 'anime_id';
+      let merged: HeatDetailRow = { ...init.row };
+      if (init.loadRowDetail) {
+        const entityId = Number(init.row?.[cf as keyof HeatDetailRow]);
+        if (entityId > 0) {
+          try {
+            const detail = await init.loadRowDetail(entityId);
+            merged = { ...merged, ...detail };
+          } catch (error) {
+            console.error(error);
+          }
+        }
+      }
+      const st = merged.series_type ?? merged.anime?.series_type;
       setValues({
-        ...init.row,
-        max_value: init.row.series_type === 2 ? 2.5 : 2,
-        min_value: init.row.series_type === 2 ? 1.5 : 1,
+        ...merged,
+        heat_value: merged.heat_value ?? merged.heat,
+        max_value: st === 2 ? 2.5 : 2,
+        min_value: st === 2 ? 1.5 : 1,
       });
     }
   },
 });
 
 const titleMap = computed(() => {
-  const { row } = data.value;
-  return row?.album_name;
+  const row = data.value.row;
+  if (!row) return '';
+  const tk = data.value.titleKey ?? 'album_name';
+  const primary = row[tk as keyof HeatDetailRow];
+  if (primary !== null && primary !== '') return String(primary);
+  const name = row.name ?? row.anime?.name;
+  if (name !== null && name !== '') return String(name);
+  return '';
+});
+
+const chartEntityId = computed(() => {
+  const row = data.value.row;
+  if (!row) return 0;
+  const field = data.value.chartRowField ?? data.value.chartIdKey ?? 'album_id';
+  return Number(row[field as keyof HeatDetailRow]);
 });
 </script>
 <template>
   <Modal destroy-on-close :title="titleMap" class="w-[40%]">
     <BaseForm class="mt-2" />
-    <ChartItem :album-id="data.row?.album_id" />
+    <HeatDetailChartItem
+      v-if="chartEntityId > 0 && data.chartApi && data.chartIdKey"
+      :chart-api="data.chartApi"
+      :chart-id-key="data.chartIdKey"
+      :entity-id="chartEntityId"
+    />
   </Modal>
 </template>
