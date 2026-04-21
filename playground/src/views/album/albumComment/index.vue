@@ -4,7 +4,7 @@ import type { AlbumCommentInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { Page, useVbenModal } from '@vben/common-ui';
@@ -14,6 +14,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteAlbumCommentApi,
+  ExportFileApi,
   getAlbumCommentListApi,
   recoverAlbumCommentApi,
 } from '#/api';
@@ -24,6 +25,8 @@ import { filterSchema } from './formData';
 import { columns } from './tableData';
 
 const { hasAccessByCodes } = useAccess();
+
+const exportFormRef = ref<Record<string, any>>({});
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -47,6 +50,7 @@ const gridOptions: VxeGridProps<AlbumCommentInfo> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        exportFormRef.value = formValues ?? {};
         return await getAlbumCommentListApi({
           orderBy: 'comment_id',
           orderType: 'desc',
@@ -91,6 +95,14 @@ function init() {
   query();
 }
 
+const exportData = async () => {
+  await ExportFileApi(
+    { ...exportFormRef.value, show_user: true },
+    '广播剧评论.xlsx',
+    '/album/comment/export',
+  );
+};
+
 const deleteComment = async (item: AlbumCommentInfo) => {
   const dele = await deleteAlbumCommentApi({ ids: item?.comment_id });
   if (dele) {
@@ -121,6 +133,13 @@ const recoverComment = async (item: AlbumCommentInfo) => {
     <Page auto-content-height>
       <Grid>
         <template #toolbar-tools>
+          <Button
+            class="mr-2"
+            @click="exportData"
+            v-access:code="['album:comment:export']"
+          >
+            导出
+          </Button>
           <Button
             type="primary"
             @click="openModal()"
