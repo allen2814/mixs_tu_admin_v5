@@ -1,6 +1,6 @@
 import type { BaseListApiParams } from '../typings';
 
-import type { AlbumHeatInfo } from '#/views/album/albumHeat/typings';
+import type { HeatDetailRow } from '#/views/common/heatDetail/typings';
 
 import { requestClient } from '../request';
 
@@ -8,7 +8,7 @@ import { requestClient } from '../request';
  * 获取剧集热度值列表
  */
 export async function getAlbumHeatListApi(params: BaseListApiParams) {
-  return requestClient.get<AlbumHeatInfo[]>('/rank/album/index', {
+  return requestClient.get<HeatDetailRow[]>('/rank/album/index', {
     params,
   });
 }
@@ -16,7 +16,7 @@ export async function getAlbumHeatListApi(params: BaseListApiParams) {
 /**
  * 编辑剧集热度值
  */
-export async function updateAlbumHeatApi(params: AlbumHeatInfo, id: number) {
+export async function updateAlbumHeatApi(params: HeatDetailRow, id: number) {
   return requestClient.put(`/rank/album/update/${id}`, params);
 }
 

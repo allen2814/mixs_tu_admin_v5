@@ -46,6 +46,15 @@ const routes: RouteRecordRaw[] = [
           title: '评论管理',
         },
       },
+      {
+        name: 'ComedyHeat',
+        path: 'heat',
+        component: () => import('#/views/comedy/comedyHeat/index.vue'),
+        meta: {
+          icon: 'lucide:flame',
+          title: '热度值',
+        },
+      },
     ],
   },
 ];

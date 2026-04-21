@@ -483,10 +483,11 @@ setupVbenVxeTable({
       },
     });
 
-    /** 漫剧列表「剧集详情」同布局，文案为漫剧 ID */
+    /** 漫剧列表「剧集详情」同布局，文案为漫剧 ID；热度等嵌套 `anime` 时取内层展示 */
     vxeUI.renderer.add('CellComedyAnimeInfo', {
       renderTableDefault(_, params) {
-        const { row } = params;
+        const raw = params.row;
+        const row = raw?.anime ?? raw;
         const { height, width } = row?.pixel || {};
         const displayName = row?.name ?? row?.info?.name ?? '';
         const displaySeries = row?.series_name ?? row?.info?.series_name ?? '';
@@ -552,7 +553,7 @@ setupVbenVxeTable({
                   },
                   type: 'link',
                 },
-                `漫剧ID：${row?.id ?? ''}`,
+                `漫剧ID：${row?.id ?? raw?.anime_id ?? ''}`,
               ),
               createdAt &&
                 h(

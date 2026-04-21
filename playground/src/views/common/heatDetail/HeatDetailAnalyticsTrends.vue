@@ -5,10 +5,10 @@ import { onMounted, ref } from 'vue';
 
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
-import { getAlbumHeatChartApi } from '#/api';
-
-const { albumId, num, title } = defineProps<{
-  albumId: number;
+const { chartApi, chartIdKey, entityId, num, title } = defineProps<{
+  chartApi: (params: any) => Promise<any>;
+  chartIdKey: string;
+  entityId: number;
   num: string;
   title: string;
 }>();
@@ -16,8 +16,8 @@ const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
 onMounted(async () => {
-  const res = await getAlbumHeatChartApi({
-    album_id: albumId,
+  const res = await chartApi({
+    [chartIdKey]: entityId,
     num,
   });
 

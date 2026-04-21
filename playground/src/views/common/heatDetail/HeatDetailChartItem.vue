@@ -3,10 +3,12 @@ import type { TabOption } from '@vben/types';
 
 import { AnalysisChartsTabs } from '@vben/common-ui';
 
-import AnalyticsTrends from './analytics-trends.vue';
+import HeatDetailAnalyticsTrends from './HeatDetailAnalyticsTrends.vue';
 
-const { albumId } = defineProps<{
-  albumId: number;
+const { chartApi, chartIdKey, entityId } = defineProps<{
+  chartApi: (params: any) => Promise<any>;
+  chartIdKey: string;
+  entityId: number;
 }>();
 
 const chartTabs: TabOption[] = [
@@ -29,8 +31,10 @@ const chartTabs: TabOption[] = [
   <div class="p-2">
     <AnalysisChartsTabs :tabs="chartTabs">
       <template v-for="tab in chartTabs" :key="tab.value" #[tab.value]>
-        <AnalyticsTrends
-          :album-id="albumId"
+        <HeatDetailAnalyticsTrends
+          :chart-api="chartApi"
+          :chart-id-key="chartIdKey"
+          :entity-id="entityId"
           :num="tab.value"
           :title="tab.label"
         />
