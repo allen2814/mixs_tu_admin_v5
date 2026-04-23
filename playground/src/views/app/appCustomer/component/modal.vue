@@ -104,7 +104,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'Input',
-      fieldName: 'account',
+      fieldName: 'username',
       label: '客服账号',
       rules: 'required',
     },
