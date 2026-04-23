@@ -17,14 +17,9 @@ const fileImageList = computed(() => {
   return row?.avatar ? [{ url: row?.avatar }] : [];
 });
 
-const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
-  commonConfig: {
-    componentProps: {
-      class: 'w-4/5',
-    },
-  },
-  layout: 'horizontal',
-  schema: [
+const formSchema = computed(() => {
+  const isUpdate = !!data.value?.isUpdate;
+  return [
     {
       component: 'Select',
       componentProps: {
@@ -110,9 +105,14 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
     },
     {
       component: 'Input',
+      componentProps: {
+        placeholder: isUpdate ? '不填写则使用原密码' : '请填写',
+        type: 'password',
+        ...(isUpdate ? { allowClear: true } : {}),
+      },
       fieldName: 'password',
       label: '客服密码',
-      rules: 'required',
+      ...(isUpdate ? {} : { rules: 'required' as const }),
     },
     {
       component: 'RadioGroup',
@@ -142,7 +142,17 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       fieldName: 'remark',
       label: '备注',
     },
-  ],
+  ];
+});
+
+const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-4/5',
+    },
+  },
+  layout: 'horizontal',
+  schema: formSchema as any,
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
@@ -156,7 +166,17 @@ const [Modal, modalApi] = useVbenModal({
   onConfirm: async () => {
     const isValid = await validate();
     if (isValid.valid) {
-      const formData = (await getValues()) as AppCustomerFormData;
+      const values = (await getValues()) as AppCustomerFormData & {
+        password?: string;
+      };
+      let formData: AppCustomerFormData & { password?: string } = { ...values };
+      if (
+        data.value.isUpdate &&
+        (!formData.password || !String(formData.password).trim())
+      ) {
+        const { password: _p, ...rest } = formData;
+        formData = rest as AppCustomerFormData;
+      }
       try {
         await (data.value.isUpdate
           ? updateAppCustomerApi(formData, data.value.row?.id)
@@ -175,14 +195,17 @@ const [Modal, modalApi] = useVbenModal({
       const init = modalApi.getData<Record<string, any>>();
       data.value = init;
       if (init.isUpdate) {
+        const { password: _pwd, ...rowRest } = init.row ?? {};
         setValues({
-          ...init.row,
-          kefu_type: init.row?.kefu_type ?? 1,
+          ...rowRest,
+          password: '',
+          type: init.row?.type ?? 1,
         });
       } else {
         setValues({
-          kefu_type: init.defaultKefuType ?? 1,
+          password: '',
           status: 1,
+          type: init.defaultKefuType ?? 1,
         });
       }
     }
