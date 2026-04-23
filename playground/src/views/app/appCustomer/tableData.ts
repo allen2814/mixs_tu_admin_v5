@@ -23,13 +23,17 @@ export const columns: VxeGridProps['columns'] = [
     title: '客服名称',
   },
   {
+    field: 'type',
+    formatter: ({ row }) => {
+      const t = row.type ?? 1;
+      return t === 1 ? '平台客服' : '销售';
+    },
+    title: '类型',
+  },
+  {
     cellRender: { name: 'CellImage' },
     field: 'avatar',
     title: '客服头像',
-  },
-  {
-    field: 'url',
-    title: '客服链接',
   },
   {
     field: 'status',
