@@ -3,7 +3,7 @@ import type { AppCustomerFormData } from '../typings';
 
 import { computed, markRaw, ref } from 'vue';
 
-import { useVbenModal, z } from '@vben/common-ui';
+import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
@@ -52,6 +52,19 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       rules: 'required',
     },
     {
+      component: 'Select',
+      componentProps: {
+        options: [
+          { label: '平台客服', value: 1 },
+          { label: '销售', value: 2 },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'kefu_type',
+      label: '类型',
+      rules: 'required',
+    },
+    {
       component: 'Input',
       fieldName: 'name',
       label: '客服名称',
@@ -71,15 +84,35 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
       label: '客服头像',
     },
     {
+      component: 'RadioGroup',
+      componentProps: {
+        options: [
+          {
+            label: '平台客服',
+            value: 1,
+          },
+          {
+            label: '销售',
+            value: 2,
+          },
+        ],
+      },
+      defaultValue: 1,
+      fieldName: 'type',
+      label: '客服类型',
+      rules: 'required',
+    },
+    {
       component: 'Input',
-      fieldName: 'url',
-      label: '客服链接',
-      rules: z
-        .string()
-        .nonempty('请输入客服链接')
-        .refine((value) => /^(?:http|https):\/\/[^ "]+$/.test(value), {
-          message: '请输入正确的链接地址',
-        }),
+      fieldName: 'account',
+      label: '客服账号',
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      fieldName: 'password',
+      label: '客服密码',
+      rules: 'required',
     },
     {
       component: 'RadioGroup',
@@ -144,6 +177,12 @@ const [Modal, modalApi] = useVbenModal({
       if (init.isUpdate) {
         setValues({
           ...init.row,
+          kefu_type: init.row?.kefu_type ?? 1,
+        });
+      } else {
+        setValues({
+          kefu_type: init.defaultKefuType ?? 1,
+          status: 1,
         });
       }
     }
