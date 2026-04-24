@@ -30,7 +30,7 @@ const columnsComputed = computed(() => {
     {
       editRender: {
         attrs: ({ row }: any) => ({
-          disabled: row.contact_type === 1,
+          disabled: row.contact_type === 1 || row.contact_type === 2,
           placeholder: '请输入微信号',
         }),
         immediate: true,
@@ -42,7 +42,7 @@ const columnsComputed = computed(() => {
     {
       editRender: {
         attrs: ({ row }: any) => ({
-          disabled: row.contact_type === 0,
+          disabled: row.contact_type === 0 || row.contact_type === 2,
           placeholder: '请输入微信链接',
         }),
         immediate: true,
@@ -50,6 +50,18 @@ const columnsComputed = computed(() => {
       },
       field: 'wechat_link',
       title: '微信链接',
+    },
+    {
+      editRender: {
+        attrs: ({ row }: any) => ({
+          disabled: row.contact_type !== 2,
+          placeholder: '请输入用户ID',
+        }),
+        immediate: true,
+        name: 'input',
+      },
+      field: 'user_id',
+      title: '站内客服',
     },
     {
       field: 'action',
@@ -71,6 +83,16 @@ const gridOptions: VxeGridProps<TrainingCourseTeacherInfo> = {
   },
   editRules: {
     contact_type: [{ message: '请选择联系方式类型', required: true }],
+    user_id: [
+      {
+        message: '请输入用户ID',
+        validator: ({ cellValue, row }: any) => {
+          if (row.contact_type === 2 && !String(cellValue ?? '').trim()) {
+            return new Error('请输入用户ID');
+          }
+        },
+      },
+    ],
     wechat_link: [
       {
         message: '请输入微信链接',
@@ -114,9 +136,23 @@ const gridOptions: VxeGridProps<TrainingCourseTeacherInfo> = {
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
 
+function shouldRemoveDraftTeacherRow(item: TrainingCourseTeacherInfo) {
+  if (item.contact_type === 0) {
+    return !String(item.wechat_number ?? '').trim();
+  }
+  if (item.contact_type === 1) {
+    return !String(item.wechat_link ?? '').trim();
+  }
+  if (item.contact_type === 2) {
+    return !String(item.user_id ?? '').trim();
+  }
+  return true;
+}
+
 const addEvent = async () => {
   const record = {
     contact_type: 0,
+    user_id: '',
     wechat_link: '',
     wechat_number: '',
   };
@@ -133,7 +169,7 @@ function hasEditStatus(row: TrainingCourseTeacherInfo) {
 async function editRowEvent(row: TrainingCourseTeacherInfo) {
   const recordset = gridApi.grid?.getRecordset();
   recordset?.insertRecords?.forEach((item) => {
-    if (!item.contact_type || (!item.wechat_number && !item.wechat_link)) {
+    if (shouldRemoveDraftTeacherRow(item)) {
       gridApi.grid?.remove(item);
     }
   });
@@ -153,6 +189,7 @@ async function saveRowEvent(row: TrainingCourseTeacherInfo) {
     const formData = {
       contact_type: row.contact_type,
       course_id: data.value?.row?.id,
+      user_id: row.contact_type === 2 ? String(row.user_id ?? '').trim() : '',
       wechat_link: row.wechat_link || '',
       wechat_number: row.wechat_number || '',
     };
@@ -173,11 +210,15 @@ async function saveRowEvent(row: TrainingCourseTeacherInfo) {
 const cancelRowEvent = (row: TrainingCourseTeacherInfo) => {
   const recordset = gridApi.grid?.getRecordset();
   recordset?.insertRecords?.forEach((item) => {
-    if (!item.contact_type || (!item.wechat_number && !item.wechat_link)) {
+    if (shouldRemoveDraftTeacherRow(item)) {
       gridApi.grid?.remove(item);
     }
   });
-  if (row.contact_type && (row.wechat_number || row.wechat_link)) {
+  const hasSavedData =
+    (row.contact_type === 0 && String(row.wechat_number ?? '').trim()) ||
+    (row.contact_type === 1 && String(row.wechat_link ?? '').trim()) ||
+    (row.contact_type === 2 && String(row.user_id ?? '').trim());
+  if (hasSavedData) {
     gridApi.grid?.clearEdit();
   }
 };
@@ -234,18 +275,22 @@ const deleteTeacher = async (row: TrainingCourseTeacherInfo) => {
           :options="[
             { label: '微信号', value: 0 },
             { label: '微信链接', value: 1 },
+            { label: '站内客服', value: 2 },
           ]"
           @change="
             () => {
-              // 选择微信号时清空链接
               if (row.contact_type === 0) {
                 row.wechat_link = '';
+                row.user_id = '';
               }
-              // 选择链接时清空微信号
               if (row.contact_type === 1) {
                 row.wechat_number = '';
+                row.user_id = '';
               }
-              // 重新设置编辑行以触发 attrs 函数重新计算
+              if (row.contact_type === 2) {
+                row.wechat_link = '';
+                row.wechat_number = '';
+              }
               gridApi.grid?.setEditRow(row);
               gridApi.grid?.validate(row);
             }
@@ -253,7 +298,13 @@ const deleteTeacher = async (row: TrainingCourseTeacherInfo) => {
         />
       </template>
       <template #contact_type_label="{ row }">
-        <span>{{ row.contact_type === 0 ? '微信号' : '微信链接' }}</span>
+        <span>{{
+          row.contact_type === 0
+            ? '微信号'
+            : row.contact_type === 1
+              ? '微信链接'
+              : '站内客服'
+        }}</span>
       </template>
       <template #action="{ row }">
         <template v-if="hasEditStatus(row)">
