@@ -55,9 +55,10 @@ interface TrainingCourseBatchInfo {
   title: string;
 }
 interface TrainingCourseTeacherInfo {
-  contact_type: number; // 0=微信号, 1=微信链接
+  contact_type: number; // 0=微信号, 1=微信链接, 2=站内客服
   course_id: number;
   id?: number;
+  user_id?: number | string; // 站内客服 user_id
   wechat_link: string; // 微信链接
   wechat_number: string; // 微信号
 }
