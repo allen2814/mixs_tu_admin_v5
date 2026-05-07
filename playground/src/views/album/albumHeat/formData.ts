@@ -66,4 +66,21 @@ export const filterSchema = [
     fieldName: 'series_type',
     label: '系列类型',
   },
+  {
+    component: 'Select',
+    componentProps: {
+      options: [
+        {
+          label: '广播剧',
+          value: 1,
+        },
+        {
+          label: '有声剧',
+          value: 2,
+        },
+      ],
+    },
+    fieldName: 'type',
+    label: '类型',
+  },
 ];
