@@ -86,10 +86,10 @@ const formSchema = computed(() => {
             label: '平台客服',
             value: 1,
           },
-          {
-            label: '销售',
-            value: 2,
-          },
+          // {
+          //   label: '销售',
+          //   value: 2,
+          // },
         ],
       },
       defaultValue: 1,
