@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = (isUpdate?: boolean, row?: AppCustomerInfo) => {
   modalApi.setData({
-    defaultKefuType: toKefuTypeNum(),
+    defaultKefuType: Number(platformType),
     isUpdate,
     reload: gridApi.query,
     row,
