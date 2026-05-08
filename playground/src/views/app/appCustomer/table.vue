@@ -17,8 +17,6 @@ const { platformType } = defineProps<{
   platformType: string;
 }>();
 
-const toKefuTypeNum = () => (platformType === '1' ? 1 : 2) as 1 | 2;
-
 const gridOptions: VxeGridProps<AppCustomerInfo> = {
   columns,
   height: 'auto',
@@ -30,7 +28,7 @@ const gridOptions: VxeGridProps<AppCustomerInfo> = {
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
-          type: toKefuTypeNum(),
+          type: Number(platformType),
         });
       },
     },

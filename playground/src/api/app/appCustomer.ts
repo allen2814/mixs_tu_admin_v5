@@ -10,7 +10,7 @@ import { requestClient } from '../request';
 /** 与列表接口 /app/kefu/index 的查询参数一致 */
 export interface AppCustomerListParams extends BaseListApiParams {
   /** 1 平台客服，2 销售 */
-  type?: 1 | 2;
+  type?: number;
 }
 
 /**
