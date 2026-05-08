@@ -108,6 +108,7 @@ const openAudioPreviewModal = (row: AlbumSound) => {
   audioPreviewModalApi
     .setData({
       info: {
+        lrc_url: row.info?.lrc_url,
         url: row.info?.url,
         url_flac: row.info?.url_flac,
         url_mp3_higher: row.info?.url_mp3_higher,
