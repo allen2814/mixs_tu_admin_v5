@@ -76,7 +76,7 @@ export const filterSchema = [
         },
         {
           label: '有声剧',
-          value: 2,
+          value: 3,
         },
       ],
     },
