@@ -16,10 +16,10 @@ const tabList = [
     key: '1',
     tab: '平台客服',
   },
-  {
-    key: '2',
-    tab: '销售',
-  },
+  // {
+  //   key: '2',
+  //   tab: '销售',
+  // },
 ];
 </script>
 
