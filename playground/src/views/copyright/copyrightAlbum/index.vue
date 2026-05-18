@@ -58,21 +58,23 @@ function handleTabChange(e: string) {
           {{ tab }}
         </Tooltip>
       </template>
-      <component
-        :is="TableItem"
-        :key="activeKey"
-        :active-key="activeKey"
-        :column="columns"
-        :type="1"
-        get-url="/copyright/album/index"
-        update-url="/copyright/album/update"
-        create-url="/copyright/album/save"
-        :auth="[
-          ['copyright:album:update'],
-          ['copyright:album:save'],
-          ['copyright:album:update:user'],
-        ]"
-      />
+      <KeepAlive>
+        <component
+          :is="TableItem"
+          :key="activeKey"
+          :active-key="activeKey"
+          :column="columns"
+          :type="1"
+          get-url="/copyright/album/index"
+          update-url="/copyright/album/update"
+          create-url="/copyright/album/save"
+          :auth="[
+            ['copyright:album:update'],
+            ['copyright:album:save'],
+            ['copyright:album:update:user'],
+          ]"
+        />
+      </KeepAlive>
     </Card>
     <Modal />
   </div>

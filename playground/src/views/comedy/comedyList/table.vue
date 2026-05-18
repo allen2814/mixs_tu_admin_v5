@@ -17,6 +17,7 @@ import {
   getComedyAnimeListApi,
   updateAnimePromotionApi,
 } from '#/api';
+import { useActivatedReload } from '#/utils';
 import PromotionDiskModal from '#/views/common/promotion/promotionDiskModal.vue';
 
 import EpisodeDrawer from './component/episodeDrawer.vue';
@@ -27,10 +28,6 @@ import { columns } from './tableData';
 const { platformType } = defineProps<{
   platformType: string;
 }>();
-
-function init() {
-  query();
-}
 
 const gridColumns = computed(() => columns(init));
 
@@ -59,7 +56,10 @@ const gridOptions: VxeGridProps<ComedyAnimeRow> = {
   },
 };
 
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
+
+// 组件激活时（keep-alive 切换回来时）重新请求数据
+useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -68,7 +68,7 @@ const openModal = (isUpdate?: boolean, row?: ComedyAnimeRow) => {
   modalApi.setData({
     isUpdate,
     platformType,
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   modalApi.open();
@@ -81,7 +81,7 @@ const openEpisodeDrawer = (id?: number) => {
   episodeDrawerApi.setData({
     anime_id: id,
     platformType,
-    reload: query,
+    reload: gridApi.query,
   });
   episodeDrawerApi.open();
 };
@@ -93,7 +93,7 @@ const openPromotionDiskModal = (row: ComedyAnimeRow) => {
   promotionDiskModalApi.setData({
     entityId: row.id,
     getDetail: getAnimePromotionDetailApi,
-    reload: query,
+    reload: gridApi.query,
     update: (
       body: {
         content: string;
@@ -109,14 +109,14 @@ const deleteAnime = async (item: ComedyAnimeRow) => {
   try {
     await deleteComedyAnimeApi({ ids: String(item.id) });
     message.success('删除成功');
-    init();
+    gridApi.query();
   } catch {
     message.warning('删除失败');
   }
 };
 
 defineExpose({
-  reload: query,
+  reload: gridApi.query,
 });
 </script>
 

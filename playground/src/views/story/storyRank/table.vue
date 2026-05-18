@@ -9,6 +9,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryRankApi, getStoryRankListApi } from '#/api';
+import { useActivatedReload } from '#/utils';
 import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraModal from './component/modal.vue';
@@ -42,7 +43,10 @@ const gridOptions: VxeGridProps<UnifiedSearchHotInfo> = {
     },
   },
 };
-const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
+
+// 组件激活时（keep-alive 切换回来时）重新请求数据
+useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -52,7 +56,7 @@ const openModal = (isUpdate?: boolean, row?: UnifiedSearchHotInfo) => {
   modalApi.setData({
     isUpdate,
     item,
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   modalApi.open();
@@ -68,11 +72,11 @@ const deleteStoryRank = async (row: UnifiedSearchHotInfo) => {
       content: '删除失败',
     });
   }
-  query();
+  gridApi.query();
 };
 
 defineExpose({
-  reload: query,
+  reload: gridApi.query,
 });
 </script>
 
@@ -84,7 +88,7 @@ defineExpose({
         :id="row[item?.rowKey]"
         :path="item?.editUrl"
         field="sort_order"
-        :query="query"
+        :query="gridApi.query"
         :row="row"
       />
     </template>

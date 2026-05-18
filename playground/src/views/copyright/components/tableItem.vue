@@ -13,6 +13,7 @@ import { Button, message, Popconfirm, Textarea } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getCopyrightListApi } from '#/api';
+import { useActivatedReload } from '#/utils';
 import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import { filterSchema } from '../formData';
@@ -73,10 +74,13 @@ const gridOptions: VxeGridProps<CopyrightInfo> = {
     },
   },
 };
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
+
+// 组件激活时（keep-alive 切换回来时）重新请求数据
+useActivatedReload(gridApi);
 
 function init() {
-  query();
+  gridApi.query();
 }
 
 const [Modal, modalApi] = useVbenModal({
@@ -97,7 +101,7 @@ const [CreatorModal, creatorModalApi] = useVbenModal({
 
 const openCreatorModal = (row: CopyrightInfo) => {
   creatorModalApi.setData({
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   creatorModalApi.open();
@@ -106,7 +110,7 @@ const openCreatorModal = (row: CopyrightInfo) => {
 const openPreviewModal = (row: CopyrightInfo) => {
   previewModalApi.setData({
     frameSrc: row.copyright_file,
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   previewModalApi.open();
@@ -116,7 +120,7 @@ const openModal = (isUpdate: boolean, row: CopyrightInfo) => {
   modalApi.setData({
     createUrl,
     isUpdate,
-    reload: query,
+    reload: gridApi.query,
     row,
     type,
     updateUrl,
@@ -128,7 +132,7 @@ const openCopyModal = (row: CopyrightInfo) => {
   modalApi.setData({
     createUrl,
     isUpdate: false,
-    reload: query,
+    reload: gridApi.query,
     row,
     type,
     updateUrl,
@@ -137,7 +141,7 @@ const openCopyModal = (row: CopyrightInfo) => {
 };
 const openNameModal = (row: CopyrightInfo) => {
   nameModalApi.setData({
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   nameModalApi.open();
@@ -153,7 +157,7 @@ const deleteCopyright = async (row: CopyrightInfo) => {
     });
   } finally {
     description.value = '';
-    query();
+    gridApi.query();
   }
 };
 </script>

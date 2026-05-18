@@ -9,6 +9,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAppCustomerApi, getAppCustomerListApi } from '#/api';
+import { useActivatedReload } from '#/utils';
 
 import ExtraModal from './component/modal.vue';
 import { columns } from './tableData';
@@ -36,7 +37,10 @@ const gridOptions: VxeGridProps<AppCustomerInfo> = {
     },
   },
 };
-const [Grid, { query }] = useVbenVxeGrid({ gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
+
+// 组件激活时（keep-alive 切换回来时）重新请求数据
+useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -46,7 +50,7 @@ const openModal = (isUpdate?: boolean, row?: AppCustomerInfo) => {
   modalApi.setData({
     defaultKefuType: toKefuTypeNum(),
     isUpdate,
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   modalApi.open();
@@ -61,7 +65,7 @@ const deleteCustomer = async (item: AppCustomerInfo) => {
       content: '删除失败',
     });
   }
-  query();
+  gridApi.query();
 };
 </script>
 

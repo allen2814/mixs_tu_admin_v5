@@ -54,7 +54,9 @@ const openModal = (isUpdate?: boolean) => {
           创建
         </Button>
       </template>
-      <component :is="Table" :key="activeKey" ref="tableRef" :item="find" />
+      <KeepAlive>
+        <component :is="Table" :key="activeKey" ref="tableRef" :item="find" />
+      </KeepAlive>
     </Card>
     <Modal />
   </div>
