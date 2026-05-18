@@ -17,7 +17,7 @@ import {
   getComedyAnimeListApi,
   updateAnimePromotionApi,
 } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 import PromotionDiskModal from '#/views/common/promotion/promotionDiskModal.vue';
 
 import EpisodeDrawer from './component/episodeDrawer.vue';
@@ -25,7 +25,7 @@ import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
-const { platformType } = defineProps<{
+const props = defineProps<{
   platformType: string;
 }>();
 
@@ -48,7 +48,7 @@ const gridOptions: VxeGridProps<ComedyAnimeRow> = {
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
-          source: platformType,
+          source: props.platformType,
           ...formValues,
         });
       },
@@ -58,7 +58,7 @@ const gridOptions: VxeGridProps<ComedyAnimeRow> = {
 
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-// 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.platformType);
 useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
@@ -67,7 +67,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: ComedyAnimeRow) => {
   modalApi.setData({
     isUpdate,
-    platformType,
+    platformType: props.platformType,
     reload: gridApi.query,
     row,
   });
@@ -80,7 +80,7 @@ const [EpisodeDrawerComp, episodeDrawerApi] = useVbenDrawer({
 const openEpisodeDrawer = (id?: number) => {
   episodeDrawerApi.setData({
     anime_id: id,
-    platformType,
+    platformType: props.platformType,
     reload: gridApi.query,
   });
   episodeDrawerApi.open();

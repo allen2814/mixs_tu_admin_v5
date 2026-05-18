@@ -45,19 +45,14 @@ function handleTabChange(e: string) {
       :active-tab-key="activeKey"
       @tab-change="handleTabChange"
     >
-      <KeepAlive>
-        <component
-          :is="TableItem"
-          :key="activeKey"
-          :active-key="activeKey"
-          :column="[]"
-          :type="2"
-          get-url="/copyright/story/index"
-          update-url="/copyright/story/update"
-          :auth="['copyright:story:update']"
-        />
-      </KeepAlive>
+      <TableItem
+        :active-key="activeKey"
+        :column="[]"
+        :type="2"
+        get-url="/copyright/story/index"
+        update-url="/copyright/story/update"
+        :auth="['copyright:story:update']"
+      />
     </Card>
-    <Modal />
   </div>
 </template>

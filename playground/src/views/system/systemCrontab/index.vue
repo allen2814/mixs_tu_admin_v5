@@ -30,9 +30,7 @@ function handleTabChange(e: string) {
       :active-tab-key="activeKey"
       @tab-change="handleTabChange"
     >
-      <KeepAlive>
-        <component :is="TableItem" :key="activeKey" :active-key="activeKey" />
-      </KeepAlive>
+      <TableItem :active-key="activeKey" />
     </Card>
   </div>
 </template>

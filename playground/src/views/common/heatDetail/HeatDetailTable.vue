@@ -9,26 +9,11 @@ import { Page, useVbenModal } from '@vben/common-ui';
 import { Button, Popover } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 
 import HeatDetailModal from './HeatDetailModal.vue';
 
-const {
-  chartApi,
-  chartIdKey,
-  chartRowField,
-  columns,
-  editAuthCodes,
-  fetchList,
-  filterSchema,
-  heatValueSuffix,
-  isCommercial,
-  loadRowDetail,
-  orderByField,
-  rowIdKey,
-  titleKey,
-  updateHeat,
-} = defineProps<{
+const props = defineProps<{
   chartApi: HeatDetailModalData['chartApi'];
   chartIdKey: string;
   /** 行字段名，用于取折线图所需 id（如漫剧为 anime_id） */
@@ -50,25 +35,25 @@ const {
   updateHeat: HeatDetailModalData['updateHeat'];
 }>();
 
-const sortField = () => orderByField ?? 'heat_value';
-const heatSuffix = () => heatValueSuffix ?? 'wan';
+const sortField = () => props.orderByField ?? 'heat_value';
+const heatSuffix = () => props.heatValueSuffix ?? 'wan';
 
 const formOptions: VbenFormProps = {
   collapsed: false,
-  schema: filterSchema,
+  schema: props.filterSchema,
   showCollapseButton: true,
   submitOnEnter: true,
 };
 
 const gridOptions: VxeGridProps<HeatDetailRow> = {
-  columns,
+  columns: props.columns,
   height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await fetchList({
-          ...(isCommercial !== undefined && isCommercial !== ''
-            ? { is_commercial: isCommercial }
+        return await props.fetchList({
+          ...(props.isCommercial !== undefined && props.isCommercial !== ''
+            ? { is_commercial: props.isCommercial }
             : {}),
           orderBy: sortField(),
           orderType: 'descend',
@@ -89,19 +74,20 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = (row: HeatDetailRow) => {
   modalApi.setData({
-    chartApi,
-    chartIdKey,
-    chartRowField,
-    loadRowDetail,
+    chartApi: props.chartApi,
+    chartIdKey: props.chartIdKey,
+    chartRowField: props.chartRowField,
+    loadRowDetail: props.loadRowDetail,
     reload: gridApi.query,
     row,
-    rowIdKey,
-    titleKey,
-    updateHeat,
+    rowIdKey: props.rowIdKey,
+    titleKey: props.titleKey,
+    updateHeat: props.updateHeat,
   } satisfies HeatDetailModalData);
   modalApi.open();
 };
 
+useTabPropReload(gridApi, () => props.isCommercial);
 useActivatedReload(gridApi);
 </script>
 
@@ -130,7 +116,7 @@ useActivatedReload(gridApi);
             class="anticon"
             type="link"
             @click="openModal(row)"
-            v-access:code="editAuthCodes"
+            v-access:code="props.editAuthCodes"
           >
             编辑热度值
           </Button>

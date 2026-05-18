@@ -11,13 +11,13 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteComedyCategoryApi, getComedyCategoryListApi } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
-const { categoryId } = defineProps<{
+const props = defineProps<{
   categoryId: number;
 }>();
 
@@ -34,7 +34,7 @@ const gridOptions: VxeGridProps<ComedyCategoryInfo> = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getComedyCategoryListApi({
-          category_id: categoryId,
+          category_id: props.categoryId,
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
@@ -46,7 +46,7 @@ const gridOptions: VxeGridProps<ComedyCategoryInfo> = {
 
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-// 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.categoryId);
 useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
@@ -55,7 +55,7 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = (isUpdate?: boolean, row?: ComedyCategoryInfo) => {
   modalApi.setData({
-    defaultCategoryId: isUpdate ? undefined : categoryId,
+    defaultCategoryId: isUpdate ? undefined : props.categoryId,
     isUpdate,
     reload: gridApi.query,
     row,

@@ -30,7 +30,7 @@ const tabList = [
       :tab-list="tabList"
       @tab-change="handleTabChange"
     >
-      <component :is="Table" :key="activeKey" :platform-type="activeKey" />
+      <Table :platform-type="activeKey" />
     </Card>
   </div>
 </template>

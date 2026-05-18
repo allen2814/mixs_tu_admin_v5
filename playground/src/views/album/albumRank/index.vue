@@ -24,10 +24,7 @@ const find = computed(() => {
       :active-tab-key="activeKey"
       @tab-change="handleTabChange"
     >
-      <KeepAlive>
-        <component :is="Table" :key="activeKey" ref="tableRef" :item="find" />
-      </KeepAlive>
+      <Table ref="tableRef" :item="find" />
     </Card>
-    <Modal />
   </div>
 </template>

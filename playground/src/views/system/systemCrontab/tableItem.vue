@@ -15,14 +15,14 @@ import {
   getSystemCrontabListApi,
   runSystemCrontabApi,
 } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 
 import ExtraDrawer from './component/drawer.vue';
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
 import { columns, customColumns } from './tableData';
 
-const { activeKey } = defineProps<{
+const props = defineProps<{
   activeKey: string;
 }>();
 
@@ -38,12 +38,12 @@ const columnsComputed = (activeKey: string) => {
 };
 
 const gridOptions: VxeGridProps<SystemCrontabInfo> = {
-  columns: columnsComputed(activeKey) as any,
+  columns: columnsComputed(props.activeKey) as any,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getSystemCrontabListApi({
-          crontab_type: activeKey,
+          crontab_type: props.activeKey,
           orderBy: 'id',
           orderType: 'desc',
           page: page.currentPage,
@@ -62,7 +62,7 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = (isUpdate?: boolean, row?: SystemCrontabInfo) => {
   modalApi.setData({
-    crontab_type: activeKey,
+    crontab_type: props.activeKey,
     isUpdate,
     reload: gridApi.query,
     row,
@@ -71,6 +71,15 @@ const openModal = (isUpdate?: boolean, row?: SystemCrontabInfo) => {
 };
 
 // 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.activeKey, {
+  onTabChange: () => {
+    gridApi.setState({
+      gridOptions: {
+        columns: columnsComputed(props.activeKey) as any,
+      },
+    });
+  },
+});
 useActivatedReload(gridApi);
 
 const [Drawer, drawerApi] = useVbenDrawer({

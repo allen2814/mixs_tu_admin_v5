@@ -19,7 +19,7 @@ import {
   getAlbumListApi,
   updateAlbumBaiduApi,
 } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 import PromotionDiskModal from '#/views/common/promotion/promotionDiskModal.vue';
 import TagsMoreModal from '#/views/components/TagsMoreModal.vue';
 
@@ -37,7 +37,7 @@ import TeamExtraModal from './component/teamModal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
-const { platformType } = defineProps<{
+const props = defineProps<{
   platformType: string;
 }>();
 
@@ -46,7 +46,7 @@ const formRef = ref<Record<string, any>>({});
 
 const gridColumns = computed(() => {
   const col = columns(init)?.filter((it) => {
-    if (platformType === '1' && it.field === 'preview') {
+    if (props.platformType === '1' && it.field === 'preview') {
       return false;
     }
     return true;
@@ -72,7 +72,7 @@ const gridOptions: VxeGridProps<AlbumInfo> = {
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
-          platformType,
+          platformType: props.platformType,
           ...formValues,
         });
       },
@@ -82,7 +82,18 @@ const gridOptions: VxeGridProps<AlbumInfo> = {
 
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-// 组件激活时（keep-alive 切换回来时）重新请求数据
+// 切换平台 Tab 时保留搜索条件，用当前表单值重新查询
+useTabPropReload(gridApi, () => props.platformType, {
+  onTabChange: () => {
+    gridApi.setState({
+      gridOptions: {
+        columns: gridColumns.value,
+      },
+    });
+  },
+});
+
+// 路由 keep-alive 激活时重新请求数据
 useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
@@ -103,7 +114,7 @@ const [SoundDrawer, soundDrawerApi] = useVbenDrawer({
 const openSoundDrawer = (id?: number) => {
   soundDrawerApi.setData({
     album_id: id,
-    platformType,
+    platformType: props.platformType,
     reload: gridApi.query,
   });
   soundDrawerApi.open();
@@ -261,7 +272,7 @@ async function init() {
 
 const exportData = async () => {
   await ExportFileApi(
-    { ...formRef.value, platformType },
+    { ...formRef.value, platformType: props.platformType },
     '广播剧列表.xlsx',
     '/album/album/export',
   );
@@ -419,7 +430,7 @@ defineExpose({
             买断设置
           </Button>
           <Button
-            v-if="platformType === '2'"
+            v-if="props.platformType === '2'"
             key="list-album-review"
             class="anticon"
             type="text"

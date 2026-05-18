@@ -12,14 +12,14 @@ import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionCheckListApi } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 
 import ExtraDrawer from './components/drawer.vue';
 import ExtraModal from './components/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
-const { type } = defineProps<{
+const props = defineProps<{
   type: string;
 }>();
 
@@ -112,7 +112,7 @@ const gridOptions: VxeGridProps<DistributionCheckInfo> = {
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
-          type,
+          type: props.type,
         };
         const res = await getDistributionCheckListApi(params);
         return res;
@@ -147,7 +147,7 @@ const openDrawer = (row?: DistributionCheckInfo) => {
   drawerApi.open();
 };
 
-// 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.type);
 useActivatedReload(gridApi);
 </script>
 
