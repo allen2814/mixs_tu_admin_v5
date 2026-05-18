@@ -26,9 +26,7 @@ function onTabChange(value: string) {
 <template>
   <div class="p-2">
     <Card :tab-list="tabList" :active-tab-key="key" @tab-change="onTabChange">
-      <KeepAlive>
-        <component :is="TableItem" :key="key" :active-key="key" />
-      </KeepAlive>
+      <TableItem :active-key="key" />
     </Card>
   </div>
 </template>

@@ -11,13 +11,13 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deletePermissionMenuApi, getPermissionMenuListApi } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 
 import ExtraDrawer from './component/drawer.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
-const { belong } = defineProps<{ belong: number | string }>();
+const props = defineProps<{ belong: number | string }>();
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -32,7 +32,7 @@ const gridOptions: VxeGridProps<PermissionMenuInfo> = {
     ajax: {
       query: async ({ page }) => {
         const res = await getPermissionMenuListApi({
-          belong,
+          belong: props.belong,
           page: page.currentPage,
           pageSize: page.pageSize,
         });
@@ -59,7 +59,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 const openDrawer = (isUpdate?: boolean, row?: PermissionMenuInfo) => {
   drawerApi.setData({
-    belong,
+    belong: props.belong,
     isUpdate,
     reload: gridApi.query,
     row,
@@ -68,6 +68,7 @@ const openDrawer = (isUpdate?: boolean, row?: PermissionMenuInfo) => {
 };
 
 // 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.belong);
 useActivatedReload(gridApi);
 
 const deleteMenu = async (item: PermissionMenuInfo) => {

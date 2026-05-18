@@ -13,7 +13,7 @@ import { Button, message, Popconfirm, Textarea } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getCopyrightListApi } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import { filterSchema } from '../formData';
@@ -21,16 +21,7 @@ import CreatorExtraModal from './creatorModal.vue';
 import ExtraModal from './modal.vue';
 import NameExtraModal from './nameModal.vue';
 
-const {
-  activeKey,
-  auth,
-  column,
-  createUrl,
-  getUrl,
-  platformType,
-  type,
-  updateUrl,
-} = defineProps<CopyrightProps>();
+const props = defineProps<CopyrightProps>();
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -43,12 +34,12 @@ const description = ref('');
 
 const columnComputed = computed(() => {
   // 后续加故事时使用
-  return column(init)?.filter((item: any) => {
+  return props.column(init)?.filter((item: any) => {
     if (item.field === 'status') {
-      return activeKey !== '1';
+      return props.activeKey !== '1';
     }
     if (item.field === 'creator_info') {
-      return platformType === '2';
+      return props.platformType === '2';
     }
     return item;
   });
@@ -63,11 +54,11 @@ const gridOptions: VxeGridProps<CopyrightInfo> = {
           {
             page: page.currentPage,
             pageSize: page.pageSize,
-            platform_type: platformType,
-            show_type: activeKey,
+            platform_type: props.platformType,
+            show_type: props.activeKey,
             ...formValues,
           },
-          getUrl,
+          props.getUrl,
         );
         return res;
       },
@@ -76,7 +67,15 @@ const gridOptions: VxeGridProps<CopyrightInfo> = {
 };
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-// 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => [props.platformType, props.activeKey], {
+  onTabChange: () => {
+    gridApi.setState({
+      gridOptions: {
+        columns: columnComputed.value,
+      },
+    });
+  },
+});
 useActivatedReload(gridApi);
 
 function init() {
@@ -118,24 +117,24 @@ const openPreviewModal = (row: CopyrightInfo) => {
 
 const openModal = (isUpdate: boolean, row: CopyrightInfo) => {
   modalApi.setData({
-    createUrl,
+    createUrl: props.createUrl,
     isUpdate,
     reload: gridApi.query,
     row,
-    type,
-    updateUrl,
+    type: props.type,
+    updateUrl: props.updateUrl,
   });
   modalApi.open();
 };
 
 const openCopyModal = (row: CopyrightInfo) => {
   modalApi.setData({
-    createUrl,
+    createUrl: props.createUrl,
     isUpdate: false,
     reload: gridApi.query,
     row,
-    type,
-    updateUrl,
+    type: props.type,
+    updateUrl: props.updateUrl,
   });
   modalApi.open();
 };
@@ -171,7 +170,7 @@ const deleteCopyright = async (row: CopyrightInfo) => {
           type="primary"
           @click="openModal(false, {} as CopyrightInfo)"
           size="large"
-          v-access:code="auth?.[1]"
+          v-access:code="props.auth?.[1]"
         >
           创建广播剧
         </Button>
@@ -182,7 +181,7 @@ const deleteCopyright = async (row: CopyrightInfo) => {
           class="anticon"
           type="link"
           @click="openModal(true, row)"
-          v-access:code="auth?.[0]"
+          v-access:code="props.auth?.[0]"
           style="color: #2ac2d2"
         >
           编辑版权
@@ -195,7 +194,7 @@ const deleteCopyright = async (row: CopyrightInfo) => {
             !row.copyright_file || !row.copyright_file.includes('http')
           "
           @click="openPreviewModal(row)"
-          v-access:code="auth?.[0]"
+          v-access:code="props.auth?.[0]"
         >
           查看附件
         </Button>
@@ -204,7 +203,7 @@ const deleteCopyright = async (row: CopyrightInfo) => {
           class="anticon"
           type="link"
           @click="openNameModal(row)"
-          v-access:code="auth?.[0]"
+          v-access:code="props.auth?.[0]"
           style="color: #7546c9"
         >
           修改剧集名
@@ -214,7 +213,7 @@ const deleteCopyright = async (row: CopyrightInfo) => {
           class="anticon"
           type="link"
           @click="openCopyModal(row)"
-          v-access:code="auth?.[0]"
+          v-access:code="props.auth?.[0]"
           style="color: #ff7f00"
         >
           复制版权
@@ -224,7 +223,7 @@ const deleteCopyright = async (row: CopyrightInfo) => {
           class="anticon"
           type="link"
           @click="openCreatorModal(row)"
-          v-access:code="auth?.[2]"
+          v-access:code="props.auth?.[2]"
           style="color: #8b814c"
         >
           关联创作者

@@ -9,12 +9,12 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAppCustomerApi, getAppCustomerListApi } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 
 import ExtraModal from './component/modal.vue';
 import { columns } from './tableData';
 
-const { platformType } = defineProps<{
+const props = defineProps<{
   platformType: string;
 }>();
 
@@ -29,7 +29,7 @@ const gridOptions: VxeGridProps<AppCustomerInfo> = {
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
-          type: Number(platformType),
+          type: Number(props.platformType),
         });
       },
     },
@@ -37,7 +37,7 @@ const gridOptions: VxeGridProps<AppCustomerInfo> = {
 };
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
 
-// 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.platformType);
 useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = (isUpdate?: boolean, row?: AppCustomerInfo) => {
   modalApi.setData({
-    defaultKefuType: Number(platformType),
+    defaultKefuType: Number(props.platformType),
     isUpdate,
     reload: gridApi.query,
     row,

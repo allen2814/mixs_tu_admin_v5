@@ -16,13 +16,13 @@ import {
   downloadDistributionWithdrawApi,
   getDistributionWithdrawListApi,
 } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 
 import ExtraModal from './components/modal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
-const { type } = defineProps<{
+const props = defineProps<{
   type: string;
 }>();
 
@@ -115,7 +115,7 @@ const gridOptions: VxeGridProps<DistributionWithdrawInfo> = {
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
-          type,
+          type: props.type,
         };
         const res = await getDistributionWithdrawListApi(params);
         return res;
@@ -139,6 +139,7 @@ const openModal = (row?: DistributionWithdrawInfo) => {
 };
 
 // 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.type);
 useActivatedReload(gridApi);
 
 const downloadReceipt = useDebounceFn(async (row: DistributionWithdrawInfo) => {
@@ -159,7 +160,7 @@ const canShowDownloadReceipt = (
     return false;
   }
   // 内部学员不显示
-  if (type === '3') {
+  if (props.type === '3') {
     return false;
   }
   // 如果没有审核时间，不显示
@@ -197,7 +198,7 @@ const statusText = (status: number) => {
       description="往期学员打款仅需计算个税，无须真实打款操作！！！"
       type="error"
       show-icon
-      v-if="type === '3'"
+      v-if="props.type === '3'"
     />
     <Grid>
       <template #accountInfo="{ row }">

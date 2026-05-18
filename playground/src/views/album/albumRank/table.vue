@@ -9,25 +9,25 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumRankApi, getAlbumRankListApi } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraModal from './component/modal.vue';
 
-const { item } = defineProps<{ item: any }>();
+const props = defineProps<{ item: any }>();
 
 const gridOptions: VxeGridProps<UnifiedSearchHotInfo> = {
-  columns: item?.columns,
+  columns: props.item?.columns,
   height: 'auto',
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
-        const path = item?.listUrl;
+        const path = props.item?.listUrl;
         const res = await getAlbumRankListApi(
           {
             page: page.currentPage,
             pageSize: page.pageSize,
-            ...item?.params,
+            ...props.item?.params,
           },
           path,
         );
@@ -46,7 +46,15 @@ const gridOptions: VxeGridProps<UnifiedSearchHotInfo> = {
 };
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
 
-// 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.item?.key, {
+  onTabChange: () => {
+    gridApi.setState({
+      gridOptions: {
+        columns: props.item?.columns,
+      },
+    });
+  },
+});
 useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
@@ -56,7 +64,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: UnifiedSearchHotInfo) => {
   modalApi.setData({
     isUpdate,
-    item,
+    item: props.item,
     reload: gridApi.query,
     row,
   });
@@ -64,8 +72,8 @@ const openModal = (isUpdate?: boolean, row?: UnifiedSearchHotInfo) => {
 };
 
 const deleteAlbumRank = async (row: UnifiedSearchHotInfo) => {
-  const filed = item?.rowKey as keyof UnifiedSearchHotInfo;
-  const dele = await deleteAlbumRankApi(row[filed], item?.deleteUrl);
+  const filed = props.item?.rowKey as keyof UnifiedSearchHotInfo;
+  const dele = await deleteAlbumRankApi(row[filed], props.item?.deleteUrl);
   if (dele) {
     message.success('删除成功');
   } else {
@@ -93,8 +101,8 @@ const deleteAlbumRank = async (row: UnifiedSearchHotInfo) => {
         <template #edit_num="{ row }">
           <EditableSort
             :access-code="['album:rank:update']"
-            :id="row[item?.rowKey]"
-            :path="item?.editUrl"
+            :id="row[props.item?.rowKey]"
+            :path="props.item?.editUrl"
             field="sort_order"
             :query="gridApi.query"
             :row="row"

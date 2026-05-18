@@ -13,7 +13,7 @@ import { Badge, Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, ExportStoryApi, getStoryListApi } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 import EditableSort from '#/views/components/editableSort.vue';
 import TagsMoreModal from '#/views/components/TagsMoreModal.vue';
 
@@ -27,7 +27,7 @@ import ReviewExtraModal from './component/reviewModal.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
-const { platformType } = defineProps<{
+const props = defineProps<{
   platformType: string;
 }>();
 
@@ -36,7 +36,7 @@ const router = useRouter();
 const gridColumns = computed(() => {
   const col = columns(init)?.filter((it) => {
     if (
-      platformType === '1' &&
+      props.platformType === '1' &&
       ['is_contract', 'preview', 'serial_status'].includes(it.field || '')
     ) {
       return false;
@@ -64,7 +64,7 @@ const gridOptions: VxeGridProps<StoryInfo> = {
           orderType: sort.order || ['asc', 'desc'],
           page: page.currentPage,
           pageSize: page.pageSize,
-          platformType,
+          platformType: props.platformType,
           ...formValues,
         });
       },
@@ -82,7 +82,15 @@ const gridOptions: VxeGridProps<StoryInfo> = {
 
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-// 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.platformType, {
+  onTabChange: () => {
+    gridApi.setState({
+      gridOptions: {
+        columns: gridColumns.value,
+      },
+    });
+  },
+});
 useActivatedReload(gridApi);
 
 async function init() {
@@ -154,7 +162,7 @@ const handleMenu = (row: any) => {
   router.push({
     path: '/story/menu',
     query: {
-      platformType,
+      platformType: props.platformType,
       user_story_id: row.user_story_id,
     },
   });
@@ -245,7 +253,7 @@ async function exportData() {
               type="primary"
               @click="openNotice(false, null)"
               v-access:code="['social:story:update']"
-              v-if="platformType === '2'"
+              v-if="props.platformType === '2'"
             >
               多用户发送消息
             </Button>
@@ -297,7 +305,9 @@ async function exportData() {
         </template>
         <template #action="{ row }">
           <div>
-            <Badge v-if="row.chapter_reviewed === 1 && platformType === '2'">
+            <Badge
+              v-if="row.chapter_reviewed === 1 && props.platformType === '2'"
+            >
               <template #count>
                 <span
                   style="
@@ -347,7 +357,7 @@ async function exportData() {
           </div>
           <div>
             <Button
-              v-if="platformType === '2'"
+              v-if="props.platformType === '2'"
               key="list-story-review"
               class="anticon"
               type="text"
@@ -358,7 +368,7 @@ async function exportData() {
               {{ row.review === 3 ? '审核' : '已审核' }}
             </Button>
             <Button
-              v-if="platformType === '2'"
+              v-if="props.platformType === '2'"
               key="list-story-notice"
               class="anticon"
               type="text"
@@ -409,7 +419,7 @@ async function exportData() {
             </Button>
           </div>
           <div
-            v-if="platformType === '2'"
+            v-if="props.platformType === '2'"
             v-access:code="['social:story:contract']"
           >
             <Badge v-if="row.contract_status === 1">

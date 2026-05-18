@@ -10,12 +10,12 @@ import { Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getRechargeListApi } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
-const { activeKey } = defineProps<{
+const props = defineProps<{
   activeKey: string;
 }>();
 
@@ -34,7 +34,7 @@ const gridOptions: VxeGridProps<UserRechargeInfo> = {
     ajax: {
       query: async ({ page, sort }, formValues) => {
         const params = {
-          is_svip: activeKey,
+          is_svip: props.activeKey,
           orderBy: sort.field ?? 'id',
           orderType: sort.order ?? 'desc',
           page: page.currentPage,
@@ -59,6 +59,7 @@ const gridOptions: VxeGridProps<UserRechargeInfo> = {
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 // 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.activeKey);
 useActivatedReload(gridApi);
 
 const sumTotal = computed(() => {

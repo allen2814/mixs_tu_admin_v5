@@ -34,9 +34,7 @@ const tabList = [
       :active-tab-key="activeKey"
       @tab-change="handleTabChange"
     >
-      <KeepAlive>
-        <component :is="Table" :key="activeKey" :type="activeKey" />
-      </KeepAlive>
+      <Table :type="activeKey" />
     </Card>
   </div>
 </template>

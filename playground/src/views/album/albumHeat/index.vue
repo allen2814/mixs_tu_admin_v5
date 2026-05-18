@@ -40,21 +40,18 @@ const fetchList = (params: Record<string, any>) => getAlbumHeatListApi(params);
       :active-tab-key="activeKey"
       @tab-change="handleTabChange"
     >
-      <KeepAlive>
-        <HeatDetailTable
-          :key="activeKey"
-          chart-id-key="album_id"
-          :chart-api="getAlbumHeatChartApi"
-          :columns="columns"
-          :edit-auth-codes="['rank:album:update']"
-          :fetch-list="fetchList"
-          :filter-schema="filterSchema"
-          :is-commercial="activeKey"
-          row-id-key="album_id"
-          title-key="album_name"
-          :update-heat="updateAlbumHeatApi"
-        />
-      </KeepAlive>
+      <HeatDetailTable
+        chart-id-key="album_id"
+        :chart-api="getAlbumHeatChartApi"
+        :columns="columns"
+        :edit-auth-codes="['rank:album:update']"
+        :fetch-list="fetchList"
+        :filter-schema="filterSchema"
+        :is-commercial="activeKey"
+        row-id-key="album_id"
+        title-key="album_name"
+        :update-heat="updateAlbumHeatApi"
+      />
     </Card>
   </div>
 </template>

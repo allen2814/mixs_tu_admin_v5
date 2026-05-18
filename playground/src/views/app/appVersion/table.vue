@@ -12,30 +12,30 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAppVersionApi, getAppVersionListApi } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 
 import ExtraModal from './component/modal.vue';
 import { getFilterSchema } from './formData';
 import { getColumns } from './tableData';
 
-const { appType } = defineProps<{
+const props = defineProps<{
   appType: number; // 1: Android, 2: IOS
 }>();
 
 const formOptions: VbenFormProps = {
   collapsed: false,
-  schema: getFilterSchema(appType),
+  schema: getFilterSchema(props.appType),
   showCollapseButton: true,
   submitOnEnter: true,
 };
 
 const gridOptions: VxeGridProps<AppVersionInfo> = {
-  columns: getColumns(appType),
+  columns: getColumns(props.appType),
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getAppVersionListApi({
-          app_type: appType,
+          app_type: props.appType,
           orderBy: 'build_number',
           orderType: 'desc',
           page: page.currentPage,
@@ -54,7 +54,7 @@ const [Modal, modalApi] = useVbenModal({
 
 const openModal = (isUpdate?: boolean, row?: AppVersionInfo) => {
   modalApi.setData({
-    appType,
+    appType: props.appType,
     isUpdate,
     reload: gridApi.query,
     row,
@@ -83,7 +83,18 @@ const downloadFile = async (row: AppVersionInfo) => {
   });
 };
 
-// 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.appType, {
+  onTabChange: () => {
+    gridApi.setState({
+      formOptions: {
+        schema: getFilterSchema(props.appType),
+      },
+      gridOptions: {
+        columns: getColumns(props.appType),
+      },
+    });
+  },
+});
 useActivatedReload(gridApi);
 </script>
 
@@ -100,7 +111,7 @@ useActivatedReload(gridApi);
     </template>
     <template #action="{ row }">
       <Button
-        v-if="appType === 1"
+        v-if="props.appType === 1"
         key="list-app-version-download"
         class="anticon"
         type="link"

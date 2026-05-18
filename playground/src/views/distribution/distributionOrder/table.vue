@@ -10,13 +10,13 @@ import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionOrderListApi } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 
 import ExtraDrawer from './components/drawer.vue';
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
-const { type } = defineProps<{
+const props = defineProps<{
   type: string;
 }>();
 
@@ -38,7 +38,7 @@ const gridOptions: VxeGridProps<DistributionOrderInfo> = {
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
-          type,
+          type: props.type,
         };
         const res = await getDistributionOrderListApi(params);
         return res;
@@ -61,7 +61,7 @@ const openModal = (row?: DistributionOrderInfo) => {
   drawerApi.open();
 };
 
-// 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.type);
 useActivatedReload(gridApi);
 </script>
 

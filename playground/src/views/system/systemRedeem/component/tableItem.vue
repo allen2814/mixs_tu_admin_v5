@@ -11,13 +11,13 @@ import { Button, Card } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSystemRedeemListApi } from '#/api';
-import { useActivatedReload } from '#/utils';
+import { useActivatedReload, useTabPropReload } from '#/utils';
 
 import { filterSchema } from '../formData';
 import { columns } from '../tableData';
 import ExtraModal from './modal.vue';
 
-const { activeKey } = defineProps<{
+const props = defineProps<{
   activeKey: string;
 }>();
 
@@ -34,7 +34,7 @@ const gridOptions: VxeGridProps<SystemRedeemInfo> = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getSystemRedeemListApi({
-          card_type: activeKey,
+          card_type: props.activeKey,
           orderBy: 'id',
           orderType: 'desc',
           page: page.currentPage,
@@ -61,6 +61,7 @@ const openModal = (isUpdate?: boolean, row?: SystemRedeemInfo) => {
 };
 
 // 组件激活时（keep-alive 切换回来时）重新请求数据
+useTabPropReload(gridApi, () => props.activeKey);
 useActivatedReload(gridApi);
 </script>
 
