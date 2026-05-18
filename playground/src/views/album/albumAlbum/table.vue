@@ -19,6 +19,7 @@ import {
   getAlbumListApi,
   updateAlbumBaiduApi,
 } from '#/api';
+import { useActivatedReload } from '#/utils';
 import PromotionDiskModal from '#/views/common/promotion/promotionDiskModal.vue';
 import TagsMoreModal from '#/views/components/TagsMoreModal.vue';
 
@@ -79,7 +80,10 @@ const gridOptions: VxeGridProps<AlbumInfo> = {
   },
 };
 
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
+
+// 组件激活时（keep-alive 切换回来时）重新请求数据
+useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -87,7 +91,7 @@ const [Modal, modalApi] = useVbenModal({
 const openModal = (isUpdate?: boolean, row?: AlbumInfo) => {
   modalApi.setData({
     isUpdate,
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   modalApi.open();
@@ -100,7 +104,7 @@ const openSoundDrawer = (id?: number) => {
   soundDrawerApi.setData({
     album_id: id,
     platformType,
-    reload: query,
+    reload: gridApi.query,
   });
   soundDrawerApi.open();
 };
@@ -111,7 +115,7 @@ const [RoleDrawer, roleDrawerApi] = useVbenDrawer({
 const openRoleDrawer = (id?: number) => {
   roleDrawerApi.setData({
     album_id: id,
-    reload: query,
+    reload: gridApi.query,
   });
   roleDrawerApi.open();
 };
@@ -121,7 +125,7 @@ const [CvDrawer, cvDrawerApi] = useVbenDrawer({
 });
 const openCvDrawer = (row: AlbumInfo) => {
   cvDrawerApi.setData({
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   cvDrawerApi.open();
@@ -133,7 +137,7 @@ const [SpreadDrawer, spreadDrawerApi] = useVbenDrawer({
 const openSpreadDrawer = (row: AlbumInfo) => {
   spreadDrawerApi.setData({
     album_id: row.album_id,
-    reload: query,
+    reload: gridApi.query,
   });
   spreadDrawerApi.open();
 };
@@ -145,7 +149,7 @@ const openReviewModal = (row: AlbumInfo) => {
   reviewModalApi.setData({
     id: row.album_id,
     path: '/album/album/review',
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   reviewModalApi.open();
@@ -157,7 +161,7 @@ const [TeamModal, teamModalApi] = useVbenModal({
 const openTeamModal = (id?: number) => {
   teamModalApi.setData({
     album_id: id,
-    reload: query,
+    reload: gridApi.query,
   });
   teamModalApi.open();
 };
@@ -168,7 +172,7 @@ const [BuyoutModal, buyoutModalApi] = useVbenModal({
 const openBuyoutModal = (row: AlbumInfo) => {
   buyoutModalApi.setData({
     album_id: row.album_id,
-    reload: query,
+    reload: gridApi.query,
   });
   buyoutModalApi.open();
 };
@@ -179,7 +183,7 @@ const [CopyrightModal, copyrightModalApi] = useVbenModal({
 const openCopyrightModal = (row: AlbumInfo) => {
   copyrightModalApi.setData({
     album_id: row.album_id,
-    reload: query,
+    reload: gridApi.query,
   });
   copyrightModalApi.open();
 };
@@ -189,7 +193,7 @@ const [FeeModal, feeModalApi] = useVbenModal({
 });
 const openFeeModal = (row?: AlbumInfo | null) => {
   feeModalApi.setData({
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   feeModalApi.open();
@@ -200,7 +204,7 @@ const [PayModal, payModalApi] = useVbenModal({
 });
 const openPayModal = (row?: AlbumInfo | null) => {
   payModalApi.setData({
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   payModalApi.open();
@@ -213,7 +217,7 @@ const openBaiduModal = (row: AlbumInfo) => {
   baiduModalApi.setData({
     entityId: row.album_id,
     getDetail: getAlbumBaiduDetailApi,
-    reload: query,
+    reload: gridApi.query,
     update: updateAlbumBaiduApi,
   });
   baiduModalApi.open();
@@ -252,7 +256,7 @@ const handleCreator = () => {
 };
 
 async function init() {
-  query();
+  gridApi.query();
 }
 
 const exportData = async () => {
@@ -276,7 +280,7 @@ const deleteAlbum = async (item: AlbumInfo) => {
 };
 
 defineExpose({
-  reload: query,
+  reload: gridApi.query,
 });
 </script>
 

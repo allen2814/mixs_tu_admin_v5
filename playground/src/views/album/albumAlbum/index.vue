@@ -6,7 +6,6 @@ import { Card } from 'ant-design-vue';
 import Table from './table.vue';
 
 const activeKey = ref<string>('1');
-const tableRef = ref<InstanceType<typeof Table> | null>(null);
 function handleTabChange(e: string) {
   activeKey.value = e;
 }
@@ -29,12 +28,9 @@ const tabList = [
       :active-tab-key="activeKey"
       @tab-change="handleTabChange"
     >
-      <component
-        :is="Table"
-        :key="activeKey"
-        :platform-type="activeKey"
-        ref="tableRef"
-      />
+      <KeepAlive>
+        <component :is="Table" :key="activeKey" :platform-type="activeKey" />
+      </KeepAlive>
     </Card>
     <Modal />
   </div>

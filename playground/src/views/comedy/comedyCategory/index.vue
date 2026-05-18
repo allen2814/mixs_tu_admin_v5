@@ -25,7 +25,9 @@ const tabList = [
       :tab-list="tabList"
       @tab-change="handleTabChange"
     >
-      <Table :key="activeKey" :category-id="Number(activeKey)" />
+      <KeepAlive>
+        <Table :key="activeKey" :category-id="Number(activeKey)" />
+      </KeepAlive>
     </Card>
   </div>
 </template>

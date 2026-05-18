@@ -11,6 +11,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteComedyCategoryApi, getComedyCategoryListApi } from '#/api';
+import { useActivatedReload } from '#/utils';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -43,7 +44,10 @@ const gridOptions: VxeGridProps<ComedyCategoryInfo> = {
   },
 };
 
-const [Grid, { query }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
+
+// 组件激活时（keep-alive 切换回来时）重新请求数据
+useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -53,7 +57,7 @@ const openModal = (isUpdate?: boolean, row?: ComedyCategoryInfo) => {
   modalApi.setData({
     defaultCategoryId: isUpdate ? undefined : categoryId,
     isUpdate,
-    reload: query,
+    reload: gridApi.query,
     row,
   });
   modalApi.open();
@@ -66,13 +70,13 @@ const deleteRow = async (row: ComedyCategoryInfo) => {
       ids: String(row.id),
     });
     message.success('删除成功');
-    query();
+    gridApi.query();
   } catch {
     message.warning('删除失败');
   }
 };
 
-defineExpose({ reload: query });
+defineExpose({ reload: gridApi.query });
 </script>
 
 <template>

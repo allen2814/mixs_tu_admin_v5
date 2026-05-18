@@ -33,12 +33,14 @@ function handleTabChange(e: string) {
     @tab-change="handleTabChange"
     class="custom-card"
   >
-    <component
-      :is="TableItem"
-      v-bind="props"
-      :platform-type="platformType"
-      :key="platformType"
-    />
+    <KeepAlive>
+      <component
+        :is="TableItem"
+        v-bind="props"
+        :platform-type="platformType"
+        :key="platformType"
+      />
+    </KeepAlive>
   </Card>
   <Modal />
 </template>
