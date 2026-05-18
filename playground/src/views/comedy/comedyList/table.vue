@@ -29,7 +29,7 @@ const { platformType } = defineProps<{
   platformType: string;
 }>();
 
-const gridColumns = computed(() => columns(init));
+const gridColumns = computed(() => columns());
 
 const formOptions: VbenFormProps = {
   collapsed: false,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { CommunityTopicInfo } from '#/views/community/communityTopiclist/typings';
+import type { CommunityTopiclistInfo } from '#/views/community/communityTopiclist/typings';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -24,7 +24,7 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
 };
 
-const gridOptions: VxeGridProps<CommunityTopicInfo> = {
+const gridOptions: VxeGridProps<CommunityTopiclistInfo> = {
   columns,
   proxyConfig: {
     ajax: {
