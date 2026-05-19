@@ -40,11 +40,6 @@ const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
 const reloadOnTabChange = createTabTableReload(gridApi);
 useActivatedReload(gridApi);
 
-defineExpose({
-  reload: gridApi.query,
-  reloadOnTabChange,
-});
-
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
 });
