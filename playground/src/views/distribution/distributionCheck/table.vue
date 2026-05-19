@@ -12,7 +12,7 @@ import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionCheckListApi } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 
 import ExtraDrawer from './components/drawer.vue';
 import ExtraModal from './components/modal.vue';
@@ -147,8 +147,13 @@ const openDrawer = (row?: DistributionCheckInfo) => {
   drawerApi.open();
 };
 
-useTabPropReload(gridApi, () => props.type);
+const reloadOnTabChange = createTabTableReload(gridApi);
 useActivatedReload(gridApi);
+
+defineExpose({
+  reload: gridApi.query,
+  reloadOnTabChange,
+});
 </script>
 
 <template>

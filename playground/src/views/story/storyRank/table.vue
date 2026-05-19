@@ -9,7 +9,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryRankApi, getStoryRankListApi } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { useActivatedReload } from '#/utils';
 import EditableSort from '#/views/components/editableSort.vue';
 
 import ExtraModal from './component/modal.vue';
@@ -45,15 +45,6 @@ const gridOptions: VxeGridProps<UnifiedSearchHotInfo> = {
 };
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
 
-useTabPropReload(gridApi, () => props.item?.key, {
-  onTabChange: () => {
-    gridApi.setState({
-      gridOptions: {
-        columns: props.item?.columns,
-      },
-    });
-  },
-});
 useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({

@@ -9,7 +9,7 @@ import { Page, useVbenModal } from '@vben/common-ui';
 import { Button, Popover } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 
 import HeatDetailModal from './HeatDetailModal.vue';
 
@@ -52,14 +52,14 @@ const gridOptions: VxeGridProps<HeatDetailRow> = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await props.fetchList({
-          ...(props.isCommercial !== undefined && props.isCommercial !== ''
-            ? { is_commercial: props.isCommercial }
-            : {}),
           orderBy: sortField(),
           orderType: 'descend',
           page: page.currentPage,
           pageSize: page.pageSize,
           ...formValues,
+          ...(props.isCommercial !== undefined && props.isCommercial !== ''
+            ? { is_commercial: props.isCommercial }
+            : {}),
         });
       },
     },
@@ -87,8 +87,13 @@ const openModal = (row: HeatDetailRow) => {
   modalApi.open();
 };
 
-useTabPropReload(gridApi, () => props.isCommercial);
+const reloadOnTabChange = createTabTableReload(gridApi);
 useActivatedReload(gridApi);
+
+defineExpose({
+  reload: gridApi.query,
+  reloadOnTabChange,
+});
 </script>
 
 <template>

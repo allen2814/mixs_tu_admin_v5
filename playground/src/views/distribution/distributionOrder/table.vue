@@ -10,7 +10,7 @@ import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionOrderListApi } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 
 import ExtraDrawer from './components/drawer.vue';
 import { filterSchema } from './formData';
@@ -61,8 +61,13 @@ const openModal = (row?: DistributionOrderInfo) => {
   drawerApi.open();
 };
 
-useTabPropReload(gridApi, () => props.type);
+const reloadOnTabChange = createTabTableReload(gridApi);
 useActivatedReload(gridApi);
+
+defineExpose({
+  reload: gridApi.query,
+  reloadOnTabChange,
+});
 </script>
 
 <template>

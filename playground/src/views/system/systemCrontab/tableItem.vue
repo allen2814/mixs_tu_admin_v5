@@ -15,7 +15,7 @@ import {
   getSystemCrontabListApi,
   runSystemCrontabApi,
 } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { useActivatedReload } from '#/utils';
 
 import ExtraDrawer from './component/drawer.vue';
 import ExtraModal from './component/modal.vue';
@@ -70,16 +70,6 @@ const openModal = (isUpdate?: boolean, row?: SystemCrontabInfo) => {
   modalApi.open();
 };
 
-// 组件激活时（keep-alive 切换回来时）重新请求数据
-useTabPropReload(gridApi, () => props.activeKey, {
-  onTabChange: () => {
-    gridApi.setState({
-      gridOptions: {
-        columns: columnsComputed(props.activeKey) as any,
-      },
-    });
-  },
-});
 useActivatedReload(gridApi);
 
 const [Drawer, drawerApi] = useVbenDrawer({

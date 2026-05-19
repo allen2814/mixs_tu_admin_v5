@@ -11,7 +11,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteComedyCategoryApi, getComedyCategoryListApi } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 
 import ExtraModal from './component/modal.vue';
 import { filterSchema } from './formData';
@@ -46,7 +46,7 @@ const gridOptions: VxeGridProps<ComedyCategoryInfo> = {
 
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-useTabPropReload(gridApi, () => props.categoryId);
+const reloadOnTabChange = createTabTableReload(gridApi);
 useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
@@ -76,7 +76,7 @@ const deleteRow = async (row: ComedyCategoryInfo) => {
   }
 };
 
-defineExpose({ reload: gridApi.query });
+defineExpose({ reload: gridApi.query, reloadOnTabChange });
 </script>
 
 <template>

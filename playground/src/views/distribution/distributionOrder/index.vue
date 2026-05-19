@@ -1,17 +1,21 @@
 <script setup lang="ts">
+import type { TabTableExpose } from '#/utils';
+
 import { ref } from 'vue';
 
 import { Card } from 'ant-design-vue';
 
-import { useDistributionTabs } from '#/utils';
+import { triggerTabTableReload, useDistributionTabs } from '#/utils';
 
 import Table from './table.vue';
 
 const { defaultActiveKey, tabList } = useDistributionTabs();
 const activeKey = ref<string>(defaultActiveKey.value);
+const tableRef = ref<null | TabTableExpose>(null);
 
-function handleTabChange(e: string) {
+async function handleTabChange(e) {
   activeKey.value = e;
+  await triggerTabTableReload(tableRef);
 }
 </script>
 
@@ -22,7 +26,7 @@ function handleTabChange(e: string) {
       :active-tab-key="activeKey"
       @tab-change="handleTabChange"
     >
-      <Table :type="activeKey" />
+      <Table ref="tableRef" :type="activeKey" />
     </Card>
   </div>
 </template>

@@ -9,7 +9,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAppCustomerApi, getAppCustomerListApi } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 
 import ExtraModal from './component/modal.vue';
 import { columns } from './tableData';
@@ -37,8 +37,13 @@ const gridOptions: VxeGridProps<AppCustomerInfo> = {
 };
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
 
-useTabPropReload(gridApi, () => props.platformType);
+const reloadOnTabChange = createTabTableReload(gridApi);
 useActivatedReload(gridApi);
+
+defineExpose({
+  reload: gridApi.query,
+  reloadOnTabChange,
+});
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: ExtraModal,
@@ -65,6 +70,11 @@ const deleteCustomer = async (item: AppCustomerInfo) => {
   }
   gridApi.query();
 };
+
+defineExpose({
+  reload: gridApi.query,
+  reloadOnTabChange,
+});
 </script>
 
 <template>

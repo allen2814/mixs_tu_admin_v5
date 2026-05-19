@@ -4,7 +4,7 @@ import type { AlbumInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
@@ -19,7 +19,7 @@ import {
   getAlbumListApi,
   updateAlbumBaiduApi,
 } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 import PromotionDiskModal from '#/views/common/promotion/promotionDiskModal.vue';
 import TagsMoreModal from '#/views/components/TagsMoreModal.vue';
 
@@ -44,15 +44,21 @@ const props = defineProps<{
 const router = useRouter();
 const formRef = ref<Record<string, any>>({});
 
-const gridColumns = computed(() => {
-  const col = columns(init)?.filter((it) => {
-    if (props.platformType === '1' && it.field === 'preview') {
-      return false;
+function buildColumns(platformType: string) {
+  return columns(init)?.map((col) => {
+    if (col.field === 'preview') {
+      return {
+        ...col,
+        visible: platformType === '2',
+      };
     }
-    return true;
+    return col;
   });
-  return col;
-});
+}
+
+const previewColumnRules = () => [
+  { field: 'preview', visible: () => props.platformType === '2' },
+];
 
 const formOptions: VbenFormProps = {
   collapsed: false,
@@ -62,7 +68,7 @@ const formOptions: VbenFormProps = {
 };
 
 const gridOptions: VxeGridProps<AlbumInfo> = {
-  columns: gridColumns.value,
+  columns: buildColumns(props.platformType),
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
@@ -72,8 +78,8 @@ const gridOptions: VxeGridProps<AlbumInfo> = {
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
-          platformType: props.platformType,
           ...formValues,
+          platformType: props.platformType,
         });
       },
     },
@@ -82,15 +88,8 @@ const gridOptions: VxeGridProps<AlbumInfo> = {
 
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-// 切换平台 Tab 时保留搜索条件，用当前表单值重新查询
-useTabPropReload(gridApi, () => props.platformType, {
-  onTabChange: () => {
-    gridApi.setState({
-      gridOptions: {
-        columns: gridColumns.value,
-      },
-    });
-  },
+const reloadOnTabChange = createTabTableReload(gridApi, {
+  columnVisibility: previewColumnRules(),
 });
 
 // 路由 keep-alive 激活时重新请求数据
@@ -292,6 +291,7 @@ const deleteAlbum = async (item: AlbumInfo) => {
 
 defineExpose({
   reload: gridApi.query,
+  reloadOnTabChange,
 });
 </script>
 
@@ -430,7 +430,7 @@ defineExpose({
             买断设置
           </Button>
           <Button
-            v-if="props.platformType === '2'"
+            v-show="props.platformType === '2'"
             key="list-album-review"
             class="anticon"
             type="text"

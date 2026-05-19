@@ -1,14 +1,20 @@
 <script setup lang="ts">
+import type { TabTableExpose } from '#/utils';
+
 import { ref } from 'vue';
 
 import { Card } from 'ant-design-vue';
 
+import { triggerTabTableReload } from '#/utils';
+
 import Table from './table.vue';
 
 const activeKey = ref<string>('1');
+const tableRef = ref<null | TabTableExpose>(null);
 
-function handleTabChange(key: string) {
+async function handleTabChange(key) {
   activeKey.value = key;
+  await triggerTabTableReload(tableRef);
 }
 
 const tabList = [
@@ -25,7 +31,7 @@ const tabList = [
       :tab-list="tabList"
       @tab-change="handleTabChange"
     >
-      <Table :category-id="Number(activeKey)" />
+      <Table ref="tableRef" :category-id="Number(activeKey)" />
     </Card>
   </div>
 </template>

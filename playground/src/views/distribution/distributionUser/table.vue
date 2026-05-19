@@ -12,7 +12,7 @@ import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDistributionUserListApi } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 
 import CreateOrderModal from './components/createOrderModal.vue';
 import ExtraDrawer from './components/drawer.vue';
@@ -102,8 +102,13 @@ const openDrawer = (row?: DistributionUserInfo) => {
   drawerApi.open();
 };
 
-useTabPropReload(gridApi, () => props.type);
+const reloadOnTabChange = createTabTableReload(gridApi);
 useActivatedReload(gridApi);
+
+defineExpose({
+  reload: gridApi.query,
+  reloadOnTabChange,
+});
 
 const isShowCreateOrderButton = computed(() => {
   return ['2', '3'].includes(props.type);

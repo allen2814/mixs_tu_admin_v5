@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { TabTableExpose } from '#/utils';
+
 import { ref } from 'vue';
 
 import { Card } from 'ant-design-vue';
@@ -8,15 +10,18 @@ import {
   getAlbumHeatListApi,
   updateAlbumHeatApi,
 } from '#/api';
+import { triggerTabTableReload } from '#/utils';
 import HeatDetailTable from '#/views/common/heatDetail/HeatDetailTable.vue';
 
 import { filterSchema } from './formData';
 import { columns } from './tableData';
 
 const activeKey = ref<string>('1');
+const tableRef = ref<null | TabTableExpose>(null);
 
-function handleTabChange(e: string) {
+async function handleTabChange(e) {
   activeKey.value = e;
+  await triggerTabTableReload(tableRef);
 }
 
 const tabList = [
@@ -41,6 +46,7 @@ const fetchList = (params: Record<string, any>) => getAlbumHeatListApi(params);
       @tab-change="handleTabChange"
     >
       <HeatDetailTable
+        ref="tableRef"
         chart-id-key="album_id"
         :chart-api="getAlbumHeatChartApi"
         :columns="columns"

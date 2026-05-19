@@ -24,7 +24,7 @@ const find = computed(() => {
       :active-tab-key="activeKey"
       @tab-change="handleTabChange"
     >
-      <Table ref="tableRef" :item="find" />
+      <Table :key="activeKey" ref="tableRef" :item="find" />
     </Card>
   </div>
 </template>

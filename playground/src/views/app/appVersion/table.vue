@@ -12,7 +12,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAppVersionApi, getAppVersionListApi } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 
 import ExtraModal from './component/modal.vue';
 import { getFilterSchema } from './formData';
@@ -83,19 +83,21 @@ const downloadFile = async (row: AppVersionInfo) => {
   });
 };
 
-useTabPropReload(gridApi, () => props.appType, {
+const reloadOnTabChange = createTabTableReload(gridApi, {
   onTabChange: () => {
     gridApi.setState({
       formOptions: {
         schema: getFilterSchema(props.appType),
       },
-      gridOptions: {
-        columns: getColumns(props.appType),
-      },
     });
   },
 });
 useActivatedReload(gridApi);
+
+defineExpose({
+  reload: gridApi.query,
+  reloadOnTabChange,
+});
 </script>
 
 <template>
