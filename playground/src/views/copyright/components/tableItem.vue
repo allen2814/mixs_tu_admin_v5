@@ -5,7 +5,7 @@ import type { CopyrightInfo, CopyrightProps } from './typings';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -13,7 +13,7 @@ import { Button, message, Popconfirm, Textarea } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAlbumApi, getCopyrightListApi } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 import PreviewExtraModal from '#/views/components/previewModal.vue';
 
 import { filterSchema } from '../formData';
@@ -32,20 +32,25 @@ const formOptions: VbenFormProps = {
 
 const description = ref('');
 
-const columnComputed = computed(() => {
-  // 后续加故事时使用
-  return props.column(init)?.filter((item: any) => {
+function buildColumns(platformType: string, activeKey: string) {
+  return props.column(init)?.map((item: any) => {
     if (item.field === 'status') {
-      return props.activeKey !== '1';
+      return { ...item, visible: activeKey !== '1' };
     }
     if (item.field === 'creator_info') {
-      return props.platformType === '2';
+      return { ...item, visible: platformType === '2' };
     }
     return item;
   });
-});
+}
+
+const copyrightColumnVisibility = () => [
+  { field: 'status', visible: () => props.activeKey !== '1' },
+  { field: 'creator_info', visible: () => props.platformType === '2' },
+];
+
 const gridOptions: VxeGridProps<CopyrightInfo> = {
-  columns: columnComputed.value,
+  columns: buildColumns(props.platformType, props.activeKey),
   height: 'auto',
   proxyConfig: {
     ajax: {
@@ -54,9 +59,9 @@ const gridOptions: VxeGridProps<CopyrightInfo> = {
           {
             page: page.currentPage,
             pageSize: page.pageSize,
+            ...formValues,
             platform_type: props.platformType,
             show_type: props.activeKey,
-            ...formValues,
           },
           props.getUrl,
         );
@@ -67,14 +72,8 @@ const gridOptions: VxeGridProps<CopyrightInfo> = {
 };
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-useTabPropReload(gridApi, () => [props.platformType, props.activeKey], {
-  onTabChange: () => {
-    gridApi.setState({
-      gridOptions: {
-        columns: columnComputed.value,
-      },
-    });
-  },
+const reloadOnTabChange = createTabTableReload(gridApi, {
+  columnVisibility: copyrightColumnVisibility(),
 });
 useActivatedReload(gridApi);
 
@@ -159,6 +158,11 @@ const deleteCopyright = async (row: CopyrightInfo) => {
     gridApi.query();
   }
 };
+
+defineExpose({
+  reload: gridApi.query,
+  reloadOnTabChange,
+});
 </script>
 
 <template>

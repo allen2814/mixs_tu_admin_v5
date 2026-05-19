@@ -11,7 +11,7 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deletePermissionMenuApi, getPermissionMenuListApi } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 
 import ExtraDrawer from './component/drawer.vue';
 import { filterSchema } from './formData';
@@ -68,8 +68,13 @@ const openDrawer = (isUpdate?: boolean, row?: PermissionMenuInfo) => {
 };
 
 // 组件激活时（keep-alive 切换回来时）重新请求数据
-useTabPropReload(gridApi, () => props.belong);
+const reloadOnTabChange = createTabTableReload(gridApi);
 useActivatedReload(gridApi);
+
+defineExpose({
+  reload: gridApi.query,
+  reloadOnTabChange,
+});
 
 const deleteMenu = async (item: PermissionMenuInfo) => {
   const dele = await deletePermissionMenuApi({ ids: item?.id });

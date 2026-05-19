@@ -16,7 +16,7 @@ import {
   downloadDistributionWithdrawApi,
   getDistributionWithdrawListApi,
 } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 
 import ExtraModal from './components/modal.vue';
 import { filterSchema } from './formData';
@@ -139,8 +139,13 @@ const openModal = (row?: DistributionWithdrawInfo) => {
 };
 
 // 组件激活时（keep-alive 切换回来时）重新请求数据
-useTabPropReload(gridApi, () => props.type);
+const reloadOnTabChange = createTabTableReload(gridApi);
 useActivatedReload(gridApi);
+
+defineExpose({
+  reload: gridApi.query,
+  reloadOnTabChange,
+});
 
 const downloadReceipt = useDebounceFn(async (row: DistributionWithdrawInfo) => {
   const res = await downloadDistributionWithdrawApi(row.apply_id);

@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import type { CardTabListType } from 'ant-design-vue/es/card/Card';
 
+import type { TabTableExpose } from '#/utils';
+
 import { ref } from 'vue';
 
 import { Card, Tooltip } from 'ant-design-vue';
+
+import { triggerTabTableReload } from '#/utils';
 
 import TableItem from '../components/index.vue';
 import { columns } from './tableData';
@@ -13,6 +17,7 @@ interface CardItem extends CardTabListType {
 }
 
 const activeKey = ref('1');
+const tableRef = ref<null | TabTableExpose>(null);
 
 const tabList = [
   {
@@ -40,8 +45,9 @@ const tabList = [
   },
 ];
 
-function handleTabChange(e: string) {
+async function handleTabChange(e) {
   activeKey.value = e;
+  await triggerTabTableReload(tableRef);
 }
 </script>
 
@@ -59,6 +65,7 @@ function handleTabChange(e: string) {
         </Tooltip>
       </template>
       <TableItem
+        ref="tableRef"
         :active-key="activeKey"
         :column="columns"
         :type="1"

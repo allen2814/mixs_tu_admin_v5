@@ -154,5 +154,15 @@ export const createHeaderWithTooltip = (title: string, tooltip: string) => {
 
 export * from './const';
 export { useActivatedReload } from './use-activated-reload';
-export { useTabPropReload } from './use-tab-prop-reload';
+export {
+  applyColumnVisibility,
+  createTabTableReload,
+  reloadGridOnTabChange,
+  runTabGridQuery,
+  triggerTabTableReload,
+} from './use-tab-prop-reload';
+export type {
+  ColumnVisibilityRule,
+  TabTableExpose,
+} from './use-tab-prop-reload';
 export { useDistributionTabs } from './useDistributionTabs';

@@ -5,14 +5,17 @@ import { useVbenModal } from '@vben/common-ui';
 
 import { Button, Card } from 'ant-design-vue';
 
+import { triggerTabTableReload } from '#/utils';
+
 import ExtraModal from './component/modal.vue';
 import Table from './table.vue';
 import { itemLists } from './tableData';
 
 const activeKey = ref<string>('story');
 const tableRef = ref<InstanceType<typeof Table> | null>(null);
-function handleTabChange(e: string) {
+async function handleTabChange(e) {
   activeKey.value = e;
+  await triggerTabTableReload(tableRef);
 }
 
 const find = computed(() => {
@@ -54,7 +57,7 @@ const openModal = (isUpdate?: boolean) => {
           创建
         </Button>
       </template>
-      <Table ref="tableRef" :item="find" />
+      <Table :key="activeKey" ref="tableRef" :item="find" />
     </Card>
     <Modal />
   </div>

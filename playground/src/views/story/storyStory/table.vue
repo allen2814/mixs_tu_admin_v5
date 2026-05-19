@@ -4,7 +4,7 @@ import type { StoryInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
@@ -13,7 +13,7 @@ import { Badge, Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, ExportStoryApi, getStoryListApi } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 import EditableSort from '#/views/components/editableSort.vue';
 import TagsMoreModal from '#/views/components/TagsMoreModal.vue';
 
@@ -33,18 +33,25 @@ const props = defineProps<{
 
 const router = useRouter();
 
-const gridColumns = computed(() => {
-  const col = columns(init)?.filter((it) => {
-    if (
-      props.platformType === '1' &&
-      ['is_contract', 'preview', 'serial_status'].includes(it.field || '')
-    ) {
-      return false;
+const hiddenOnAdminTab = new Set(['is_contract', 'preview', 'serial_status']);
+
+function buildColumns(platformType: string) {
+  return columns(init)?.map((col) => {
+    if (hiddenOnAdminTab.has(col.field || '')) {
+      return {
+        ...col,
+        visible: platformType === '2',
+      };
     }
-    return true;
+    return col;
   });
-  return col;
-});
+}
+
+const storyColumnVisibility = () => [
+  { field: 'is_contract', visible: () => props.platformType === '2' },
+  { field: 'preview', visible: () => props.platformType === '2' },
+  { field: 'serial_status', visible: () => props.platformType === '2' },
+];
 const formOptions: VbenFormProps = {
   collapsed: false,
   schema: filterSchema,
@@ -54,7 +61,7 @@ const formOptions: VbenFormProps = {
 const formRef = ref<Record<string, any>>();
 
 const gridOptions: VxeGridProps<StoryInfo> = {
-  columns: gridColumns.value,
+  columns: buildColumns(props.platformType),
   proxyConfig: {
     ajax: {
       query: async ({ page, sort }, formValues) => {
@@ -64,8 +71,8 @@ const gridOptions: VxeGridProps<StoryInfo> = {
           orderType: sort.order || ['asc', 'desc'],
           page: page.currentPage,
           pageSize: page.pageSize,
-          platformType: props.platformType,
           ...formValues,
+          platformType: props.platformType,
         });
       },
     },
@@ -82,14 +89,8 @@ const gridOptions: VxeGridProps<StoryInfo> = {
 
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-useTabPropReload(gridApi, () => props.platformType, {
-  onTabChange: () => {
-    gridApi.setState({
-      gridOptions: {
-        columns: gridColumns.value,
-      },
-    });
-  },
+const reloadOnTabChange = createTabTableReload(gridApi, {
+  columnVisibility: storyColumnVisibility(),
 });
 useActivatedReload(gridApi);
 
@@ -240,6 +241,11 @@ const handleCreator = (row: any) => {
 async function exportData() {
   await ExportStoryApi(formRef.value);
 }
+
+defineExpose({
+  reload: gridApi.query,
+  reloadOnTabChange,
+});
 </script>
 
 <template>
@@ -253,7 +259,7 @@ async function exportData() {
               type="primary"
               @click="openNotice(false, null)"
               v-access:code="['social:story:update']"
-              v-if="props.platformType === '2'"
+              v-show="props.platformType === '2'"
             >
               多用户发送消息
             </Button>
@@ -357,7 +363,7 @@ async function exportData() {
           </div>
           <div>
             <Button
-              v-if="props.platformType === '2'"
+              v-show="props.platformType === '2'"
               key="list-story-review"
               class="anticon"
               type="text"
@@ -368,7 +374,7 @@ async function exportData() {
               {{ row.review === 3 ? '审核' : '已审核' }}
             </Button>
             <Button
-              v-if="props.platformType === '2'"
+              v-show="props.platformType === '2'"
               key="list-story-notice"
               class="anticon"
               type="text"
@@ -419,7 +425,7 @@ async function exportData() {
             </Button>
           </div>
           <div
-            v-if="props.platformType === '2'"
+            v-show="props.platformType === '2'"
             v-access:code="['social:story:contract']"
           >
             <Badge v-if="row.contract_status === 1">

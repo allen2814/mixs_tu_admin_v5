@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import type { CopyrightProps } from './typings';
 
+import type { TabTableExpose } from '#/utils';
+
 import { ref } from 'vue';
 
 import { Card } from 'ant-design-vue';
+
+import { triggerTabTableReload } from '#/utils';
 
 import TableItem from './tableItem.vue';
 
 const props = defineProps<CopyrightProps>();
 
 const platformType = ref('1');
+const tableRef = ref<null | TabTableExpose>(null);
 
 const tabList = [
   {
@@ -22,9 +27,14 @@ const tabList = [
   },
 ];
 
-function handleTabChange(e: string) {
+async function handleTabChange(e: string) {
   platformType.value = e;
+  await triggerTabTableReload(tableRef);
 }
+
+const reloadOnTabChange = async () => triggerTabTableReload(tableRef);
+
+defineExpose({ reloadOnTabChange });
 </script>
 <template>
   <Card
@@ -33,7 +43,7 @@ function handleTabChange(e: string) {
     @tab-change="handleTabChange"
     class="custom-card"
   >
-    <TableItem v-bind="props" :platform-type="platformType" />
+    <TableItem ref="tableRef" v-bind="props" :platform-type="platformType" />
   </Card>
 </template>
 

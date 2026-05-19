@@ -17,7 +17,7 @@ import {
   getComedyAnimeListApi,
   updateAnimePromotionApi,
 } from '#/api';
-import { useActivatedReload, useTabPropReload } from '#/utils';
+import { createTabTableReload, useActivatedReload } from '#/utils';
 import PromotionDiskModal from '#/views/common/promotion/promotionDiskModal.vue';
 
 import EpisodeDrawer from './component/episodeDrawer.vue';
@@ -48,8 +48,8 @@ const gridOptions: VxeGridProps<ComedyAnimeRow> = {
           orderType: 'desc',
           page: page.currentPage,
           pageSize: page.pageSize,
-          source: props.platformType,
           ...formValues,
+          source: props.platformType,
         });
       },
     },
@@ -58,7 +58,7 @@ const gridOptions: VxeGridProps<ComedyAnimeRow> = {
 
 const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-useTabPropReload(gridApi, () => props.platformType);
+const reloadOnTabChange = createTabTableReload(gridApi);
 useActivatedReload(gridApi);
 
 const [Modal, modalApi] = useVbenModal({
@@ -117,6 +117,7 @@ const deleteAnime = async (item: ComedyAnimeRow) => {
 
 defineExpose({
   reload: gridApi.query,
+  reloadOnTabChange,
 });
 </script>
 
