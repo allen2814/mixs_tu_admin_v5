@@ -10,6 +10,7 @@ import { useVbenVxeGrid } from '@vben/plugins/vxe-table';
  */
 export function useActivatedReload(
   gridApi: ReturnType<typeof useVbenVxeGrid>[1],
+  options?: { useQuery?: boolean },
 ) {
   // 标记是否是首次激活，用于区分首次加载和后续激活
   const isFirstActivated = ref(true);
@@ -29,8 +30,12 @@ export function useActivatedReload(
       // 首次激活时，标记为非首次，下次激活时就会执行查询
       isFirstActivated.value = false;
     } else {
-      // 非首次激活时，执行查询
-      gridApi.reload();
+      // query 保留当前页码；reload 会回到第一页
+      if (options?.useQuery) {
+        gridApi.query();
+      } else {
+        gridApi.reload();
+      }
     }
   });
 }

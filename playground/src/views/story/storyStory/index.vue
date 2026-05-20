@@ -5,11 +5,13 @@ import { ref } from 'vue';
 
 import { Card } from 'ant-design-vue';
 
+import { useStoryListCacheStore } from '#/store/story-list-cache';
 import { triggerTabTableReload } from '#/utils';
 
 import Table from './table.vue';
 
-const activeKey = ref<string>('1');
+const listCacheStore = useStoryListCacheStore();
+const activeKey = ref<string>(listCacheStore.peek()?.activeTab ?? '1');
 const tableRef = ref<null | TabTableExpose>(null);
 
 async function handleTabChange(e) {

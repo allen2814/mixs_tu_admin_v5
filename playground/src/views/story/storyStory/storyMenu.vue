@@ -108,6 +108,10 @@ const menuItems = computed<CustomItemType[]>(() =>
 );
 
 const handleBack = () => {
+  if (window.history.length > 1) {
+    router.back();
+    return;
+  }
   router.push({ path: '/story/story' });
 };
 

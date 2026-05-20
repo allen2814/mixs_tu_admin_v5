@@ -155,6 +155,10 @@ export const createHeaderWithTooltip = (title: string, tooltip: string) => {
 export * from './const';
 export { useActivatedReload } from './use-activated-reload';
 export {
+  restoreStoryListState,
+  saveStoryListState,
+} from './use-story-list-cache';
+export {
   applyColumnVisibility,
   createTabTableReload,
   reloadGridOnTabChange,
