@@ -4,7 +4,7 @@ import type { StoryInfo } from './typings';
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { ref } from 'vue';
+import { nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
@@ -13,7 +13,13 @@ import { Badge, Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteStoryApi, ExportStoryApi, getStoryListApi } from '#/api';
-import { createTabTableReload, useActivatedReload } from '#/utils';
+import { useStoryListCacheStore } from '#/store/story-list-cache';
+import {
+  createTabTableReload,
+  restoreStoryListState,
+  saveStoryListState,
+  useActivatedReload,
+} from '#/utils';
 import EditableSort from '#/views/components/editableSort.vue';
 import TagsMoreModal from '#/views/components/TagsMoreModal.vue';
 
@@ -92,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 const reloadOnTabChange = createTabTableReload(gridApi, {
   columnVisibility: storyColumnVisibility(),
 });
-useActivatedReload(gridApi);
+useActivatedReload(gridApi, { useQuery: true });
 
 async function init() {
   gridApi.query();
@@ -159,7 +165,8 @@ const openModal = (isUpdate?: boolean, row?: StoryInfo) => {
   });
   modalApi.open();
 };
-const handleMenu = (row: any) => {
+const handleMenu = async (row: any) => {
+  await saveStoryListState(gridApi, props.platformType);
   router.push({
     path: '/story/menu',
     query: {
@@ -168,6 +175,20 @@ const handleMenu = (row: any) => {
     },
   });
 };
+
+const listCacheStore = useStoryListCacheStore();
+
+onMounted(async () => {
+  await nextTick();
+  await restoreStoryListState(gridApi);
+});
+
+// keep-alive 返回时组件不会 remount，仅清除缓存标记避免下次误恢复
+onActivated(() => {
+  if (listCacheStore.pendingRestore) {
+    listCacheStore.markRestored();
+  }
+});
 
 const [NoticeModal, noticeModalApi] = useVbenModal({
   connectedComponent: NoticeExtraModal,
