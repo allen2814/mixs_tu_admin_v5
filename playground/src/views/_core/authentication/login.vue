@@ -58,7 +58,7 @@ async function onSubmit(params: Recordable<any>) {
     :form-schema="formSchema"
     :loading="authStore.loginLoading"
     @submit="onSubmit"
-    :show-code-login="false"
+    :show-code-login="true"
     :show-forget-password="false"
     :show-qrcode-login="false"
     :show-register="false"

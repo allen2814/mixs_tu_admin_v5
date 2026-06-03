@@ -166,7 +166,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
         triggerFields: ['play_status', 'date_type'],
       },
       fieldName: 'close_time',
-      label: '停播时间',
+      label: '新剧预约移除时间',
       rules: 'required',
     },
     {
@@ -481,6 +481,7 @@ const [Modal, modalApi] = useVbenModal({
           album: { status: 0 },
           info: formData,
           play: {
+            close_time: formData.close_time,
             date_type: formData.date_type,
             play_status: formData.play_status,
             play_time: formData.play_time,

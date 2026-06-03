@@ -7,12 +7,38 @@ import { baseRequestClient, requestClient } from '#/api/request';
 export namespace AuthApi {
   /** 登录接口参数 */
   export interface LoginParams {
+    code?: string;
+    mobile?: string;
     password?: string;
+    phoneNumber?: string;
     username?: string;
   }
 
   /** 登录接口返回值 */
   export interface LoginResult {
+    token: string;
+  }
+
+  /** 发送验证码接口参数 */
+  export interface SmsSendParams {
+    mobile: string;
+  }
+
+  /** 发送验证码接口返回值 */
+  export interface SmsSendResult {
+    message?: string;
+    success: boolean;
+  }
+
+  /** 验证码登录接口参数 */
+  export interface SmsLoginParams {
+    captcha: boolean;
+    code: number;
+    mobile: string;
+  }
+
+  /** 验证码登录接口返回值 */
+  export interface SmsLoginResult {
     token: string;
   }
 
@@ -25,8 +51,18 @@ export namespace AuthApi {
 /**
  * 登录
  */
-export async function loginApi(data: AuthApi.LoginParams) {
-  return requestClient.post<AuthApi.LoginResult>('/system/login', data);
+export async function loginApi(
+  data: AuthApi.LoginParams,
+  url: string = '/system/login',
+) {
+  return requestClient.post<AuthApi.LoginResult>(url, data);
+}
+
+/**
+ * 发送验证码
+ */
+export async function smsSendApi(data: AuthApi.SmsSendParams) {
+  return requestClient.post<AuthApi.SmsSendResult>('/system/smsSend', data);
 }
 
 /**

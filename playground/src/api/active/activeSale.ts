@@ -5,7 +5,7 @@ import type {
   FlashSaleActivityInfo,
   FlashSaleProductFormData,
   FlashSaleProductInfo,
-} from '#/views/app/appSale/typings';
+} from '#/views/active/activeSale/typings';
 
 import { requestClient } from '../request';
 
