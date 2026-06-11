@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 
 import type { AlbumFormData } from '../typings';
 
@@ -10,19 +11,10 @@ import { computed, markRaw, ref } from 'vue';
 import { useVbenModal, z } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
-import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
-import {
-  createAlbumApi,
-  getAlbumSortListApi,
-  getCoverColorApi,
-  updateAlbumApi,
-} from '#/api';
-import {
-  extractRgbValues,
-  formatRgbString,
-} from '#/views/common/colorpicker/utils';
+import { createAlbumApi, getAlbumSortListApi, getCoverColorApi, updateAlbumApi, } from '#/api';
+import { extractRgbValues, formatRgbString, } from '#/views/common/colorpicker/utils';
 import TagsFields from '#/views/common/tag/modules/tagsFields.vue';
 import UploadImage from '#/views/common/upload/uploadImage.vue';
 
@@ -206,6 +198,7 @@ const [BaseForm, { getValues, setValues, validate }] = useVbenForm({
           { label: '全一期', value: 2 },
           { label: '连续季', value: 3 },
           { label: '全一季多季', value: 4 },
+          { label: '剧场版', value: 5 },
         ],
       },
       defaultValue: 1,
